@@ -238,5 +238,6 @@ def faille(): # dechirure d'encre, debout
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sylve.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mines.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'avant.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combat.py'), encoding='utf8').read())
 for n, f in M.items():
     if not SEULS or n in SEULS: ecrire(n, f)

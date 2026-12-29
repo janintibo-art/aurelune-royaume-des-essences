@@ -1,10 +1,11 @@
 class_name Tirs extends Node3D
 # Graines et boules d'encre. Une chose qui porte REBOND les renvoie : vers une clochette, sinon vers celui qui a tire. Un coup d'epee aussi.
 var jeu; var L: Array[Dictionary] = []; var cloches: Array[Dictionary] = []
-func tirer(p: Vector3, v: Vector3, force: float, de: Node3D = null, encre := false, braise := false) -> void:
-	var n := Modele.creer("noyau", false); add_child(n); n.global_position = p; if encre: n.scale = Vector3.ONE * 1.15; Modele.param(n, "teinte", Color(0.36, 0.16, 0.75, 0.85))
+func tirer(p: Vector3, v: Vector3, force: float, de: Node3D = null, encre := false, braise := false, empenne := false) -> void:
+	var n := Modele.creer("noyau" if not empenne else "fleche", false); add_child(n); n.global_position = p; if empenne: n.scale = Vector3.ONE * 1.3; Modele.param(n, "teinte", Color(0.5, 0.12, 0.7, 0.6))
+	if encre: n.scale = Vector3.ONE * 1.15; Modele.param(n, "teinte", Color(0.36, 0.16, 0.75, 0.85))
 	if braise: n.scale = Vector3.ONE * 1.2; Modele.param(n, "teinte", Color(1.0, 0.42, 0.10, 0.9))
-	L.append({"n": n, "v": v, "f": force, "de": de.get_instance_id() if de else 0, "t": 0.0, "ami": false, "braise": braise}); Sons.jouer("crache", p, 0.6)
+	L.append({"n": n, "v": v, "f": force, "de": de.get_instance_id() if de else 0, "t": 0.0, "ami": false, "braise": braise, "empenne": empenne}); Sons.jouer("crache", p, 0.6)
 func vider() -> void:
 	for q in L: if is_instance_valid(q.n): q.n.queue_free()
 	L.clear()
@@ -24,7 +25,7 @@ func parer(p: Vector3, vers: Vector3, r: float, a: float) -> int: # l'epee renvo
 	return n
 func _physics_process(dt: float) -> void:
 	for q in L.duplicate():
-		q.t += dt; var p: Vector3 = q.n.global_position; var s: Vector3 = p + q.v * dt; q.n.rotation += Vector3(7, 4, 0) * dt; var fin: bool = q.t > 3.2
+		q.t += dt; var p: Vector3 = q.n.global_position; var s: Vector3 = p + q.v * dt; q.n.rotation += Vector3(7, 4, 0) * dt * float(not q.empenne); var fin: bool = q.t > 3.2
 		for c: Chose in jeu.choses:
 			if not c.visible: continue
 			var r := s - c.global_position; if absf(r.x) > c.demi.x + 0.28 or absf(r.z) > c.demi.z + 0.28 or absf(r.y) > c.demi.y + 0.35 or q.t < 0.05: continue
@@ -41,4 +42,5 @@ func _physics_process(dt: float) -> void:
 			var h: Vector3 = jeu.heros.global_position; if Vector2(s.x - h.x, s.z - h.z).length() < 0.55 and s.y > h.y - 0.2 and s.y < h.y + 1.6: fin = jeu.heros.recevoir(q.f, p) or fin
 		if not fin and s.distance_to(p) < 3.0: var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p, s, 1)); if not m.is_empty() and not m.collider is Chose: fin = true
 		if fin: Fx.gerbe(jeu, p, Color("#ffb84a") if not q.ami else Chose.COULEURS.rebond, 10, 3.0, 0.07); q.n.queue_free(); L.erase(q)
-		else: q.n.global_position = s
+		else:
+			q.n.global_position = s; if q.empenne and absf(q.v.normalized().y) < 0.98: q.n.look_at(s - q.v)

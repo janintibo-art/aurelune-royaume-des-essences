@@ -9,8 +9,8 @@ var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dict
 var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
-	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "gobelin", "gobelin"]]},
-	{"id": "c_canal", "niv": 2, "c": Vector3(12, 0, -79), "r": 10.5, "z": -75.0, "vagues": [["gobelin", "encrier", "gobelin", "encrier"]]}]
+	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "garde", "gobelin"]]},
+	{"id": "c_canal", "niv": 2, "c": Vector3(12, 0, -79), "r": 10.5, "z": -75.0, "vagues": [["garde", "encrier", "encrier"], ["archer", "gobelin", "archer"]]}]
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; auto = OS.get_cmdline_user_args().size() > 0 or get_parent() != get_tree().root; _touches(); hud = Hud.new(); hud.jeu = self
 	var x := XRServer.find_interface("OpenXR"); var casque := x != null and x.is_initialized()
@@ -83,7 +83,8 @@ func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, 
 			var m := monde.poser("fleur_lune" if k == 0 else "minerai", q.x, q.y, q.x * 3.0, 1.25 if k == 0 else 1.0); var r := {"n": m, "t": 0.0, "k": k, "id": "fleur" if k == 0 else "minerai"}; recoltes.append(r)
 			for w in Modele.maillages(m): w.visibility_range_end = 55.0
 			inter.append({"p": m.position, "r": 1.6 if k == 0 else 1.9, "txt": "Cueillir la fleur de lune" if k == 0 else "Casser la roche étoilée", "si": func() -> bool: return r.t <= 0.0 and (k == 0 or Etat.fait("epee")), "f": _recolter.bind(r)})
-	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"]]:
+	phare = Node3D.new(); add_child(phare); var lan := Modele.creer("lanterne"); lan.scale = Vector3.ONE * 1.25; phare.add_child(lan); phare.visible = false
+	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"]]:
 		var m := monde.poser("faille", q[1].x, q[1].z, 0.0); var f := {"id": q[0], "n": m, "c": q[2].c, "r": q[2].r, "si": q[3], "t": 0.0}; failles.append(f)
 		inter.append({"p": m.position, "r": 2.4, "txt": "", "faille": f, "si": func() -> bool: return m.visible, "f": _ouvrir_faille.bind(f)})
 func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce qu'une region offre a cueillir
@@ -91,11 +92,19 @@ func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce 
 	for w in Modele.maillages(m): w.visibility_range_end = 60.0
 func _recolter(r: Dictionary) -> void:
 	r.t = 240.0 if r.k == 0 else 360.0; r.n.visible = false; var p: Vector3 = r.n.global_position + Vector3.UP * 0.4; Fx.gerbe(self, p, Color("#cfe0ff") if r.k == 0 else Color("#ffe27a"), 16, 4.0); Sons.jouer("eclat" if r.k == 0 else "clang", p, 0.7); Etat.ajouter(r.id, 1 + (randi() % 2 if r.id == "fleur" else 0)); garder()
-func _ouvrir_faille(f: Dictionary) -> void:
-	var g := int(Etat.rangs.get(f.id, 0)); var L := [["encrier", "gobelin", "encrier"], ["gobelin", "encrier", "gobelin"] if g > 0 else ["encrier", "encrier", "encrier"]]
-	if g > 1: L.append(["gobelin", "gobelin", "gobelin"])
-	if g > 3: L.append(["gobelin", "encrier", "gobelin", "encrier"])
-	f.n.visible = false; hud.banniere("FAILLE D'ENCRE, RANG %d" % (g + 1)); _lancer_combat({"id": "faille_" + f.id, "vagues": L, "c": f.c, "r": f.r, "rang": g, "faille": f})
+const FAILLES := { # par region : niveau, creatures ordinaires, renforts
+	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
+	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]]}
+func _ouvrir_faille(f: Dictionary) -> void: # chaque rang change la regle du combat
+	var g := int(Etat.rangs.get(f.id, 0)); var q: Array = FAILLES[f.id]; var c := {"id": "faille_" + f.id, "c": f.c, "r": f.r, "rang": g, "niv": q[0], "faille": f}; var regle := ""
+	match g % 5:
+		0: c.vagues = [q[1], q[2]] if g == 0 else [q[1], q[2], q[2]]
+		1: c.vagues = [["goutte", "goutte", "goutte", "goutte", "goutte"], ["goutte", "gros", "goutte", "gros", "goutte"], ["gros", "gros", "gros"]]; regle = "Une marée de gouttes : frappe large !"
+		2: c.vagues = [["pilier", "pilier", "pilier"]]; c.piliers = true; regle = "Brise les piliers d'encre : ils appellent des renforts sans fin."
+		3: c.vagues = [q[1], q[2], q[1]]; c.lanterne = true; regle = "Protège la lanterne !"
+		4: c.vagues = [["brute"]]; c.duel = true; regle = "Un duel ! Cercle violet : écarte-toi. Cercle doré : frappe."
+	f.n.visible = false; hud.banniere("FAILLE D'ENCRE, RANG %d" % (g + 1)); if regle != "": hud.toast(regle)
+	_lancer_combat(c)
 func _fermer_faille(c: Dictionary) -> void:
 	var g: int = c.rang; Etat.rangs[c.faille.id] = g + 1; c.faille.t = 180.0; semer_eclats(heros.global_position + Vector3.UP, 3 + mini(g, 7)); Etat.ajouter("minerai", 1 + g / 2)
 	if g == 0 or g == 4: Etat.ajouter("page"); hud.toast("Une page arrachée ! Écris-la dans ton carnet, à l'Évolution.")
@@ -104,6 +113,7 @@ func _fermer_faille(c: Dictionary) -> void:
 func _vivre(dt: float) -> void: # ce qui repousse, ce qui s'eveille, ce qui se rouvre
 	var p := heros.global_position
 	for r in recoltes: if r.t > 0.0: r.t -= dt; if r.t <= 0.0: r.n.visible = true
+	if phare: phare.visible = combat.has("lanterne")
 	for f in failles:
 		if combat.get("faille") == f: continue
 		f.t = maxf(0.0, f.t - dt); f.n.visible = joue and avant.monde == 0 and f.t <= 0.0 and Etat.fait(f.si); if f.n.visible: f.n.scale = Vector3(1.0 + 0.06 * sin(t * 2.1), 1.0 + 0.03 * sin(t * 3.0), 1.0); f.n.rotation.y = 0.5 * sin(t * 0.6)
@@ -214,6 +224,18 @@ func _air() -> String:
 	if heros.global_position.x < -46.0: return sylve.air()
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
 # ------------------------------------------------------------------ combats
+var nature := ""; var touches: Array = []; var phare: Node3D   # le geste de Haru en cours, ce qu'il vient de toucher, la lanterne a proteger
+func astuce(id: String, s: String) -> void: if not Etat.fait("astuce_" + id): Etat.faire("astuce_" + id); hud.toast(s)
+func blesser_lanterne(f: float) -> void:
+	if not combat.has("lanterne"): return
+	combat.lum -= f; Fx.eclair(self, phare.global_position + Vector3.UP * 1.2, Color("#ffb84a"), 0.8); Sons.jouer("clang", phare.global_position, 0.6); secouer(0.1); if combat.lum <= 0.0: _rater()
+func _rater() -> void: # la lanterne s'eteint : la faille se referme, on pourra recommencer
+	var f: Dictionary = combat.get("faille", {}); combat.erase("lanterne"); Fx.gerbe(self, phare.global_position + Vector3.UP, Color("#5a3aa8"), 30, 5.0, 0.12); Sons.jouer("ko", phare.global_position); for e in ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi and e.camp.is_empty(): e.partir()
+	tirs.vider(); jetons = 0; if not f.is_empty(): f.t = 6.0
+	arene = []; combat = {}; rideau.visible = false; Sons.musique(_air()); hud.toast("La lanterne s'est éteinte. La faille va se rouvrir : retente ta chance.")
+func scinder(e: Ennemi) -> void: # un gros encrier devient deux gouttes
+	for k: float in [-0.7, 0.7]:
+		var n := Ennemi.new(); n.jeu = self; n.genre = e.q0.scinde; n.rang = e.rang; n.niv = e.niv; n.camp = e.camp; n.position = e.global_position + Vector3(k, 0.1, 0); n.process_mode = PROCESS_MODE_PAUSABLE; add_child(n); ennemis.append(n); n.fache = true; if not e.camp.is_empty(): camps.etat[e.camp.id].la.append(n)
 func vivants() -> Array: return ennemis.filter(func(e: Node3D) -> bool: return is_instance_valid(e) and e.vivant and e.mode != "dort")
 func plus_proche(p: Vector3, r: float, vers: Vector3) -> Node3D:
 	var m: Node3D = null; var b := 1e9
@@ -222,10 +244,10 @@ func plus_proche(p: Vector3, r: float, vers: Vector3) -> Node3D:
 		if l < r and s < b: b = s; m = e
 	return m
 func frapper(p: Vector3, vers: Vector3, r: float, a: float, f: float, gros: bool) -> int:
-	var n := tirs.parer(p, vers, r, a)
+	var n := tirs.parer(p, vers, r, a); touches = []
 	for e: Node3D in vivants():
 		var d: Vector3 = (e.global_position - p) * Vector3(1, 0, 1); var l: float = d.length() - e.large - (0.6 if not e is Ennemi else 0.0)
-		if l < r and (d.normalized().angle_to(vers) < a or l < 0.5) and absf(e.global_position.y - p.y) < 2.2: e.recevoir(f, p, gros); n += 1
+		if l < r and (d.normalized().angle_to(vers) < a or l < 0.5) and absf(e.global_position.y - p.y) < 2.2: touches.append(e); e.recevoir(f, p, gros); n += 1
 	return n
 func croissant(p: Vector3, v: Vector3, f: float, seconde := false) -> void:
 	if Etat.rang("e3") > 0 and not seconde: get_tree().create_timer(0.2, false).timeout.connect(func() -> void: croissant(p, v, f * 0.6, true))
@@ -251,9 +273,11 @@ func vaincu(e: Node3D) -> void:
 	if e is Sentinelle: _sceau(); return
 	if e is Ronce: sylve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
-	ennemis.erase(e); semer_eclats(e.centre(), {"encrier": 1, "souchard": 4}.get(e.sorte, 2) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
+	ennemis.erase(e); semer_eclats(e.centre(), int(e.q0.get("eclats", {"encrier": 1, "souchard": 4}.get(e.sorte, 2))) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
 	if Etat.a(e.q0.butin) == 0 or randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
 	if not e.camp.is_empty(): camps.mort(e); return
+	if e.genre == "pilier" and combat.has("piliers") and not vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.genre == "pilier"): # le dernier pilier tombe, tout s'efface
+		for o in ennemis.duplicate(): if is_instance_valid(o) and o is Ennemi and o.camp.is_empty(): o.partir()
 	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"] or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return
 	combat.i += 1
 	if combat.i < combat.vagues.size(): get_tree().create_timer(0.9, false).timeout.connect(_vague); return
@@ -268,12 +292,17 @@ func _xp(n: int) -> void:
 	if Etat.gagner(n): hud.banniere("NIVEAU %d" % Etat.niveau); hud.toast("Vie, force et magie augmentent. Une page blanche de plus !"); Sons.jouer("niveau", heros.global_position); Fx.onde(self, heros.global_position, 3.0, Color("#ffe08a"), 0.8); Fx.gerbe(self, heros.global_position + Vector3.UP, Color("#ffe08a"), 30, 6, 0.08, 0.9)
 func _lancer_combat(c: Dictionary) -> void:
 	camps.vider(); combat = {"id": c.id, "vagues": c.vagues, "i": 0, "c": c.c, "niv": c.get("niv", 1)}; if c.has("faille"): combat.rang = c.rang; combat.faille = c.faille
+	for k: String in ["piliers", "duel"]: if c.has(k): combat[k] = true
+	if c.has("lanterne"): combat.lum0 = 190.0 * (1.24 + 0.12 * c.get("rang", 0)) * (0.9 + 0.1 * combat.niv); combat.lum = combat.lum0; combat.lanterne = Vector3(c.c.x, monde.sol(c.c.x, c.c.z), c.c.z); phare.position = combat.lanterne
 	_clore(c.c, c.r); Sons.musique("combat"); _vague()
+	if Etat.fait("c_prairie") and not combat.id in ["gardien", "ronce", "roi"]: # une lecon par combat, tant qu'il en reste
+		for l: String in ["envol", "contre", "plonge", "tour"]: if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
 func _clore(c: Vector3, r: float) -> void: arene = [c, r]; rideau.visible = true; rideau.position = c + Vector3.UP * 1.2; rideau.scale = Vector3(r, 3.4, r); rideau.set_instance_shader_parameter("force", 0.0); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 0.0, 1.0, 0.6)
 func _vague() -> void:
 	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"]: return
 	var v: Array = combat.vagues[combat.i]; var c: Vector3 = combat.c
-	for i in v.size(): var a := PI + (i - (v.size() - 1) / 2.0) * 0.8; naitre(v[i], c + Vector3(sin(a), 0, cos(a)) * 5.0)
+	var tour_: bool = combat.has("piliers") or combat.has("lanterne") or v.size() > 5
+	for i in v.size(): var a := PI + (i - (v.size() - 1) / 2.0) * (0.8 if not tour_ else TAU / v.size()); naitre(v[i], c + Vector3(sin(a), 0, cos(a)) * (5.0 if not tour_ else minf(7.0, arene[1] - 1.6)))
 func _apres(id: String) -> void:
 	match id:
 		"c_prairie": hud.dire([["haru", "J'ai... vraiment fait ça ?"], ["nilwen", "Pas mal, pour quelqu'un tombé d'un livre. Ramasse les éclats de lune : ils serviront à rebâtir Aubeclaire."], ["nilwen", "Le chemin est bouché par ce gros rocher. Il pèse trop pour nous... mais regarde ce pissenlit géant. Que lis-tu dessus ?"]])

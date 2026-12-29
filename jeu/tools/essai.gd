@@ -170,7 +170,7 @@ func e_carnet() -> void:
 	# failles
 	Etat.faits["sceau"] = true
 	for r in [0, 1, 4]:
-		for i in j.failles.size():
+		for i in 3: # celles de la vallee ; les autres sont dans « regles »
 			if r == 4 and i > 0 or r == 1 and i == 0: continue
 			j.camps.vider(); await im(5); var f: Dictionary = j.failles[i]; Etat.rangs[f.id] = r; f.t = 0; Etat.vie = Etat.vie_max(); var p: Vector3 = f.n.position; j.heros.global_position = p + Vector3(0.9, 0.5, 0.9); j.heros.velocity = Vector3.ZERO; await im(30); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s rang %d ouverte" % [f.id, r + 1]); if j.arene.is_empty(): continue
 			if i == 0 and r == 0: j.carnet("carte"); await clic("Aubeclaire"); ok(not j.voyage and j.hud.ecran == "carnet:carte", "pas de voyage en plein combat"); await fermer()
@@ -436,3 +436,85 @@ func e_retour() -> void: # quitter depuis l'Avant, et la pause pendant le passag
 	await forgeron(P, Vector3(3.0, 0.1, 62.4)); await im(20); j.avant.changer(); await im(10); j.pause(); ok(j.hud.ecran == "" and not j.get_tree().paused, "pas de pause pendant le passage"); await im(110); await parler(); ok(j.avant.monde == 1, "dans l'Avant"); var co: Node3D = j.avant.caches.filter(func(q: Dictionary) -> bool: return q.has("n"))[0].n; ok(not co.visible, "coffre cache")
 	j.pause(); ok(j.hud.ecran == "pause", "pause permise"); j.quitter_titre(); await im(20); ok(j.avant.monde == 0 and co.visible, "le coffre revient au titre"); await im(60); ok(j.hud.voile < 0.05, "pas de voile")
 	await forgeron(P.filter(func(x: String) -> bool: return x != "m_torvald"), Vector3(-566, 2.8, -3)); ok(Etat.fait("m_torvald"), "une fin sans Torvald ne bloque pas ses quetes")
+# ---------------------------------------------------------------- 0.5 : les combats
+const TOUT := ["leger", "lourd", "rebond", "brulant"]
+func bete(g: String, d := 1.6, a := 0.0, niv := 1) -> Ennemi: # une creature posee devant Haru, prete a se battre
+	var h := j.heros; j.naitre(g, h.global_position + h.devant().rotated(Vector3.UP, a) * d); var e: Ennemi = j.ennemis[-1]; e.niv = niv; await im(50); return e
+func net() -> void:
+	for e in j.ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi: e.partir()
+	j.tirs.vider(); j.jetons = 0; j.heros.relever(); j.heros.unisson = 0.0; j.heros.riposte = 0.0; j.heros.global_position = Vector3(3, 0.1, 38); j.heros.velocity = Vector3.ZERO; j.heros.corps.rotation.y = PI; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); await im(40); await parler(1)
+func fige(e: Ennemi) -> void: e.pause = 99.0; e.pv = 9999.0; e.pv0 = 9999.0
+func e_combats() -> void:
+	await partie(T, TOUT, Vector3(3, 0.2, 38)); Etat.niveau = 5; Etat.xp = Etat.PAR_NIVEAU[4]; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); var h := j.heros
+	# les coups
+	var e: Ennemi = await bete("encrier"); fige(e); h.e.coup("coup"); await im(8); h.e.coup("lourd"); var haut := 0.0
+	for i in 90: await im(1); haut = maxf(haut, e.leve)
+	ok(haut > 0.6, "envol : l'ennemi decolle (%.2f)" % haut); await im(120); ok(e.mode != "vole", "puis il retombe"); await net()
+	var e1: Ennemi = await bete("encrier", 1.5); var e2: Ennemi = await bete("encrier", 1.6, PI); fige(e1); fige(e2); h.e.coup("coup"); await im(8); h.e.coup("coup"); await im(28); h.e.coup("lourd"); await im(60); ok(e2.pv < 9999.0, "tourbillon : celui de derriere est touche"); await net()
+	e = await bete("encrier", 2.0); fige(e); h.e.coup("saut"); h.e.tenir_saut = true; await im(32); h.e.coup("lourd"); await im(3); ok(h.mode == "plonge", "plongeon lance en l'air (%s)" % h.mode); h.e.tenir_saut = false; await im(50); ok(e.pv < 9999.0 and h.mode == "libre", "le plongeon touche, puis Haru est libre (%s)" % h.mode); await net()
+	e = await bete("encrier", 3.2); fige(e); h.e.coup("esquive"); await im(29); h.e.coup("coup"); await im(4); ok(h.coup == "estoc", "estoc en sortie d'esquive (%s)" % h.coup); await net()
+	# le contre
+	for g: String in ["gobelin", "encrier", "brute", "garde"]:
+		e = await bete(g, 1.5); e.pv = 9999.0; e.pv0 = 9999.0; e.pause = 0.0; var vu := false
+		for i in 500:
+			await im(1); Etat.vie = Etat.vie_max()
+			if e.mode == "elan" and e.geste != 2 and e.t > e.prep - 0.22 and h.mode == "libre": h.corps.rotation.y = atan2(e.global_position.x - h.global_position.x, e.global_position.z - h.global_position.z); h.e.coup("coup")
+			if e.mode == "sonne": vu = true; break
+		ok(vu, "contre au bon moment : %s" % g); await net()
+	# le bouclier
+	e = await bete("garde", 1.5); fige(e); e.tourner(h.global_position, 1.0); h.e.coup("coup"); await im(20); ok(e.pv == 9999.0 and e.bouclier != null, "le bouclier arrete la lame"); await im(40); e.tourner(h.global_position, 1.0); h.e.coup("lourd"); await im(60); ok(e.bouclier == null and e.pv < 9999.0, "le coup lourd le brise"); await net()
+	e = await bete("garde", 1.5); fige(e); e.corps.rotation.y = h.corps.rotation.y; e.recevoir(5.0, h.global_position, false); ok(e.pv < 9999.0, "on le touche dans le dos"); await net()
+	# l'archer, le chaman
+	e = await bete("archer", 7.0); e.pv = 9999.0; var tir := false
+	for i in 500: await im(1); tir = tir or j.tirs.L.any(func(q: Dictionary) -> bool: return q.empenne)
+	ok(tir, "l'archer tire"); ok(Etat.vie < Etat.vie_max(), "ses fleches blessent"); await net()
+	e = await bete("chaman", 6.0); e.pv = 9999.0; e1 = await bete("gobelin", 7.0); fige(e1); var voile := false
+	for i in 900: await im(1); voile = voile or e1.voile > 0; if voile: break
+	ok(voile, "le chaman voile son allie"); if voile: var p0 := e1.pv; e1.recevoir(20.0, h.global_position, false); ok(p0 - e1.pv < 6.0, "le voile protege (%.1f)" % (p0 - e1.pv)); e1.sceller("brulant"); ok(e1.voile == 0, "BRULANT brule le voile")
+	e.pouvoir = 0.0; e.aller("chant"); await im(10); e.recevoir(5.0, h.global_position, false); ok(e.mode == "touche", "on interrompt le chant"); await net()
+	e = await bete("gros", 2.0); e.recevoir(9999.0, h.global_position, true); await im(30); ok(j.vivants().filter(func(o: Node3D) -> bool: return o is Ennemi and o.genre == "goutte").size() == 2, "le gros encrier se dedouble"); await net()
+	await _unisson_et_lames()
+func e_reactions() -> void: await _reactions(["leger+lourd", "brulant+leger", "leger+rebond"])
+func e_etincelles() -> void: await _reactions(["brulant+lourd", "lourd+rebond", "brulant+rebond"])
+func _reactions(L: Array) -> void: # dans les deux sens, sur plusieurs creatures
+	await partie(T, TOUT, Vector3(3, 0.2, 38)); Etat.niveau = 5; Etat.xp = Etat.PAR_NIVEAU[4]; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); var e: Ennemi; var e1: Ennemi
+	for k: String in L:
+		for s: int in [0, 1]:
+			for g: String in ["encrier", "gobelin", "garde", "souchard", "pilier", "givrelin", "noctuelle"]:
+				e = await bete(g, 3.0); fige(e); e1 = await bete("encrier", 4.6); fige(e1); var a: String = k.get_slice("+", s); var b: String = k.get_slice("+", 1 - s); Etat.faits.erase("re_" + k); e.sceller(a); await im(35); var p0 := e.pv; e.sceller(b); await im(6)
+				if not Etat.fait("re_" + k) or not e.pv < p0 or e.essence != "": ok(false, "reaction %s puis %s sur %s : %s" % [a, b, g, e.essence])
+				await im(130 if not (b == "rebond" or a == "rebond") else 260); if e.mode in ["vole", "ricoche"] or not e.vivant: ok(false, "%s bloque en %s apres %s" % [g, e.mode, k])
+				for o in j.ennemis.duplicate(): o.partir()
+				j.tirs.vider(); j.jetons = 0; Etat.vie = Etat.vie_max(); await im(25)
+		ok(Etat.fait("re_" + k), "reaction " + Ennemi.REACTIONS[k])
+func _unisson_et_lames() -> void:
+	var h := j.heros; var e: Ennemi; var e1: Ennemi
+	e = await bete("encrier", 3.0); fige(e); h.derniers = ["", ""]; h.style("coup1", 1); var u1 := h.unisson; h.style("coup1", 1); ok(h.unisson - u1 < u1, "repeter rapporte moins"); h.unisson = 100.0; h.e.coup("croissant"); await im(4); ok(h.mode == "unisson" and h.unisson == 0.0, "unisson lance"); await im(170); ok(e.pv < 9999.0 - Etat.force() * 3.0 and h.mode == "libre", "il frappe fort (%d)" % (9999 - e.pv)); await net()
+	# les lames
+	for l: String in ["aube", "sentinelle", "seve", "braise", "relieur"]:
+		Etat.sac[l] = 1; Etat.equip.arme = l; h.habiller(); await im(5); e = await bete("encrier", 1.5); fige(e); e1 = await bete("encrier", 4.5, 0.5); fige(e1)
+		if l == "seve": var d0 := e1.global_position.distance_to(h.global_position); h.coup = "coup3"; h._signature(); await im(40); ok(e1.global_position.distance_to(h.global_position) < d0 - 0.4, "la lame de seve attire (%.1f, %.1f)" % [d0, e1.global_position.distance_to(h.global_position)])
+		else:
+			for n in 3: h.e.coup("coup"); await im(30)
+			await im(50)
+			if l == "braise": ok(e.essence == "brulant" or e1.essence == "brulant", "la lame de braise enflamme")
+			if l == "aube": ok(e1.pv < 9999.0 or e.pv < 9999.0, "la lame d'aube lance un croissant")
+		await net()
+	# la page des coups
+	j.hud.ouvrir("commandes"); await clic("Coups"); ok(j.hud.ecran == "coups", "page des coups"); await im(5); await clic("Retour"); await clic("Retour"); j.hud.fermer(); get_tree().paused = false
+func e_regles() -> void: # horde, piliers, lanterne, duel, dans plusieurs regions
+	await partie(F + G + M + ["m_vu", "m_braseval", "sceau", "faille_dit", "c_canal", "porte", "m_galerie", "m_galerie_dit"], TOUT, Vector3(3, 0.2, 38)); Etat.niveau = 10; Etat.xp = Etat.PAR_NIVEAU[9]; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	Etat.sac["sentinelle"] = 1; Etat.equip.arme = "sentinelle"; j.heros.habiller()
+	for q: Array in [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [4, 3]]:
+		var f: Dictionary = j.failles[q[0]]; Etat.rangs[f.id] = q[1]; f.t = 0.0; Etat.vie = Etat.vie_max(); j._aller_region(f.n.position.x); await im(30); var p: Vector3 = f.n.position; j.heros.global_position = p + Vector3(0.9, 0.6, 0.9); j.heros.velocity = Vector3.ZERO; await im(40); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s, regle %d" % [f.id, q[1]])
+		if j.arene.is_empty(): continue
+		var t0 := j.t; await combattre(110); await parler(3)
+		if int(Etat.rangs[f.id]) == q[1] and f.t <= 6.0 and j.combat.is_empty() and Etat.vie > 0.0 and j.heros.mode != "ko": print("   lanterne perdue, on recommence"); f.t = 0.0; Etat.vie = Etat.vie_max(); await im(60); j.heros.global_position = p + Vector3(0.9, 0.6, 0.9); j.heros.velocity = Vector3.ZERO; await im(40); await agir(); await combattre(110); await parler(3)
+		ok(int(Etat.rangs[f.id]) == q[1] + 1 and j.arene.is_empty() and j.combat.is_empty(), "gagnee en %d s, vie %d/%d" % [j.t - t0, Etat.vie, Etat.vie_max()]); await im(60); ok(not j.phare.visible and j.vivants().filter(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()).is_empty(), "le terrain est propre")
+		if not j.arene.is_empty(): j._rater(); await im(60)
+	# la lanterne s'eteint : on peut recommencer
+	var f: Dictionary = j.failles[0]; Etat.rangs[f.id] = 3; f.t = 0.0; j._aller_region(f.n.position.x); await im(30); j.heros.global_position = f.n.position + Vector3(0.9, 0.6, 0.9); await im(40); await parler(2); await agir(); ok(j.combat.has("lanterne") and j.phare.visible, "la lanterne est la"); var l0: float = j.combat.get("lum", 0.0); j.heros.invincible = 999.0; j.heros.global_position = f.c + Vector3(f.r - 1.0, 0.3, 0)
+	for i in 1500: await im(1); if not j.combat.has("lum") or j.combat.lum < l0: break
+	ok(j.combat.get("lum", 0.0) < l0, "les creatures attaquent la lanterne"); j.blesser_lanterne(9999.0); await im(60); ok(j.arene.is_empty() and int(Etat.rangs[f.id]) == 3 and not j.phare.visible, "perdue : la faille garde son rang"); await im(600); ok(f.n.visible, "elle se rouvre vite")

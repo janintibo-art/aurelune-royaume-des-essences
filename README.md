@@ -30,7 +30,9 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 3, les mines des nains : Braseval, le lac de cristal, le donjon du Grand Fourneau et le Roi-Givre.
 - Un monde parallèle, l'Avant : le même royaume avant que la lune se fêle. Ce qu'on y change se retrouve dans le présent.
 - Quatre Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND et BRÛLANT. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
-- Un combat de mêlée : trois coups enchaînés, coup lourd, esquive, magie et soin.
+- Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
+- Deux Essences posées sur un même ennemi réagissent : six réactions à découvrir.
+- Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
 - Onze quêtes secondaires, dix-huit coffres, des Lumignons perdus, une forge, une auberge et une boutique.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.

@@ -2,15 +2,15 @@ class_name Camps extends Node
 # Les creatures en liberte : [centre, rayon, [[genre, niveau]...], ce qu'il faut avoir fait]. Elles reviennent quand on est parti assez longtemps.
 const L := {
 	"ruines": {"c": Vector3(-3.5, 0, 60), "r": 4.0, "qui": [["encrier", 1], ["encrier", 2]], "si": "aubeclaire"},
-	"prairie": {"c": Vector3(6, 0, 38), "r": 6.0, "qui": [["encrier", 2], ["encrier", 2], ["encrier", 3]], "si": "aubeclaire"},
-	"clairiere": {"c": Vector3(12, 0, -28), "r": 7.0, "qui": [["encrier", 3], ["gobelin", 3], ["encrier", 3]], "si": "porte"},
-	"rive": {"c": Vector3(13, 0, -78), "r": 6.0, "qui": [["gobelin", 4], ["encrier", 4], ["encrier", 4]], "si": "sceau"},
+	"prairie": {"c": Vector3(6, 0, 38), "r": 6.0, "qui": [["encrier", 2], ["encrier", 2], ["gros", 3]], "si": "aubeclaire"},
+	"clairiere": {"c": Vector3(12, 0, -28), "r": 7.0, "qui": [["encrier", 3], ["gobelin", 3], ["archer", 3]], "si": "porte"},
+	"rive": {"c": Vector3(13, 0, -78), "r": 6.0, "qui": [["garde", 4], ["gros", 4], ["gobelin", 4]], "si": "sceau"},
 	"oree": {"c": Vector3(-71, 0, 6), "r": 6.5, "qui": [["bogue", 4], ["bogue", 4], ["encrier", 4]], "si": ""},
 	"sousbois": {"c": Vector3(-99, 1.5, -14), "r": 7.0, "qui": [["bogue", 5], ["noctuelle", 5], ["bogue", 5]], "si": ""},
 	"etang": {"c": Vector3(-83, 0, 40), "r": 6.5, "qui": [["noctuelle", 5], ["noctuelle", 6], ["bogue", 5]], "si": ""},
 	"champ": {"c": Vector3(-126, 2, 39), "r": 7.0, "qui": [["souchard", 6], ["bogue", 6], ["bogue", 6]], "si": ""},
-	"falaise": {"c": Vector3(-92, 1.5, -53), "r": 6.5, "qui": [["souchard", 8], ["noctuelle", 8], ["noctuelle", 8], ["bogue", 8]], "si": ""},
-	"allee": {"c": Vector3(-140, 4, -45), "r": 6.5, "qui": [["souchard", 7], ["bogue", 7], ["noctuelle", 7]], "si": ""},
+	"falaise": {"c": Vector3(-92, 1.5, -53), "r": 6.5, "qui": [["souchard", 8], ["noctuelle", 8], ["archer", 8], ["bogue", 8]], "si": ""},
+	"allee": {"c": Vector3(-140, 4, -45), "r": 6.5, "qui": [["garde", 7], ["chaman", 7], ["archer", 7]], "si": ""},
 	"galerie": {"c": Vector3(-546, 0, 29), "r": 5.5, "qui": [["givrelin", 8], ["grelon", 8]], "si": "m_braseval"},
 	"lac": {"c": Vector3(-622, 0, -14), "r": 8.0, "qui": [["grelon", 9], ["givrelin", 9], ["noctuelle", 10], ["colosse", 10]], "si": "m_lac"}}
 var jeu; var etat := {}; var t := 0.0

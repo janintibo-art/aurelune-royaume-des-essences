@@ -1,4 +1,4 @@
-**Version 0.4.0**, les mines des nains et le premier monde parallèle.
+**Version 0.5.0**, des combats bien plus variés.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,20 +9,17 @@
 
 **Dans cette version**
 
-- Chapitre 3, les mines des nains : le tunnel gelé, la galerie des wagonnets, le lac de cristal et Braseval, le village de Dagna, avec ses quatre habitants.
-- BRÛLANT, la quatrième Essence : elle fait fondre la glace, rallume les feux et fait monter la vapeur.
-- Un nouveau donjon, le Grand Fourneau : trois soufflets à rallumer, trois énigmes, et le Roi-Givre sur son trône.
-- Un premier monde parallèle, l'Avant : le même royaume, des années plus tôt, quand la lune était entière. On y passe près des pages de pierre. Des choses apparaissent, d'autres disparaissent, LÉGER y appelle le vent, et ce qu'on y fait se retrouve dans le présent.
-- Cinq quêtes de plus, dont une lettre à porter cinquante ans en arrière.
-- De nouveaux monstres, armes, tenues et charmes, huit coffres, et trois musiques.
-
-**Corrigé**
-
-- Poser REBOND sur le contrepoids du Temple des Poids ne provoque plus d'erreur.
+- De nouveaux coups pour Haru, avec les mêmes boutons : l'envol, le tourbillon, le plongeon, l'estoc en sortie d'esquive, et le contre, quand le cercle de l'ennemi devient doré.
+- L'unisson : varier ses coups remplit une jauge, puis Haru et Nilwen attaquent à deux.
+- Les Essences réagissent entre elles sur un même ennemi : six réactions à découvrir, du Météore au Feu d'artifice.
+- De nouveaux ennemis : le gobelin au bouclier, l'archer, le chaman qui voile ses alliés, le capitaine masqué, et des encriers qui se dédoublent.
+- Les failles d'encre changent de règle à chaque rang : une horde, des piliers à briser, une lanterne à protéger, un duel. Deux failles de plus, dans la forêt et dans les mines.
+- Chacune des cinq épées a son propre style.
+- Une page « Coups et réactions » dans les commandes.
 
 **Déjà là**
 
-- La cinématique d'ouverture, la vallée d'Aubeclaire et le Temple des Poids, la forêt de Sylve et l'Arbre-Mère.
+- La cinématique d'ouverture, la vallée d'Aubeclaire et le Temple des Poids, la forêt de Sylve et l'Arbre-Mère, les mines des nains et le Grand Fourneau, et l'Avant, le premier monde parallèle.
 - Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique, la carte et les pierres de lune.
 
 **Si Windows bloque le jeu** : sur la fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ». Le jeu n'a pas de signature payante.

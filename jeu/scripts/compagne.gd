@@ -11,7 +11,7 @@ func _physics_process(dt: float) -> void:
 		if not lache and t > 0.52: lache = true; if is_instance_valid(visee) and visee.vivant: jeu.fleche(global_position + Vector3.UP * 1.05 + Vector3(sin(a.rotation.y), 0, cos(a.rotation.y)) * 0.4, visee, (5.0 + Etat.niveau * 1.5) * (1.0 + 0.2 * Etat.rang("n1"))); Sons.jouer("arc", global_position, 0.6)
 		if t > 0.86: mode = "suit"; double = not double and Etat.rang("n3") > 0; tir = 0.0 if double else randf_range(1.5, 2.6)
 		return
-	if cible and tir <= 0.0 and not h.bloque: mode = "tir"; t = 0.0; lache = false; visee = cible; a.jouer("arc", 1.0, 0.08, true); return
+	if cible and tir <= 0.0 and not h.bloque and not jeu.combat.has("duel"): mode = "tir"; t = 0.0; lache = false; visee = cible; a.jouer("arc", 1.0, 0.08, true); return
 	var v := Vector3.ZERO; var but: float = 2.2 if cible == null else 3.6
 	if l > but: v = d.normalized() * clampf((l - but) * 3.0, 0.0, 6.0)
 	elif cible and l < 2.0: v = -d.normalized() * 2.0

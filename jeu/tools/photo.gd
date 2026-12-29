@@ -140,3 +140,24 @@ func s_x_m3() -> void:
 func s_x_m4() -> void:
 	await av(Vector3(-746, 0, 4), 0.4, -0.1, "", TOUT, 10); range(Butin.REGIONS.size()).map(func(i: int) -> void: Etat.faits["vu_%d" % i] = true)
 	j.hud.ouvrir("carnet:carte"); await im(60)
+# ---------------------------------------------------------------- 0.5 : les combats
+func lice(p: Vector3, lac: float, tan := -0.3, lame := "relieur") -> void: # un terrain vide, Haru au milieu
+	await plein(); Etat.essences = ["leger", "lourd", "rebond", "brulant"]; Etat.equip.arme = lame; Etat.equip.tenue = "veste"; j.heros.habiller(); Etat.vie = Etat.vie_max(); for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); ici(p, lac, tan); j.nilwen.rejoindre(p + Vector3(-2.6, 0, 0.6), false); await im(30)
+func pose(g: String, x: float, z: float) -> Ennemi: j.naitre(g, j.heros.global_position + Vector3(x, 0, z)); var e: Ennemi = j.ennemis[-1]; e.pause = 99.0; e.pv = 400.0; e.pv0 = 400.0; return e
+func s_c_envol() -> void: await lice(Vector3(2.4, 0.1, 45), 0.5, -0.12); pose("encrier", 0, -1.6); pose("garde", 2.6, -3.5); await im(50); j.heros.e.coup("coup"); await im(8); j.heros.e.coup("lourd"); await im(36)
+func s_c_plonge() -> void: await lice(Vector3(2.4, 0.1, 45), 0.3, -0.3); pose("encrier", 0.6, -1.9); pose("gobelin", -1.6, -1.6); pose("encrier", 1.9, 0.6); await im(50); j.heros.e.coup("saut"); j.heros.e.tenir_saut = true; await im(30); j.heros.e.coup("lourd"); await im(24)
+func s_c_garde() -> void: await lice(Vector3(2.4, 0.1, 45), 0.35, -0.14); pose("garde", -0.2, -2.6); pose("garde", 1.7, -3.2); pose("archer", -2.4, -5.0); pose("chaman", 0.8, -5.6); await im(70)
+func s_c_chaman() -> void: await lice(Vector3(2.4, 0.1, 45), 0.35, -0.14); pose("gobelin", -1.4, -2.8); var c := pose("chaman", 0.8, -4.0); await im(60); c.aller("chant"); c.a.jouer("joie", 1.3, 0.1, true); await im(172)
+func s_c_unisson() -> void:
+	await lice(Vector3(2.4, 0.1, 45), 0.3, -0.3); for q: Array in [["gobelin", 0, -3], ["garde", 2.6, -2], ["encrier", -2.6, -1.6], ["gros", 0.5, -5]]: pose(q[0], q[1], q[2])
+	await im(50); j.heros.unisson = 100.0; j.heros.e.coup("croissant"); await im(74)
+func s_c_meteore() -> void: await lice(Vector3(2.4, 0.1, 45), 0.3, -0.25); var e := pose("gobelin", 0, -3.2); pose("encrier", 1.8, -4.2); pose("encrier", -1.8, -4.0); await im(50); e.sceller("leger"); await im(60); e.sceller("lourd"); await im(9)
+func s_c_artifice() -> void: await lice(Vector3(2.4, 0.1, 45), 0.3, -0.2); var e := pose("gobelin", 0, -3.6); pose("encrier", 2.0, -4.6); pose("garde", -2.0, -4.6); await im(50); e.sceller("leger"); await im(60); e.sceller("brulant"); await im(12)
+func s_c_contre() -> void: await lice(Vector3(2.4, 0.1, 45), 0.5, -0.2); var e := pose("gobelin", 0, -1.7); await im(50); e._armer(); e.prep = 0.7; await im(48)
+func faille_(i: int, r: int, d: Vector3, lac: float, t: int) -> void: await lice(Vector3(2.4, 0.1, 45), 0.4, -0.3); var f: Dictionary = j.failles[i]; Etat.rangs[f.id] = r; j._ouvrir_faille(f); ici(f.c + d, lac, -0.32); await im(t); j.hud.toast_t = 0.0; j.hud.ban_t = 0.0
+func s_c_horde() -> void: await faille_(0, 1, Vector3(0, 0.1, 4), 0.2, 80)
+func s_c_piliers() -> void: await faille_(1, 2, Vector3(0, 0.1, 5), 0.2, 80)
+func s_c_lanterne() -> void: await faille_(1, 3, Vector3(0.6, 0.1, 3), 0.2, 110)
+func s_c_duel() -> void: await faille_(0, 4, Vector3(0, 0.1, 3.4), 0.3, 90); var e: Ennemi = j.ennemis[-1]; e.geste = 2; e.prep = 1.0; e.aller("elan"); e.geste = 2; e.a.jouer("elan"); await im(50)
+func s_c_coups() -> void: await menu("coups", 0); for k: String in ["leger+lourd", "brulant+leger", "leger+rebond"]: Etat.faits["re_" + k] = true
