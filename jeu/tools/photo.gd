@@ -253,7 +253,7 @@ func s_mur1() -> void: await fel(); await mur(Vector3(-1040, 0.2, -31), 0.0)
 func s_mur2() -> void: await fel(); await mur(Vector3(-1033, 0.2, -31), 1.4)
 func s_mur3() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), 1.57)
 func s_mur4() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), -1.57)
-const W := ["epee", "aubeclaire", "porte", "sceau", "l_fin", "b_fin", "w_appel", "w_vu", "w_port", "w_bouee", "w_greve_c"]
+const W := ["epee", "aubeclaire", "porte", "sceau", "l_fin", "f_fin", "b_fin", "w_appel", "w_vu", "w_port", "w_bouee", "w_greve_c"]
 func cot(f: Array, p: Vector3, l: float, h := -0.2) -> void: await partie(W + f, ["leger", "lourd", "rebond", "brulant", "collant", "froid"]); j._aller_region(p.x); j.camps.vider(); Etat.choisi = 5; ici(p, l, h); await im(60)
 func s_c_pied() -> void: await cot([], Vector3(502, 1.2, 40), -1.1, -0.15)
 func s_c_port() -> void: await cot([], Vector3(517, 1.2, 28), -1.2, -0.2)
