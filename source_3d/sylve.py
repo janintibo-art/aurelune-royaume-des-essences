@@ -126,7 +126,7 @@ def arbre_mere(): # l'Arbre-Mere : la porte du donjon est dans son pied
 @modele
 def tunnel_nain(): # l'entree des mines, eboulee
     p = Piece(); [p.bloc((k * 2.2, 0, 1.7), (.9, 1.2, 3.4), PI2, bas=PI3, biseau=.12) for k in (-1, 1)]; p.bloc((0, 0, 3.75), (5.6, 1.4, .9), PI, bas=PI2, biseau=.14); p.tour((0, -.7, 3.75), [(.40, 0), (.44, .04), (.44, .10), (.34, .14)], '#ffb84a', rot=(pi / 2, 0, 0), n=6, carre=1); p.tour((0, .3, 1.6), [(2.0, 0), (2.0, .4), (.02, .42)], '#17102a', rot=(pi / 2, 0, 0), n=20)
-    g = random.Random(2); [p.boule((g.uniform(-1.6, 1.6), -.3 + g.uniform(-.4, .4), .3 + i * .22), g.uniform(.45, .85), '#8a7f90', bas='#4e4560', sub=2, bruit=.14, freq=1.4) for i in range(10)]; return [p]
+    g = random.Random(2); [p.boule((k * g.uniform(1.75, 2.3), -.9 + g.uniform(-.3, .2), .15 + i * .1), g.uniform(.3, .5), '#8a7f90', bas='#4e4560', sub=2, bruit=.14, freq=1.4) for k in (-1, 1) for i in range(3)]; return [p]
 # ---------------- a ramasser, a trouver
 @modele
 def bolet(): # champignon des lucioles

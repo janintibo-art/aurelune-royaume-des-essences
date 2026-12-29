@@ -1,6 +1,6 @@
 class_name Modele extends RefCounted
 # Charge un .glb de Blender et lui met nos matieres (toon, visage, feuille, lueur), avec un contour d'encre.
-const PERSOS := ["haru", "haru_b", "haru_c", "epee_aube", "epee_pierre", "nilwen", "dagna", "gobelin", "pik", "epee", "arc", "masque", "encrier", "lumignon", "graine", "orwen", "tilia", "elowen", "fenn", "bogue", "noctuelle", "ronce"]
+const PERSOS := ["haru", "haru_b", "haru_c", "epee_aube", "epee_pierre", "nilwen", "dagna", "gobelin", "pik", "epee", "arc", "masque", "encrier", "lumignon", "graine", "orwen", "tilia", "elowen", "fenn", "givrelin", "bogue", "noctuelle", "ronce"]
 static var cache := {}
 static func mat(n: String, contour := true) -> Material:
 	var k := n + str(contour)

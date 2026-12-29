@@ -88,7 +88,7 @@ func attendre(id: String) -> void: # tout de suite, quitte a figer un instant
 func voir(p: Vector3) -> void: # on ne dessine que les regions proches
 	for id: String in Regions.L: var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (70.0 if not R.has("dedans") else 5.0)
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
-	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois := 1.0 if R.mur == "ecorce" else 0.0
+	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3}.get(R.mur, 0.0)
 	for j in p + 2: for i in W: H[j * W + i] = hauteur(X0 + i - 1, Z0 + j - 1)
 	var S := PackedFloat32Array(); S.resize(l * p); var T := 26; var tuiles := []
 	for j in p: for i in l: S[j * l + i] = H[(j + 1) * W + i + 1]

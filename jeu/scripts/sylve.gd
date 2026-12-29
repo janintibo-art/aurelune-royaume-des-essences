@@ -4,7 +4,7 @@ const ELFES := {"orwen": [Vector3(-121.5, 0, -4.8), 1.75], "elowen": [Vector3(-1
 const COMBATS := [
 	{"id": "d_hall", "c": Vector3(-420, 0, 25), "r": 7.6, "niv": 5, "vagues": [["bogue", "bogue"], ["bogue", "noctuelle", "bogue"]]},
 	{"id": "d_tambour", "c": Vector3(-394, 0, 4), "r": 7.6, "niv": 6, "vagues": [["noctuelle", "bogue", "noctuelle"], ["souchard", "bogue"]]}]
-const LUMIGNONS := [Vector3(-8.2, 4, 39.5), Vector3(24.8, 4, -32), Vector3(-1.5, 0, 70), Vector3(-70, 4, -10.8), Vector3(-83, 4, 52), Vector3(-92, 5.7, -70.5)]
+const LUMIGNONS := [Vector3(-8.2, 4, 39.5), Vector3(24.8, 4, -32), Vector3(-1.5, 0, 70), Vector3(-70, 4, -10.8), Vector3(-83, 4, 52), Vector3(-95, 5.7, -67)]
 const BOLETS := [Vector2(-96.5, 30), Vector2(-79, 41.5), Vector2(-92, 46), Vector2(-85, 27.5), Vector2(-106, -18), Vector2(-94, -21), Vector2(-122, 46)]
 const RESINES := [Vector2(-63, 12.5), Vector2(-107, -6), Vector2(-92.5, -3.5), Vector2(-121, 33), Vector2(-85.5, -47), Vector2(-147, -50)]
 var jeu; var m: Monde; var R := {}; var mode_pont := 1.0; var C := {}; var levier := 0.2; var crache_t := 1.0; var ronce: Ronce; var lums: Array[Node3D] = []; var tinte := 2.0; var dit_seve := 0.0
@@ -37,8 +37,8 @@ func _village() -> void:
 	R.porte1 = m.poser("porte_racine", -137.4, -23.6, 0.0, 1.75); R.porte1_col = m.boite(Vector3(-137.4, 6.0, -23.6), Vector3(8.4, 9, 1.4))
 	# l'Arbre-Mere, l'entree des mines
 	R.mere = m.poser("arbre_mere", -138, -88.0); m._cyl(Vector3(-138, 5, -88.0), 6.1, 14); var P := Vector3(-138, 0, -81.0); P.y = m.sol(P.x, P.z); R.seuil = P
-	jeu.inter.append({"p": P, "r": 3.6, "txt": "Entrer dans l'Arbre-Mère", "si": func() -> bool: return Etat.fait("s_elowen"), "f": _entrer}); m.poser("tunnel_nain", -92, -72.2, 0.0); m.boite(Vector3(-92, 7.5, -72.2), Vector3(5.6, 5, 1.6))
-	jeu.inter.append({"p": Vector3(-92, 5.7, -70.6), "r": 2.4, "txt": "Examiner le tunnel", "si": func() -> bool: return Etat.fait("s_oree"), "f": func() -> void: jeu.hud.dire([["nilwen", "L'entrée des mines naines. L'éboulement est gelé dur comme fer."], ["haru", "Il faudrait quelque chose de brûlant... Un jour, peut-être."]])})
+	jeu.inter.append({"p": P, "r": 3.6, "txt": "Entrer dans l'Arbre-Mère", "si": func() -> bool: return Etat.fait("s_elowen"), "f": _entrer}); m.poser("tunnel_nain", -92, -72.2, 0.0); m.boite(Vector3(-92, 7.5, -72.6), Vector3(5.6, 5, 1.6))
+	jeu.inter.append({"p": Vector3(-92, 5.7, -70.6), "r": 2.4, "txt": "Examiner le tunnel", "si": func() -> bool: return Etat.fait("s_oree") and not Etat.fait("m_glace1"), "f": func() -> void: jeu.hud.dire([["nilwen", "L'entrée des mines naines. L'éboulement est gelé dur comme fer."], ["haru", "Il faudrait quelque chose de brûlant." if not Etat.essences.has("brulant") else "BRÛLANT devrait suffire. Reculons un peu."]])})
 func _donjon() -> void:
 	jeu.inter.append({"p": Vector3(-420, 0, 32.6), "r": 2.2, "txt": "Ressortir au parvis", "si": func() -> bool: return true, "f": _sortir}); m.poser("arche_racine", -420, 33.4, 0, 1.0)
 	m.poser("arche_racine", -420, 11.4, 0, 1.05); m.poser("arche_racine", -407.6, 2.2, PI / 2 + 0.18, 1.05); m.poser("arche_racine", -394.4, -7.5, 0.1, 1.05)
@@ -89,7 +89,7 @@ func mecanismes(dt: float) -> void:
 		var p: Vector3 = LUMIGNONS[i]; var l := lums[i]; l.visible = not Etat.fait("lum_%d" % i); if l.visible: l.global_position = Vector3(p.x, m.sol(p.x, p.z) + 0.25 + 0.12 * sin(jeu.t * 2.0 + i), p.z); l.rotation.y = lerp_angle(l.rotation.y, atan2(h.x - p.x, h.z - p.z), 1 - exp(-3 * dt))
 	tinte -= dt
 	if tinte <= 0.0: tinte = 2.6; for i in lums.size(): if lums[i].visible and Vector2(h.x - LUMIGNONS[i].x, h.z - LUMIGNONS[i].z).length() < 20.0: Sons.jouer("tinte", lums[i].global_position, 0.5)
-	if h.x > -300.0: return
+	if h.x > -300.0 or h.x < -484.0: return
 	# les graines, et le levier
 	crache_t -= dt; if crache_t <= 0.0 and h.x < -433.0 and not jeu.heros.bloque: crache_t = 2.1; jeu.tirs.tirer(R.crache.position + Vector3(0.75, 1.05, 0), Vector3(8.0, 0, 0), 7.0); R.crache.scale = Vector3(1.25, 0.8, 1.25); R.crache.create_tween().tween_property(R.crache, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK)
 	var haut: bool = C.masse.position.y > 2.4; levier = move_toward(levier, -0.2 if haut else 0.2, dt * (0.6 if haut else 9.0)); R.levier.rotation = Vector3(0, PI / 2, 0); R.levier.basis = Basis(Vector3.RIGHT, levier) * Basis(Vector3.UP, PI / 2)
@@ -101,10 +101,12 @@ func _sonner() -> void:
 	Etat.faire("d_cloche"); Sons.jouer("resolu", jeu.heros.global_position); jeu.hud.toast("La clochette chante, et la sève ouvre un œil !"); Fx.onde(jeu, R.seveG.position + Vector3.UP, 3.0, Color("#7affc0"), 0.8); jeu.garder()
 func bouche(p: Vector3) -> bool: return (C.rocher.essence != "leger" and Vector2(p.x + 26.5, p.z - 5.3).length() < 2.4) or (not R.porte1_col.disabled and absf(p.z + 23.6) < 1.4 and absf(p.x + 137) < 6.0) or (not R.porte2_col.disabled and absf(p.z + 16.5) < 1.3 and p.x < -300.0)
 func air() -> String:
-	var p: Vector3 = jeu.heros.global_position; if p.x < -300.0: return "racines"
+	var p: Vector3 = jeu.heros.global_position; if Mines.ici(p): return jeu.mines.air()
+	if p.x < -300.0: return "racines"
 	return "sylverine" if Vector2(p.x + 136, p.z + 4).length() < 21.0 else "sylve"
 func refuge() -> Vector3:
 	var p: Vector3 = jeu.heros.global_position
+	if Mines.ici(p): return jeu.mines.refuge()
 	if p.x < -300.0: return Vector3(-420, 0.3, 29) if p.z > -22.0 else Vector3(-420, 0.3, -20)
 	var L := [Vector3(-60, 0, 5)]; if Etat.fait("s_orwen"): L.append(Vector3(-131, 0, -5))
 	if Etat.fait("pierre_arbre"): L.append(Vector3(-138, 0, -68))
@@ -122,6 +124,8 @@ func _lumignon(i: int) -> void:
 func _dire(id: String, L: Array, fin := Callable()) -> bool: Etat.faire(id); jeu.hud.dire(L, func() -> void: if fin.is_valid(): fin.call(); jeu.garder()); return true
 func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if not Etat.fait("aubeclaire"): return false
+	if jeu.mines.histoire(p): return true
+	if Mines.ici(p): return false
 	if not Etat.fait("s_rive") and p.x < -31.0: return _dire("s_rive", [["nilwen", "Le pont de Sylve est levé. Orwen... Mon frère a coupé la route."], ["haru", "Ton frère ? Tu as un frère ?"], ["nilwen", "J'ai un frère fâché. Regarde plutôt le contrepoids, au bout de cette corde. " + ("S'il pesait davantage..." if Etat.essences.has("lourd") else "Il faudrait qu'il pèse davantage. Reviens quand tu sauras comment.")]])
 	if p.x > -46.0: return false
 	if not Etat.fait("s_oree") and p.x < -60.0: return _dire("s_oree", [["nilwen", "La forêt de Sylve. J'ai grandi dans ces branches."], ["haru", "Elle est magnifique. Et... silencieuse."], ["nilwen", "Trop. Méfie-toi des bogues : elles roulent droit devant. Écarte-toi, puis frappe quand elles sont sur le dos."]], func() -> void: jeu.hud.banniere("CHAPITRE 2 : LA FORÊT QUI S'ENDORT"))
@@ -157,7 +161,7 @@ func objectif() -> String:
 	if not Etat.fait("pont"): return "Va en forêt de Sylve : baisse le pont-levis, à l'ouest d'Aubeclaire"
 	if not Etat.fait("s_orwen"): return "Traverse la forêt jusqu'à Sylverine"
 	if not Etat.fait("s_elowen"): return "Parle à Elowen, près de la grande halle"
-	if Etat.fait("sceau2"): return "Retrouve Elowen devant l'Arbre-Mère" if not Etat.fait("s_fin") else ("Explore, aide les habitants. Suite : les mines des nains !" if Etat.fait("sceau") else "Retourne au Temple des Poids, au nord d'Aubeclaire")
+	if Etat.fait("sceau2"): return "Retrouve Elowen devant l'Arbre-Mère" if not Etat.fait("s_fin") else (jeu.mines.objectif() if Etat.fait("sceau") else "Retourne au Temple des Poids, au nord d'Aubeclaire")
 	if jeu.heros.global_position.x > -300.0: return "Entre dans l'Arbre-Mère, au nord du village"
 	if not Etat.essences.has("rebond"): return "Explore le cœur de l'arbre, à l'est"
 	if not (Etat.fait("d_seveG") and Etat.fait("d_seveD")): return "Réveille les deux sources de sève"
@@ -167,7 +171,7 @@ func but() -> Vector3:
 	if not Etat.fait("pont"): return Vector3(-35, 0, 4)
 	if not Etat.fait("s_orwen"): return jeu.pnj.orwen.global_position
 	if not Etat.fait("s_elowen"): return jeu.pnj.elowen.global_position
-	if Etat.fait("sceau2"): return R.seuil if not Etat.fait("s_fin") else (Vector3(-92, 5.7, -70) if Etat.fait("sceau") else Vector3(12, 0, -42))
+	if Etat.fait("sceau2"): return R.seuil if not Etat.fait("s_fin") else (jeu.mines.but() if Etat.fait("sceau") else Vector3(12, 0, -42))
 	if x > -300.0: return R.seuil
 	if not Etat.essences.has("rebond"): return Vector3(-390, 0, 4)
 	return Vector3(-420, 0, -30) if Etat.fait("d_seveG") and Etat.fait("d_seveD") else (R.seveD.position if Etat.fait("d_seveG") or jeu.heros.global_position.z < -12.0 else R.seveG.position)

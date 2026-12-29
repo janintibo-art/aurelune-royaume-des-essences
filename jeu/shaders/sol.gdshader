@@ -19,6 +19,11 @@ void fragment() {
 	if (COLOR.b > 0.5) { // l'interieur de l'Arbre-Mere : bois file, cernes, mousse
 		float w = texture(bruits, pw.xz * vec2(0.05, 0.32)).g; vec3 pl = mix(vec3(0.26, 0.14, 0.10), vec3(0.46, 0.28, 0.17), smoothstep(0.34, 0.62, w + (f.b - 0.5) * 0.2)); pl = mix(pl, vec3(0.16, 0.08, 0.08), smoothstep(0.62, 0.68, texture(bruits, pw.xz * vec2(0.03, 0.22) + 0.4).r) * 0.7);
 		pl = mix(pl, mix(vec3(0.08, 0.34, 0.24), vec3(0.18, 0.52, 0.30), f.g), smoothstep(0.54, 0.62, b.r + (f.b - 0.5) * 0.25)); vec3 mu = mix(vec3(0.13, 0.07, 0.09), vec3(0.34, 0.20, 0.15), smoothstep(0.35, 0.62, texture(bruits, vec2(pw.x + pw.z, pw.y * 0.18) * 0.16).g)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
+	else if (COLOR.b > 0.1) { // les mines : dalles de roche, givre en larges plaques, pierre tiedie autour des feux (COLOR.r)
+		vec4 gr = texture(bruits, pw.xz * 0.035); vec2 e = pw.xz / vec2(2.3, 1.9) + (b.rg - 0.5) * 0.5; e.x += 0.5 * mod(floor(e.y), 2.0); vec2 fe = abs(fract(e) - 0.5); float he = fract(sin(dot(floor(e), vec2(12.9, 78.2))) * 43758.5); float je = smoothstep(0.440, 0.475, max(fe.x, fe.y));
+		float chaud = smoothstep(0.0, 1.0, COLOR.r); vec3 pl = mix(vec3(0.17, 0.18, 0.29), vec3(0.23, 0.25, 0.37), he) * (0.92 + 0.16 * f.g); pl = mix(pl, vec3(0.10, 0.10, 0.19), je * 0.7);
+		pl = mix(pl, vec3(0.42, 0.56, 0.74) * (0.94 + 0.12 * f.b), smoothstep(0.50, 0.60, gr.r + (f.b - 0.5) * 0.10 + (b.g - 0.5) * 0.14) * 0.8 * (1.0 - chaud)); pl = mix(pl, pl * vec3(1.9, 1.25, 0.80) + vec3(0.07, 0.03, 0.0), chaud);
+		vec3 mu = mix(vec3(0.10, 0.10, 0.19), vec3(0.22, 0.23, 0.36), smoothstep(0.35, 0.62, texture(bruits, vec2(pw.x + pw.z, pw.y * 1.4) * 0.05).g)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
 	ALBEDO = c; ROUGHNESS = 1.0;
 }
 #include "res://shaders/lumiere.gdshaderinc"

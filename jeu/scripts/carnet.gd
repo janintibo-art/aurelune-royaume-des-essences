@@ -2,7 +2,7 @@ class_name Carnet extends RefCounted
 # Le carnet de Haru : sac, equipement, evolution, carte. Et les etablis : forge, cuisine, boutique.
 const ONGLETS := [["sac", "Sac"], ["equip", "Équipement"], ["arbre", "Évolution"], ["quetes", "Quêtes"], ["carte", "Carte"]]; const N := 5
 const L := 1360.0; const H := 740.0
-var h: Hud; var jeu; var dessins: Texture2D = load("res://images/objets.svg"); var plan: Texture2D = load("res://images/carte.png"); var plan2: Texture2D = load("res://images/carte_racines.png") if ResourceLoader.exists("res://images/carte_racines.png") else plan; var dit := ""; var dit_t := 0.0; var sur := false; var centre := Vector2(-59, -29); var suit := true
+var h: Hud; var jeu; var dessins: Texture2D = load("res://images/objets.svg"); var plan: Texture2D = load("res://images/carte.png"); var plan3: Texture2D = load("res://images/carte_mines.png") if ResourceLoader.exists("res://images/carte_mines.png") else null; var plan2: Texture2D = load("res://images/carte_racines.png") if ResourceLoader.exists("res://images/carte_racines.png") else plan; var dit := ""; var dit_t := 0.0; var sur := false; var centre := Vector2(-59, -29); var suit := true
 static func est(e: String) -> bool: return e.begins_with("carnet:") or e.begins_with("etabli:")
 func o() -> Vector2: return Vector2(h.size.x / 2 - L / 2, h.size.y / 2 - H / 2 + 22)
 func recettes() -> Array: return Butin.RECETTES[page()].filter(func(r: Dictionary) -> bool: return not r.has("si") or Etat.fait(r.si))
@@ -64,12 +64,13 @@ func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()
 # la carte : nord en haut. ECH points par metre. Le donjon a la sienne.
-const ECH := 5.0; const MONDE := Rect2(-176, -142, 234, 226); const DONJON := Rect2(-468, -66, 96, 108)
+const ECH := 5.0; const MONDE := Rect2(-176, -142, 234, 226); const DONJON := Rect2(-468, -66, 96, 108); const MINES := Rect2(-600, -44, 104, 100)
+static func feuille(x: float) -> int: return 0 if x > -300.0 else (1 if x > -484.0 else 2)
 func plan_r() -> Rect2: return Rect2(o() + Vector2(40, 48), Vector2(1280, 500))
 func lieu(p: Vector3) -> Vector2: return plan_r().get_center() + (Vector2(p.x, p.z) - centre) * ECH
 func dedans(m: Vector2, b := 14.0) -> bool: return plan_r().grow(-b).has_point(m)
 func _borner(c: Vector2) -> Vector2: # on ne sort pas de la feuille
-	var R := DONJON if c.x < -300.0 else MONDE; var d := plan_r().size / ECH / 2; var a := R.position + d; var b := R.end - d
+	var R: Rect2 = [MONDE, DONJON, MINES][feuille(c.x)]; var d := plan_r().size / ECH / 2; var a := R.position + d; var b := R.end - d
 	return Vector2(clampf(c.x, a.x, b.x) if a.x < b.x else R.get_center().x, clampf(c.y, a.y, b.y) if a.y < b.y else R.get_center().y)
 # ---------------- actions
 func utiliser(id: String) -> void:
@@ -218,11 +219,11 @@ func _quetes(p: Vector2, c: Array, s: Array) -> void:
 func _carte(p: Vector2, c: Array, s: Array) -> void:
 	var r := plan_r(); var dj: bool = jeu.heros.global_position.x < -300.0; var pos := Vector2(jeu.heros.global_position.x, jeu.heros.global_position.z); var but := pos
 	if s[3] == "pierre": but = Vector2(Butin.PIERRES[s[4]].p.x, Butin.PIERRES[s[4]].p.z)
-	if suit: centre = centre.lerp(but, 1 - exp(-7.0 * h.get_process_delta_time())) if (centre.x < -300.0) == (but.x < -300.0) else but
+	if suit: centre = centre.lerp(but, 1 - exp(-7.0 * h.get_process_delta_time())) if feuille(centre.x) == feuille(but.x) else but
 	var sou := h.get_local_mouse_position(); var las: Variant = jeu.vr._ecran_vise() if jeu.vr else null # la souris, ou le rayon de la manette, au bord de la carte la fait glisser
 	if las is Vector2: sou = las
 	if ((jeu.vr == null and not jeu.manette and not jeu.auto) or las is Vector2) and r.has_point(sou): var q := sou - r.get_center(); if absf(q.x) > r.size.x * 0.42 or absf(q.y) > r.size.y * 0.38: suit = false; centre += q.normalized() * 75.0 * h.get_process_delta_time()
-	centre = _borner(centre); h.draw_rect(r, Color("#d8c49a")); var R := DONJON if centre.x < -300.0 else MONDE; var a := lieu(Vector3(R.position.x, 0, R.position.y)); var im: Texture2D = plan2 if centre.x < -300.0 else plan; var vu := Rect2(a, R.size * ECH).intersection(r); var kx := im.get_width() / R.size.x / ECH; h.draw_texture_rect_region(im, vu, Rect2((vu.position - a) * kx, vu.size * kx))
+	centre = _borner(centre); h.draw_rect(r, Color("#d8c49a")); var R: Rect2 = [MONDE, DONJON, MINES][feuille(centre.x)]; var a := lieu(Vector3(R.position.x, 0, R.position.y)); var im: Texture2D = [plan, plan2, plan3][feuille(centre.x)]; var vu := Rect2(a, R.size * ECH).intersection(r); var kx := im.get_width() / R.size.x / ECH; h.draw_texture_rect_region(im, vu, Rect2((vu.position - a) * kx, vu.size * kx))
 	for i in Butin.REGIONS.size(): # ce qu'on n'a pas vu reste sous l'encre
 		var g: Array = Butin.REGIONS[i]; var z := Rect2(lieu(Vector3(g[1], 0, g[2])), Vector2(g[3] - g[1], g[4] - g[2]) * ECH).intersection(r); if z.size.x < 8.0 or z.size.y < 8.0: continue
 		if not Etat.fait("vu_%d" % i): h.cadre(z.grow(1), Color("#cdb890"), Color(0, 0, 0, 0), 0); h.ecris(Vector2(z.position.x, z.get_center().y + 20), "?", 60, Color("#a8936a"), HORIZONTAL_ALIGNMENT_CENTER, z.size.x, 0, true)
@@ -238,7 +239,7 @@ func _carte(p: Vector2, c: Array, s: Array) -> void:
 	for i in range(N, c.size()): var m: Vector2 = c[i][2].get_center(); if dedans(m): var ev := Etat.fait("pierre_" + c[i][4]); h.draw_circle(m, 24 if i == h.choix else 18, Color("#ff5b3e") if i == h.choix else Hud.ENCRE); h.draw_circle(m, 15, Color("#8ff6ff") if ev else Color("#8d8398")); h.draw_circle(m + Vector2(5, -3), 11, Color("#2b6f9a") if ev else Color("#6a6076"))
 	var ob: String = jeu.objectif(); var cap: Vector3 = jeu.but()
 	if ob != "": # hors du cadre, le drapeau se colle au bord
-		var g := r.grow(-34); var m := lieu(cap); var bord := not g.has_point(m); m = m.clamp(g.position, g.end) - Vector2(0, 6 + 4 * absf(sin(h.t * 3))); if not bord or (cap.x < -300.0) == (centre.x < -300.0): h.draw_line(m, m - Vector2(0, 30), Hud.ENCRE, 4); h.draw_colored_polygon(PackedVector2Array([m - Vector2(0, 32), m + Vector2(20, -24), m - Vector2(0, 15)]), Color("#ff5b3e"))
+		var g := r.grow(-34); var m := lieu(cap); var bord := not g.has_point(m); m = m.clamp(g.position, g.end) - Vector2(0, 6 + 4 * absf(sin(h.t * 3))); if not bord or feuille(cap.x) == feuille(centre.x): h.draw_line(m, m - Vector2(0, 30), Hud.ENCRE, 4); h.draw_colored_polygon(PackedVector2Array([m - Vector2(0, 32), m + Vector2(20, -24), m - Vector2(0, 15)]), Color("#ff5b3e"))
 	var v: Vector3 = jeu.heros.devant(); var mh := lieu(jeu.heros.global_position); var d := Vector2(v.x, v.z).normalized(); var n := d.orthogonal()
 	if dedans(mh): h.draw_colored_polygon(PackedVector2Array([mh + d * 20, mh - d * 13 + n * 14, mh - d * 6, mh - d * 13 - n * 14]), Color.WHITE); h.draw_colored_polygon(PackedVector2Array([mh + d * 15, mh - d * 9 + n * 9, mh - d * 4, mh - d * 9 - n * 9]), Color("#2f6fd0"))
 	h.cadre(r.grow(3), Color(0, 0, 0, 0), Hud.ENCRE, 10, 5); var y := p.y + 580; var bo := Vector2(r.end.x - 34, r.position.y + 62); h.draw_circle(bo + Vector2(0, -8), 30, Color(Hud.PAPIER, 0.9)); h.draw_colored_polygon(PackedVector2Array([bo + Vector2(0, -34), bo + Vector2(9, -14), bo + Vector2(-9, -14)]), Color("#ff5b3e")); h.ecris(bo + Vector2(-20, 10), "N", 24, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)

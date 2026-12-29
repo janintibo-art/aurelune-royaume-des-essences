@@ -86,6 +86,9 @@ func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe 
 		var z := PackedVector2Array()
 		for i in 25: var u := i / 24.0; z.append(p + Vector2(lerpf(-0.55, 0.55, u) * r, r * 0.36 - absf(sin(u * PI * 2.0)) * r * lerpf(0.5, 0.85, u)))
 		draw_polyline(z, Color(c, 1.0 if plein else 0.45), r * 0.15, true); return
+	if e == "brulant": # une flamme
+		var z := PackedVector2Array(); for q: Vector2 in [Vector2(0, 0.55), Vector2(-0.36, 0.30), Vector2(-0.38, -0.02), Vector2(-0.16, -0.22), Vector2(-0.04, -0.60), Vector2(0.22, -0.26), Vector2(0.38, 0.04), Vector2(0.34, 0.32), Vector2(0, 0.55)]: z.append(p + q * r)
+		draw_polyline(z, Color(c, 1.0 if plein else 0.45), r * 0.14, true); return
 	var s := 1.0 if e == "leger" else -1.0; var k := Color(c, 1.0 if plein else 0.45); draw_polyline(PackedVector2Array([p + Vector2(-r * 0.42, r * 0.02 * s), p + Vector2(0, -r * 0.45 * s), p + Vector2(r * 0.42, r * 0.02 * s)]), k, r * 0.16, true); draw_line(p + Vector2(0, -r * 0.40 * s), p + Vector2(0, r * 0.45 * s), k, r * 0.16, true)
 func _draw() -> void:
 	var W := size.x; var H := size.y

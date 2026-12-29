@@ -236,5 +236,6 @@ def faille(): # dechirure d'encre, debout
     for i in range(9): a = i / 9 * 2 * pi; p.boule((cos(a) * (.5 + .2 * (i % 2)), sin(a) * (.4 + .2 * (i % 2)), .04), (.24, .20, .06), '#24134e', sub=2)
     return [p]
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sylve.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mines.py'), encoding='utf8').read())
 for n, f in M.items():
     if not SEULS or n in SEULS: ecrire(n, f)

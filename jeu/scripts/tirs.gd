@@ -25,6 +25,7 @@ func _physics_process(dt: float) -> void:
 	for q in L.duplicate():
 		q.t += dt; var p: Vector3 = q.n.global_position; var s: Vector3 = p + q.v * dt; q.n.rotation += Vector3(7, 4, 0) * dt; var fin: bool = q.t > 3.2
 		for c: Chose in jeu.choses:
+			if not c.visible: continue
 			var r := s - c.global_position; if absf(r.x) > c.demi.x + 0.28 or absf(r.z) > c.demi.z + 0.28 or absf(r.y) > c.demi.y + 0.35 or q.t < 0.05: continue
 			if c.ressort() and not q.ami: _renvoyer(q, p, c); s = q.n.global_position; c.ecrase = 0.6; break
 			elif not c.ressort(): fin = true

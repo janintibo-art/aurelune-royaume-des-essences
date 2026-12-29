@@ -6,7 +6,7 @@ var joue := false; var auto := false; var manette := false; var lacet := 0.0; va
 var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array[Dictionary] = []; var pnj := {}; var arene: Array = []; var jetons := 0; var combat: Dictionary = {}; var posees: Array = []; var proche: Dictionary = {}; var visee: Node3D = null; var marque: MeshInstance3D; var rideau: MeshInstance3D; var gardien: Sentinelle
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
-var tirs: Tirs; var camps: Camps; var sylve: Sylve; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
+var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
 	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "gobelin", "gobelin"]]},
@@ -70,12 +70,12 @@ func _monter() -> void:
 	inter.append({"p": Vector3(-6, 0, 3), "r": 2.0, "txt": "Se reposer", "si": func() -> bool: return Etat.fait("aubeclaire") and Etat.vie < Etat.vie_max() - 1.0, "f": func() -> void: Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); Sons.jouer("ronde", heros.global_position); Fx.onde(self, Vector3(-6, 0, 3), 3, Color("#ffe08a"), 0.7); garder()}); _butins()
 	inter.append({"p": BATIS.forge.pos + Vector3(sin(BATIS.forge.a), 0, cos(BATIS.forge.a)) * 2.9, "r": 2.2, "txt": "Travailler à la forge", "si": func() -> bool: return Etat.fait("bati_forge"), "f": func() -> void: hud.ouvrir("etabli:forge")}); inter.append({"p": BATIS.auberge.pos + Vector3(sin(BATIS.auberge.a), 0, cos(BATIS.auberge.a)) * 2.9, "r": 2.2, "txt": "Cuisiner à l'auberge", "si": func() -> bool: return Etat.fait("bati_auberge"), "f": func() -> void: hud.ouvrir("etabli:auberge")})
 	inter.append({"qui": "dagna", "r": 2.2, "txt": "Parler à Dagna", "si": func() -> bool: return pnj.dagna.visible, "f": _parler_dagna}); inter.append({"qui": "pik", "r": 2.2, "txt": "Parler à Pik", "si": func() -> bool: return pnj.pik.visible, "f": _parler_pik})
-	var m := CylinderMesh.new(); m.top_radius = 1; m.bottom_radius = 1; m.height = 1; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 48; rideau = MeshInstance3D.new(); rideau.mesh = m; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/rideau.gdshader"); ma.set_shader_parameter("bruits", load("res://images/bruits.png")); rideau.material_override = ma; rideau.visible = false; rideau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rideau); tirs = Tirs.new(); tirs.jeu = self; tirs.process_mode = PROCESS_MODE_PAUSABLE; add_child(tirs); quetes = Quetes.new(); quetes.jeu = self; add_child(quetes); sylve = Sylve.new(); sylve.jeu = self; add_child(sylve); sylve.monter(); camps = Camps.new(); camps.jeu = self; add_child(camps)
+	var m := CylinderMesh.new(); m.top_radius = 1; m.bottom_radius = 1; m.height = 1; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 48; rideau = MeshInstance3D.new(); rideau.mesh = m; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/rideau.gdshader"); ma.set_shader_parameter("bruits", load("res://images/bruits.png")); rideau.material_override = ma; rideau.visible = false; rideau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rideau); tirs = Tirs.new(); tirs.jeu = self; tirs.process_mode = PROCESS_MODE_PAUSABLE; add_child(tirs); quetes = Quetes.new(); quetes.jeu = self; add_child(quetes); sylve = Sylve.new(); sylve.jeu = self; add_child(sylve); sylve.monter(); mines = Mines.new(); mines.jeu = self; add_child(mines); mines.monter(); camps = Camps.new(); camps.jeu = self; add_child(camps)
 	for i in 3: var l := Modele.creer("lumignon"); l.visible = false; add_child(l); esprits.append(l)
 	gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); _remettre()
 func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, failles d'encre
 	for id: String in Butin.PIERRES:
-		var q: Dictionary = Butin.PIERRES[id]; if q.p.x < -300.0: continue
+		var q: Dictionary = Butin.PIERRES[id]; if Regions.de(q.p.x) == "racines": continue
 		var m := monde.poser("pierre_lune", q.p.x, q.p.z, q.t); monde._cyl(m.position, 0.8, 2.2); pierres[id] = m
 		inter.append({"p": m.position, "r": 2.3, "txt": "Voyager", "si": func() -> bool: return Etat.fait("pierre_" + id), "f": func() -> void: carnet("carte")})
 	for k in 2:
@@ -167,7 +167,7 @@ func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle part
 	for e in eclats: if is_instance_valid(e): e.queue_free()
 	eclats.clear()
 	camps.vider(true); tirs.vider()
-	for c in choses: c.sceller_doux(); if c.genre != "poids": c.position = c.depart; c.vy = 0.0
+	for c in choses: c.sceller_doux(); c.renaitre(); if c.genre != "poids": c.position = c.depart; c.vy = 0.0
 	for id: String in Butin.COFFRES: batis[id].find_child("couvercle", true, false).rotation.x = -1.9 if Etat.fait(id) else 0.0
 	for n: String in BATIS: _bati(n, false)
 	nilwen.visible = Etat.fait("nilwen"); nilwen.process_mode = PROCESS_MODE_PAUSABLE if nilwen.visible else PROCESS_MODE_DISABLED; pnj.dagna.position = Vector3(-11.5, 0, -1.5); pnj.dagna.rotation.y = 1.2; pnj.dagna.jouer("repos"); var lib := Etat.fait("pik"); pnj.pik.position = Vector3(1.8, 0, 7.6) if lib else Vector3(12, 0, -31.5); pnj.pik.rotation.y = -1.4 if lib else 0.0
@@ -178,7 +178,7 @@ func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle part
 	for l in esprits: l.visible = Etat.fait("lumignons")
 	for r in recoltes: r.t = 0.0; r.n.visible = true
 	for f in failles: f.t = 0.0; f.n.visible = false
-	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; _lune(); sylve.remettre(); quetes.remettre()
+	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; _lune(); sylve.remettre(); mines.remettre(); quetes.remettre()
 func _lune() -> void:
 	for n in ambiance.get_children():
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
@@ -300,7 +300,7 @@ func ralenti() -> void:
 # ------------------------------------------------------------------ essences
 func cibles() -> Array:
 	var L: Array = []
-	for c in choses: L.append(c)
+	for c in choses: if c.actif: L.append(c)
 	for c in vivants(): L.append(c)
 	return L
 func chercher_cible() -> Node3D: # ce que l'Essence toucherait
@@ -325,7 +325,7 @@ func sceller() -> void:
 	w.tween_callback(func() -> void:
 		g.queue_free(); var c2: Node3D = instance_from_id(id); if c2 == null: return
 		c2.sceller(e); if not Etat.fait("a_scelle"): Etat.faire("a_scelle")
-		if c2 is Chose:
+		if c2 is Chose and c2.essence == e:
 			posees.erase(c2); posees.append(c2)
 			while posees.size() > Etat.sceaux(): posees.pop_front().sceller(""))
 func appui_dalle(c: Chose) -> float: return 0.17 + dalle_y if c.genre == "caisse" and Vector2(c.position.x - dalle.position.x, c.position.z - dalle.position.z).length() < 1.45 else 0.0
@@ -339,14 +339,14 @@ func _mecanismes(dt: float) -> void:
 	for k in 2: var s := -1.0 if k == 0 else 1.0; plateaux[k].position = Vector3(12 + s * 4.5 * cos(angle), 2.05 + s * 4.5 * sin(angle) * (1.1 if s * angle > 0 else 1.0), -88.1)
 	poids.position = Vector3(12 - 4.5 * cos(angle), 2.05 - 4.5 * sin(angle) + 0.72 + (0.5 + 0.08 * sin(t * 2) if poids.essence == "leger" else 0.0), -88.1)
 func bouche(p: Vector3) -> bool: # Nilwen ne traverse ni la porte ni le rocher
-	return sylve.bouche(p) or (not Etat.fait("porte") and absf(p.z + 60.4) < 1.0) or (choses[0].essence != "leger" and Vector2(p.x - 1, p.z - 25).length() < 2.4)
+	return sylve.bouche(p) or mines.bouche(p) or (not Etat.fait("porte") and absf(p.z + 60.4) < 1.0) or (choses[0].essence != "leger" and Vector2(p.x - 1, p.z - 25).length() < 2.4)
 # ------------------------------------------------------------------ histoire
 func _apprendre(e: String, L: Array) -> void: hud.dire(L, func() -> void: Etat.essences.append(e); Etat.choisi = Etat.essences.size() - 1; Etat.change.emit(); Sons.jouer("apprendre", heros.global_position); hud.banniere("ESSENCE APPRISE : " + Chose.NOMS[e]); Fx.gerbe(self, heros.global_position + Vector3.UP, Chose.COULEURS[e], 40, 6, 0.09, 1.0); hud.aide("sceller"); garder())
 func _lire_leger() -> void: _apprendre("leger", [["haru", "Le mot est là, juste sous les graines... LÉGER."], ["nilwen", "Tu peux le poser sur autre chose ! Vise le rocher. Et essaie donc sur un ennemi, à l'occasion."]])
 func _lire_lourd() -> void: _apprendre("lourd", [["haru", "Forgée par les anciens nains... LOURD."], ["nilwen", "Tu ne peux tenir que deux Essences posées à la fois. La troisième efface la plus ancienne."]])
 func _parler_dagna() -> void:
 	if not Etat.fait("lumignons"): _arrivee(); return
-	if quetes.parler("dagna"): return
+	if mines.forge() or quetes.parler("dagna"): return
 	var L := [["dagna", "Une forge sans toit, c'est juste un feu de camp prétentieux. Il me faut 8 éclats de lune."]] if not Etat.fait("bati_forge") else [["dagna", "Ha ! Elle ronfle, ma forge. J'ai affûté ta lame : tu m'en diras des nouvelles."]]
 	if Etat.fait("sceau"): L = [["dagna", "Un nain, une elfe, un gobelin et un gamin d'un autre monde... Drôle de royaume. Il me plaît."]]
 	hud.dire(L, func() -> void: if Etat.fait("bati_forge"): hud.ouvrir("etabli:forge"))
@@ -432,7 +432,7 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	if get_tree().paused: return
 	libre_t += dt; if cine == null: monde.voir(heros.global_position); if joue and not voyage: ambiance.profil(Regions.de(heros.global_position.x))
-	_mecanismes(dt); sylve.mecanismes(dt); _eclats(dt); _vivre(dt); if joue: _histoire()
+	_mecanismes(dt); sylve.mecanismes(dt); mines.mecanismes(dt); _eclats(dt); _vivre(dt); if joue: _histoire()
 func _interactions() -> void:
 	proche = {}; var b := 1e9
 	if not joue or not hud.lignes.is_empty() or not arene.is_empty(): return
