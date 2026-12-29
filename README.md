@@ -15,6 +15,9 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![Le lac de cristal, dans l'Avant](docs/captures/x_lac.jpg) | ![Le Roi-Givre](docs/captures/y_roi.jpg) |
 | ![L'unisson, l'attaque à deux](docs/captures/z_unisson.jpg) | ![Les gobelins au bouclier](docs/captures/z_garde.jpg) |
 | ![Les piliers d'encre](docs/captures/z_piliers.jpg) | ![Le duel contre le capitaine](docs/captures/z_duel.jpg) |
+| ![Le bazar des gobelins](docs/captures/06_bazar.jpg) | ![La Grande Réserve](docs/captures/06_reserve.jpg) |
+| ![L'Encre, le monde sans noms](docs/captures/06_encre.jpg) | ![Le Commissaire-Priseur](docs/captures/06_gardien.jpg) |
+| ![La fête des dettes](docs/captures/06_fete.jpg) | ![La Réserve dans un casque](docs/captures/06_vr.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -30,13 +33,14 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 1, la vallée d'Aubeclaire : un village à rebâtir, le Temple des Poids et son gardien, la Sentinelle.
 - Chapitre 2, la forêt de Sylve : le village elfe de Sylverine, le donjon de l'Arbre-Mère et la Reine-Ronce.
 - Chapitre 3, les mines des nains : Braseval, le lac de cristal, le donjon du Grand Fourneau et le Roi-Givre.
-- Un monde parallèle, l'Avant : le même royaume avant que la lune se fêle. Ce qu'on y change se retrouve dans le présent.
-- Quatre Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND et BRÛLANT. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
+- Chapitre 4, le bazar des gobelins : la route de l'est, le secret de Pik, la Grande Réserve et le Commissaire-Priseur.
+- Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
+- Cinq Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT et COLLANT. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
-- Deux Essences posées sur un même ennemi réagissent : six réactions à découvrir.
+- Deux Essences posées sur un même ennemi réagissent : dix réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
-- Onze quêtes secondaires, dix-huit coffres, des Lumignons perdus, une forge, une auberge et une boutique.
+- Seize quêtes secondaires, vingt-trois coffres, des Lumignons perdus, une forge, une auberge et une boutique.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
 - Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
 
