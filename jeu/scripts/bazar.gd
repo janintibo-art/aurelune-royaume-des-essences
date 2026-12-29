@@ -1,0 +1,102 @@
+class_name Bazar extends Node
+# Chapitre 4 : la route de l'est, le Bazar des gobelins et ses habitants.
+const CROUTE := Vector3(30, 0, -23.25); const PORTE := Vector3(54, 0, -20.7); const MAT := Vector3(128, 3, -10); const ETAL := Vector3(3.0, 0, 8.0)
+const GENS := {"babiole": [Vector3(125.2, 3, -5.4), 0.4], "poisse": [Vector3(121.8, 3, 2.4), 2.4], "ourlet": [Vector3(137.0, 3, -3.6), -2.2], "zita": [Vector3(119.6, 3, -16.8), 0.9], "grumo": [Vector3(51.4, 0, -19.6), -1.7]}
+var jeu; var m: Monde; var C := {}; var R := {}; var ou := "?"; var guet := 0.0
+static func ici(p: Vector3) -> bool: return p.x > 40.0
+func _vers(x: float, z: float) -> float: return atan2(MAT.x - x, MAT.z - z)
+func monter() -> void:
+	m = jeu.monde; var inter: Array = jeu.inter
+	# la route : la croute d'encre, puis le portique de Grumo
+	var c: Chose = jeu._chose("croute", "b_croute", CROUTE + Vector3.UP * 1.7); c.rotation.y = atan2(20.0, 2.5); C.croute = c; c.pris.connect(_fondue.bind(c))
+	R.porte = m.poser("porte_bazar", PORTE.x, PORTE.z, atan2(22.0, 2.0)); R.barriere = R.porte.find_child("barriere", true, false); R.porte_col = m.boite(PORTE + Vector3.UP * 2.5, Vector3(8.0, 5.0, 0.7), atan2(22.0, 2.0))
+	for q: Array in [[49.2, -23.6], [48.2, -23.0], [57.6, -17.9]]: m.poser("tonneau", q[0], q[1], q[0]); m._cyl(Vector3(q[0], m.sol(q[0], q[1]), q[1]), 0.5, 1.1)
+	# la Halte des caravanes, et les epaves
+	for q: Array in [["chariot", 93.5, -20.5, 0.5], ["chariot", 81.5, -4.6, 2.3], ["chariot_casse", 153.5, -45.5, 0.8], ["chariot_casse", 167.0, -44.0, 2.4], ["chariot_casse", 157.0, -31.8, -0.5], ["chariot", 168.4, -33.8, 1.2]]: _meuble(q[0], q[1], q[2], q[3], Vector3(3.4, 2.6, 2.1))
+	# le Bazar, autour de son mat
+	R.mat = m.poser("mat_bazar", MAT.x, MAT.z); m._cyl(MAT, 1.7, 0.3); m._cyl(MAT, 0.9, 8.0); m.boite(MAT + Vector3(0, 0.8, 1.1), Vector3(1.2, 1.6, 0.8))
+	for q: Array in [["etal_colle", 119.6, 4.2], ["etal_tissu", 140.0, -1.4], ["etal_pik", 117.6, -18.8], ["etal_bazar", 131.0, 4.8], ["etal_bazar", 129.4, -26.0], ["etal", 143.6, -10.4]]: _meuble(q[0], q[1], q[2], _vers(q[1], q[2]), Vector3(3.4, 2.0, 2.1) if q[0] != "etal" else Vector3(2.7, 1.2, 1.2))
+	for q: Array in [["tente", 138.0, 5.4], ["tente2", 113.8, -1.6], ["tente2", 122.0, -26.6], ["tente", 136.4, -26.4]]: m.poser(q[0], q[1], q[2], _vers(q[1], q[2])); m._cyl(Vector3(q[1], m.sol(q[1], q[2]), q[2]), 1.9, 2.6)
+	for q: Array in [[125.0, 6.6], [135.2, 1.6], [115.6, -14.6], [142.6, -15.6], [125.8, -23.6]]: m.poser("bazar_vrac", q[0], q[1], q[0] * 3.0); m._cyl(Vector3(q[0], m.sol(q[0], q[1]), q[1]), 0.95, 1.0)
+	m.poser("marmite", 122.8, 0.4); m._cyl(Vector3(122.8, m.sol(122.8, 0.4), 0.4), 1.0, 1.4); R.enseigne = m.poser("enseigne", 131.6, -7.4, 0.9); R.enseigne.rotation.x = -1.35; R.enseigne.position.y += 0.35
+	for i in 6: # les guirlandes, du mat aux perches
+		var a := i * TAU / 6.0 + 0.55; var d := Vector3(cos(a), 0, sin(a)); var g := m.poser("guirlande", MAT.x + d.x * 4.2, MAT.z + d.z * 4.2, -a); g.position.y = MAT.y + 3.9; var p := MAT + d * 7.25; m.poser("banniere", p.x, p.z, -a + PI / 2, 1.05); m._cyl(Vector3(p.x, m.sol(p.x, p.z), p.z), 0.12, 3.6)
+	if Etat.finesse > 0: R.lum = _lampe(MAT + Vector3.UP * 5.0, 22.0, 1.3)
+	m.poser("mur", 160.5, -83.2, 0.3); m.poser("mur", 171.5, -83.2, -0.3); R.entree = m.poser("porte", 166, -84.2)
+	for e: String in GENS:
+		var a := Acteur.new(e); a.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(a); jeu.pnj[e] = a; var p: Vector3 = GENS[e][0]; a.position = Vector3(p.x, m.sol(p.x, p.z), p.z); a.rotation.y = GENS[e][1]
+		inter.append({"qui": e, "r": 2.6 if e == "grumo" else 2.3, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return e == "grumo" or Etat.fait("b_porte"), "f": _parler.bind(e)})
+	# l'etal vide de Pik, a Aubeclaire
+	R.ardoise = m.poser("ardoise", 2.0, 7.4, -1.4); inter.append({"p": Vector3(1.8, 0, 7.6), "r": 2.3, "txt": "Lire l'ardoise de Pik", "si": func() -> bool: return R.ardoise.visible, "f": _ardoise})
+	inter.append({"p": MAT + Vector3(0, 0, 1.6), "r": 1.7, "txt": "Lire le registre des dettes", "si": func() -> bool: return true, "f": _registre})
+func _meuble(n: String, x: float, z: float, a: float, t: Vector3) -> void: m.poser(n, x, z, a); m.boite(Vector3(x, m.sol(x, z) + t.y / 2, z), t, a)
+func _lampe(p: Vector3, r: float, f: float) -> OmniLight3D: var l := OmniLight3D.new(); l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffc26a"); l.shadow_enabled = false; l.position = p; m.noeuds.bazar.add_child(l); return l
+func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
+# ------------------------------------------------------------------ l'etat du monde
+func place_pik() -> String: return "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_aveu") else "absent")))
+func placer() -> void:
+	ou = place_pik(); var p: Acteur = jeu.pnj.pik; R.ardoise.visible = Etat.fait("m_fin") and not Etat.fait("b_fin"); if ou == "val": p.visible = true; if Etat.fait("pik"): p.position = Vector3(1.8, 0, 7.6); p.rotation.y = -1.4
+	if ou != "val": var q := Vector3(48.6, 0, -21.9) if ou in ["porte", "absent"] else Vector3(114.6, 0, -13.4); p.visible = ou != "absent"; p.position = Vector3(q.x, m.sol(q.x, q.z), q.z); p.rotation.y = 1.4 if ou == "porte" else 0.8
+	var o := Etat.fait("b_porte"); R.porte_col.set_deferred("disabled", o); R.barriere.rotation.z = -1.3 if o else 0.0
+func remettre() -> void:
+	for e: String in GENS: jeu.pnj[e].jouer("repos")
+	placer()
+func mecanismes(dt: float) -> void:
+	guet -= dt; if guet > 0.0: return
+	guet = 0.5; if place_pik() != ou and (ou != "val" or jeu.heros.global_position.distance_to(jeu.pnj.pik.global_position) > 12.0): placer()
+func _fondue(c: Chose) -> void:
+	Etat.faire(c.id); Sons.jouer("fonte", c.global_position); for k in 3: Fx.gerbe(jeu, c.global_position + Vector3.UP * (k - 1), Color("#5a3aa8"), 20, 4.5, 0.12, 0.9, -3.0)
+	get_tree().create_timer(1.0, false).timeout.connect(func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
+func air() -> String: return "bazar" if Etat.fait("b_porte") or jeu.heros.global_position.x > 58.0 else "prairie"
+func refuge() -> Vector3:
+	var p: Vector3 = jeu.heros.global_position; var L := [Vector3(44, 0, -21.6)]
+	if Etat.fait("b_porte"): L.append(Vector3(78, 0, -15.6)); L.append(Vector3(113.5, 0, -10.8))
+	var b: Vector3 = L[0]; for q: Vector3 in L: if q.distance_to(p) < b.distance_to(p): b = q
+	return Vector3(b.x, m.sol(b.x, b.z) + 0.3, b.z)
+# ------------------------------------------------------------------ histoire
+func _ardoise() -> void:
+	var boutique := func() -> void: jeu.hud.ouvrir("etabli:pik")
+	if Etat.fait("b_ardoise"): jeu.hud.dire([["", "« Servez-vous. Laissez l'argent dans la boîte. Je vous fais confiance. Pik. »"]], boutique); return
+	_dire("b_ardoise", [["", "« Servez-vous. Laissez l'argent dans la boîte. Je vous fais confiance. Pik. »"], ["nilwen", "Pik fait confiance aux gens ? Il est arrivé quelque chose."], ["haru", "Il y a une ligne barrée, dessous. « Si je ne reviens pas... »"], ["nilwen", "Des traces de petites bottes. Elles vont vers l'est, après la clairière. Chez les siens."], ["haru", "Il ne parle jamais de chez lui."], ["nilwen", "Non. Jamais."]], func() -> void: jeu.hud.banniere("CHAPITRE 4 : LE BAZAR DES NOMS PERDUS"))
+func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
+	if not Etat.fait("b_croute_vue") and p.distance_to(CROUTE) < 7.0 and C.croute.visible: return _dire("b_croute_vue", [["haru", "De l'encre. Mais sèche, toute craquelée."], ["nilwen", "La route de l'est passait là. " + ("Du feu devrait en venir à bout." if Etat.essences.has("brulant") else "Il faudrait quelque chose de très chaud. Nous reviendrons.")]])
+	if not ici(p): return false
+	if not Etat.fait("b_porte"):
+		if p.distance_to(GENS.grumo[0]) < 5.0:
+			if Etat.fait("b_ardoise"): _garant(); return true
+			if not Etat.fait("b_ferme"): return _dire("b_ferme", [["grumo", "Mille excuses. Le Bazar est fermé aux inconnus."], ["haru", "On n'est pas des inconnus, on est..."], ["grumo", "Je ne vous connais pas. C'est, je le crains, la définition."], ["nilwen", "Il nous faudrait quelqu'un du pays. Pik, peut-être."]])
+		return false
+	if not Etat.fait("b_vu") and p.distance_to(MAT) < 20.0: return _dire("b_vu", [["haru", "C'est immense ! Et... c'est très calme, pour un marché."], ["nilwen", "Regarde les enseignes. Elles sont toutes blanches."], ["pik", "Avant, on s'entendait à peine crier. C'était merveilleux."], ["pik", "Allez voir Mère Babiole, près du mât. Moi, je... je vais rester un peu en arrière."]], func() -> void: jeu.hud.banniere("LE GRAND BAZAR"))
+	return false
+func _garant() -> void:
+	_dire("b_porte", [["grumo", "Halte. Mille excuses, je dis toujours halte."], ["haru", "Tu portais un masque d'encre, toi aussi ?"], ["grumo", "Trois ans. On m'a dit que je criais. J'en suis confus. Depuis, je dis s'il vous plaît."], ["grumo", "Vous pouvez passer. Le petit monsieur derrière le tonneau, non."], ["pik", "Quel petit monsieur ? Il n'y a personne. C'est un tonneau qui parle."], ["grumo", "Pik. Ta page du registre est vide depuis trois ans. Personne ne passe avec une page vide."], ["haru", "Et si quelqu'un se porte garant ?"], ["grumo", "Alors sa dette devient la vôtre. Chez nous, on ne dit pas merci, on dit « je te dois ». Une dette, c'est un lien."], ["haru", "Écris mon nom. Haru. Je réponds de lui."], ["pik", "..."], ["nilwen", "Il se tait. Haru, tu l'as cassé."]], func() -> void:
+		Sons.jouer("porte", PORTE); R.barriere.create_tween().tween_property(R.barriere, "rotation:z", -1.3, 0.9).set_trans(Tween.TRANS_BACK); R.porte_col.set_deferred("disabled", true); jeu._xp(60); jeu.hud.toast("Ta première dette est écrite au registre du Bazar."); jeu.garder())
+func _registre() -> void: jeu.hud.dire([["haru", "Des noms, des dettes, des traits de plume... Et des trous. Des pages entières de trous."], ["nilwen", "L'Encre n'a pas mangé les objets. Elle a mangé qui devait quoi à qui."]] if not Etat.fait("b_fin") else [["haru", "« Pik doit : trois ans. Payé : un peu. Revient demain. »"]])
+func _parler(e: String) -> void:
+	if e == "grumo" and not Etat.fait("b_porte"): jeu.hud.dire([["grumo", "Le Bazar est fermé aux inconnus. Mille excuses. Vraiment."]]); return
+	if e == "babiole" and not Etat.fait("b_babiole"): _babiole(); return
+	if jeu.quetes.parler(e): return
+	var L: Array = {"babiole": [["babiole", "Le registre, petit. Quand une ligne s'efface, deux personnes se perdent d'un coup."]],
+		"grumo": [["grumo", "Je vous en prie. Après vous. Attention à la marche. Il n'y a pas de marche, mais attention."]],
+		"poisse": [["poisse", "Touche pas, ça col... Trop tard. Attends, j'ai du solvant. Le solvant colle aussi."]],
+		"ourlet": [["ourlet", "Je n'habille pas les gens, je les révèle. Vous, par exemple, vous êtes... attendez, de quel côté êtes-vous ?"]],
+		"zita": [["zita", "C'est l'étal de Pik. Je vends des cailloux en attendant."], ["haru", "En attendant quoi ?"], ["zita", "Ben, Pik."]]}[e]
+	jeu.hud.dire(L)
+func _babiole() -> void:
+	_dire("b_babiole", [["babiole", "Haru, garant de Pik. L'encre est encore fraîche. Approche, que je voie la tête d'un imprudent."], ["haru", "Qu'est-ce qui est arrivé au Bazar ?"], ["babiole", "Un matin, les enseignes étaient blanches. Le lendemain, la moitié du registre. Puis les gens ont oublié à qui ils devaient. Alors ils ont arrêté de se parler."], ["babiole", "Moi, j'ai oublié le nom de mon mari. Quarante ans de dettes entre nous. Je sais qu'il chantait faux."], ["nilwen", "Je suis désolée."], ["babiole", "Ne sois pas désolée, sois utile. La grande enseigne est tombée du mât. Si elle remonte, ils lèveront peut-être le nez."], ["haru", "Recoller les choses, c'est mon métier."], ["babiole", "Alors va voir Poisse. Elle fait la meilleure colle du monde. Ne lui serre pas la main."]], func() -> void: jeu._xp(40))
+func pik() -> bool: # ce qu'il dit loin de sa boutique
+	if ou == "val": return false
+	if ou == "porte": jeu.hud.dire([["pik", "Chut ! Je suis un tonneau."]]); return true
+	if jeu.quetes.parler("pik"): return true
+	jeu.hud.dire([["pik", "Tu as vu la petite, à mon étal ? Elle vend des cailloux. Elle les a rangés par taille."], ["pik", "Je lui avais dit « je reviens tout de suite ». C'était il y a trois ans."]], func() -> void: jeu.hud.ouvrir("etabli:pik")); return true
+func objectif() -> String:
+	if not Etat.fait("b_ardoise"): return "Passe voir l'étal de Pik, à Aubeclaire"
+	if not Etat.fait("b_croute"): return "Suis les traces de Pik, à l'est de la clairière des gobelins"
+	if not Etat.fait("b_porte"): return "Suis la route de l'est jusqu'au portique"
+	if not Etat.fait("b_babiole"): return "Parle à Mère Babiole, près du grand mât du Bazar"
+	return "Parle à Poisse, qui fait la colle du Bazar"
+func but() -> Vector3:
+	if not Etat.fait("b_ardoise"): return Vector3(1.8, 0, 7.6)
+	if not Etat.fait("b_croute"): return CROUTE
+	if not Etat.fait("b_porte"): return GENS.grumo[0]
+	return jeu.pnj.babiole.global_position if not Etat.fait("b_babiole") else jeu.pnj.poisse.global_position

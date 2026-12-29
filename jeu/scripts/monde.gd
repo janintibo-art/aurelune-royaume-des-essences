@@ -2,7 +2,7 @@ class_name Monde extends Node3D
 # Le royaume : relief calcule a partir des regions, chemins, eaux, plantes et decor fixe.
 # La vallee se fabrique tout de suite ; les autres regions se calculent en arriere-plan puis se posent morceau par morceau.
 const EAU := -0.75
-var bruit := FastNoiseLite.new(); var murs := {}; var noeuds := {}; var cases := {}; var pretes := {}; var fils := {}; var file: Array[Callable] = []; var matiere: ShaderMaterial; var mat_eau: ShaderMaterial
+var bruit := FastNoiseLite.new(); var murs := {}; var noeuds := {}; var cases := {}; var pretes := {}; var fils := {}; var file: Array[Callable] = []; var matiere: ShaderMaterial; var mat_eau: ShaderMaterial; var mats_eau := {}
 static func seg(p: Vector2, a: Vector2, b: Vector2) -> float: var d := b - a; return p.distance_to(a + d * clampf((p - a).dot(d) / d.length_squared(), 0, 1))
 # ------------------------------------------------------------------ relief
 func _forme(s: PackedFloat32Array, x: float, z: float) -> Vector2: # une forme : [cercle ?, x1, z1, x2, z2, r, y1, y2]
@@ -25,7 +25,7 @@ func _ranger() -> void: # chaque case de 16 m retient les formes qui comptent po
 func zone(x: float, z: float) -> Vector2: # (distance au bord : negatif dedans, hauteur du sol)
 	var G: Array = cases.get(Vector2i(floori(x / 16.0), floori(z / 16.0)), []); var m := Vector2(1e3, 0)
 	for s: PackedFloat32Array in G: var q := _forme(s, x, z); if q.x < m.x: m = q
-	if x > -46.0:
+	if x > -46.0 and x < 40.0:
 		if z < -91.0: m.y = 4.0
 		elif z > -90.0 and z < -60.0: m.y = 0.0
 	return m
@@ -46,17 +46,17 @@ func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du
 	return false
 func hauteur(x: float, z: float) -> float:
 	var q := zone(x, z); var n := bruit.get_noise_2d(x, z); var d := q.x + n * 1.1; var y := q.y
-	if x < -300.0: return y + (smoothstep(0.1, 1.5, q.x) * (9.0 + n * 2.0) if q.x > 0.1 else n * 0.05)
+	if x < -300.0: y += smoothstep(0.1, 1.5, q.x) * (9.0 + n * 2.0) if q.x > 0.1 else n * 0.05; var f := fond(x, z); return lerpf(y, -2.6 + f.y * 0.6, f.x) if f.x > 0.0 and q.x < 0.3 else y
 	if d > 0.0: y += smoothstep(0.0, 3.4, d) * (4.6 + n * 2.2) + smoothstep(5.0, 24.0, d) * (6.0 + bruit.get_noise_2d(x * 0.5 + 90, z * 0.5) * 9.0)
 	else: y += bruit.get_noise_2d(x * 2.0, z * 2.0 + 50) * 0.16 * smoothstep(0.0, -3.0, d) * (1.0 - dallage(x, z))
 	var c := fond(x, z); if c.x > 0.0: y = lerpf(y, -2.6 + c.y * 0.6, c.x)
 	return y
-var ponts: Array = []   # [Rect2, hauteur] : ce qui porte au-dessus de l'eau
+var ponts := {}   # nom : [Rect2, hauteur] : ce qui porte au-dessus de l'eau
 func sur_pont(x: float, z: float) -> bool:
-	for q: Array in ponts: if q[0].has_point(Vector2(x, z)): return true
+	for q: Array in ponts.values(): if q[0].has_point(Vector2(x, z)): return true
 	return false
 func sol(x: float, z: float) -> float:
-	for q: Array in ponts: if q[0].has_point(Vector2(x, z)): return maxf(q[1], hauteur(x, z))
+	for q: Array in ponts.values(): if q[0].has_point(Vector2(x, z)): return maxf(q[1], hauteur(x, z))
 	return hauteur(x, z)
 func chemin(x: float, z: float) -> float:
 	var R: Dictionary = Regions.L[Regions.de(x)]; var m := 99.0; var p := Vector2(x, z)
@@ -64,13 +64,16 @@ func chemin(x: float, z: float) -> float:
 	for q: Array in R.places: m = minf(m, p.distance_to(Vector2(q[0], q[1])) - float(q[2]))
 	return clampf(1.0 - (m - 1.3) / 1.6, 0.0, 1.0)
 func dallage(x: float, z: float) -> float:
-	var m := smoothstep(-40.5, -42.0, z) if x > -14.0 else 0.0; var p := Vector2(x, z)
+	var m := smoothstep(-40.5, -42.0, z) if x > -14.0 and x < 40.0 else 0.0; var p := Vector2(x, z)
 	for q: Array in Regions.L[Regions.de(x)].dalles: m = maxf(m, smoothstep(q[2] + 0.5, q[2] - 0.5, p.distance_to(Vector2(q[0], q[1]))))
 	return m * smoothstep(1.5, 0.0, zone(x, z).x)
 # ------------------------------------------------------------------ fabrication
 func _init() -> void: bruit.seed = 7; bruit.frequency = 0.07; bruit.fractal_octaves = 3; _ranger()
 func _ready() -> void:
 	matiere = ShaderMaterial.new(); matiere.shader = load("res://shaders/sol.gdshader"); matiere.set_shader_parameter("bruits", load("res://images/bruits.png")); mat_eau = ShaderMaterial.new(); mat_eau.shader = load("res://shaders/eau.gdshader"); mat_eau.set_shader_parameter("bruits", load("res://images/bruits.png"))
+	for q: Array in [["bazar", "#8a4308", "#d98518", "#ffe08a", 0.95], ["reserve", "#0b0616", "#241240", "#7a5ad0", 0.97]]: # la glu, et l'encre des fosses
+		var e: ShaderMaterial = mat_eau.duplicate(); e.set_shader_parameter("plein", q[4]); mats_eau[q[0]] = e
+		for i in 3: var l := Color(q[i + 1]).srgb_to_linear(); e.set_shader_parameter(["sombre", "clair", "ecume"][i], Vector3(l.r, l.g, l.b))
 	for id: String in Regions.L: var n := Node3D.new(); n.name = id; add_child(n); noeuds[id] = n; var s := StaticBody3D.new(); s.collision_layer = 1; n.add_child(s); murs[id] = s
 	_poser_region("val", _calculer("val")); while not file.is_empty(): file.pop_front().call()
 	pretes["val"] = true; _decor()
@@ -86,9 +89,9 @@ func attendre(id: String) -> void: # tout de suite, quitte a figer un instant
 	while not file.is_empty(): file.pop_front().call()
 	pretes[id] = true
 func voir(p: Vector3) -> void: # on ne dessine que les regions proches
-	for id: String in Regions.L: var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (70.0 if not R.has("dedans") else 5.0)
+	for id: String in Regions.L: var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
-	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3}.get(R.mur, 0.0)
+	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3, "planches": 0.6, "ocre": 0.06}.get(R.mur, 0.0)
 	for j in p + 2: for i in W: H[j * W + i] = hauteur(X0 + i - 1, Z0 + j - 1)
 	var S := PackedFloat32Array(); S.resize(l * p); var T := 26; var tuiles := []
 	for j in p: for i in l: S[j * l + i] = H[(j + 1) * W + i + 1]
@@ -113,7 +116,7 @@ func _poser_region(id: String, D: Dictionary) -> void:
 	file.append(func() -> void:
 		var co := StaticBody3D.new(); co.collision_layer = 1; var s := HeightMapShape3D.new(); s.map_width = D.l; s.map_depth = D.p; s.map_data = D.H; var cs := CollisionShape3D.new(); cs.shape = s; co.add_child(cs); co.position = Vector3((R.x0 + R.x1) / 2.0, 0, (R.z0 + R.z1) / 2.0); n.add_child(co))
 	for A: Array in D.tuiles: file.append(func() -> void: var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var mi := MeshInstance3D.new(); mi.mesh = me; mi.material_override = matiere; n.add_child(mi))
-	for A: Array in D.eaux: var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var mi := MeshInstance3D.new(); mi.mesh = me; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = mat_eau; n.add_child(mi)
+	for A: Array in D.eaux: var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var mi := MeshInstance3D.new(); mi.mesh = me; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = mats_eau.get(id, mat_eau); n.add_child(mi)
 	for q: String in D.lots: _semer(n, q, D.lots[q])
 	file.append(func() -> void: for q: String in Flore.PLEINS: for t: Transform3D in D.plantes.get(q, []): if zone(t.origin.x, t.origin.z).x < 5.0: var e := t.basis.get_scale().x; _cyl(t.origin, Flore.PLEINS[q][0] * e, Flore.PLEINS[q][1]))
 func _semer(ou: Node3D, nom: String, G: Dictionary) -> void:

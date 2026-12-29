@@ -158,7 +158,7 @@ func objectif() -> String:
 		if Etat.fait("coffre17"): return "Repasse devant la jeune pousse, puis reviens en Aurelune"
 		return "Reviens en Aurelune, ici même" if jeu.heros.global_position.x > -84.0 else "Passe derrière la jeune pousse"
 	return "Retourne près d'Ambrine, dans la grande salle" if not Etat.fait("mondes") else "Change de monde, dans la grande salle" if not Etat.fait("a_ambrine") else "Reviens près du cristal d'Ambrine"
-func apres() -> String: return "Cherche près des pages de pierre (%d sur 3)" % nombre() if nombre() < 3 else "Explore Aurelune. L'Encre s'agite, quelque part à l'est"
+func apres() -> String: return "Cherche près des pages de pierre (%d sur 3)" % nombre() if nombre() < 3 and not Etat.fait("b_ardoise") else jeu.bazar.objectif()
 func but() -> Vector3:
 	if monde == 1:
 		if ici == "p_four": return jeu.pnj.ambrine.global_position if not Etat.fait("a_ambrine") else Fourneau.MAMIE
@@ -166,6 +166,7 @@ func but() -> Vector3:
 		if ici == "p_sylve" and Etat.fait("coffre17"): return PAGES.p_sylve.page
 		return Vector3(-80, 1.5, -28) if ici == "p_sylve" else (C.caisse.position if not Etat.fait("a_caisse") else Vector3(CAISSE.x, 0, CAISSE.y))
 	if not Etat.fait("mamie_libre"): return Fourneau.MAMIE
+	if nombre() >= 3 or Etat.fait("b_ardoise"): return jeu.bazar.but()
 	var p: Vector3 = jeu.heros.global_position; var b := p; var d := 1e9
 	for q: Array in [["coffre16", "p_val"], ["coffre17", "p_sylve"], ["coffre18", "p_lac"]]: if not Etat.fait(q[0]) and p.distance_to(PAGES[q[1]].page) < d: d = p.distance_to(PAGES[q[1]].page); b = PAGES[q[1]].page
 	return b

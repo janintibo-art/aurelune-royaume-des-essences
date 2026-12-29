@@ -82,7 +82,7 @@ func mecanismes(dt: float) -> void:
 	var h: Vector3 = jeu.heros.global_position
 	if h.x < -15.0:
 		if C.poids.essence == "lourd" and not Etat.fait("pont"): Etat.faire("pont"); Sons.jouer("porte", R.pont.position); get_tree().create_timer(1.3, false).timeout.connect(func() -> void: Sons.jouer("boum", R.pont.position); Sons.jouer("resolu", jeu.heros.global_position); jeu.secouer(0.25); Fx.gerbe(jeu, Vector3(-37.2, 0.1, 6), Color("#efe6cf"), 24, 5, 0.12); jeu.garder())
-	mode_pont = move_toward(mode_pont, 0.0 if Etat.fait("pont") else 1.0, dt * 0.75); R.pont.rotation.z = 1.32 * mode_pont * (2.0 - mode_pont) if mode_pont < 1.0 else 1.32; R.pont_col.disabled = mode_pont > 0.05; if m.ponts.is_empty() == (mode_pont <= 0.05): m.ponts = [[Rect2(-46.4, 4.5, 9.7, 3.0), 0.02]] if mode_pont <= 0.05 else []
+	mode_pont = move_toward(mode_pont, 0.0 if Etat.fait("pont") else 1.0, dt * 0.75); R.pont.rotation.z = 1.32 * mode_pont * (2.0 - mode_pont) if mode_pont < 1.0 else 1.32; R.pont_col.disabled = mode_pont > 0.05; if m.ponts.has("sylve") != (mode_pont <= 0.05): m.ponts.erase("sylve"); if mode_pont <= 0.05: m.ponts["sylve"] = [Rect2(-46.4, 4.5, 9.7, 3.0), 0.02]
 	var a := C.poids.position + Vector3.UP * 0.6 as Vector3; var bout := Vector3(-35.0, 4.35, 3.3); R.corde.position = (a + bout) / 2; R.corde.scale = Vector3(1, maxf(0.05, bout.y - a.y), 1)
 	if h.x < -46.0: _portes(1 - exp(-2.5 * dt))
 	for i in lums.size():

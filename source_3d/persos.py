@@ -314,6 +314,38 @@ def gob(peau, p2, habit, hab2, marchand): # tete ronde, grandes oreilles ouverte
     return C, p
 def gobelin(): return gob('#8fcf4e', '#5f9e38', '#8f3348', '#6e2438', False)
 def pik(): return gob('#9ad650', '#66a63a', '#ffbe2e', '#f0862a', True)
+def gobv(peau, p2, habit, hab2, pant, bord, E=.62, le=.135, rt=.25, gros=1.0, bras_l=.44, oreille=.34, mach=1.6, nez=1.0, long=False, coiffe='', extra=None): # les gens du Bazar, plus legers que Pik
+    H = E * .53; C = Corps(hanche=H, epaule=E, le=le, lh=.088 * le / .135, rt=rt, bras=bras_l, gros=gros, tete='dessinee'); p = Piece(); T = tronc(C); r = C.rt; z0 = C.tete; w = le / .135; z = lambda q: q * E / .62
+    J = lambda co: jupe(C)(co) if co.z < H + .02 else T(co); jambes(p, C, pant, '#6b4030', bord, 1.0 * w, semelle='#3a2838', haut_b=.42); tete_dessinee(p, C, peau, mach, .50, 0); oreille_feuille(p, C, peau, oreille, .12, .085, p2, bas=.12, nerv=1)
+    p.boule((0, -r * .95, z0 - .47 * r), (r * .24 * nez, r * .20 * nez, r * .18 * nez), peau, bas=p2, os='tete', sub=2); b0 = .10 if long else .235
+    p.tour((0, 0, 0), [((.215 if long else .196) * w, z(b0)), (.190 * w, z(b0 + .03)), (.156 * w, z(.40)), (.158 * w, z(.48)), (.142 * w, z(.565)), (.105 * w, z(.62)), (.055 * w, z(.65))], habit, bas=hab2, os=J, n=24, ech=(1.06, .90)); p.tour((0, 0, 0), [((.212 if long else .193) * w, z(b0) - .003), ((.224 if long else .205) * w, z(b0) + .008), ((.216 if long else .196) * w, z(b0) + .026)], bord, os=J, n=24, ech=(1.06, .90))
+    p.tour((0, 0, z(.345)), [(.150 * w, 0), (.176 * w, .008), (.176 * w, .045), (.150 * w, .053)], '#5a3a38', os='hanches', n=22, ech=(1.05, .92)); p.bloc((0, -.168 * w, z(.374)), (.08, .022, .07), '#ffc53d', os='hanches', biseau=.014); bras(p, C, habit, peau, bord, peau, .98 * w)
+    for k in (-1, 1): p.tube([(k * .066, -r * .73, z0 - .92 * r), (k * .066, -r * .81, z0 - .64 * r)], [.015, .003], '#fffbe8', os='tete', n=6)
+    if coiffe == 'fichu': # foulard noue, grand-mere
+        calotte(p, C, bord, hab2, r=1.12, avant=.42); p.tour((0, 0, z0 + r * .30), [(r * 1.06, 0), (r * 1.13, .012), (r * 1.08, .040)], '#ffc53d', os='tete', n=28, rot=(-.10, 0, 0)); [petale(p, C, (k * .10, .95, .10), (k * .55, 1.35, -.35), bord, .070, .030, hab2, (k * .10, .15, .05)) for k in (-1, 1)]
+        for k in (-1, 1): p.tube([(k * .100 + math.cos(q * .5236) * .060, -r * 1.10 + .012 * abs(math.cos(q * .5236)), z0 - .02 + math.sin(q * .5236) * .060) for q in range(13)], [.008] * 13, '#ffc53d', os='tete', n=6, sub=2)
+        p.tube([(-.05, -r * 1.09, z0 - .02), (.05, -r * 1.09, z0 - .02)], [.006, .006], '#ffc53d', os='tete', n=5, sub=1)
+    elif coiffe == 'chignon': # Poisse : un paquet de cheveux et un pinceau plante dedans
+        calotte(p, C, '#ff8a4a', '#c4502c', r=1.09, avant=.50); p.boule((0, r * .30, z0 + r * 1.18), (r * .46, r * .44, r * .40), '#ff8a4a', bas='#c4502c', os='tete', sub=3); p.tube([(-r * .55, r * .3, z0 + r * 1.30), (r * .75, r * .2, z0 + r * 1.55)], [.012, .012], '#a8683c', os='tete', n=6, sub=1); p.boule((r * .85, r * .19, z0 + r * 1.58), (.05, .03, .03), '#ffb02e', os='tete', sub=2, m='lueur')
+        [petale(p, C, a, b, '#ff8a4a', .075, .032, '#c4502c', q) for a, b, q in (((0, -.50, .92), (-.80, -.70, .02), (-.24, -.42, .26)), ((.05, -.50, .92), (.70, -.82, .20), (.22, -.40, .22)))]
+        [p.boule((x, y, zz), s, c, os=o, sub=2) for x, y, zz, s, c, o in ((.10 * w, -.15 * w, z(.52), (.05, .03, .04), '#ffb02e', 'poitrine'), (-.12 * w, -.17 * w, z(.30), (.04, .03, .06), '#ffb02e', 'hanches'))]; p.tube([(-.13 * w, -.14 * w, z(.55)), (-.05, -.18 * w, z(.58))], [(.03, .01), (.004, .004)], '#fff6e4', os='poitrine', n=6)
+    elif coiffe == 'tailleur': # Ourlet : petit chapeau, gros lorgnons, ruban a mesurer
+        p.tour((r * .25, .02, z0 + r * .82), [(r * .75, 0), (r * .78, .012), (r * .50, .020), (r * .46, .16), (r * .40, .18)], hab2, bas='#3a2050', os='tete', n=22, rot=(0, .22, 0)); p.tour((r * .27, .02, z0 + r * .92), [(r * .49, 0), (r * .51, .01), (r * .50, .035)], '#ffc53d', os='tete', n=22, rot=(0, .22, 0))
+        for k in (-1, 1): p.tube([(k * .102 + math.cos(q * .5236) * .078, -r * 1.12 + .02 * abs(math.cos(q * .5236)), z0 - .02 + math.sin(q * .5236) * .078) for q in range(13)], [.012] * 13, '#ffc53d', os='tete', n=6, sub=2)
+        p.tube([(-.020, -r * 1.10, z0 - .02), (.020, -r * 1.10, z0 - .02)], [.008, .008], '#ffc53d', os='tete', n=5, sub=1); p.tube([(-.10 * w, -.13 * w, z(.36)), (-.10 * w, -.13 * w, z(.55)), (0, .10 * w, z(.66)), (.10 * w, -.13 * w, z(.55)), (.10 * w, -.15 * w, z(.32))], [(.022, .006)] * 5, '#ffe27a', haut=(0, -1, 0), os=T, n=6)
+    elif coiffe == 'couettes': # Zita : deux couettes et une casquette trop grande, celle de Pik
+        for k in (-1, 1): petale(p, C, (k * .70, .20, .30), (k * 1.25, .35, -.75), '#5a3aa0', .10, .06, '#38206a', (k * .34, .05, .10)); p.boule((k * r * .82, r * .20, z0 + r * .28), .030, '#ffc53d', os='tete', sub=2)
+        p.tour((0, .01, z0 + r * .42), [(r * 1.00, 0), (r * 1.10, .012), (r * 1.18, .06), (r * .98, .12), (r * .55, .165), (r * .02, .175)], '#9a4fd0', bas='#7436a8', os='tete', n=28, rot=(-.12, 0, 0)); p.tube([(-r * .55, -r * .95, z0 + r * .52), (0, -r * 1.35, z0 + r * .50), (r * .55, -r * .95, z0 + r * .52)], [(.02, .008), (.07, .010), (.02, .008)], '#6f35a0', os='tete', n=8)
+    elif coiffe == 'cimier': # Grumo : crane rase, oreille percee, la marque du masque
+        p.tube([(0, -r * .98, z0 + r * .55), (0, -r * .62, z0 + r * .98), (0, 0, z0 + r * 1.14)], [(.028, .012)] * 3, '#3b2378', haut=(0, -.6, .8), os='tete', n=7); [petale(p, C, (0, y, 1.0), (0, y + .30, 1.45), '#3a2a44', .06, .03, '#1d1430', (0, 0, .05)) for y in (.0, .25, .5)]
+        for k in (-1, 1): p.boule((k * (le + .03), 0, E - .01), (.13, .14, .09), '#7f8cb8', bas='#4a5480', os='bras_' + 'DxG'[k + 1], sub=3); p.tour((k * (le + .03), 0, E - .05), [(.125, 0), (.140, .012), (.125, .03)], '#ffc53d', os='bras_' + 'DxG'[k + 1], n=20)
+        p.tube([(0, -.168 * w, z(.58)), (0, -.172 * w, z(.46))], [(.075, .01), (.035, .01)], '#fff6e4', haut=(0, -1, 0), os='poitrine', n=8)
+    return C, p
+def babiole(): return gobv('#a8c878', '#7a9a50', '#7a3f8a', '#4f2a68', '#5a4a54', '#d8433a', E=.54, le=.145, rt=.235, bras_l=.38, oreille=.38, mach=1.4, nez=1.5, long=True, coiffe='fichu')
+def grumo(): return gobv('#7ab048', '#4f8232', '#3a4a78', '#28305a', '#4a3a4a', '#ffc53d', E=1.02, le=.255, rt=.265, bras_l=.72, gros=1.6, oreille=.30, mach=2.2, nez=1.2, coiffe='cimier')
+def poisse(): return gobv('#9ad868', '#68a644', '#35a89a', '#1f6a68', '#8a4a30', '#fff0d2', E=.66, le=.130, rt=.24, bras_l=.46, oreille=.34, mach=1.0, nez=.8, coiffe='chignon')
+def ourlet(): return gobv('#b0d468', '#7fa644', '#8a4fc0', '#5a2f8a', '#d8433a', '#ffe27a', E=.72, le=.118, rt=.235, bras_l=.54, oreille=.34, mach=1.6, nez=1.6, coiffe='tailleur')
+def zita(): return gobv('#a4e070', '#72b04a', '#ffbe2e', '#f0862a', '#35a89a', '#fff0d2', E=.42, le=.108, rt=.225, bras_l=.30, gros=.85, oreille=.32, mach=.8, nez=.7, coiffe='couettes')
 # --------------------------------------------------------------- les poses. bras : (avant, ecart, tourne) ; avant-bras : pli ; jambes : (avant, ecart) ; genou : pli
 def poser(o, C, d):
     pb = o.pose.bones
@@ -365,6 +397,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie):
+for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

@@ -4,10 +4,10 @@ const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
 var vent := Vector3.ZERO; var actif := true; var fonte := 0.0; var pret: Callable; var boite: CollisionShape3D; signal pris   # fonte : 1 = glace fondue ou caisse brulee
 func _ready() -> void:
-	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, "caisse")); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
+	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, "caisse")); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
 	if genre == "rocher": corps.scale = Vector3.ONE * 1.35; var s := BoxShape3D.new(); s.size = Vector3(5.2, 3.0, 2.4); c.shape = s; demi = Vector3.ONE * 1.5; rayon = 2.6
 	elif genre == "souche": corps.position.y = -0.5; var s := CylinderShape3D.new(); s.radius = 0.86; s.height = 1.0; c.shape = s; demi = Vector3(0.86, 0.5, 0.86); rayon = 1.5
-	elif genre == "glace": corps.position.y = -1.7; var s := BoxShape3D.new(); s.size = Vector3(5.0, 5.0, 1.5); c.shape = s; demi = Vector3(1.6, 1.6, 1.6); rayon = 2.4
+	elif genre in ["glace", "croute"]: corps.position.y = -1.7; var s := BoxShape3D.new(); s.size = Vector3(5.0, 5.0, 1.5); c.shape = s; demi = Vector3(1.6, 1.6, 1.6); rayon = 2.4
 	elif genre == "brasero": corps.position.y = -0.55; var s := CylinderShape3D.new(); s.radius = 0.55; s.height = 1.1; c.shape = s; demi = Vector3(0.55, 0.55, 0.55); rayon = 1.2
 	elif genre == "gel": corps.position.y = -0.05; corps.scale = Vector3(1.05, 0.62, 1.32); var s := BoxShape3D.new(); s.size = Vector3(1.7, 1.1, 2.1); c.shape = s; demi = Vector3(0.85, 0.5, 0.85); rayon = 1.7
 	elif genre == "lampe": corps.position.y = -0.8; var s := CylinderShape3D.new(); s.radius = 0.22; s.height = 1.6; c.shape = s; demi = Vector3(0.4, 0.8, 0.4); rayon = 1.0
@@ -35,7 +35,7 @@ func _fumer(dt: float, o: Vector3) -> void:
 func _forme() -> void: taille = corps.scale
 func centre() -> Vector3: return global_position
 func renaitre() -> void: # selon ce qui est deja fait
-	fonte = 1.0 if genre in ["glace", "gel"] and Etat.fait(id) else 0.0; _presence(fonte < 1.0); if genre in ["brasero", "lampe", "chaudiere", "tuyere"]: corps.find_child("flamme", true, false).visible = Etat.fait(id)
+	fonte = 1.0 if genre in ["glace", "gel", "croute"] and Etat.fait(id) else 0.0; _presence(fonte < 1.0); if genre in ["brasero", "lampe", "chaudiere", "tuyere"]: corps.find_child("flamme", true, false).visible = Etat.fait(id)
 func _presence(la: bool) -> void: actif = la and not (genre in ["brasero", "lampe"] and Etat.fait(id)); visible = la; boite.set_deferred("disabled", not la)
 func _refus(s: String) -> void: Sons.jouer("non", global_position); jeu.hud.toast(s); secoue = 0.3
 func _consumer() -> void: # la glace fond pour de bon ; la caisse brule, puis revient a sa place
@@ -50,9 +50,9 @@ func sceller(e: String) -> void:
 	if genre in ["chaudiere", "tuyere"] and not e in ["", "brulant"]: _refus("Elle ne demande qu'à chauffer."); return
 	if genre == "pilon" and e in ["rebond", "brulant"]: _refus("L'acier rougit, et rien ne bouge." if e == "brulant" else "Trop massif pour rebondir."); return
 	if genre == "nacelle" and e in ["rebond", "brulant"]: _refus("Le bois est trempé : il fume, sans prendre." if e == "brulant" else "Le plancher grince, sans plus."); return
-	if genre in ["glace", "gel", "brasero", "lampe"] and e != "":
-		if e != "brulant": _refus("La glace ne retient pas ce mot." if genre in ["glace", "gel"] else "Il n'attend que du feu."); return
-		if genre in ["glace", "gel"]: _consumer()
+	if genre in ["glace", "gel", "croute", "brasero", "lampe"] and e != "":
+		if e != "brulant": _refus("L'encre sèche boit ce mot sans bouger." if genre == "croute" else "La glace ne retient pas ce mot." if genre in ["glace", "gel", "croute"] else "Il n'attend que du feu."); return
+		if genre in ["glace", "gel", "croute"]: _consumer()
 		else: corps.find_child("flamme", true, false).visible = true; actif = false
 		pris.emit(); return
 	if genre == "wagonnet" and pret.is_valid() and not pret.call(): _refus("Ses roues sont prises dans le givre."); return

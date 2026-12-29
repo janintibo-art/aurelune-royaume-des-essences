@@ -161,3 +161,13 @@ func s_c_piliers() -> void: await faille_(1, 2, Vector3(0, 0.1, 5), 0.2, 80)
 func s_c_lanterne() -> void: await faille_(1, 3, Vector3(0.6, 0.1, 3), 0.2, 110)
 func s_c_duel() -> void: await faille_(0, 4, Vector3(0, 0.1, 3.4), 0.3, 90); var e: Ennemi = j.ennemis[-1]; e.geste = 2; e.prep = 1.0; e.aller("elan"); e.geste = 2; e.a.jouer("elan"); await im(50)
 func s_c_coups() -> void: await menu("coups", 0); for k: String in ["leger+lourd", "brulant+leger", "leger+rebond"]: Etat.faits["re_" + k] = true
+# ---------------------------------------------------------------- 0.6 : le Bazar
+func est(L := []) -> void: partie(T + ["porte", "c_canal", "sceau", "sceau2", "pont", "s_orwen", "s_elowen", "s_fin", "m_glace1", "m_glace2", "m_braseval", "m_feu1", "m_feu2", "sceau3", "mamie_libre", "mondes", "m_fin", "m_torvald", "bati_auberge", "bati_forge", "bati_arbre", "pik_vu", "carnet_dit", "b_ardoise", "b_croute_vue", "b_vu"] + L, ["leger", "lourd", "rebond", "brulant"]); Etat.niveau = 12; Etat.vie = 222.0; j.monde.attendre("bazar"); j.monde.attendre("reserve"); await im(4)
+func s_b_croute() -> void: await est(); ici(Vector3(23, 0.2, -24.2), -1.45, -0.12); await im(60)
+func s_b_porte() -> void: await est(["b_croute"]); Etat.faits.erase("b_ardoise"); Etat.faits["b_ferme"] = true; ici(Vector3(47, 0.2, -21.4), -1.45, -0.12); await im(70)
+func s_b_place() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(113, 3.2, -10.6), -1.5, -0.14); await im(70)
+func s_b_mat() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(128, 3.2, 0.5), 0.2, -0.05); await im(70)
+func s_b_halte() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(79, 1.0, -14.6), -1.2, -0.15); await im(70)
+func s_b_mare() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(94, 0.2, 13), PI - 0.1, -0.28); await im(70)
+func s_b_parvis() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(165, 5.2, -67), 0.0, -0.1); await im(70)
+func s_b_reserve() -> void: await est(["b_croute", "b_porte", "b_babiole"]); ici(Vector3(-910, 0.2, 30), 0.0, -0.18); await im(70)

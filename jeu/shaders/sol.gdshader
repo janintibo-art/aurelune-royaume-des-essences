@@ -16,7 +16,15 @@ void fragment() {
 	// falaise en strates douces
 	vec2 v = vec2(pw.x + pw.z, pw.y); float s = texture(bruits, v * vec2(0.02, 0.17)).g; float s2 = texture(bruits, v * vec2(0.07, 0.10)).r; vec3 r = mix(vec3(0.27, 0.19, 0.18), vec3(0.50, 0.37, 0.27), smoothstep(0.36, 0.60, s)); r = mix(r, vec3(0.22, 0.17, 0.25), smoothstep(0.55, 0.62, s2) * 0.6); r = mix(r, vec3(0.62, 0.48, 0.34), smoothstep(0.62, 0.70, s) * 0.6);
 	c = mix(c, r, smoothstep(0.80, 0.70, n.y + (b.g - 0.5) * 0.22 + (f.b - 0.5) * 0.10)); c = mix(c, vec3(0.42, 0.36, 0.28), smoothstep(-0.55, -1.0, pw.y));
-	if (COLOR.b > 0.5) { // l'interieur de l'Arbre-Mere : bois file, cernes, mousse
+	if (COLOR.b > 0.03 && COLOR.b < 0.1) { // le pays du Bazar : herbe rousse, terre d'ocre, falaises orange
+		float a = texture(bruits, pw.xz * 0.012).r; vec3 h = mix(vec3(0.52, 0.42, 0.10), vec3(0.74, 0.56, 0.16), smoothstep(0.35, 0.62, a)); h = mix(h, vec3(0.42, 0.44, 0.12), smoothstep(0.55, 0.72, b.g) * 0.6) * (0.94 + 0.16 * f.b);
+		vec3 te = mix(vec3(0.62, 0.32, 0.14), vec3(0.78, 0.47, 0.22), b.r); te = mix(te, vec3(0.86, 0.66, 0.42), smoothstep(0.15, 0.11, g.a) * 0.5); h = mix(h, te, max(ch, smoothstep(0.58, 0.70, b.r + (f.b - 0.5) * 0.3) * 0.75)); h = mix(h, d, smoothstep(0.45, 0.55, COLOR.g));
+		vec3 fa = mix(vec3(0.44, 0.16, 0.09), vec3(0.76, 0.38, 0.16), smoothstep(0.36, 0.60, s)); fa = mix(fa, vec3(0.90, 0.62, 0.34), smoothstep(0.60, 0.68, s) * 0.7); fa = mix(fa, vec3(0.36, 0.13, 0.18), smoothstep(0.55, 0.62, s2) * 0.5); c = mix(h, fa, smoothstep(0.82, 0.72, n.y + (b.g - 0.5) * 0.18)); }
+	if (COLOR.b > 0.5 && COLOR.b < 0.8) { // la Grande Reserve : vieilles planches et caisses
+		float l = floor(pw.x / 0.62); float he = fract(sin(l * 91.7) * 4375.5); float z = pw.z + he * 5.0; float jo = max(smoothstep(0.455, 0.485, abs(fract(pw.x / 0.62) - 0.5)), smoothstep(0.490, 0.497, abs(fract(z / 4.2) - 0.5))); float ve = texture(bruits, vec2(pw.x * 0.9 + he, z * 0.07)).g;
+		vec3 pl = mix(vec3(0.30, 0.18, 0.15), vec3(0.50, 0.32, 0.22), smoothstep(0.32, 0.64, ve) * 0.7 + he * 0.3); pl = mix(pl, vec3(0.11, 0.06, 0.09), jo * 0.85); pl = mix(pl, pl * vec3(0.70, 0.62, 0.95), smoothstep(0.55, 0.66, b.r)); pl = mix(pl, vec3(0.55, 0.18, 0.20), smoothstep(0.6, 1.0, COLOR.r) * 0.45);
+		float my = abs(fract(pw.y / 0.8) - 0.5); vec3 mu = mix(vec3(0.17, 0.10, 0.13), vec3(0.36, 0.22, 0.18), fract(sin(floor(pw.y / 0.8) * 37.1) * 911.3)); mu = mix(mu, vec3(0.08, 0.04, 0.08), smoothstep(0.44, 0.48, my)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
+	else if (COLOR.b > 0.5) { // l'interieur de l'Arbre-Mere : bois file, cernes, mousse
 		float w = texture(bruits, pw.xz * vec2(0.05, 0.32)).g; vec3 pl = mix(vec3(0.26, 0.14, 0.10), vec3(0.46, 0.28, 0.17), smoothstep(0.34, 0.62, w + (f.b - 0.5) * 0.2)); pl = mix(pl, vec3(0.16, 0.08, 0.08), smoothstep(0.62, 0.68, texture(bruits, pw.xz * vec2(0.03, 0.22) + 0.4).r) * 0.7);
 		pl = mix(pl, mix(vec3(0.08, 0.34, 0.24), vec3(0.18, 0.52, 0.30), f.g), smoothstep(0.54, 0.62, b.r + (f.b - 0.5) * 0.25)); vec3 mu = mix(vec3(0.13, 0.07, 0.09), vec3(0.34, 0.20, 0.15), smoothstep(0.35, 0.62, texture(bruits, vec2(pw.x + pw.z, pw.y * 0.18) * 0.16).g)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
 	else if (COLOR.b > 0.1) { // les mines : dalles de roche, givre en larges plaques, pierre tiedie autour des feux (COLOR.r)

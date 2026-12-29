@@ -60,7 +60,7 @@ func _physics_process(dt: float) -> void:
 	if portee_t > 0.0: portee_t -= dt; vh += portee
 	var k := 1 - exp((-16.0 if sol else -5.0) * dt); velocity.x = lerpf(velocity.x, vh.x, k if mode == "libre" else 1.0); velocity.z = lerpf(velocity.z, vh.z, k if mode == "libre" else 1.0)
 	saute = maxf(0, saute - dt); velocity.y -= (17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0) * dt
-	if mode == "coup" and not sol: velocity.y = maxf(velocity.y, -1.5)
+	if mode == "coup" and not sol and jeu.plus_proche(global_position, 7.0, Vector3.ZERO) != null: velocity.y = maxf(velocity.y, -1.5) # on ne plane que face a un ennemi
 	move_and_slide(); _pousser(d, dt); _limites()
 	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
 	if global_position.y < Monde.EAU - 0.65: jeu.noyade()
