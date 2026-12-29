@@ -6,7 +6,7 @@ const COUPS := {
 	"coup3": {"dur": 0.60, "impact": 0.17, "suite": 0.50, "force": 1.7, "loin": 2.5, "angle": 0.9, "avance": 5.0, "arc": [-0.35, 0.30, 1.9, 0.25], "gros": true},
 	"lourd": {"dur": 0.82, "impact": 0.43, "suite": 0.75, "force": 2.4, "loin": 2.9, "angle": 1.9, "avance": 4.0, "arc": [-2.3, 1.8, 0.95, 0.85], "gros": true},
 	"coup4": {"dur": 0.62, "impact": 0.20, "suite": 0.52, "force": 2.1, "loin": 2.8, "angle": 3.2, "avance": 2.5, "arc": [-3.0, 3.0, 0.9, 0.95], "gros": true}}
-const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c"}
+const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c"}
 var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
 var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0
 func _ready() -> void:

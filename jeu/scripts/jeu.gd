@@ -118,11 +118,11 @@ func _vivre(dt: float) -> void: # ce qui repousse, ce qui s'eveille, ce qui se r
 		etinc = 2.4; var c := plus_proche(p, 9.0, Vector3.ZERO); if c: fleche(esprits[randi() % 3].global_position if vr == null else p + Vector3.UP * 1.4, c, (4.0 + Etat.niveau) * Etat.rang("c4"), "etincelle")
 func carnet(page: String) -> void:
 	if joue and not intro and hud.ecran == "" and hud.lignes.is_empty() and not voyage and heros.mode != "ko" and not noye: get_tree().paused = true; hud.ouvrir("carnet:" + page)
-func peut_consommer(id: String) -> bool: return Etat.a(id) > 0 and heros.mode != "ko" and ((id == "rosee" and Etat.vie < Etat.vie_max() - 0.5) or (id == "encre_claire" and Etat.magie < Etat.magie_max() - 0.5) or (id == "sirop" and (Etat.vie < Etat.vie_max() - 0.5 or Etat.magie < Etat.magie_max() - 0.5)) or (id == "tourte" and (Etat.vie < Etat.vie_max() - 0.5 or Etat.festin < 30.0)))
+func peut_consommer(id: String) -> bool: return Etat.a(id) > 0 and heros.mode != "ko" and ((id == "rosee" and Etat.vie < Etat.vie_max() - 0.5) or (id == "encre_claire" and Etat.magie < Etat.magie_max() - 0.5) or (id in ["sirop", "potee"] and (Etat.vie < Etat.vie_max() - 0.5 or Etat.magie < Etat.magie_max() - 0.5)) or (id == "tourte" and (Etat.vie < Etat.vie_max() - 0.5 or Etat.festin < 30.0)))
 func consommer(id: String) -> bool:
 	if not peut_consommer(id): return false
-	Etat.ajouter(id, -1, false); if id in ["encre_claire", "sirop"]: Etat.magie = Etat.magie_max()
-	if id != "encre_claire": Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * {"rosee": 0.4, "sirop": 0.7}.get(id, 1.0))
+	Etat.ajouter(id, -1, false); if id in ["encre_claire", "sirop", "potee"]: Etat.magie = Etat.magie_max()
+	if id != "encre_claire": Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * {"rosee": 0.4, "sirop": 0.7, "potee": 1.0}.get(id, 1.0))
 	if id == "tourte": Etat.festin = 90.0
 	Sons.jouer("ronde", heros.global_position, 0.7); Fx.onde(self, heros.global_position, 1.8, Color("#8fe6a0") if id != "encre_claire" else Color("#7fc4ff"), 0.5); return true
 func en_combat() -> bool: return not arene.is_empty() or vivants().any(func(e: Node3D) -> bool: return e is Ennemi and e.fache and e.global_position.distance_to(heros.global_position) < 14.0)
@@ -249,7 +249,7 @@ func appeler_encriers(p: Vector3) -> void: if vivants().size() < 4: naitre("encr
 func vaincu(e: Node3D) -> void:
 	if e is Sentinelle: _sceau(); return
 	if e is Ronce: sylve.sceau(); return
-	ennemis.erase(e); semer_eclats(e.centre(), {"encrier": 1, "souchard": 4}.get(e.genre, 2) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
+	ennemis.erase(e); semer_eclats(e.centre(), {"encrier": 1, "souchard": 4}.get(e.sorte, 2) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
 	if randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
 	if not e.camp.is_empty(): camps.mort(e); return
 	if combat.is_empty() or combat.id in ["gardien", "ronce"] or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return

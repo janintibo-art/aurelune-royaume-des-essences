@@ -10,7 +10,9 @@ const L := {
 	"etang": {"c": Vector3(-83, 0, 40), "r": 6.5, "qui": [["noctuelle", 5], ["noctuelle", 6], ["bogue", 5]], "si": ""},
 	"champ": {"c": Vector3(-126, 2, 39), "r": 7.0, "qui": [["souchard", 6], ["bogue", 6], ["bogue", 6]], "si": ""},
 	"falaise": {"c": Vector3(-92, 1.5, -53), "r": 6.5, "qui": [["souchard", 8], ["noctuelle", 8], ["noctuelle", 8], ["bogue", 8]], "si": ""},
-	"allee": {"c": Vector3(-140, 4, -45), "r": 6.5, "qui": [["souchard", 7], ["bogue", 7], ["noctuelle", 7]], "si": ""}}
+	"allee": {"c": Vector3(-140, 4, -45), "r": 6.5, "qui": [["souchard", 7], ["bogue", 7], ["noctuelle", 7]], "si": ""},
+	"galerie": {"c": Vector3(-546, 0, 29), "r": 5.5, "qui": [["givrelin", 8], ["grelon", 8]], "si": "m_braseval"},
+	"lac": {"c": Vector3(-622, 0, -14), "r": 8.0, "qui": [["grelon", 9], ["givrelin", 9], ["noctuelle", 10], ["colosse", 10]], "si": "m_lac"}}
 var jeu; var etat := {}; var t := 0.0
 func _ready() -> void: for id: String in L: etat[id] = {"la": [], "repos": 0.0, "morts": 0}
 func vider(oublier := false) -> void:

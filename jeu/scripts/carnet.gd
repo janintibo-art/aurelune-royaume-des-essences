@@ -64,7 +64,7 @@ func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()
 # la carte : nord en haut. ECH points par metre. Le donjon a la sienne.
-const ECH := 5.0; const MONDE := Rect2(-176, -142, 234, 226); const DONJON := Rect2(-468, -66, 96, 108); const MINES := Rect2(-600, -44, 104, 100)
+const ECH := 5.0; const MONDE := Rect2(-176, -142, 234, 226); const DONJON := Rect2(-468, -66, 96, 108); const MINES := Rect2(-660, -50, 164, 106)
 static func feuille(x: float) -> int: return 0 if x > -300.0 else (1 if x > -484.0 else 2)
 func plan_r() -> Rect2: return Rect2(o() + Vector2(40, 48), Vector2(1280, 500))
 func lieu(p: Vector3) -> Vector2: return plan_r().get_center() + (Vector2(p.x, p.z) - centre) * ECH

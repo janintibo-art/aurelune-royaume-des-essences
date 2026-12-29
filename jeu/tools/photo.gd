@@ -98,3 +98,10 @@ func s_z_galerie() -> void: await mine(Vector3(-537, 0, 31), 1.15, -0.12, ["m_gl
 func s_z_wagon() -> void: await mine(Vector3(-544.5, 0, 25.5), 0.75, -0.10, ["m_glace1", "m_glace2", "m_galerie", "m_wagon", "m_feu1"], 10); j.mines.C.wagon.sceller("leger"); await im(330)
 func s_z_combat() -> void: await mine(Vector3(-543, 0, 31), 0.6, -0.2, ["m_glace1", "m_glace2"], 10); j._lancer_combat(Mines.COMBATS[0]); await im(80)
 func s_z_braseval() -> void: await mine(Vector3(-563.5, 0, -0.5), 0.45, -0.08, ["m_glace1", "m_glace2", "m_galerie", "m_wagon", "m_feu1", "m_braseval", "pierre_braseval"])
+const Z := ["m_glace1", "m_glace2", "m_galerie", "m_wagon", "m_feu1", "m_braseval", "pierre_braseval", "m_torvald", "m_lac", "m_feu2"]
+func s_z_nains() -> void: await mine(Vector3(-564.4, 0, -7.0), 0.62, -0.12, Z)
+func s_z_torvald() -> void: await mine(Vector3(-567.2, 0, -16.2), -0.55, -0.12, Z, 10); j.pnj.torvald.rotation.y = -0.4; j.hud.dire([["torvald", "Porte-le-lui. Et ne dis pas que je l'ai ciré."]]); await im(80)
+func s_z_lac() -> void: await mine(Vector3(-606.5, 0, -16.5), 1.35, -0.10, Z, 60)
+func s_z_vapeur() -> void: await mine(Vector3(-616.8, 0, -23.0), 0.12, -0.02, Z, 10); j.mines.C.src1.sceller("brulant"); await im(90)
+func s_z_colosse() -> void: await mine(Vector3(-614, 0, -14), 1.3, -0.16, Z, 40); j._lancer_combat({"id": "essai", "niv": 10, "c": Vector3(-620, 0, -16), "r": 9.0, "vagues": [["grelon", "colosse", "givrelin"]]}); await im(95)
+func s_z_fourneau() -> void: await mine(Vector3(-636.6, 6, -18.0), 1.5, 0.05, Z)

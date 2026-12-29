@@ -1,6 +1,6 @@
 class_name Butin extends RefCounted
 # Tout ce qu'on possede, fabrique ou apprend : objets, recettes, pages d'evolution, pierres de lune
-const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis"]   # ordre des dessins dans objets.svg
+const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis", "marteau", "piment", "potee", "braise", "loupiote"]   # ordre des dessins dans objets.svg
 const GENRES := {"soin": "À utiliser", "matiere": "Matière", "arme": "Arme", "tenue": "Tenue", "charme": "Charme", "cle": "Objet rare"}
 const OBJETS := {
 	"rosee": {"nom": "Rosée de lune", "genre": "soin", "desc": "Fraîche et un peu sucrée.", "effet": "Rend 40 % de ta vie."},
@@ -28,15 +28,21 @@ const OBJETS := {
 	"grelot": {"nom": "Grelot gobelin", "genre": "charme", "desc": "Il tinte quand la fortune approche.", "effet": "Un éclat de lune de plus par ennemi."},
 	"anneau": {"nom": "Anneau de lune", "genre": "charme", "desc": "Trouvé au fond d'un vieux coffre.", "effet": "+10 en magie, qui revient plus vite."},
 	"plume": {"nom": "Plume d'elfe", "genre": "charme", "desc": "Ne pèse rien. Vraiment rien.", "effet": "Esquive plus longue, course plus rapide."},
+	"marteau": {"nom": "Marteau de Dagna", "genre": "cle", "desc": "Le manche est usé juste à la taille de sa main.", "effet": "À porter à Dagna, à Aubeclaire."},
+	"piment": {"nom": "Piment-braise", "genre": "matiere", "desc": "Le givre fond tout autour. Ne pas se frotter les yeux.", "effet": "Sert à Mirza, à Braseval, et à la forge."},
+	"potee": {"nom": "Potée de Mirza", "genre": "soin", "desc": "Elle fume encore. Elle fumera demain.", "effet": "Rend toute ta vie et toute ta magie."},
+	"braise": {"nom": "Lame de braise", "genre": "arme", "desc": "L'acier d'Ambrine, le marteau de Dagna.", "effet": "Frappe 35 % plus fort les créatures de givre.", "force": 24},
+	"loupiote": {"nom": "Loupiote de Pépin", "genre": "charme", "desc": "Elle n'a explosé que deux fois.", "effet": "BRÛLANT brûle bien plus fort les ennemis."},
 	"page": {"nom": "Page arrachée", "genre": "cle", "desc": "Une page du grand livre, encore blanche.", "effet": "Donne une page à écrire dans l'Évolution."}}
 const PRISES := ["arme", "tenue", "charme"]
 # recettes : lieu, ce qu'on donne (« eclats » : la monnaie), ce qu'on recoit
 const RECETTES := {
-	"forge": [{"id": "affuter"}, {"donne": "aube", "prix": {"minerai": 3, "encre": 4, "eclats": 5}, "unique": true}, {"donne": "sentinelle", "prix": {"coeur": 1, "minerai": 4, "masque": 3}, "unique": true}, {"donne": "plastron", "prix": {"coeur": 1, "minerai": 5, "masque": 4}, "unique": true}, {"donne": "seve", "prix": {"resine": 4, "minerai": 5, "coeur": 1}, "unique": true, "si": "recette_seve"}],
+	"forge": [{"id": "affuter"}, {"donne": "aube", "prix": {"minerai": 3, "encre": 4, "eclats": 5}, "unique": true}, {"donne": "sentinelle", "prix": {"coeur": 1, "minerai": 4, "masque": 3}, "unique": true}, {"donne": "plastron", "prix": {"coeur": 1, "minerai": 5, "masque": 4}, "unique": true}, {"donne": "seve", "prix": {"resine": 4, "minerai": 5, "coeur": 1}, "unique": true, "si": "recette_seve"}, {"donne": "braise", "prix": {"minerai": 7, "piment": 3, "coeur": 1}, "unique": true, "si": "recette_braise"}],
+	"mirza": [{"donne": "potee", "prix": {"piment": 2, "eclats": 2}}, {"donne": "rosee", "prix": {"eclats": 3}}, {"donne": "encre_claire", "prix": {"eclats": 3}}, {"donne": "piment", "prix": {"eclats": 3}}, {"donne": "coeur", "prix": {"minerai": 6, "eclats": 8}}, {"donne": "eclats", "n": 2, "prix": {"minerai": 1}}],
 	"tilia": [{"donne": "sirop", "prix": {"bolet": 2, "resine": 1}}, {"donne": "rosee", "prix": {"bolet": 1, "fleur": 1}}, {"donne": "encre_claire", "prix": {"bolet": 1, "encre": 1}}, {"donne": "resine", "prix": {"eclats": 5}}, {"donne": "eclats", "n": 2, "prix": {"bolet": 2}}],
 	"auberge": [{"donne": "rosee", "prix": {"fleur": 2}}, {"donne": "encre_claire", "prix": {"fleur": 1, "encre": 2}}, {"donne": "tourte", "prix": {"fleur": 3, "eclats": 2}}],
 	"pik": [{"donne": "rosee", "prix": {"eclats": 3}}, {"donne": "encre_claire", "prix": {"eclats": 4}}, {"donne": "minerai", "prix": {"eclats": 4}}, {"donne": "manteau", "prix": {"eclats": 12}, "unique": true}, {"donne": "grelot", "prix": {"eclats": 10}, "unique": true}, {"donne": "eclats", "n": 1, "prix": {"encre": 3}}, {"donne": "eclats", "n": 2, "prix": {"masque": 1}}]}
-const LIEUX := {"forge": ["LA FORGE DE DAGNA", "Fabriquer"], "auberge": ["LA CUISINE DE L'AUBERGE", "Cuisiner"], "pik": ["CHEZ PIK", "Échanger"], "tilia": ["L'ÉCHOPPE DE TILIA", "Échanger"]}
+const LIEUX := {"forge": ["LA FORGE DE DAGNA", "Fabriquer"], "auberge": ["LA CUISINE DE L'AUBERGE", "Cuisiner"], "pik": ["CHEZ PIK", "Échanger"], "mirza": ["LA MARMITE DE MIRZA", "Échanger"], "tilia": ["L'ÉCHOPPE DE TILIA", "Échanger"]}
 # evolution : quatre chapitres de cinq pages. Une page demande la precedente.
 const BRANCHES := [["LAME", "#ff6b4a"], ["ESSENCE", "#3fc4ff"], ["CŒUR", "#ffb52e"], ["LIENS", "#4fc98a"]]
 const ARBRE := {
@@ -67,16 +73,17 @@ const PIERRES := {
 	"temple": {"nom": "Temple des Poids", "p": Vector3(7.0, 0, -43.8), "a": Vector3(9.4, 0, -44.2), "vieux": "porte", "t": 0.8}, "rive": {"nom": "Rive de la balance", "p": Vector3(4.6, 0, -76.6), "a": Vector3(6.8, 0, -76.8), "vieux": "c_canal", "t": 1.2}, "terrasse": {"nom": "Terrasse du gardien", "p": Vector3(16.6, 4, -95.4), "a": Vector3(14.4, 4, -95.0), "vieux": "sceau", "t": -1.0},
 	"oree": {"nom": "Orée de Sylve", "p": Vector3(-62.0, 0, -0.6), "a": Vector3(-63.4, 0, 1.6), "vieux": "s_oree", "t": 0.2}, "sylverine": {"nom": "Sylverine", "p": Vector3(-136, 0, -7.0), "a": Vector3(-136, 0, -4.4), "vieux": "s_orwen", "t": 0.0}, "etang": {"nom": "Étang aux Lucioles", "p": Vector3(-79.5, 0, 30.5), "a": Vector3(-81.8, 0, 31.4), "vieux": "s_fin", "t": -1.0},
 	"champ": {"nom": "Champ des Échos", "p": Vector3(-120.0, 0, 33.6), "a": Vector3(-121.2, 0, 35.8), "vieux": "s_fin", "t": 0.4}, "falaise": {"nom": "Falaise des nains", "p": Vector3(-99.5, 0, -50.0), "a": Vector3(-97.2, 0, -50.6), "vieux": "s_fin", "t": 1.2}, "arbre": {"nom": "Parvis de l'Arbre-Mère", "p": Vector3(-131.5, 0, -71.0), "a": Vector3(-133.6, 0, -70.2), "vieux": "s_fin", "t": -0.8},
-	"braseval": {"nom": "Braseval", "p": Vector3(-567.5, 2.6, -4.5), "a": Vector3(-565.4, 2.6, -3.0), "vieux": "m_braseval", "t": 0.5}}
+	"braseval": {"nom": "Braseval", "p": Vector3(-567.5, 2.6, -4.5), "a": Vector3(-565.4, 2.6, -3.0), "vieux": "m_braseval", "t": 0.5},
+	"lac": {"nom": "Lac de cristal", "p": Vector3(-608.5, 0, -20.5), "a": Vector3(-610.6, 0, -19.0), "vieux": "m_lac", "t": 1.0}}
 # coffres : place, sens, eclats, contenu
 const COFFRES := {"coffre1": [6.5, 62.5, 2.4, 3, [["rosee", 2]]], "coffre2": [20.5, -28.0, -1.4, 4, [["plume", 1]]], "coffre3": [5.2, -80.0, 1.4, 5, [["anneau", 1], ["page", 1]]],
-	"coffre4": [-9.6, 39.2, 1.2, 8, [["minerai", 3]]], "coffre5": [-81.4, 52.6, 3.6, 8, [["sirop", 2]]], "coffre6": [-151.5, -6.5, 1.5, 5, [["resine", 1], ["rosee", 1]]], "coffre7": [-89.4, -69.0, -1.0, 12, [["coeur", 1], ["page", 1]]], "coffre8": [-411.8, 7.0, -2.4, 6, [["sirop", 1]]], "coffre9": [-398.6, -40.6, 0.8, 10, [["page", 1]]], "coffre10": [-147.4, -40.0, 1.6, 6, [["minerai", 2], ["resine", 1]]]}
+	"coffre4": [-9.6, 39.2, 1.2, 8, [["minerai", 3]]], "coffre5": [-81.4, 52.6, 3.6, 8, [["sirop", 2]]], "coffre6": [-151.5, -6.5, 1.5, 5, [["resine", 1], ["rosee", 1]]], "coffre7": [-89.4, -69.0, -1.0, 12, [["coeur", 1], ["page", 1]]], "coffre8": [-411.8, 7.0, -2.4, 6, [["sirop", 1]]], "coffre9": [-398.6, -40.6, 0.8, 10, [["page", 1]]], "coffre10": [-147.4, -40.0, 1.6, 6, [["minerai", 2], ["resine", 1]]], "coffre11": [-566.0, -30.0, -0.24, 8, [["sirop", 2]]], "coffre12": [-618.0, -37.7, 0.0, 12, [["page", 1]]], "coffre13": [-555.0, 32.0, 2.0, 6, [["minerai", 3]]]}
 const FLEURS := [Vector2(5.2, 65.5), Vector2(-3.4, 40.5), Vector2(10.6, 42.0), Vector2(-17.0, 14.5), Vector2(-20.0, -7.0), Vector2(6.0, 5.5), Vector2(2.6, -14.5), Vector2(20.5, -23.0), Vector2(4.4, -32.0), Vector2(-74.5, 11.0), Vector2(-105.5, -6.5), Vector2(-150.0, 6.5), Vector2(-134.0, 31.0), Vector2(-145.0, -72.0)]
-const MINERAIS := [Vector2(-8.6, 63.5), Vector2(-3.6, 31.0), Vector2(-20.5, 1.5), Vector2(20.4, -32.6), Vector2(20.0, -75.0), Vector2(1.0, -106.0), Vector2(23.0, -116.0), Vector2(-100.5, -58.0), Vector2(-84.0, -51.5), Vector2(-133.0, -49.0), Vector2(-126.5, 50.0), Vector2(-151.0, -80.0)]
+const MINERAIS := [Vector2(-8.6, 63.5), Vector2(-3.6, 31.0), Vector2(-20.5, 1.5), Vector2(20.4, -32.6), Vector2(20.0, -75.0), Vector2(1.0, -106.0), Vector2(23.0, -116.0), Vector2(-100.5, -58.0), Vector2(-84.0, -51.5), Vector2(-133.0, -49.0), Vector2(-126.5, 50.0), Vector2(-151.0, -80.0), Vector2(-505.4, 38.0), Vector2(-583.0, -3.6), Vector2(-626.0, -2.2), Vector2(-608.5, -26.0)]
 # regions de la carte : nom, x et z de depart, x et z de fin
 const REGIONS := [["Ruines du Seuil", -29.0, 46.0, 58.0, 84.0], ["Prairie des Encriers", -29.0, 21.0, 58.0, 46.0], ["Aubeclaire", -29.0, -12.0, 58.0, 21.0], ["Clairière des gobelins", -29.0, -41.0, 58.0, -12.0], ["Temple des Poids", -29.0, -91.0, 58.0, -41.0], ["Terrasse du gardien", -29.0, -142.0, 58.0, -91.0],
 	["Pont de Sylve", -57.0, -18.0, -29.0, 30.0], ["Orée de Sylve", -84.0, -28.0, -57.0, 19.0], ["Sous-bois", -113.0, -31.0, -84.0, 14.0], ["Sylverine", -162.0, -27.0, -113.0, 19.0], ["Étang aux Lucioles", -108.0, 14.0, -66.0, 64.0], ["Champ des Échos", -152.0, 19.0, -108.0, 64.0], ["Allée des Géants", -162.0, -61.0, -118.0, -27.0], ["L'Arbre-Mère", -162.0, -108.0, -115.0, -61.0], ["Falaise des nains", -115.0, -84.0, -70.0, -31.0], ["Cœur de l'Arbre-Mère", -468.0, -66.0, -372.0, 42.0],
-	["Tunnel gelé", -532.0, 22.0, -496.0, 56.0], ["Galerie des wagonnets", -566.0, 8.0, -532.0, 48.0], ["Braseval", -596.0, -40.0, -544.0, 8.0]]
+	["Tunnel gelé", -532.0, 22.0, -496.0, 56.0], ["Galerie des wagonnets", -566.0, 8.0, -532.0, 48.0], ["Braseval", -596.0, -40.0, -544.0, 8.0], ["Lac de cristal", -660.0, -50.0, -596.0, 8.0]]
 static func nom(id: String, n := 1) -> String: return ("éclat de lune" if n < 2 else "éclats de lune") if id == "eclats" else OBJETS[id].nom
 static func region(p: Vector3) -> int: # la plus proche si on est entre deux
 	var m := 1e9; var b := 0

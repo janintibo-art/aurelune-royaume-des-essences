@@ -1,6 +1,6 @@
 class_name Hud extends Control
 # Tout ce qui s'ecrit a l'ecran (ou sur le panneau du casque) : jauges, dialogues, menus
-const QUI := {"haru": ["Haru", "#3f7fe0"], "nilwen": ["Nilwen", "#2f9a74"], "dagna": ["Dagna", "#c8582e"], "pik": ["Pik", "#9a4fc0"], "orwen": ["Orwen", "#3d7f8f"], "tilia": ["Tilia", "#b8457a"], "elowen": ["Elowen", "#4a6ac0"], "fenn": ["Fenn", "#c98a2a"], "???": ["???", "#4a3270"]}
+const QUI := {"haru": ["Haru", "#3f7fe0"], "nilwen": ["Nilwen", "#2f9a74"], "dagna": ["Dagna", "#c8582e"], "pik": ["Pik", "#9a4fc0"], "orwen": ["Orwen", "#3d7f8f"], "tilia": ["Tilia", "#b8457a"], "elowen": ["Elowen", "#4a6ac0"], "fenn": ["Fenn", "#c98a2a"], "torvald": ["Torvald", "#5a6488"], "mirza": ["Mirza", "#b03a52"], "pepin": ["Pépin", "#2f8a7a"], "ambrine": ["Ambrine", "#8a4a9a"], "???": ["???", "#4a3270"]}
 const ENCRE := Color("#2b1f4a"); const PAPIER := Color("#fff8e6"); const OR := Color("#ffc94a")
 var jeu; var vr := false; var ecran := ""; var choix := 0; var zones: Array = []; var lignes: Array = []; var apres: Callable; var ecrit := 0.0; var parle := ""; var toasts := ""; var toast_t := 0.0; var ban := ""; var ban_t := 0.0; var aid := ""; var aid_t := 0.0; var noir := 0.0; var noir_but := 0.0; var t := 0.0; var vie_vue := 60.0; var portraits := {}; var f: FontVariation; var fg: FontVariation; var sur_neuf := false; var voile := 0.0; var carnet: Carnet; var gains: Array = []
 func _ready() -> void:

@@ -228,6 +228,50 @@ def dagna(): # tresses nouees, bandeau et lunettes de forge, besicles fines, che
         p.tube(L, [.0030] * (n + 1), '#9a6038', os='tete', n=5, sub=1, m='lueur')
     p.tube([(-.043, -.234, z0 - .102), (0, -.246, z0 - .094), (.043, -.234, z0 - .102)], [.0030] * 3, '#9a6038', os='tete', n=5, m='lueur')
     return C, p
+def nain(peau, h, h2, h3, haut, gilet, gilet2, pant, botte, bord, coiffe='court', barbe=None, casque=False, lunettes=False, tablier=None, long=False, H=.40, E=.80, le=.180, rt=.245, bras_l=.42, gros=1.3, mach=1.6, nez=1.7, cape_=None):
+    C = Corps(hanche=H, epaule=E, le=le, lh=.105 * gros / 1.3, rt=rt, bras=bras_l, gros=gros, tete='dessinee'); p = Piece(); T = tronc(C); z0 = C.tete; r = C.rt; w = le / .180; z = lambda q: q * H / .40 if q < .40 else H + (q - .40) * (E - H) / .40
+    J = lambda co: jupe(C)(co) if co.z < H + .02 else T(co)
+    jambes(p, C, pant, botte, bord, 1.25 * w, semelle='#2f2430', haut_b=.42); tete_dessinee(p, C, peau, mach, .6, nez); oreille_feuille(p, C, peau, .165, .045, .052, '#e98f7c', bas=.24)
+    p.tour((0, 0, 0), [(.18 * w, z(.34)), (.20 * w, z(.39)), (.185 * w, z(.52)), (.19 * w, z(.64)), (.185 * w, z(.72)), (.14 * w, z(.79)), (.07 * w, z(.825))], haut, os=T, n=32, ech=(1.06, .88))
+    b0 = .14 if long else .26; ev = .27 if long else .240; p.tour((0, 0, 0), [(ev * w, z(b0)), ((ev - .006) * w, z(b0 + .02)), (.214 * w, z(.40)), (.200 * w, z(.52)), (.206 * w, z(.60)), (.198 * w, z(.68)), (.170 * w, z(.75))], gilet, bas=gilet2, os=J, n=36, ech=(1.05, .90)); p.tour((0, 0, 0), [(ev * w, z(b0)), ((ev + .008) * w, z(b0) + .006), ((ev + .006) * w, z(b0) + .024), ((ev - .006) * w, z(b0) + .03)], bord, os=J, n=36, ech=(1.05, .90))
+    for k in (-1, 1): p.tube([(k * .020 * w, -.186 * w, z(.70)), (k * .024 * w, -.194 * w, z(.56)), (k * .026 * w, -.206 * w, z(.42))], [(.010, .006)] * 3, bord, os=J, n=8)
+    ceinture(p, C, z(.47), .216 * w, '#5a3a30', '#ffc94a', (1.05, .92))
+    for k in (-1, 1): p.boule((k * (le + .020), 0, E - .025), (.080 * w, .086 * w, .074), haut, os='bras_' + 'DxG'[k + 1], sub=3)
+    bras(p, C, haut, botte, bord, peau, 1.30 * w, court=True)
+    if tablier: p.tube([(0, -.186 * w, z(.665)), (0, -.208 * w, z(.56)), (0, -.222 * w, z(.44)), (0, -.262 * w, z(.24))], [(.105 * w, .012), (.118 * w, .014), (.128 * w, .014), (.140 * w, .012)], tablier, bas='#d9c7a8', haut=(0, -1, 0), os=J, n=16); p.bloc((0, -.252 * w, z(.34)), (.12, .02, .07), bord, os='hanches', biseau=.01)
+    if cape_: f = lambda co: {'traine1': 1 - lisse(E - .12, E - .25, co.z), 'traine2': lisse(E - .12, E - .25, co.z)}; p.tube([(0, .14 * w, E + .01), (0, .20 * w, E - .12), (0, .25 * w, z(.45)), (0, .29 * w, z(.18))], [(.13 * w, .018), (.19 * w, .013), (.22 * w, .011), (.25 * w, .009)], cape_[0], bas=cape_[1], haut=(0, 1, 0), os=f, n=14)
+    if coiffe == 'casque': # cheveux ras sous le casque
+        calotte(p, C, h, h2, r=1.05, avant=.50)
+        for k in (-1, 1): petale(p, C, (k * .86, -.20, .30), (k * .98, -.40, -.66), h, .070, .034, h2, (k * .20, -.04, 0)); petale(p, C, (k * .90, .20, .30), (k * 1.10, .30, -.62), h2, .090, .040, h2, (k * .22, 0, .10))
+        for i in range(6): t = math.pi * (i + .5) / 6; x, y = math.cos(t), math.sin(t); petale(p, C, (x * .92, y * .92, .15), (x * 1.16, y * 1.18, -.92 + .12 * (i % 2)), h, .092, .042, h2, (x * .20, y * .20, .10))
+    elif coiffe == 'court': crins(p, C, h, h2)
+    else:
+        calotte(p, C, h, h2, r=1.10, avant=.50)
+        for a, b, l, q in (((.10, -.50, .92), (-.98, -.58, -.44), .104, (-.34, -.46, .34)), ((.04, -.56, .92), (-.70, -.90, .04), .088, (-.20, -.40, .24)), ((-.06, -.50, .92), (.98, -.56, -.42), .104, (.34, -.46, .34)), ((-.02, -.56, .92), (.66, -.93, .08), .088, (.20, -.40, .24)), ((-.03, -.60, .90), (.10, -1.10, .28), .060, (.02, -.32, .14))): petale(p, C, a, b, h, l, .034, h2, q)
+        for k in (-1, 1):
+            for y, zz, e in ((-.10, -.62, 0), (.34, -.70, 1), (.72, -.72, 0)): petale(p, C, (k * .06, y * .6 - .05, .97 - y * .16), (k * (.98 - y * .22), y + .02, zz), [h, h3][e], .098, .040, h2, (k * .56, y * .3, .34))
+        if coiffe == 'macarons': # deux chignons tresses sur les cotes
+            for k in (-1, 1):
+                p.boule((k * r * 1.10, r * .22, z0 + r * .02), (r * .26, r * .42, r * .42), h, bas=h2, os='tete', sub=3)
+                for q in range(8): a = q * .785; p.boule((k * r * 1.24, r * .22 + math.cos(a) * r * .28, z0 + r * .02 + math.sin(a) * r * .28), (r * .13, r * .14, r * .14), [h, h3][q % 2], bas=h2, os='tete', sub=2)
+        if coiffe == 'natte': # une grosse tresse dans le dos
+            for q in range(9): t = q / 8; g = 1 if q % 2 else -1; e = 1 - .35 * t; p.boule((g * .026 * e, r * .98 + .045 * math.sin(t * 3), z0 - .06 - .40 * t), (.066 * e, .056 * e, .050 * e), [h, h3][q % 2], bas=h2, rot=(0, g * .7, 0), os=(lambda co, t=t: {'tete': 1 - t * .8, 'poitrine': t * .8}), sub=3)
+            p.cyl((0, r * .98, z0 - .505), .036, .038, .030, '#ffc94a', os='poitrine', n=18, b=.008); p.tube([(0, r * .98, z0 - .51), (0, r * .98, z0 - .55), (0, r * .96, z0 - .60)], [.034, .042, .004], h, bas=h2, os='poitrine', n=14, sub=4)
+    if barbe: # moustache, puis de grosses meches qui descendent sur la poitrine
+        O = lambda co: {'tete': 1 - .55 * lisse(z0 - r * .7, z0 - r * 1.7, co.z), 'poitrine': .55 * lisse(z0 - r * .7, z0 - r * 1.7, co.z)}
+        for x, b, l, zz in ((-.86, h2, .062, -1.05), (.86, h2, .062, -1.05), (-.62, h, .080, -1.55), (.62, h, .080, -1.55), (-.34, h3, .086, -1.95), (.34, h3, .086, -1.95), (0, h, .096, -2.20)): petale(p, C, (x * 1.0, -.46 - .36 * (1 - abs(x)), -.48 - .40 * (1 - abs(x))), (x * .62, -1.00, zz), b, l, .040, h2, (x * .16, -.26, .06), os=O)
+        for k in (-1, 1): petale(p, C, (k * .03, -.98, -.66), (k * .62, -.90, -.92), h3, .036, .030, h2, (k * .10, -.10, .06)); petale(p, C, (k * .94, -.18, .20), (k * .82, -.62, -.72), h, .060, .034, h2, (k * .18, -.10, 0))
+        p.cyl((0, -r * 1.10, z0 - r * 1.62), .030, .034, .034, '#ffc94a', os='poitrine', n=16, b=.008)
+    if casque: # casque de mineur et sa lampe
+        p.tour((0, .004, z0 + r * .30), [(r * 1.40, 0), (r * 1.42, .012), (r * 1.24, .030), (r * 1.20, .070), (r * 1.06, .140), (r * .72, .200), (r * .02, .226)], '#e0a23c', bas='#a86a24', os='tete', n=36, rot=(.08, 0, 0), ech=(1, 1.02)); p.tour((0, -r * 1.10, z0 + r * .74), [(.050, 0), (.056, .012), (.052, .050), (.040, .056)], '#6b5a55', os='tete', n=20, rot=(math.pi / 2 - .10, 0, 0)); p.tour((0, -r * 1.30, z0 + r * .76), [(.040, 0), (.036, .012), (.004, .020)], '#fff0a8', os='tete', n=20, rot=(math.pi / 2 - .10, 0, 0), m='lueur')
+    if lunettes: # lunettes d'inventeur sur le front
+        p.tour((0, .002, z0 + r * .40), [(r * 1.09, 0), (r * 1.15, .008), (r * 1.15, .040), (r * 1.09, .048)], '#5a3a30', os='tete', n=36, rot=(.10, 0, 0))
+        for k in (-1, 1): a = (math.pi / 2 - .12, 0, k * .36); q = V((k * .088, -r * 1.10, z0 + r * .54)); d = Euler(a).to_matrix() @ V((0, 0, 1)); p.tour(q - d * .010, [(.050, 0), (.064, .004), (.066, .018), (.060, .030), (.048, .026)], '#ffc94a', bas='#d98f2a', os='tete', n=24, rot=a); p.tour(q + d * .008, [(.048, 0), (.044, .008), (.010, .015)], ['#ff9a5a', '#6fe6e8'][k > 0], os='tete', n=20, rot=a, m='lueur')
+    return C, p
+def torvald(): return nain('#e8b48c', '#8a8494', '#565064', '#aca6b4', '#b9563a', '#4f5570', '#333850', '#5b5148', '#43343a', '#e0a23c', coiffe='casque', barbe='longue', casque=True, le=.198, H=.41, E=.83, gros=1.42, mach=2.0, nez=2.0)
+def mirza(): return nain('#f3bd94', '#6a3a2c', '#3f2220', '#8a5038', '#f7e6c8', '#c23f56', '#8a2a44', '#7a5a6a', '#6b4438', '#ffd36b', coiffe='macarons', tablier='#fff3dc', long=True, le=.186, mach=1.3, nez=1.4)
+def pepin(): return nain('#fbcfa8', '#f2a63a', '#b8691e', '#ffc460', '#dfe9f2', '#4a9a8a', '#2c6a66', '#8a6a4a', '#5f4a4a', '#ffe08a', lunettes=True, H=.34, E=.66, le=.150, rt=.232, bras_l=.34, gros=1.1, mach=1.0, nez=1.3)
+def ambrine(): return nain('#f8c39a', '#ff7d3a', '#c44420', '#ffa35a', '#fff3e0', '#7a3f8a', '#4f2a68', '#e0a878', '#6b3320', '#ffd76a', coiffe='natte', lunettes=False, mach=1.3, nez=1.4, cape_=('#e8663a', '#a83a2a'))
 def gob(peau, p2, habit, hab2, marchand): # tete ronde, grandes oreilles ouvertes, costumes cousus
     C = Corps(hanche=.33, epaule=.62, le=.135, lh=.088, rt=.25, bras=.44, gros=1.0, tete='dessinee'); p = Piece(); T = tronc(C); r = C.rt; z0 = C.tete; laine, laiton, cuir = '#f1e4c8', '#ffc53d', '#6b4030'
     f = lambda co: jupe(C)(co) if co.z < C.hanche + .02 else T(co); botte = peau if not marchand else '#8a4aa8'
@@ -320,6 +364,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn):
+for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

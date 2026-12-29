@@ -23,3 +23,4 @@ def braseval(L, Q, b): # le village nain : une chanson de forge, en re, sur le m
         for q in (1, 3): poser(Q, acier(.16, .4), (o + q) * b); [poser(Q if i else L, pizz(F(n), .30), (o + q) * b) for i, n in enumerate(a[1:])]
         if m >= 2: chant(L, Q, mel[m % 4], o, b, flutiau if m < 10 else voix, .28 if m < 10 else .26, 0 if m < 10 else -12)
 morceau('m_braseval', 100, 16, braseval)
+ecrire('souffle', souffle(.5, 1600, 5) * .7, gain=.4)

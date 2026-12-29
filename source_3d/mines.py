@@ -69,3 +69,48 @@ def foyer(): # le grand feu de Braseval, 5 m ; flamme a part
 def givrelin(): # encrier pris dans la glace ; la carapace est a part
     p = encrier()[0]; c = Piece('armure'); g = random.Random(12); c.tour((0, .06, .10), [(.50, 0), (.56, .16), (.46, .42), (.20, .58), (.02, .62)], GL2, bas=GL3, n=9, carre=1, ech=(1, .88)); [eclat_glace(c, cos(a) * .34, .08 + sin(a) * .28, .34 + .1 * (i % 2), .11, g.uniform(.34, .5), (-sin(a) * .7, cos(a) * .7, 0)) for i, a in enumerate((.1, .8, 1.57, 2.3, 3.05))]
     eclat_glace(c, 0, .08, .58, .14, .52); return [p, c]
+@modele
+def grelon(): # boule de givre qui roule
+    p = Piece(); p.boule((0, 0, .42), (.38, .38, .38), GL2, bas=GL3, sub=3, bruit=.05, freq=3)
+    for i in range(46):
+        z = 1 - 2 * (i + .5) / 46; a = i * 2.39996; d = V((cos(a) * math.sqrt(1 - z * z), sin(a) * math.sqrt(1 - z * z), z))
+        if d.y < -.66 and abs(d.x) < .66 and d.z > -.55: continue
+        c = V((0, 0, .42)); p.tube([c + d * .30, c + d * .47, c + d * (.60 + .06 * (i % 3))], [.10, .075, .004], GL, bas=GL2, n=5, sub=1)
+    p.boule((0, -.20, .42), (.28, .20, .26), '#2c2a5e', sub=3)
+    for k in (-1, 1): p.boule((k * .11, -.39, .47), (.060, .03, .075), '#8ff0ff', m='lueur', sub=2); p.tube([(k * .03, -.40, .57), (k * .19, -.35, .62)], [.016, .013], GL, n=5, sub=1)
+    p.tube([(-.07, -.40, .31), (0, -.41, .34), (.07, -.40, .31)], [.012] * 3, GL, n=5, sub=1); return [p]
+@modele
+def colosse(): # rocher de mine pris par le givre. Pieces : corps, brasG, brasD, piedG, piedD, armure
+    c = Piece('corps', (0, 0, .55)); g = random.Random(6); c.bloc((0, 0, 1.15), (1.35, 1.05, 1.30), RO, bas=RO2, biseau=.26, bruit=.07, freq=1.6); c.bloc((0, -.08, 1.98), (.86, .78, .56), RO2, bas=RO3, biseau=.18, bruit=.05, freq=2); c.bloc((0, -.50, 2.10), (.80, .14, .14), RO, bas=RO2, biseau=.05)
+    for k in (-1, 1): c.boule((k * .20, -.48, 1.96), (.085, .05, .06), '#8ff0ff', m='lueur', sub=2)
+    c.tour((0, -.55, 1.25), [(.24, 0), (.26, .03), (.24, .07), (.10, .09)], '#8ff0ff', bas=GL3, rot=(pi / 2, 0, 0), n=6, carre=1, m='lueur'); L = [c]
+    for k, n in ((1, 'G'), (-1, 'D')):
+        b = Piece('bras' + n, (k * .82, 0, 1.55)); b.boule((k * .84, 0, 1.55), (.30, .30, .28), RO, bas=RO2, sub=2, bruit=.05); b.bloc((k * 1.02, -.06, 1.12), (.36, .38, .62), RO2, bas=RO3, biseau=.10, bruit=.04); b.bloc((k * 1.10, -.14, .62), (.54, .56, .52), RO, bas=RO2, biseau=.15, bruit=.05)
+        j = Piece('pied' + n, (k * .38, 0, .5)); j.bloc((k * .40, -.04, .28), (.50, .62, .60), RO2, bas=RO3, biseau=.14, bruit=.04); L += [b, j]
+    a = Piece('armure', (0, 0, 1.2)); [eclat_glace(a, x, y, z, r, h, (rx, ry, 0)) for x, y, z, r, h, rx, ry in ((0, .20, 1.75, .30, 1.0, -.35, 0), (.42, .10, 1.65, .26, .85, -.2, .55), (-.42, .10, 1.65, .26, .85, -.2, -.55), (.25, .45, 1.2, .24, .8, -.9, .3), (-.25, .45, 1.2, .24, .8, -.9, -.3))]
+    a.bloc((0, -.50, 1.18), (1.10, .26, .74), GL2, bas=GL3, biseau=.12, bruit=.05); [a.boule((k * .84, -.02, 1.66), (.40, .38, .30), GL2, bas=GL3, sub=2, bruit=.06) for k in (-1, 1)]; return L + [a]
+@modele
+def lampe_naine(): # lanterne sur pied, la flamme est a part
+    p = Piece(); p.tour((0, 0, 0), [(.26, 0), (.24, .08), (.08, .16), (.06, 1.25)], LA2, bas='#7a4a35', n=8, carre=1); p.tour((0, 0, 1.25), [(.20, 0), (.24, .05), (.20, .09)], LA, bas=LA2, n=8, carre=1); [p.tube([(cos(a) * .18, sin(a) * .18, 1.32), (cos(a) * .18, sin(a) * .18, 1.70)], [.018, .018], LA2, n=5, sub=1) for a in (i * pi / 2 + .78 for i in range(4))]; p.tour((0, 0, 1.68), [(.26, 0), (.20, .10), (.05, .22), (.02, .30)], LA, bas=LA2, n=8, carre=1)
+    p.tour((0, 0, 1.34), [(.10, 0), (.11, .10), (.02, .12)], '#4a4468', n=8); f = Piece('flamme', (0, 0, 1.36)); f.tour((0, 0, 1.36), [(.03, 0), (.13, .10), (.08, .22), (.01, .34)], '#ffd36b', bas=BR, n=8, m='lueur'); return [p, f]
+@modele
+def piment(): # buisson de piments-braises
+    p = Piece(); g = random.Random(8); [p.tube([(0, 0, 0), (cos(a) * .16, sin(a) * .16, .26), (cos(a) * .32, sin(a) * .32, .34 + .1 * (i % 2))], [.03, .024, .010], '#4f7a5a', n=5, sub=2) for i, a in enumerate(q * 1.05 for q in range(6))]; [p.boule((cos(a) * r, sin(a) * r, z), (.15, .11, .035), ['#5fae6a', '#7fd08a'][i % 2], bas='#2f6a4a', rot=(0, .4, a), sub=2) for i, (a, r, z) in enumerate((q * .7, .20 + .10 * (q % 3), .30 + .05 * (q % 3)) for q in range(9))]
+    for i in range(6): a = i * 1.05 + .4; x, y = cos(a) * .27, sin(a) * .27; p.tube([(x, y, .36), (x * 1.12, y * 1.12, .26), (x * 1.02, y * 1.02, .10)], [.050, .046, .006], BR2, bas='#ff9a3a', n=8, sub=3, m='lueur'); p.boule((x, y, .37), (.045, .045, .025), '#2f6a4a', sub=1)
+    return [p]
+@modele
+def lac_glace(): # nappe gelee, rayon 10
+    p = Piece(); g = random.Random(4); n = 40; p.tour((0, 0, 0), [(10.3, -.02), (10.0, .05), (6.0, .06), (.02, .06)], '#a9e2fb', bas=GL2, n=n)
+    for i in range(9): # felures
+        a = i * .7; L = [(cos(a) * 1.0, sin(a) * 1.0, .065)]; [L.append((L[-1][0] + cos(a + g.uniform(-.6, .6)) * 2.1, L[-1][1] + sin(a + g.uniform(-.6, .6)) * 2.1, .065)) for q in range(4)]; p.tube(L, [(.05, .008)] * 4 + [(.01, .004)], '#eaffff', haut=(0, 0, 1), n=5, sub=1)
+    for i in range(22): a = i * 2.39996; r = 9.7 + g.uniform(-.2, .5); p.boule((cos(a) * r, sin(a) * r, .02), (g.uniform(.4, .9), g.uniform(.3, .7), g.uniform(.08, .2)), GL, bas=GL2, rot=(0, 0, a), sub=2, bruit=.05)
+    return [p]
+@modele
+def porte_fourneau(): # la gueule du Grand Fourneau, 5 m
+    p = Piece(); p.tour((0, .2, 2.4), [(3.0, 0), (3.1, .3), (2.7, .7), (2.3, .8)], RO2, bas=RO3, rot=(pi / 2, 0, 0), n=12, carre=1); p.tour((0, -.35, 2.4), [(2.35, 0), (2.45, .10), (2.45, .30), (2.0, .38), (1.9, .20)], LA, bas=LA2, rot=(pi / 2, 0, 0), n=28); p.tour((0, -.20, 2.4), [(1.95, 0), (1.95, .06), (.02, .07)], '#171029', rot=(pi / 2, 0, 0), n=28)
+    [p.boule((cos(a) * 2.2, -.72, 2.4 + sin(a) * 2.2), .13, LA, sub=2) for a in (i * pi / 6 for i in range(12))]; [p.bloc((k * 3.1, .1, 1.5), (.9, 1.2, 3.2), RO, bas=RO3, biseau=.16, bruit=.05) for k in (-1, 1)]; p.bloc((0, 0, 5.3), (3.4, 1.0, .7), RO, bas=RO2, biseau=.16)
+    p.tour((0, -.55, 5.3), [(.30, 0), (.34, .05), (.30, .10), (.10, .12)], BR, bas=BR2, rot=(pi / 2, 0, 0), n=6, carre=1, m='lueur'); [eclat_glace(p, -1.5 + i * .75, -.5, 4.55 + .12 * (i % 2), .2, .7 + .25 * (i % 3), (pi, 0, 0)) for i in range(5)]; return [p]
+@modele
+def epee_braise(): # Lame de braise : acier noir et coeur rouge
+    p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#3a2a34', n=10); p.boule((0, .155, 0), .036, LA, sub=2); p.bloc((0, -.065, 0), (.060, .060, .32), LA, bas=LA2, biseau=.02); [p.bloc((0, -.10, k * .15), (.05, .12, .05), LA, bas=LA2, biseau=.015) for k in (-1, 1)]; p.boule((0, -.066, 0), (.042, .040, .042), BR2, m='lueur', sub=2)
+    p.tube([(0, -.09, 0), (0, -.34, 0), (0, -.76, .01), (0, -1.0, 0)], [(.062, .018), (.072, .018), (.078, .016), (.004, .003)], '#5a5478', bas='#3a3454', haut=(1, 0, 0), n=8); p.tube([(0, -.12, 0), (0, -.45, .01), (0, -.86, .006)], [(.018, .021), (.022, .021), (.004, .012)], BR, bas=BR2, m='lueur', haut=(1, 0, 0), n=8); return [p]

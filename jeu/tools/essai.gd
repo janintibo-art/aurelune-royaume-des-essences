@@ -326,3 +326,31 @@ func e_wagon() -> void:
 	await aller(Vector3(-547.6, 0, 22.4), 0.5, 8, false); await sauter(w.position); ok(j.heros.global_position.y > 1.1, "sur le wagonnet (%.1f)" % j.heros.global_position.y); await sauter(Vector3(-551.6, 2.6, 16.4)); ok(j.heros.global_position.y > 2.3, "sur la corniche (%.1f)" % j.heros.global_position.y)
 	await aller(Vector3(-559, 2.6, 5), 1.0, 9); await aller(Vector3(-566, 2.6, -2), 1.0, 9); await parler(); ok(Etat.fait("m_braseval"), "Braseval"); ok(j._air() == "braseval", "musique du village"); ok(Etat.fait("pierre_braseval"), "pierre de lune"); ok(j.heros.global_position.y > 2.2, "au sol (%.1f)" % j.heros.global_position.y)
 	j.garder(); ok(Etat.charger(), "partie relue"); j.continuer(); await im(40); ok(not j.mines.C.m_glace2.visible and j.mines.C.m_feu1.corps.find_child("flamme", true, false).visible and Mines.ici(j.heros.global_position), "tout est reste fondu et allume")
+const M2 := ["m_tunnel", "m_glace1", "m_glace2", "m_vu", "m_galerie_dit", "m_galerie", "m_wagon", "m_feu1", "m_braseval", "pierre_braseval"]
+func mineur(plus: Array, p: Vector3) -> void: await partie(F + G + M + M2 + plus, ["leger", "lourd", "rebond", "brulant"], p); Etat.niveau = 10; Etat.xp = Etat.PAR_NIVEAU[9]; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); j.camps.vider()
+func e_lac() -> void:
+	await mineur([], Vector3(-566, 2.8, -3)); await demander("torvald"); ok(Etat.fait("m_torvald"), "Torvald explique"); ok(j.objectif().contains("lac"), "objectif : %s" % j.objectif())
+	await aller(Vector3(-586, 0, -14), 1.0, 12); await aller(Vector3(-602, 0, -15.6), 1.0, 9); await aller(Vector3(-607, 0, -16), 1.0, 5); await parler(); ok(Etat.fait("m_lac"), "au bord du lac"); ok(Etat.fait("pierre_lac") or j.heros.global_position.y < 0.6, "au niveau du lac")
+	j.camps.process_mode = Node.PROCESS_MODE_DISABLED; j.camps.vider(); await aller(Vector3(-608.5, 0, -13.5), 0.6, 5); await viser(j.mines.C.m_feu2, "brulant"); ok(Etat.fait("m_feu2"), "brasero du lac")
+	for q: Array in [["src1", Vector3(-618, 6, -33.6), "corniche nord"], ["src2", Vector3(-637.4, 6, -18), "corniche ouest"]]:
+		var c: Chose = j.mines.C[q[0]]; await aller(c.position + (Vector3(-620, 0, -16) - c.position).normalized() * 3.4, 0.6, 14); ok(j.heros.global_position.y < 1.0, "sur la glace"); await viser(c, "leger"); ok(c.essence == "", "LEGER refuse"); await viser(c, "brulant"); ok(c.essence == "brulant", "jet de vapeur"); await im(20)
+		await aller(c.position, 0.5, 4, false); await im(110); ok(j.heros.global_position.y > 5.5, "souleve (%.1f)" % j.heros.global_position.y); await aller(q[1], 0.8, 5, false); await im(40); ok(j.heros.global_position.y > 5.4 and j.heros.is_on_floor(), "%s (%.1f)" % [q[2], j.heros.global_position.y])
+		if q[0] == "src1": await aller(Vector3(-618, 6, -36.6), 0.7, 4, false); await agir(); await im(30); ok(Etat.fait("coffre12"), "coffre de la corniche"); await aller(Vector3(-620, 0, -28), 1.0, 6, false)
+	ok(j.objectif().contains("Fourneau"), "objectif : %s" % j.objectif())
+func e_nains() -> void:
+	await mineur(["m_torvald", "m_lac", "m_feu2"], Vector3(-566, 2.8, -3)); j.camps.process_mode = Node.PROCESS_MODE_DISABLED
+	await demander("torvald"); await demander("mirza"); await demander("pepin"); ok(j.quetes.etat("marteau") == 1 and j.quetes.etat("potee") == 1 and j.quetes.etat("lampes") == 1, "trois quetes prises")
+	for i in Mines.LAMPES.size(): var c: Chose = j.mines.C["lampe_%d" % i]; await poser(Vector3(c.position.x, 0, c.position.z) + _vers(c.position, i)); await viser(c, "brulant"); ok(Etat.fait(c.id), "lampe %d" % i)
+	ok(j.quetes.prete("lampes"), "lampes pretes"); for k in 4: await poser(Vector3(Mines.PIMENTS[k].x + 1.0, 0, Mines.PIMENTS[k].y)); await agir()
+	ok(Etat.a("piment") >= 4, "%d piments" % Etat.a("piment")); await demander("mirza"); await demander("pepin"); ok(j.quetes.etat("potee") == 2 and Etat.a("potee") == 2 and j.quetes.etat("lampes") == 2 and Etat.a("loupiote") == 1, "soupe et lampes rendues")
+	await demander("dagna"); ok(j.quetes.etat("marteau") == 2 and Etat.fait("recette_braise"), "marteau rendu"); await demander("torvald"); ok(j.quetes.etat("wagons") == 1, "quete des wagonnets")
+	for i in 6: var c: Chose = j.mines.C["wag_%d" % i]; await poser(Vector3(c.position.x, 0, c.position.z) + [Vector3(-1.5, 0, -3), Vector3(-2.4, 0, -2.4), Vector3(1, 0, -3.4), Vector3(-2, 0, -3), Vector3(2, 0, 3), Vector3(-2.5, 0, 2.0)][i]); await viser(c, "brulant"); await im(120); ok(Etat.fait(c.id) and not c.visible, "wagonnet %d" % i)
+	await demander("torvald"); ok(j.quetes.etat("wagons") == 2, "wagonnets rendus"); var v := Etat.vie; Etat.vie = 20.0; Etat.magie = 1.0; ok(j.consommer("potee") and Etat.vie >= v and Etat.magie > 10.0, "la potee soigne")
+	Etat.ajouter("braise"); Etat.equiper("braise"); j.heros.habiller(); await im(10); ok(Etat.equip.arme == "braise", "lame de braise")
+func _vers(p: Vector3, i: int) -> Vector3: return ([Vector3(-512, 0, 40), Vector3(-531, 0, 33.4), Vector3(-546, 0, 28), Vector3(-558, 0, 7.6), Vector3(-592, 0, -14.4)][i] - Vector3(p.x, 0, p.z)).limit_length(3.0)
+func e_colosse() -> void:
+	await mineur(["m_torvald", "m_lac", "m_feu2"], Vector3(-616, 0.2, -16)); j.camps.process_mode = Node.PROCESS_MODE_DISABLED; j._lancer_combat({"id": "essai", "niv": 10, "c": Vector3(-620, 0, -16), "r": 9.0, "vagues": [["grelon", "colosse"]]}); await im(80)
+	for e in j.vivants(): if e.genre == "colosse": var p0: float = e.pv; e.recevoir(20.0, j.heros.global_position, true); ok(p0 - e.pv < 9.0, "carapace du colosse"); e.sceller("brulant"); ok(not e.armure, "carapace brisee")
+	var v := Etat.vie; await combattre(25.0)
+	for e in j.vivants(): print("   ", e.genre, " ", e.mode, " pv ", e.pv, " ", e.global_position, " heros ", j.heros.global_position, " ", j.heros.mode, " proche ", j.plus_proche(j.heros.global_position, 40, Vector3.ZERO))
+	ok(j.arene.is_empty(), "colosse et grelon vaincus, vie %d sur %d" % [Etat.vie, v])
