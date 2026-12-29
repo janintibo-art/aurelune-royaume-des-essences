@@ -70,7 +70,8 @@ func _place(i: int) -> Vector3: var b: Node3D = jeu.cote.abysse.cloches[i]; var 
 func _melodie() -> void:
 	chant = [0, 1, 2]; chant.shuffle(); if tour == 2: var d: int = chant[0]; chant.append(d); chant.append(chant[1])
 	_reprendre()
-func _reprendre() -> void: rendu = 0; montre = 0; ecoute = 0.9
+func _reprendre(s := 0.9) -> void: # deja dans la lumiere de la premiere cloche : elle doit pouvoir resonner sans que l'on ressorte
+	rendu = 0; montre = 0; ecoute = s; if pres == chant[0]: pres = -1
 func _physics_process(dt: float) -> void:
 	temps += dt; dit -= dt; piq = maxf(0.0, piq - dt); bouge = move_toward(bouge, 0.0, dt * 2.5); _poses(dt); _pics(dt); _onde(dt); if not vivant or mode == "dort": return
 	t += dt; var h: Vector3 = jeu.heros.global_position; var d := (h - global_position) * Vector3(1, 0, 1); var l := d.length(); var libre: bool = not jeu.heros.bloque and jeu.heros.mode != "ko"
@@ -133,7 +134,7 @@ func _fredonner(dt: float, h: Vector3, libre: bool) -> void:
 	if ou < 0 or not libre or pres_t < 0.0: return
 	pres_t += dt; ronds[ou].set_instance_shader_parameter("plein", clampf(pres_t / 0.55, 0, 1)); if pres_t < 0.55: return
 	pres_t = -1.0; ronds[ou].set_instance_shader_parameter("plein", 0.0); A.tinter(A.cloches[ou], ou); ecoute = 14.0
-	if chant[rendu] != ou: Sons.jouer("non", h); dit = 0.0; _dire("Elle secoue la tête, doucement. Ce n'était pas celle-là. Écoute encore."); rendu = 0; montre = 0; ecoute = 1.6; return
+	if chant[rendu] != ou: Sons.jouer("non", h); dit = 0.0; _dire("Elle secoue la tête, doucement. Ce n'était pas celle-là. Écoute encore."); _reprendre(1.6); return
 	rendu += 1; Fx.chiffre(jeu, h + Vector3.UP * 2.0, "%d / %d" % [rendu, chant.size()], Color("#ffe08a"), 1.0); if rendu < chant.size() and chant[rendu] == ou: pres = -1
 	if rendu < chant.size(): return
 	if tour == 1: tour = 2; pv = pv0 / 6.0; chant = []; jeu.hud.dire([["maree", "Oui... oui, c'était ça. Et après, il y avait la suite."]], func() -> void: _melodie())

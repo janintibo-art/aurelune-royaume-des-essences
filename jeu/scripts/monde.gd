@@ -166,7 +166,7 @@ func _nappe(e: Array) -> Array:
 			else: z = lerpf(e[3] - 2.0, e[4] + 2.0, u); x = e[1] + (v * 2 - 1) * (e[2] + 0.8)
 			V.append(Vector3(x, EAU, z)); C.append(Color(clampf(1.0 - (hauteur(x, z) - EAU) / -1.3, 0, 1), 0, 0))
 	for j in m:
-		for i in n: var k := j * (n + 1) + i; I.append_array([k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2] if e[0] == "z" else [k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
+		for i in n: var k := j * (n + 1) + i; I.append_array([k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2] if not rond else [k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; return A
 func plante(x: float, z: float, e: float, a: float, y := 0.0) -> Transform3D: return Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * e), Vector3(x, hauteur(x, z) + y, z))
 # ------------------------------------------------------------------ poser des choses

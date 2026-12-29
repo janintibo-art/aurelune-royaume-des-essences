@@ -46,11 +46,13 @@ func monter() -> void:
 	# la mer
 	for id: String in REMOUS:
 		var L: Array = REMOUS[id].map(func(q: Vector2) -> Vector3: return Vector3(q.x, Monde.EAU, q.y)); var c: Chose = jeu._chose("remous", "w_r_" + id, L[0]); C[id] = c; if L.size() > 1: c.suivre(L, 1.5)
+	for q: Array in [["s1", "s2"], ["e1", "e2"]]:
+		for k in 2: C[q[k]].arrete = _rendez_vous.bind(C[q[1 - k]], q[0])
 	for e: String in GENS:
 		var x := Acteur.new(e); x.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(x); jeu.pnj[e] = x; x.position = m.au_sol(GENS[e][0]); x.rotation.y = GENS[e][1]
 		inter.append({"qui": e, "r": 2.4, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return x.visible, "f": _parler.bind(e)})
 	for i in CASIERS.size(): var p := m.au_sol(CASIERS[i]); var n := m.poser("casier", p.x, p.z, i * 1.3); R["casier%d" % i] = n; inter.append({"p": p, "r": 2.0, "txt": "Ramasser le casier", "si": func() -> bool: return n.visible, "f": _casier.bind(i)})
-	for q: Vector2 in [Vector2(510.6, 45.4), Vector2(524.0, 12.0), Vector2(513.0, 0.4), Vector2(498.4, 1.6), Vector2(526.6, -18.6), Vector2(548.8, -30.0), Vector2(543.4, -37.8), Vector2(565.8, 18.4), Vector2(597.0, 18.6), Vector2(568.2, -6.4), Vector2(604.2, -28.4), Vector2(592.8, -56.0)]: jeu.recolte(q, "nacre_or", "perle", "Ramasser la nacre")
+	for q: Vector2 in [Vector2(510.6, 45.4), Vector2(524.0, 12.0), Vector2(513.0, 0.4), Vector2(502.0, 4.2), Vector2(526.6, -18.6), Vector2(548.8, -30.0), Vector2(543.4, -37.8), Vector2(565.8, 18.4), Vector2(597.0, 18.6), Vector2(568.2, -6.4), Vector2(604.2, -28.4), Vector2(592.8, -56.0)]: jeu.recolte(q, "nacre_or", "perle", "Ramasser la nacre")
 	# FROID ouvre aussi quelque chose dans chaque ancien pays
 	for q: Array in [["val", [Vector2(14.6, -67.8), Vector2(35.2, -66.3)]]]:
 		var L: Array = q[1].map(func(v: Vector2) -> Vector3: return Vector3(v.x, Monde.EAU, v.y)); C["o_" + q[0]] = jeu._chose("remous", "w_o_" + q[0], L[0]); C["o_" + q[0]].suivre(L, 1.8)
@@ -59,9 +61,18 @@ func monter() -> void:
 func _faisceau(a: float) -> MeshInstance3D: # un long cone de lumiere
 	var me := CylinderMesh.new(); me.top_radius = 4.6; me.bottom_radius = 0.35; me.height = 60.0; me.radial_segments = 16; me.cap_top = false; me.cap_bottom = false; var n := MeshInstance3D.new(); n.mesh = me; n.basis = Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, PI / 2 + 0.02); n.position = Basis(Vector3.UP, a) * Vector3(0, 0, 30.4); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ma := StandardMaterial3D.new(); ma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; ma.cull_mode = BaseMaterial3D.CULL_DISABLED; ma.albedo_color = Color(1.0, 0.86, 0.55, 0.13); ma.disable_fog = true; n.material_override = ma; return n
+var rdv := {}
+func _rendez_vous(c: Chose, v: Chose, k: String) -> bool: # deux courants qui se croisent s'attendent au bout : on a toujours le temps de passer de l'un a l'autre
+	var moi := c.position.distance_to(c.route[1]) < 0.05; var lui := v.position.distance_to(v.route[1]) < 0.05
+	if not moi:
+		if not lui: rdv.erase(k)
+		return false
+	if not lui: return not rdv.has(k)
+	if not rdv.has(k): rdv[k] = jeu.t
+	return jeu.t - rdv[k] < 3.0
 # ------------------------------------------------------------------ l'etat du monde
 func remettre() -> void:
-	abysse.remettre(); dit = {}; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
+	rdv = {}; abysse.remettre(); dit = {}; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
 	for id: String in REMOUS: var c: Chose = C[id]; var q: Vector2 = REMOUS[id][0]; c.position = Vector3(q.x, Monde.EAU, q.y); c.etape = 1 if REMOUS[id].size() > 1 else 0
 func placer() -> void:
 	var o := Etat.fait("w_phare"); R.tete.visible = Etat.fait("w_appel"); R.lame.visible = not Etat.essences.has("froid"); R.rayon.visible = o; R.phare.find_child("flamme", true, false).visible = o

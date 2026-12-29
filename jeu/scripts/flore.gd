@@ -120,7 +120,7 @@ static func _abysse(m: Monde) -> Dictionary: # murs de nacre et de vagues, corau
 	var r := RandomNumberGenerator.new(); r.seed = 41; var L := {"paroi_nacre": [], "paroi_nacre2": [], "corail": []}
 	for q: Array in _bords(Regions.L.abysse):
 		if m.zone(q[0], q[1]).x < 0.55: continue
-		L["paroi_nacre2" if r.randf() < 0.5 else "paroi_nacre"].append(Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3(0.97, r.randf_range(0.95, 1.12), 0.97)), Vector3(q[0] + sin(q[2]) * 0.3, q[3], q[1] + cos(q[2]) * 0.3)))
+		L["paroi_nacre2" if r.randf() < 0.5 else "paroi_nacre"].append(Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3(0.97, r.randf_range(0.95, 1.12), 0.97)), Vector3(q[0] + sin(q[2]) * 0.95, q[3], q[1] + cos(q[2]) * 0.95)))
 		var p := Vector2(q[0], q[1]) + Vector2(sin(q[2]), cos(q[2])) * r.randf_range(1.2, 1.7); if r.randf() < 0.30 and m.zone(p.x, p.y).x < -0.3 and m.fond(p.x, p.y).x < 0.05: L.corail.append(m.plante(p.x, p.y, r.randf_range(0.6, 1.2), r.randf() * TAU))
 	return L
 static func _bords(R: Dictionary) -> Array: # le tour des salles et des couloirs : place, sens, hauteur
