@@ -43,7 +43,7 @@ func options() -> Array:
 		"commandes": return [["Coups et réactions", func() -> void: ouvrir("coups")], ["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
 		"coups": return [["Retour", func() -> void: ouvrir("commandes")]]
 		"batir": return [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
-		"fin", "fin2", "fin3": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
+		"fin", "fin2", "fin3", "fin4": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
 	return []
 func _neuve() -> void:
 	if Etat.existe() and not sur_neuf and not jeu.auto: sur_neuf = true
@@ -97,7 +97,7 @@ func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe 
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	if noir > 0.0: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.04, 0.13, noir))
-	if jeu.joue and not jeu.intro and not ecran in ["fin", "fin2", "fin3"]: _jauges(W, H)
+	if jeu.joue and not jeu.intro and not ecran in ["fin", "fin2", "fin3", "fin4"]: _jauges(W, H)
 	if not lignes.is_empty(): _dialogue(W, H)
 	if jeu.cine: _film(W, H)
 	if ban_t > 0.0 and ecran == "": ruban(H * (0.20 if not vr else 0.36), ban, 44, clampf(minf(ban_t * 2, (3.4 - ban_t) * 4), 0, 1))
@@ -171,11 +171,11 @@ func _menu(W: float, H: float) -> void:
 		x = W * 0.09; y = H * 0.50; draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W * 0.55, 0), Vector2(W * 0.30, H), Vector2(0, H)]), PackedColorArray([Color(ENCRE, 0.72), Color(ENCRE, 0.0), Color(ENCRE, 0.0), Color(ENCRE, 0.82)]))
 		ecris(Vector2(W * 0.085, H * 0.29), "AURELUNE", 124, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, true); var ll := fg.get_string_size("AURELUNE", HORIZONTAL_ALIGNMENT_LEFT, -1, 124).x; draw_line(Vector2(W * 0.09, H * 0.32), Vector2(W * 0.09 + ll, H * 0.32), OR, 4); ecris(Vector2(W * 0.09, H * 0.375), "Le Royaume des Essences", 40, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12); ecris(Vector2(W * 0.09, H - 30), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
 	else:
-		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3"}[e]; var hp := 150.0 + o.size() * 66
+		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4"}[e]; var hp := 150.0 + o.size() * 66
 		if e == "commandes": hp = 830
 		elif e == "coups": hp = 760
 		elif e == "batir": hp = 400
-		elif e in ["fin", "fin2", "fin3"]: hp = 430 if e != "fin3" else 500
+		elif e in ["fin", "fin2", "fin3", "fin4"]: hp = 430 if not e in ["fin3", "fin4"] else 540
 		var pl := 620.0 if e != "commandes" else 1000.0; if e == "coups": pl = 1240.0
 		var r := Rect2(W / 2 - pl / 2, H / 2 - hp / 2, pl, hp); cadre(r, Color(PAPIER, 0.97), OR, 36, 5); ruban(r.position.y - 34, ti, 42, 1.0); y = r.end.y - 30 - o.size() * 66
 		if e == "commandes":
@@ -191,5 +191,6 @@ func _menu(W: float, H: float) -> void:
 		elif e == "fin": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "La fêlure de la lune s'est refermée d'un doigt.\n\nMais quelqu'un, là-haut, cherche son nom.\n\nUn pont mène à la forêt de Sylve, à l'ouest d'Aubeclaire.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin2": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "L'Arbre-Mère a rouvert les yeux.\n\nDeux pages recousues, et une voix qui hésite.\n\nMerci d'avoir joué ! Suite : les mines des nains.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin3": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "Le Grand Fourneau ronfle, et Braseval dégèle.\n\nL'Avant t'est ouvert : trois pages de pierre t'attendent.\n\nMerci d'avoir joué ! Suite : le grand bazar des gobelins.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
+		elif e == "fin4": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "Le Bazar a retrouvé ses noms, et Pik a commencé à payer.\n\nTrois pages noires sont sorties de terre : six noms t'attendent dans l'Encre.\n\nMerci d'avoir joué ! Suite : la lune fêlée.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "pause" and vr: ecris(Vector2(r.position.x, r.end.y - 8), "%d images par seconde" % Engine.get_frames_per_second(), 18, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
 	for i in o.size(): var z := Rect2(x, y + i * 66, l, 56); zones.append(z); var s := i == choix; cadre(z, Color("#ff5b3e") if s else Color(ENCRE, 0.82 if e == "titre" else 0.9), PAPIER if s else Color(OR, 0.55), 28, 3 if s else 2); ecris(z.position + Vector2(0, 38), o[i][0], 27, Color.WHITE if s else PAPIER, HORIZONTAL_ALIGNMENT_CENTER, l, 0, s)

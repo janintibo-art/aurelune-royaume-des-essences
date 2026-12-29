@@ -10,7 +10,7 @@ const COUPS := {
 	"tour": {"dur": 0.66, "impact": 0.16, "suite": 0.55, "force": 1.5, "loin": 2.9, "angle": 3.2, "avance": 1.5, "arc": [-3.1, 3.1, 0.7, 0.8], "gros": true}, # deux coups puis coup lourd : tout autour
 	"estoc": {"dur": 0.42, "impact": 0.11, "suite": 0.30, "force": 1.45, "loin": 3.3, "angle": 0.55, "avance": 8.0, "arc": [-0.25, 0.25, 0.85, 0.85], "gros": true}} # coup en sortie d'esquive
 const GESTES := {"coup1": "coup1", "coup2": "coup2", "coup3": "coup3", "coup4": "lourd", "lourd": "lourd", "envol": "coup2", "tour": "lourd", "estoc": "coup3"}
-const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c"}
+const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise", "glu": "epee_glu"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c", "caravane": "haru_d"}
 var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
 var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0; var unisson := 0.0; var derniers := ["", ""]; var salve := 0; var haut_t := 0.0; var cap_coup := 0.0   # unisson : monte quand on varie les coups
 func _ready() -> void:
@@ -143,6 +143,7 @@ func _signature() -> void: # chaque lame a sa facon de finir
 		match Etat.equip.arme:
 			"aube": jeu.croissant(global_position + Vector3.UP * 0.8, devant(), Etat.force() * 0.7, true)
 			"braise": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant and x.essence == "": x.sceller("brulant")
+			"glu": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant and x.essence == "": x.sceller("collant")
 			"seve": for x in jeu.vivants(): if x is Ennemi and x.global_position.distance_to(global_position) < 6.0: x.attirer(global_position)
 	elif coup == "lourd" and Etat.equip.arme == "sentinelle": Fx.onde(jeu, global_position + devant() * 1.4, 3.0, Color("#ffd27f"), 0.35); jeu.secouer(0.15)
 func _plonger() -> void: mode = "plonge"; t = 0.0; haut_t = 0.0; elan = Vector3.ZERO; portee_t = 0.0; combat = 4.0; invincible = maxf(invincible, 0.35); corps.jouer("elan", 2.4, 0.04, true); Sons.jouer("epee3", global_position, 0.7)

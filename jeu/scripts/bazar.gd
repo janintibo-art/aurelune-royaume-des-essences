@@ -37,26 +37,35 @@ func monter() -> void:
 	reserve = Reserve.new(); reserve.jeu = jeu; jeu.add_child(reserve); reserve.monter()
 	R.ardoise = m.poser("ardoise", 2.0, 7.4, -1.4); inter.append({"p": Vector3(1.8, 0, 7.6), "r": 2.3, "txt": "Lire l'ardoise de Pik", "si": func() -> bool: return R.ardoise.visible, "f": _ardoise})
 	inter.append({"p": Vector3(123.6, 3, -0.8), "r": 2.4, "txt": "Lire l'Essence de la glu", "si": func() -> bool: return Etat.fait("b_poisse") and not Etat.essences.has("collant"), "f": _lire})
+	# les ascenseurs : deux vieilles corniches qu'on n'atteint qu'avec la glu
+	for q: Array in [["asc1", Vector3(8.4, 0, 41.3), Vector2(11.0, 38.2), Rect2(10.77, 37.6, 0.9, 4.2)], ["asc2", Vector3(-129.5, 0, 49.0), Vector2(-124.5, 46.0), Rect2(-127.1, 44.6, 4.6, 4.8)]]: _ascenseur(q[0], q[1], q[2], q[3])
 	inter.append({"p": MAT + Vector3(0, 0, 1.6), "r": 1.7, "txt": "Lire le registre des dettes", "si": func() -> bool: return true, "f": _registre})
+func _ascenseur(id: String, p: Vector3, c: Vector2, b: Rect2) -> void: # LEGER leve le rocher, trop haut pour y sauter ; la caisse collee le suit
+	var r: Chose = jeu._chose("rocher", id + "_r", Vector3(p.x, m.sol(p.x, p.z) + 2.0, p.z)); r.corps.scale = Vector3(0.95, 1.75, 1.15); r._forme(); (r.boite.shape as BoxShape3D).size = Vector3(3.4, 4.0, 2.6); r.demi = Vector3(1.7, 2.0, 1.3); C[id + "_r"] = r
+	var k: Chose = jeu._chose("caisse", id + "_c", Vector3(c.x, m.sol(c.x, c.y) + 0.67, c.y)); k.seul = "collant"; k.bornes = b; k.prises = [r]; C[id + "_c"] = k
 func _meuble(n: String, x: float, z: float, a: float, t: Vector3) -> void: m.poser(n, x, z, a); m.boite(Vector3(x, m.sol(x, z) + t.y / 2, z), t, a)
 func _lampe(p: Vector3, r: float, f: float) -> OmniLight3D: var l := OmniLight3D.new(); l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffc26a"); l.shadow_enabled = false; l.position = p; m.noeuds.bazar.add_child(l); return l
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 # ------------------------------------------------------------------ l'etat du monde
-func place_pik() -> String: return "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_enseigne") else ("mat" if not Etat.fait("b_aveu") else ("grille" if Etat.fait("r_vu") and not Etat.fait("r_grille") else "absent")))))
+func place_pik() -> String: return "mat" if fete or Etat.fait("r_fin") and not Etat.fait("b_fin") else "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_enseigne") else ("mat" if not Etat.fait("b_aveu") else ("grille" if Etat.fait("r_vu") and not Etat.fait("r_grille") else "absent")))))
 func placer() -> void:
 	ou = place_pik(); var p: Acteur = jeu.pnj.pik; R.ardoise.visible = Etat.fait("m_fin") and not Etat.fait("b_fin"); if ou == "val": p.visible = true; if Etat.fait("pik"): p.position = Vector3(1.8, 0, 7.6); p.rotation.y = -1.4
 	if ou != "val": var q: Vector3 = {"bazar": Vector3(114.6, 0, -13.4), "mat": Vector3(125.6, 0, -8.6), "grille": Vector3(-908.4, 0, -15.4)}.get(ou, Vector3(48.6, 0, -21.9)); p.visible = ou != "absent"; p.position = Vector3(q.x, m.sol(q.x, q.z), q.z); p.rotation.y = {"porte": 1.4, "grille": 0.0}.get(ou, 0.8)
 	var o := Etat.fait("b_porte"); R.porte_col.set_deferred("disabled", o); R.barriere.rotation.z = -1.3 if o else 0.0
 func remettre() -> void:
+	fete = false
 	for e: String in GENS: jeu.pnj[e].jouer("repos")
 	placer(); marche = 0.0; if Etat.fait("b_enseigne"): var e: Chose = C.enseigne; e.position = e.but; e.corps.rotation.x = 0.0; e.actif = false; e.set_physics_process(false)
 	else: C.enseigne.actif = true; C.enseigne.set_physics_process(true)
 	allumer(); reserve.remettre()
-func allumer() -> void: if R.has("lum"): R.lum.light_energy = 0.5 if not Etat.fait("b_enseigne") else 1.4
-var marche := 0.0
+func allumer() -> void: if R.has("lum"): R.lum.light_energy = 0.5 if not Etat.fait("b_enseigne") else 2.2 if Etat.fait("b_fin") else 1.4
+var marche := 0.0; var fete := false; var artif := 0.0
 func mecanismes(dt: float) -> void:
 	reserve.mecanismes(dt); jeu.encre.mecanismes(dt)
 	if not Etat.fait("b_enseigne") and C.enseigne.ancre: _recollee()
+	if fete: # les confettis, tant que Haru reste ; ensuite chacun rentre chez soi
+		artif -= dt; if artif <= 0.0: artif = 0.7 if Etat.finesse == 2 else 1.4; var a := randf() * TAU; var q := MAT + Vector3(cos(a) * randf_range(3, 9), randf_range(3.5, 6.5), sin(a) * randf_range(3, 9)); Fx.gerbe(jeu, q, [Color("#ffcb52"), Color("#ff7ac0"), Color("#7ff0ff"), Color("#b9e34a")][randi() % 4], 14, 3.5, 0.10, 1.6, 2.0)
+		if jeu.heros.global_position.distance_to(MAT) > 42.0 and jeu.hud.lignes.is_empty(): _fin_fete()
 	if marche > 0.0: marche -= dt; return
 	guet -= dt; if guet > 0.0: return
 	guet = 0.5; if place_pik() != ou and (ou != "val" or jeu.heros.global_position.distance_to(jeu.pnj.pik.global_position) > 12.0): placer()
@@ -72,6 +81,14 @@ func _marcher(p: Acteur, b: Vector3, d: float, fin: Callable) -> void:
 func _aveu() -> void:
 	if not jeu.joue or Etat.fait("b_aveu"): return
 	_dire("b_aveu", [["zita", "PIK ! C'est Pik ! Je t'ai gardé ta place !"], ["babiole", "Tiens donc. Trois ans. Tu nous dois au moins un bonjour."], ["pik", "C'est moi."], ["babiole", "Oui, on voit bien que c'est toi."], ["pik", "Non. Les masques. C'est moi. Je les ai vendus. Trois sous pièce, un prix d'ami."], ["grumo", "...Oh."], ["pik", "Un client sans visage. Il payait bien. Je croyais que c'était pour une fête."], ["babiole", "Et tu es parti sans rien dire."], ["pik", "Je ne savais pas quoi écrire dans le registre. Ça ne tenait pas sur la ligne."], ["zita", "Moi, j'ai gardé ta place. Tu me dois trois ans."], ["pik", "Les pages arrachées sont dans la Grande Réserve. J'y vais. C'est ma dette, pas la vôtre."], ["haru", "Pik, attends !"], ["nilwen", "Il court vite, pour quelqu'un qui a les jambes si courtes."], ["babiole", "La Réserve, c'est au bout du cimetière des chariots. Ramène-le, garant. Le registre, on verra après."]], func() -> void: jeu._xp(80); marche = 3.6; _marcher(jeu.pnj.pik, Vector3(139.0, 0, -21.6), 2.6, func() -> void: marche = 0.0; placer()); jeu.hud.banniere("LE SECRET DE PIK"); jeu.garder())
+func _fete() -> void: # la fete des dettes
+	fete = true; placer(); allumer(); _invites(); Sons.jouer("bati", MAT); for i in 5: Fx.gerbe(jeu, MAT + Vector3(randf_range(-5, 5), randf_range(3, 6), randf_range(-5, 5)), [Color("#ffcb52"), Color("#ff7ac0"), Color("#7ff0ff")][i % 3], 20, 4.0, 0.11, 1.8, 2.0)
+	_dire("b_fin", [["pik", "Écoutez-moi tous ! J'ai... j'ai préparé un discours. Je l'ai vendu. Alors voilà : pardon."], ["pik", "Zita. Ton nom. Je l'ai porté dans ma poche, il est un peu chiffonné."], ["zita", "Z, I, T, A. C'est moi, ça ? C'est joli !"], ["zita", "Tu me dois quand même trois ans."], ["pik", "Je sais. Je paierai. Jusqu'au bout."], ["babiole", "Non. Efface pas ta dette, Pik. Paie un peu. Reviens demain."], ["pik", "Demain ?"], ["babiole", "Et après-demain. C'est à ça que ça sert, une dette. À revenir."],
+		["mamie", "Belle louche. Deux éclats."], ["babiole", "Dix."], ["mamie", "Deux, et je vous dis qu'elle est tordue."], ["babiole", "Douze, et je vous dis que vous aussi."], ["dagna", "Ça fait une heure. Elles n'ont jamais été aussi heureuses, ni l'une ni l'autre."], ["mamie", "Enfin quelqu'un."],
+		["nilwen", "Haru. Viens voir le registre. Les pages sont revenues, et il y a une ligne..."], ["haru", "« Client : (effacé). Pris : cent masques. Doit : un nom. Adresse : la lune. »"], ["nilwen", "Et ce tampon, dessous ? Une petite aiguille, et du fil."], ["haru", "C'est celui de l'atelier. C'est le tampon de mon grand-père."], ["???", "Demande-lui, à lui, qui a arraché ma page."], ["haru", "..."]], func() -> void: jeu._xp(300); Etat.ajouter("eclats", 20); jeu.avant.montrer(); jeu._lune(); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin4"))
+func _invites() -> void: # Dagna et Mamie Ambrine ont fait la route
+	for q: Array in [["mamie", Vector3(127.2, 0, -4.6)], ["dagna", Vector3(128.6, 0, -6.0)]]: var a: Acteur = jeu.pnj[q[0]]; a.visible = true; a.position = m.au_sol(q[1]); var v: Vector3 = jeu.pnj.babiole.position - a.position; a.rotation.y = atan2(v.x, v.z); a.jouer("repos")
+func _fin_fete() -> void: fete = false; placer(); jeu.avant.placer(); var d: Acteur = jeu.pnj.dagna; d.position = Vector3(-11.5, 0, -1.5); d.rotation.y = 1.2
 func air() -> String: return "reserve" if Reserve.ici(jeu.heros.global_position) else "bazar" if Etat.fait("b_porte") or jeu.heros.global_position.x > 58.0 else "prairie"
 func refuge() -> Vector3:
 	var p: Vector3 = jeu.heros.global_position; if Reserve.ici(p): return reserve.refuge()
@@ -93,6 +110,7 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 			if Etat.fait("b_ardoise"): _garant(); return true
 			if not Etat.fait("b_ferme"): return _dire("b_ferme", [["grumo", "Mille excuses. Le Bazar est fermé aux inconnus."], ["haru", "On n'est pas des inconnus, on est..."], ["grumo", "Je ne vous connais pas. C'est, je le crains, la définition."], ["nilwen", "Il nous faudrait quelqu'un du pays. Pik, peut-être."]])
 		return false
+	if Etat.fait("r_fin") and not Etat.fait("b_fin") and p.distance_to(MAT) < 13.0: _fete(); return true
 	if not Etat.fait("b_vu") and p.distance_to(MAT) < 20.0: return _dire("b_vu", [["haru", "C'est immense ! Et... c'est très calme, pour un marché."], ["nilwen", "Regarde les enseignes. Elles sont toutes blanches."], ["pik", "Avant, on s'entendait à peine crier. C'était merveilleux."], ["pik", "Allez voir Mère Babiole, près du mât. Moi, je... je vais rester un peu en arrière."]], func() -> void: jeu.hud.banniere("LE GRAND BAZAR"))
 	return false
 func _garant() -> void:
@@ -115,6 +133,8 @@ func _babiole() -> void:
 func pik() -> bool: # ce qu'il dit loin de sa boutique
 	if ou == "val": return false
 	if ou == "porte": jeu.hud.dire([["pik", "Chut ! Je suis un tonneau."]]); return true
+	if fete: jeu.hud.dire([["pik", "J'ai payé un peu. Ça fait drôle. C'est comme avoir les poches vides, mais en bien."]]); return true
+	if Etat.fait("r_fin") and ou == "mat": jeu.hud.dire([["pik", "Je répète. « Chers tous. » Non. « Salut. » Non plus."]]); return true
 	if ou == "grille": jeu.hud.dire([["pik", "Trois crochets, trois étiquettes. Je compte. J'attends. Je n'aime pas attendre."]]); return true
 	if jeu.quetes.parler("pik"): return true
 	jeu.hud.dire([["pik", "Tu as vu la petite, à mon étal ? Elle vend des cailloux. Elle les a rangés par taille."], ["pik", "Je lui avais dit « je reviens tout de suite ». C'était il y a trois ans."]], func() -> void: jeu.hud.ouvrir("etabli:pik")); return true
@@ -127,9 +147,12 @@ func objectif() -> String:
 	if not Etat.fait("b_poisse"): return "Parle à Poisse, qui fait la colle du Bazar"
 	if not Etat.essences.has("collant"): return "Lis l'Essence dans la marmite de Poisse"
 	if not Etat.fait("b_enseigne"): return "Recolle la grande enseigne en haut du mât : LÉGER, puis COLLANT"
+	if Etat.fait("b_fin"): return "Le Bazar est en fête ! Il reste des noms dans l'Encre, et des gens à aider"
+	if Etat.fait("r_fin"): return "Rejoins tout le monde au pied du grand mât"
 	return "Rejoins la Grande Réserve, après le cimetière des chariots"
 func but() -> Vector3:
 	if Reserve.ici(jeu.heros.global_position): return reserve.but()
+	if Etat.fait("r_fin"): return MAT
 	if not Etat.fait("b_ardoise"): return Vector3(1.8, 0, 7.6)
 	if not Etat.fait("b_croute"): return CROUTE
 	if not Etat.fait("b_porte"): return GENS.grumo[0]

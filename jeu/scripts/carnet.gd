@@ -47,7 +47,7 @@ func cases() -> Array: # [nom, action, place, genre, id]
 				var n := 0
 				for id: String in Butin.ORDRE:
 					if Etat.a(id) < 1 or Butin.OBJETS[id].genre != Butin.PRISES[g]: continue
-					c.append([Butin.OBJETS[id].nom, _porter.bind(id), Rect2(p + Vector2(180 + n * (87 if g == 2 else 122), 90 + g * 152), Vector2.ONE * (82 if g == 2 else 116)), "objet", id]); n += 1
+					c.append([Butin.OBJETS[id].nom, _porter.bind(id), Rect2(p + Vector2(180 + n * (66 if g == 2 else 100), 100 + g * 152), Vector2.ONE * (62 if g == 2 else 94)), "objet", id]); n += 1
 		"arbre":
 			for id: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[id]; c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + q.l * 112), Vector2(88, 88)), "page", id])
 			c.append(["Tout redistribuer" if not sur else "Vraiment tout effacer ?", _oublier, Rect2(p + Vector2(910, H - 82), Vector2(400, 50)), "bouton", ""])
@@ -59,7 +59,7 @@ func cases() -> Array: # [nom, action, place, genre, id]
 func liste() -> Array: # d'abord celles en cours, puis les finies
 	var L := []
 	for e in [1, 2]: for id: String in Quetes.L: if jeu.quetes.etat(id) == e: L.append(id)
-	return L
+	return L.slice(0, 11) # la page en montre onze
 func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()

@@ -4,10 +4,11 @@ const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
 var vent := Vector3.ZERO; var actif := true; var fonte := 0.0; var pret: Callable; var boite: CollisionShape3D; signal pris   # fonte : 1 = glace fondue ou caisse brulee
 # COLLANT : la chose s'attache a une prise (ou a une tache d'ambre) et la suit. L'hote mene, l'autre garde son ecart
-var hote: Chose = null; var ancre := false; var ecart := Vector3.ZERO; var glu: Chose = null; var prises: Array = []; var ambres: Array = []; var zones: Array = []; var perdu := 0.0; var hors := false; var cage := false; var forme := "caisse"; var plein := true; var porteur: Chose = null; var chauffe: Callable; const MENE := ["wagonnet", "nacelle", "manege", "rocher"]
+var hote: Chose = null; var ancre := false; var ecart := Vector3.ZERO; var glu: Chose = null; var prises: Array = []; var ambres: Array = []; var zones: Array = []; var perdu := 0.0; var hors := false; var cage := false; var forme := "caisse"; var plein := true; var porteur: Chose = null; var seul := ""; var chauffe: Callable; const MENE := ["wagonnet", "nacelle", "manege", "rocher"]
 func tenu() -> bool: return hote != null or ancre
 func touche_a(c: Chose) -> bool: var d := (c.position - position).abs() - demi - c.demi; return maxf(d.x, d.z) < 0.35 and d.y < 0.35
 func prend(e: String) -> bool: # ce mot-la lui fait-il quelque chose ?
+	if seul != "": return e == seul
 	if genre in ["source", "chaudiere", "tuyere", "glace", "gel", "croute", "brasero", "lampe"]: return e == "brulant"
 	if genre == "estrade": return e == "collant"
 	return not (genre in ["pilon", "nacelle"] and e in ["rebond", "brulant", "collant"]) and not (e == "brulant" and chauffe.is_valid())
@@ -84,6 +85,7 @@ func sceller(e: String) -> void:
 		if jeu.avant.monde == 0: _refus("Le bois est pris dans la glace depuis des années. Elle ne bougera plus." if not Etat.fait("a_caisse") else "Elle est là depuis cinquante ans. Elle y est bien."); return
 		if e != "leger" or Etat.fait("a_caisse"): _refus("Pas besoin de la secouer davantage." if e == "leger" else "Dans l'Avant, ce mot-là ne lui dit rien. Essaie LÉGER."); return
 		var d: Vector3 = global_position - jeu.heros.global_position; vent = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.z) else Vector3(0, 0, signf(d.z)); if not Etat.fait("vent_dit"): Etat.faire("vent_dit"); jeu.hud.toast("Dans l'Avant, LÉGER appelle le vent : il souffle droit devant toi.")
+	if seul != "" and not e in ["", seul]: _refus("Elle est engluée de vieille colle. Seul COLLANT lui parle encore."); return
 	if genre == "estrade" and not e in ["", "collant"]: _refus("Ce lot est vissé au sol."); return
 	if e == "collant" and genre in ["source", "chaudiere", "tuyere", "pilon", "brasero", "lampe"]: _refus("Trop chaud : la glu coule."); return
 	if e == "collant" and genre in ["glace", "gel"]: _refus("Ça glisse. La glu ne prend pas sur la glace."); return

@@ -128,7 +128,7 @@ def crins(p, C, h, h2): # tignasse courte
     for i in range(6): t = math.pi * (i + .5) / 6; x, y = math.cos(t), math.sin(t); petale(p, C, (x * .76, y * .76, .52), (x * 1.44, y * 1.40, -.20 + .16 * (i % 2)), h, .090, .046, h2, (x * .20, y * .20, .26))
     for a, b, l, q, e in (((-.10, -.10, .96), (-1.22, -.30, .34), .098, (-.22, -.10, .40), .046), ((.10, -.10, .96), (1.20, -.26, .40), .098, (.22, -.10, .40), .046), ((-.08, .20, .96), (-1.26, .46, .46), .100, (-.16, .06, .44), .048), ((.10, .20, .96), (1.24, .50, .42), .100, (.16, .06, .44), .048), ((-.04, .30, .94), (-.52, 1.30, .56), .100, (-.04, .18, .46), .048), ((.10, .30, .94), (.62, 1.26, .50), .100, (.06, .18, .44), .048),
         ((.14, -.46, .92), (-.66, .02, 1.20), .084, (.02, -.10, .24), .044), ((-.10, -.34, .94), (.66, .16, 1.14), .082, (.02, -.06, .28), .044), ((.04, -.20, 1.0), (-.10, .74, 1.12), .086, (.04, 0, .28), .044)): petale(p, C, a, b, h, l, e, h2, q)   # le dessus
-def haru(ve='#2f6fd0', v2='#2454ad', o='#ffcb52', pant='#4b5a86', plastron=False):
+def haru(ve='#2f6fd0', v2='#2454ad', o='#ffcb52', pant='#4b5a86', plastron=False, cape=False):
     C = Corps(tete='dessinee'); p = Piece(); T = tronc(C); peau = '#fbcba6'; h, h2 = '#5e3b5c', '#33203f'
     jambes(p, C, pant, '#a85d34', '#f3dcae'); tete_dessinee(p, C, peau, .55, 1.0, 1.0); oreilles(p, C, peau, bas=.40)
     p.tour((0, 0, .58), [(.125, 0), (.135, .05), (.118, .17), (.135, .30), (.142, .37), (.10, .43), (.05, .455)], '#f7f0df', os=T, n=28, ech=(1.08, .80))            # chemise
@@ -148,7 +148,11 @@ def haru(ve='#2f6fd0', v2='#2454ad', o='#ffcb52', pant='#4b5a86', plastron=False
     if plastron: # pierre claire et runes, taillees dans la Sentinelle
         p.tour((0, -.012, .76), [(.10, 0), (.158, .02), (.170, .12), (.160, .20), (.11, .235)], '#d2c3a8', bas='#8d7f86', os='poitrine', n=24, ech=(1.06, .92)); p.boule((0, -.165, .90), (.034, .018, .034), '#5ff2ff', os='poitrine', m='lueur', sub=2)
         for k in (-1, 1): p.boule((k * .185, 0, 1.0), (.085, .085, .060), '#d2c3a8', bas='#8d7f86', os='bras_' + 'DxG'[k + 1], sub=3); p.tube([(k * .19, -.075, .985), (k * .20, -.05, 1.045), (k * .20, .02, 1.062)], [.010] * 3, '#5ff2ff', os='bras_' + 'DxG'[k + 1], m='lueur', n=6, sub=2)
+    if cape: # cape courte de caravanier, tissee de bandes, nouee par un anneau
+        for z, q, c in ((.80, .225, '#b8402e'), (.84, .212, '#ffcb52'), (.865, .204, '#2f9a8c'), (.905, .188, '#b8402e'), (.95, .165, '#8a2f2a')): p.tour((0, .012, z), [(q - .02, -.006), (q, 0), (q - .012, .045), (q - .035, .05)], c, bas='#7a2a2a', os='poitrine', n=30, ech=(1.08, .92))
+        p.tour((0, .012, .80), [(.19, .0), (.215, .01), (.175, .13), (.125, .20)], '#c8523a', bas='#8a2f2a', os='poitrine', n=30, ech=(1.08, .92)); p.boule((0, -.155, .985), (.028, .016, .028), '#b9e34a', os='poitrine', m='lueur', sub=2)
     crins(p, C, h, h2); return C, p
+def haru_d(): return haru('#7a4aa8', '#52307a', '#ffcb52', '#5a4a3a', False, True)
 def haru_b(): return haru('#2f8f6b', '#1d6450', '#ffe9a8', '#6b5236')
 def haru_c(): return haru('#4a4f7e', '#2d3158', '#8ff0ff', '#3a3f5c', True)
 def crins_longs(p, C, h, h2, style='long'):
@@ -397,6 +401,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita):
+for f in (haru, haru_b, haru_c, haru_d, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

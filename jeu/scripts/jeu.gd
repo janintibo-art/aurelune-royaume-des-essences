@@ -291,6 +291,7 @@ func prime(e: Ennemi) -> int: # une creature bien plus faible que Haru n'apprend
 	var k := 1.0 + 0.22 * (e.niv - 1); var d := Etat.niveau - e.niv; if not e.camp.is_empty(): k *= [1.0, 1.0, 1.0, 0.65, 0.4, 0.2][clampi(d, 0, 5)] * (1.0 + 0.12 * clampi(-d, 0, 5))
 	return maxi(1, roundi(float(e.q0.xp) * k))
 func _xp(n: int) -> void:
+	if Etat.equip.charme == "politesse": n = roundi(n * 1.15)
 	Fx.chiffre(self, heros.global_position + Vector3.UP * 2.0, "+%d exp." % n, Color("#8ff6ff"), 0.75)
 	if Etat.gagner(n): hud.banniere("NIVEAU %d" % Etat.niveau); hud.toast("Vie, force et magie augmentent. Une page blanche de plus !"); Sons.jouer("niveau", heros.global_position); Fx.onde(self, heros.global_position, 3.0, Color("#ffe08a"), 0.8); Fx.gerbe(self, heros.global_position + Vector3.UP, Color("#ffe08a"), 30, 6, 0.08, 0.9)
 func _lancer_combat(c: Dictionary) -> void:

@@ -195,3 +195,8 @@ func s_prix1() -> void: await chef(1, "vise", 0.2); j.bazar.reserve.lots[1].scel
 func s_prix2() -> void: await chef(2, "jette", 0.3); j.bazar.reserve.C.lot1.sceller("rebond"); await im(70)
 func s_prix3() -> void: await chef(3, "double", 0.5); await im(110)
 func s_prix4() -> void: await chef(1, "suit", 0.0); j.bazar.reserve.chef.fendre(); await im(50)
+func s_fete() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_enseigne", "r_vu", "r_dit0", "r_tag1", "r_tag2", "r_tag3", "r_pont", "r_hall", "r_arche", "r_grille", "encre", "r_trou", "r_chef", "r_fin", "b_aveu", "b_vu", "b_babiole", "b_poisse", "mamie_libre"]); ici(Vector3(129.6, 3.2, -12.6), 2.6, -0.16); await im(90)
+func s_asc() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "faille_dit"]); ici(Vector3(9.0, 0.2, 33.0), PI + 0.15, -0.05); await im(60)
+func s_asc2() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "s_elowen", "faille_dit"]); ici(Vector3(-126.0, 2.2, 42.0), PI, -0.05); await im(90)
+func s_cape() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_enseigne", "r_fin", "b_fin", "b_vu", "b_aveu"]); Etat.sac.caravane = 1; Etat.sac.glu = 1; Etat.equiper("caravane"); Etat.equiper("glu"); j.heros.habiller(); ici(Vector3(113, 3.2, -10.6), -1.5, -0.14); await im(20); j.heros.corps.rotation.y = 1.4; await im(50)
+func s_sac6() -> void: await est(["r_fin", "b_fin"]); Butin.ORDRE.map(func(k: String) -> void: Etat.sac[k] = 1); j.carnet("equip"); await im(30)

@@ -164,6 +164,7 @@ func e_carnet() -> void:
 	# voyage
 	j.carnet("carte"); await fermer(); Etat.faits["vu_1"] = true; j.carnet("carte"); await clic("Prairie"); await im(120); ok(j.heros.global_position.z < 10, "pierre endormie : pas de voyage"); await fermer()
 	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
+	for k in ["r_hall", "r_arche", "r_vu"]: Etat.faits[k] = true # sinon la Reserve ouvre son combat a l'arrivee
 	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
 	for id: String in Butin.PIERRES:
 		j.camps.vider(); await im(5); j.carnet("carte"); await clic(Butin.PIERRES[id].nom); await im(130); await parler(3); var a: Vector3 = Butin.PIERRES[id].a; var h := j.heros; ok(Vector2(h.global_position.x - a.x, h.global_position.z - a.z).length() < 1.6 and absf(h.global_position.y - j.monde.sol(a.x, a.z)) < 0.6 and not h.bloque and j.hud.ecran == "", "voyage : " + id)
@@ -172,7 +173,7 @@ func e_carnet() -> void:
 	for r in [0, 1, 4]:
 		for i in 3: # celles de la vallee ; les autres sont dans « regles »
 			if r == 4 and i > 0 or r == 1 and i == 0: continue
-			j.camps.vider(); await im(5); var f: Dictionary = j.failles[i]; Etat.rangs[f.id] = r; f.t = 0; Etat.vie = Etat.vie_max(); var p: Vector3 = f.n.position; j.heros.global_position = p + Vector3(0.9, 0.5, 0.9); j.heros.velocity = Vector3.ZERO; await im(30); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s rang %d ouverte" % [f.id, r + 1]); if j.arene.is_empty(): continue
+			j.camps.vider(); await im(5); var f: Dictionary = j.failles[i]; Etat.rangs[f.id] = r; f.t = 0; Etat.vie = Etat.vie_max(); var p: Vector3 = f.n.position; j._aller_region(p.x); j.monde.attendre(Regions.de(p.x)); j.heros.global_position = p + Vector3(0.9, 0.5, 0.9); j.heros.velocity = Vector3.ZERO; await im(30); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s rang %d ouverte" % [f.id, r + 1]); if j.arene.is_empty(): continue
 			if i == 0 and r == 0: j.carnet("carte"); await clic("Aubeclaire"); ok(not j.voyage and j.hud.ecran == "carnet:carte", "pas de voyage en plein combat"); await fermer()
 			var t0 := j.t; await combattre(80); await parler(3); ok(int(Etat.rangs[f.id]) == r + 1 and j.arene.is_empty(), "faille refermee en %d s, vie %d/%d" % [j.t - t0, Etat.vie, Etat.vie_max()]); ok(not f.n.visible and f.t > 100, "elle se repose")
 	# sauvegarde
@@ -603,7 +604,7 @@ func e_comptoir() -> void:
 	await viser(K, "collant"); await viser(W, "leger"); await im(420); ok(K.position.z < 12.2 and not Etat.fait("r_pont"), "la caisse est passee, encore collee"); await partir(Vector3(-909.6, 0.2, 23.4)); await viser(K, "collant"); await im(60); ok(Etat.fait("r_pont"), "detachee, elle pese sur la dalle"); await im(120); await aller(Vector3(-907.6, 0, 24.4), 0.3, 5); ok(await aller(Vector3(-907.6, 0, 11.0), 0.7, 10), "on passe le pont"); ok(j.nilwen.global_position.distance_to(h.global_position) < 12, "Nilwen suit")
 	await aller(Vector3(-907.6, 0, 24.4), 0.6, 8); await aller(Vector3(-906.4, 0, 28.0), 0.5, 10); await agir(); await im(20); ok(K.position.distance_to(K.depart) < 0.1 and W.position.distance_to(W.depart) < 0.1, "la cloche remet tout en place"); j.garder(); j.quitter_titre(); await im(30); j.continuer(); await im(60); ok(Etat.fait("r_pont") and j.bazar.reserve.R.pont.position.y > -0.05, "le pont reste apres une reprise")
 func pousse(c: Chose, dx: float, but: float, s := 8.0) -> void: # pousse une caisse le long de x
-	await partir(Vector3(c.position.x - dx * 1.35, 0.1, c.position.z)); j.heros.e.dir = Vector2(dx, 0)
+	await partir(Vector3(c.position.x - dx * 1.35, haut(c.position.x - dx * 1.35, c.position.z) - 0.1, c.position.z)); j.heros.e.dir = Vector2(dx, 0)
 	for i in int(s * 90): await im(1); if (c.position.x - but) * dx > -0.02: break
 	j.heros.e.dir = Vector2.ZERO; await im(10)
 func e_pesee() -> void:
@@ -662,3 +663,31 @@ func e_commissaire() -> void: # il sait jouer : victoire, puis defaite et repris
 	for i in 40: K.recevoir(30, h.global_position, false)
 	await im(420); await parler(30.0); ok(Etat.fait("r_fin") and j.arene.is_empty(), "vendu"); await im(100); j.garder(); j.quitter_titre(); await im(30); j.continuer(); await im(60); ok(not A.chef.vivant and not A.chef.visible, "il ne revient pas")
 	await reserve(TAGS3 + ["encre", "n_vu", "r_trou", "r_grille", "r_chef"], Vector3(-910, 0.2, -52)); K = A.chef; ok(K.vivant and K.mode == "dort", "nouvelle partie : il est la"); await aller(Vector3(-910, 0, -60), 1.0, 8); await im(230); Etat.vie = 1; h.invincible = 0.0; h.recevoir(500, K.global_position, true); await im(560); ok(j.arene.is_empty() and h.mode != "ko" and h.global_position.z > -54.0 and A.chef.mode == "dort", "defaite : on recommence a la porte (%.1f)" % h.global_position.z); await im(30); await aller(Vector3(-910, 0, -60), 1.0, 8); await im(60); ok(not j.arene.is_empty(), "et il attend")
+func e_fete() -> void: # le retour au Bazar, le discours, la fin du chapitre
+	var T := TAGS3 + ["encre", "n_vu", "r_trou", "r_grille", "r_chef", "r_vu", "r_fin", "aubeclaire", "mamie_libre"]; await colle(T, Vector3(150.0, 0.2, -30.0)); await im(40); ok(j.bazar.ou == "mat" and j.pnj.pik.visible and "mât" in j.bazar.objectif(), "Pik attend au mat"); await partir(Vector3(128.0, j.monde.sol(128, -9.6) + 0.2, -9.6)); await im(20); ok(j.bazar.fete and j.pnj.mamie.position.x > 100 and j.pnj.dagna.position.x > 100, "les invites sont la"); await parler(40.0); ok(Etat.fait("b_fin"), "la fete a lieu"); ok(j.hud.ecran == "fin4", "ecran de fin"); await fermer(); ok(not j.heros.bloque and j.avant.ouverte("n_aube"), "les pages noires sortent")
+	await partir(Vector3(70, j.monde.sol(70, -16) + 0.2, -16)); await im(60); ok(not j.bazar.fete and j.bazar.ou == "val" and j.pnj.dagna.position.x < 0 and j.pnj.mamie.position.x < -300, "chacun rentre chez soi")
+	await colle(T + ["b_fin", "pik", "pik_vu"], Vector3(125.0, j.monde.sol(125, -9) + 0.2, -9.0)); await im(40); ok(not j.bazar.fete and j.hud.ecran == "", "la fete ne recommence pas"); ok(j.pnj.pik.position.x < 10, "Pik est a Aubeclaire")
+func e_dettes() -> void: # les cinq quetes et leurs recompenses
+	var T := TAGS3 + ["encre", "n_vu", "r_trou", "r_grille", "r_chef", "r_vu", "r_fin", "b_fin", "pik", "pik_vu", "aubeclaire", "s_elowen", "s_orwen", "sceau", "sceau2"]; await colle(T, Vector3(112, 0.2, -10)); j.camps.vider(); var Q: Quetes = j.quetes
+	for id in Quetes.L: if not id in ["pardon", "mesure", "enseignes", "club", "chamans"]: Etat.quetes[id] = {"e": 2, "n": 0}
+	await demander("grumo"); ok(Q.etat("pardon") == 1 and Etat.a("excuses") == 1, "Grumo confie ses excuses"); await demander("orwen"); ok(Q.etat("pardon") == 2 and Etat.a("politesse") == 1 and Etat.a("excuses") == 0, "Orwen les lit")
+	await demander("ourlet"); ok(Q.etat("mesure") == 1, "Ourlet mesure"); Etat.ajouter("masque", 4); await demander("ourlet"); ok(Q.etat("mesure") == 2 and Etat.a("caravane") == 1, "la cape"); var v := Etat.vie_max(); Etat.equiper("caravane"); await im(6); ok(Etat.vie_max() > v and j.heros.corps.is_visible_in_tree(), "la cape se porte")
+	await demander("zita"); ok(Q.etat("club") == 1, "Zita confie un caillou"); await demander("fenn"); ok(Q.etat("club") == 2 and Etat.a("caillou_zita") == 1, "Fenn fonde un club"); Etat.equiper("caillou_zita"); await partir(Vector3(112, j.monde.sol(112, -10) + 0.2, -10)); var e := await bete("gobelin"); await im(4); e.sceller("collant"); ok(e.ess_t > 7.5, "le caillou colle plus longtemps (%.1f)" % e.ess_t); await net()
+	await demander("poisse"); ok(Q.etat("chamans") == 1, "Poisse ne dort plus"); for i in 5: Q.tue("chaman")
+	await demander("poisse"); ok(Q.etat("chamans") == 2, "Poisse dort"); await demander("babiole"); ok(Q.etat("enseignes") == 1, "Babiole compte six noms"); for i in 6: Etat.faire("ens_%d" % (i + 1))
+	await demander("babiole"); ok(Q.etat("enseignes") == 2, "Anselme"); Etat.equiper("politesse"); var x := Etat.xp; var n := Etat.niveau; j._xp(100); ok(Etat.niveau > n or Etat.xp == x + 115, "la broche instruit")
+	Etat.eclats = 50; Etat.sac.merge({"minerai": 12, "masque": 8, "coeur": 2}, true); j.hud.ouvrir("etabli:forge"); await im(4); await clic("Lame de glu"); ok(Etat.equip.arme == "glu", "la Lame de glu est forgee"); await fermer(); await partir(Vector3(112, j.monde.sol(112, -10) + 0.2, -10)); e = await bete("gobelin", 1.3); fige(e); await im(6)
+	for i in 80:
+		if e.essence == "collant": break
+		j.heros.e.coup("coup"); await im(6)
+	ok(e.essence == "collant", "le troisieme coup colle"); await net()
+	j.carnet("quetes"); await im(20); ok(j.hud.ecran == "carnet:quetes", "la page des quetes s'ouvre"); await fermer()
+func e_retours() -> void: # les deux ascenseurs
+	for q: Array in [["asc1", "coffre22", Vector3(11.0, 0, 36.6), Vector3(11.0, 0, 41.3), Vector3(14.6, 4, 41.4), Vector3(16.8, 4, 41.9)], ["asc2", "coffre23", Vector3(-124.5, 0, 44.0), Vector3(-127.1, 0, 49.0), Vector3(-126.8, 7, 53.0), Vector3(-126.5, 7, 55.4)]]:
+		await colle(["r_fin", "b_fin", "aubeclaire", "sceau", "s_elowen", "c_prairie"], Vector3(q[2].x, haut(q[2].x, q[2].z), q[2].z)); j.monde.attendre("val" if q[2].x > -46 else "sylve"); await partir(Vector3(q[2].x, haut(q[2].x, q[2].z), q[2].z)); j.camps.vider(); var h := j.heros; var c: Chose = j.bazar.C[q[0] + "_c"]; var r: Chose = j.bazar.C[q[0] + "_r"]
+		c.sceller("rebond"); ok(c.essence == "", q[0] + " : la caisse refuse REBOND")
+		for i in 900: # on la pousse vers le sud
+			if c.position.z >= q[3].z - 0.6: break
+			await im(1); h.e.dir = Vector2(clampf((c.position.x - h.global_position.x) * 2.0, -0.4, 0.4), 1)
+		h.e.dir = Vector2.ZERO; ok(c.position.z >= q[3].z - 0.6, "poussee (%.1f, %.1f)" % [c.position.x, c.position.z]); if not c.touche_a(r): await pousse(c, -1.0, q[3].x + 0.1)
+		ok(c.touche_a(r), "contre le rocher"); await partir(c.position + Vector3(0, 0.9, 0)); await im(20); ok(h.is_on_floor(), "sur la caisse"); await sauter(r.position); await im(30); ok(h.global_position.y < r.position.y + r.demi.y - 0.2, "le rocher est trop haut"); await partir(c.position + Vector3(0, 0.9, 0)); c.sceller("collant"); j.posees.append(c); await im(10); ok(c.tenu(), "collee"); r.sceller("leger"); j.posees.append(r); await im(180); ok(h.global_position.y > q[4].y - 0.2, "Haru monte avec (%.1f)" % h.global_position.y); await sauter(q[4]); await im(40); ok(absf(h.global_position.y - q[4].y) < 0.5, "sur la corniche (%.1f)" % h.global_position.y); await aller(q[5] + (q[4] - q[5]).normalized() * 1.2, 0.5, 5); await agir(); await parler(); await im(30); ok(Etat.fait(q[1]), "coffre ouvert")

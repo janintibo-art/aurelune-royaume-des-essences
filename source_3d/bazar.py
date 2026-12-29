@@ -210,3 +210,7 @@ def commissaire(): # 3,8 m : manteau de masques, haut-de-forme, coffre au ventre
 @modele
 def estrade(): # un lot : disque de vente vissé au sol, 3,4 m
     p = Piece(); p.tour((0, 0, -.04), [(1.72, 0), (1.70, .08), (1.52, .11), (.02, .11)], BZ, bas=BZ2, n=30); p.tour((0, 0, .05), [(1.40, 0), (1.42, .03), (1.30, .04), (1.28, 0)], JA, n=30); p.tour((0, 0, .06), [(.02, 0), (.62, 0), (.62, .025), (.02, .025)], RG, bas='#8a2438', n=24); [p.boule((cos(a) * 1.55, sin(a) * 1.55, .08), (.07, .07, .04), JA, m='lueur', sub=1) for a in (i * pi / 5 for i in range(10))]; return [p]
+@modele
+def epee_glu(): # Lame de glu : une regle de relieur, et sa colle d'ambre vert
+    p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.021, .024], BZ, bas=BZ2, n=10); p.boule((0, .155, 0), .036, JA, sub=2); p.bloc((0, -.065, 0), (.062, .055, .26), JA, bas='#b8792e', biseau=.02); p.boule((0, -.066, 0), (.044, .044, .044), '#b9e34a', m='lueur', sub=2)
+    p.tube([(0, -.09, 0), (0, -.34, 0), (0, -.80, 0), (0, -.98, 0)], [(.066, .017), (.070, .017), (.078, .016), (.006, .005)], '#e8dcc0', bas='#b8a47c', haut=(1, 0, 0), n=8); p.tube([(0, -.12, .03), (0, -.45, .05), (0, -.88, .02)], [(.016, .022), (.024, .022), (.006, .014)], '#b9e34a', m='lueur', haut=(1, 0, 0), n=8); [p.boule((0, -.3 - i * .19, -.075 - .012 * (i % 2)), (.016, .032, .026 + .008 * (i % 2)), '#a4cc34', sub=2) for i in range(3)]; return [p]
