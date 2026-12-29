@@ -71,6 +71,16 @@ func refuge() -> Vector3: # la terre deja atteinte la plus proche
 	return m.au_sol(b) + Vector3.UP * 0.3
 func _casier(i: int) -> void:
 	Etat.faire("cas_%d" % i); var n: int = jeu.quetes._compte("cas_"); Fx.gerbe(jeu, R["casier%d" % i].global_position + Vector3.UP * 0.4, Color("#ffe9a8"), 18, 4.0, 0.08, 0.9); Sons.jouer("eclat", jeu.heros.global_position); jeu._xp(60); jeu.hud.toast("Un casier ! (%d sur 5)%s" % [n, " Ramène-les à Clapot." if n == 5 else ""]); jeu.garder()
+func casier_suivant() -> Vector3:
+	var p: Vector3 = jeu.heros.global_position; if not ici(p): return HAUT
+	var b: Vector3 = jeu.pnj.clapot.global_position; var d := 1e9
+	for i in CASIERS.size(): if not Etat.fait("cas_%d" % i) and p.distance_to(CASIERS[i]) < d: d = p.distance_to(CASIERS[i]); b = CASIERS[i]
+	return b
+func nacre_suivante() -> Vector3: # la plus proche encore a ramasser
+	var p: Vector3 = jeu.heros.global_position; if not ici(p): return HAUT
+	var b := Vector3(524, 1, 12); var d := 1e9
+	for r: Dictionary in jeu.recoltes: if r.id == "perle" and r.t <= 0.0 and p.distance_to(r.n.position) < d: d = p.distance_to(r.n.position); b = r.n.position
+	return b
 # ------------------------------------------------------------------ histoire
 func apres(id: String) -> void:
 	if id == "w_parvis_c": _parvis()
@@ -104,7 +114,7 @@ func _parler(e: String) -> void:
 	if jeu.quetes.parler(e): return
 	var f := Etat.fait("w_fin"); var h := Etat.fait("w_phare"); var L: Array = {"bouee": [["bouee", "Vous sentez ? Ça sent l'algue. Je n'aime pas ça. Je sors tous les matins pour vérifier que je n'aime pas ça."]] if not f else [["bouee", "Elle est venue sous le ponton, ce matin. On n'a rien dit. À nos âges, on n'a plus besoin de siffler fort."]],
 		"nacre": [["nacre", "J'ai remonté onze bottes gauches. Onze. Quelque part, au fond, il y a quelqu'un de très organisé."]] if not f else [["nacre", "Avec la marée, tout revient deux fois par jour ! J'ai dû passer à un tiers. Je deviens honnête, c'est affreux."]],
-		"clapot": [["clapot", "Je peux mettre un pied. Un seul. L'autre surveille."]] if not Etat.fait("q_bouee_clapot") else [["clapot", "J'ai mis les DEUX pieds. Et le ventre ! Le ventre, c'est le plus froid."]],
+		"clapot": [["clapot", "Je peux mettre un pied. Un seul. L'autre surveille."]] if not Etat.fait("q_clapot") else [["clapot", "J'ai mis les DEUX pieds. Et le ventre ! Le ventre, c'est le plus froid."]],
 		"sel": [["sel", "Brume au matin. Brume à midi. Brume au soir. Visiteurs : deux. Ne touchez pas à la lampe."]] if not h else [["sel", "Vent d'ouest, léger. Ciel clair. Dormi : neuf heures. C'est la première fois que je note ça."]]}[e]
 	jeu.hud.dire(L, func() -> void: if e == "nacre": jeu.hud.ouvrir("etabli:nacre"))
 func objectif() -> String:

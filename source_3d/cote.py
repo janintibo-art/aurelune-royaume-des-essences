@@ -121,3 +121,35 @@ def nacre_or(): # une grande coquille ouverte et sa perle
     for k, rz in ((-1, .10), (1, 1.05)):
         for i in range(7): a = (i - 3) * .28; l = .30 - .02 * abs(i - 3); p.tube([(0, .10, .04), (sin(a) * l * .6, .10 - cos(a) * l * .6, .04 + rz * l * .55), (sin(a) * l, .10 - cos(a) * l, .04 + rz * l * .85)], [(.02, .014), (.048, .018), (.044, .010)], '#fff0f6', bas='#c78fb8', n=6, sub=2)
     p.boule((0, -.04, .13), .07, '#ffffff', m='lueur', sub=2); return [p]
+# --- les monstres de la mer
+@modele
+def bernicle(): # un chapeau chinois geant sur un pied goulu, deux yeux dessous ; 1,3 m
+    p = Piece(); p.tour((0, 0, 0), [(.56, 0), (.66, .06), (.52, .22), (.42, .34), (.01, .36)], '#f0a48c', bas='#a84a62', n=20); [p.boule((cos(a) * .60, sin(a) * .60, .05), (.13, .13, .07), '#f0a48c', bas='#a84a62', sub=2) for a in (i * pi / 5 for i in range(10))]
+    for k in (-1, 1): p.tube([(k * .16, -.38, .24), (k * .20, -.56, .30)], [.06, .07], '#f0a48c', n=7, sub=1); p.boule((k * .21, -.62, .32), (.12, .11, .13), '#fffaf0', sub=2); p.boule((k * .20, -.725, .32), (.055, .03, .075), '#241040', sub=2)
+    [p.tour((x, -.62, .10), [(.05, 0), (.03, .07), (.003, .12)], '#fffaf0', n=5) for x in (-.18, -.06, .06, .18)]
+    c = Piece('couvercle', (0, .45, .22)); c.tour((0, 0, .20), [(.70, .02), (.86, 0), (.82, .10), (.62, .40), (.36, .74), (.12, .98), (.01, 1.02)], '#8fa3b8', bas='#4d5a78', n=22)
+    for i in range(11): a = i * 2 * pi / 11; c.tube([(cos(a) * .84, sin(a) * .84, .22), (cos(a) * .66, sin(a) * .66, .60), (cos(a) * .38, sin(a) * .38, .96), (cos(a) * .08, sin(a) * .08, 1.22)], [(.09, .05), (.075, .05), (.05, .04), (.02, .02)], '#d8e2e4' if i % 2 else '#6b7a98', bas='#4d5a78', haut=(cos(a), sin(a), .6), n=6, sub=2)
+    c.boule((.40, -.36, .74), (.13, .12, .09), '#4fae7c', bas='#1f5f58', sub=2, bruit=.03); c.tour((-.45, -.25, .70), [(.10, -.02), (.08, .07), (.03, .10), (.01, .08)], CO_V, rot=(.5, -.7, 0), n=7, carre=1); return [p, c]
+@modele
+def voilette(): # une meduse en voile de mariee, qui crepite ; 1,5 m
+    p = Piece(); p.tour((0, 0, .95), [(.02, .10), (.40, .02), (.58, -.04), (.62, .06), (.56, .26), (.38, .46), (.16, .56), (.01, .58)], '#b9a8ff', bas='#5a6ae0', n=24); p.tour((0, 0, .95), [(.36, .26), (.30, .40), (.16, .50), (.01, .52)], '#fff3ff', n=16, m='lueur')
+    for i in range(12): a = i * pi / 6; p.boule((cos(a) * .59, sin(a) * .59, .93), (.075, .075, .10), '#8ff0ff', m='lueur', sub=1)
+    for i in range(7): a = i * 2 * pi / 7 + .2; r = .34; p.tube([(cos(a) * r, sin(a) * r, .92), (cos(a) * (r + .10), sin(a) * (r + .10), .62), (cos(a + .3) * r, sin(a + .3) * r, .34), (cos(a + .1) * (r + .06), sin(a + .1) * (r + .06), .04)], [(.05, .018), (.065, .02), (.045, .016), (.006, .005)], '#ffb8ea', bas='#7a5ad8', haut=(cos(a), sin(a), 0), n=6, sub=3)
+    for i in range(3): a = i * 2 * pi / 3; p.tube([(cos(a) * .10, sin(a) * .10, .96), (cos(a) * .16, sin(a) * .16, .60), (cos(a + .6) * .10, sin(a + .6) * .10, .22)], [(.10, .05), (.09, .04), (.01, .01)], '#fff3ff', bas='#c99af0', haut=(cos(a), sin(a), 0), n=8, sub=3)
+    for k in (-1, 1): p.boule((k * .19, -.545, 1.08), (.075, .04, .10), '#241040', sub=2); p.boule((k * .165, -.585, 1.12), (.02, .012, .028), '#ffffff', m='lueur', sub=1); p.boule((k * .33, -.49, .99), (.06, .03, .03), '#ff9ac8', sub=1)
+    p.tube([(-.05, -.60, .99), (0, -.605, .975), (.05, -.60, .99)], [.012] * 3, '#241040', n=5, sub=2); return [p]
+@modele
+def harpon(): # l'arme du harponneur, pointe en bas de la main
+    p = Piece(); p.tube([(0, .62, 0), (0, 0, 0), (0, -.80, 0)], [.022, .026, .024], CO_B, bas=CO_B2, n=8, sub=1); p.tour((0, -.80, 0), [(.05, 0), (.045, .06), (.02, .30), (.002, .40)], '#dfe8ee', bas='#7f93a8', rot=(pi / 2, 0, 0), n=6, carre=1)
+    [p.tube([(0, -1.02, 0), (x, -.90, z), (x * 1.5, -.78, z * 1.5)], [.022, .018, .003], '#dfe8ee', n=5, sub=1) for x, z in ((.08, 0), (-.08, 0), (0, .08), (0, -.08))]; p.tube([(cos(a) * .05, .20 + a * .012, sin(a) * .05) for a in (i * pi / 4 for i in range(25))], [.012] * 25, CO_V, n=4, sub=1); return [p]
+@modele
+def algue(): # la coiffe du harponneur : varech et coquillage
+    p = Piece(); p.tube([(cos(a) * .275, sin(a) * .285, .11 + .02 * sin(a * 3)) for a in (k * pi / 10 for k in range(21))], [(.028, .05)] * 21, '#2f8a6a', bas='#1a5450', n=8, sub=1)
+    for i in range(9): a = pi * .02 + i * pi / 8; l = .38 + .12 * sin(i * 2.2); p.tube([(cos(a) * .27, sin(a) * .28, .12), (cos(a) * .36, sin(a) * .37, -.04), (cos(a) * .33, sin(a) * .35, .10 - l)], [(.045, .012), (.055, .012), (.01, .006)], ('#2f8a6a', '#4fae7c')[i % 2], bas='#1a5450', haut=(cos(a), sin(a), 0), n=6, sub=3)
+    for i in range(5): b = (i - 2) * .32; p.tube([(.10, -.29, .16), (.10 + sin(b) * .08, -.32, .16 + cos(b) * .10), (.10 + sin(b) * .15, -.29, .16 + cos(b) * .17)], [(.012, .012), (.028, .014), (.024, .008)], '#ffd2c2', bas='#e08a80', n=5, sub=2)
+    return [p]
+@modele
+def epee_maree(): # Lame des marees : une dent de nacre et un filet d'ecume
+    p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#23606c', n=10); p.boule((0, .155, 0), .036, '#fff0f6', m='lueur', sub=2)
+    for i in range(5): a = (i - 2) * .55; p.tube([(0, -.05, 0), (sin(a) * .10, -.05 - cos(a) * .05, 0), (sin(a) * .17, -.05 - cos(a) * .09 + .02, 0)], [(.018, .018), (.034, .020), (.022, .010)], '#ffd2c2', bas='#c9707a', haut=(0, 0, 1), n=7, sub=2)
+    p.tube([(0, -.09, 0), (.03, -.34, 0), (-.03, -.68, 0), (.05, -1.02, .02)], [(.058, .017), (.070, .017), (.066, .015), (.004, .003)], '#e6fbff', bas='#7fc4e0', haut=(1, 0, 0), n=8, sub=4); p.tube([(0, -.13, .012), (.03, -.34, .012), (-.03, -.66, .012), (.03, -.90, .015)], [(.012, .016), (.020, .017), (.018, .015), (.003, .010)], '#8fb8ff', m='lueur', haut=(1, 0, 0), n=8, sub=4); return [p]

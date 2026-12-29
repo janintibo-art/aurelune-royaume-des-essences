@@ -96,6 +96,7 @@ func _recolter(r: Dictionary) -> void:
 const FAILLES := { # par region : niveau, creatures ordinaires, renforts
 	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
 	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]],
+	"cote": [20, ["bernicle", "harponneur", "bernicle"], ["voilette", "harponneur", "chaman"]],
 	"lune": [16, ["rature", "astre", "rature"], ["reflet", "astre", "chaman"]],
 	"halte": [12, ["gluau", "chapardeur", "gluau"], ["faux_coffre", "chaman", "archer"]]}
 func _ouvrir_faille(f: Dictionary) -> void: # chaque rang change la regle du combat
@@ -344,7 +345,7 @@ func defaite() -> void:
 	pivot = heros.global_position; heros.relever(); nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.6), false); Sons.musique(_air()); hud.fondu(0.0); hud.toast("Nilwen t'a tiré de là. On recommence, sans rien perdre."); garder()
 func noyade() -> void:
 	if noye: return
-	noye = true; Sons.jouer("plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, Monde.EAU, heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - 5); heros.bloque = false; noye = false; hud.fondu(0.0)
+	noye = true; Sons.jouer("plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, Monde.EAU, heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
 func choc(d: float, s: float) -> void:
 	if vr: vr.vibrer(s)
 	gel = maxf(gel, d); secousse = maxf(secousse, s)

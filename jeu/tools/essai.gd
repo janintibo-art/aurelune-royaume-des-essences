@@ -889,3 +889,15 @@ func e_froid() -> void: # l'eau qui porte, puis les six Essences sur les creatur
 	for g: String in Ennemi.G: e = await bete(g, 2.5); fige(e); e.sceller("froid"); await im(400); ok(e.vivant and e.essence == "" and e.mode != "sonne" or e.genre == "pilier" or e.cache, "%s degele (%s)" % [g, e.mode]); await net()
 func e_givres() -> void: await _reactions(["brulant+froid", "froid+lourd", "froid+leger"])
 func e_banquise() -> void: await _reactions(["froid+rebond", "collant+froid"])
+func attendre(si: Callable, n: int) -> void:
+	for i in n:
+		if si.call(): return
+		await im(1)
+func e_marees() -> void: # les trois creatures de la mer
+	await partie(T, SIX, Vector3(3, 0.2, 38)); Etat.niveau = 20; Etat.xp = Etat.PAR_NIVEAU[mini(19, Etat.PAR_NIVEAU.size() - 1)]; Etat.vie = Etat.vie_max(); for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); var h := j.heros; var e := await bete("bernicle", 2.0); fige(e); var p0 := e.pv; j.nature = "x"; e.recevoir(10.0, h.global_position, true); ok(e.pv == p0, "la coquille arrete la lame"); e.sceller("leger"); await im(30); e.recevoir(10.0, h.global_position, false); ok(e.pv < p0 and e.mode == "sonne", "LEGER la retourne"); await net()
+	e = await bete("bernicle", 2.2); e.pause = 0.0; Etat.vie = 9999.0; await attendre(func() -> bool: return e.mode == "sonne", 600); p0 = e.pv; e.recevoir(10.0, h.global_position, false); ok(e.pv < p0, "ouverte apres son attaque"); await net()
+	e = await bete("voilette", 2.0); await im(40); ok(e.leve > 0.7, "la voilette flotte (%.1f)" % e.leve); e.sceller("froid"); await im(50); ok(e.leve < 0.15, "FROID la fait tomber (%.2f)" % e.leve); await net()
+	e = await bete("voilette", 1.8); e.pause = 0.0; Etat.vie = 500.0; h.invincible = 0.0; await attendre(func() -> bool: return Etat.vie < 500.0, 500); ok(Etat.vie < 500.0, "sa decharge touche"); await net()
+	e = await bete("harponneur", 6.0); e.pause = 0.0; Etat.vie = 500.0; h.invincible = 0.0; await attendre(func() -> bool: return Etat.vie < 500.0, 600); await im(20); ok(Etat.vie < 500.0 and e.global_position.distance_to(h.global_position) < 4.4, "le harpon ramene Haru (%.1f)" % e.global_position.distance_to(h.global_position)); await net()
+	await partir(Vector3(3, 0.2, 38)); e = await bete("harponneur", 6.0); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "elan" and e.geste == 3 and e.t > e.prep - 0.06, 600); h.mode = "esquive"; h.t = 0.0; h.invincible = 0.4; h.elan = Vector3.ZERO; await im(16); ok(e.mode == "sonne", "l'esquive lui arrache son harpon (%s)" % e.mode); await net()

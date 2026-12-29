@@ -263,6 +263,13 @@ func s_c_mer() -> void: await cot(["w_phare"], Vector3(551, 0.8, 22), -1.5, -0.2
 func s_c_phare() -> void: await cot(["w_phare"], Vector3(585.5, 3.2, 17), -1.2, 0.05)
 func s_c_seuil() -> void: await cot(["w_phare"], Vector3(585, 1.2, -53), 0.05, -0.1)
 func s_c_ilot() -> void: await cot(["w_phare"], Vector3(545, 1.0, -31), 0.5, -0.2)
+func s_c_monstres() -> void:
+	await cot(["w_phare"], Vector3(528, 1.2, 25), 0.0, -0.15); for k in 3: j.naitre(["bernicle", "voilette", "harponneur"][k], Vector3(525.6 + 2.4 * k, 1.2, 21.0)); j.ennemis[-1].pause = 99.0
+	await im(60)
+func s_c_monstres2() -> void:
+	await s_c_monstres()
+	for e in j.ennemis: e._armer()
+	await im(50)
 func gla(p: Vector3, g: bool) -> void:
 	var c := j._chose("remous", "ph%d" % j.choses.size(), Vector3(p.x, Monde.EAU, p.z)); await im(3)
 	if g: c.sceller("froid")

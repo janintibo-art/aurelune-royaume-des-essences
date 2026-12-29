@@ -154,6 +154,7 @@ def haru(ve='#2f6fd0', v2='#2454ad', o='#ffcb52', pant='#4b5a86', plastron=False
     crins(p, C, h, h2); return C, p
 def haru_d(): return haru('#7a4aa8', '#52307a', '#ffcb52', '#5a4a3a', False, True)
 def haru_e(): return haru('#dcd8f4', '#9a93d0', '#ffd76a', '#35407f', False, True)
+def haru_f(): return haru('#f4efe4', '#c4b8a2', '#e2583f', '#35507f', False, False)
 def haru_b(): return haru('#2f8f6b', '#1d6450', '#ffe9a8', '#6b5236')
 def haru_c(): return haru('#4a4f7e', '#2d3158', '#8ff0ff', '#3a3f5c', True)
 def crins_longs(p, C, h, h2, style='long'):
@@ -468,6 +469,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, haru_d, haru_e, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel):
+for f in (haru, haru_b, haru_c, haru_d, haru_e, haru_f, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

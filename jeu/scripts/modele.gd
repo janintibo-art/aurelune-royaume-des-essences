@@ -1,6 +1,6 @@
 class_name Modele extends RefCounted
 # Charge un .glb de Blender et lui met nos matieres (toon, visage, feuille, lueur), avec un contour d'encre.
-const PERSOS := ["haru", "haru_b", "haru_c", "haru_d", "haru_e", "papi", "epee_lune", "epee_glu", "etiquette", "epee_aube", "epee_pierre", "nilwen", "dagna", "gobelin", "pik", "epee", "arc", "masque", "encrier", "lumignon", "graine", "orwen", "tilia", "elowen", "fenn", "torvald", "mirza", "pepin", "ambrine", "mamie", "givrelin", "grelon", "colosse", "bogue", "noctuelle", "ronce", "roi_givre", "babiole", "grumo", "poisse", "ourlet", "zita", "pomme", "virgule", "tic", "toc", "brume", "sorel", "bouee", "nacre", "clapot", "sel"]
+const PERSOS := ["haru", "haru_b", "haru_c", "haru_d", "haru_e", "haru_f", "epee_maree", "papi", "epee_lune", "epee_glu", "etiquette", "epee_aube", "epee_pierre", "nilwen", "dagna", "gobelin", "pik", "epee", "arc", "masque", "encrier", "lumignon", "graine", "orwen", "tilia", "elowen", "fenn", "torvald", "mirza", "pepin", "ambrine", "mamie", "givrelin", "grelon", "colosse", "bogue", "noctuelle", "ronce", "roi_givre", "babiole", "grumo", "poisse", "ourlet", "zita", "pomme", "virgule", "tic", "toc", "brume", "sorel", "bouee", "nacre", "clapot", "sel", "harpon", "algue", "voilette", "bernicle"]
 static var cache := {}
 static func mat(n: String, contour := true) -> Material:
 	var k := n + str(contour)
