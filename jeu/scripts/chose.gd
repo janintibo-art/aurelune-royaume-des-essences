@@ -2,7 +2,7 @@ class_name Chose extends AnimatableBody3D
 # Une chose qui accepte une Essence. Genres : rocher, caisse (se pousse), radeau (traverse le canal), poids (plateau de la balance), souche (ne bouge pas), masse (tombe sur un levier), contrepoids (pend au treuil)
 const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant": "BRÛLANT"}; const COULEURS := {"leger": Color("#7ff0ff"), "lourd": Color("#ff9c3a"), "rebond": Color("#ff7ac0"), "brulant": Color("#ff5a2a")}; const REBOND := 17.0
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
-var actif := true; var fonte := 0.0; var pret: Callable; var boite: CollisionShape3D; signal pris   # fonte : 1 = glace fondue ou caisse brulee
+var vent := Vector3.ZERO; var actif := true; var fonte := 0.0; var pret: Callable; var boite: CollisionShape3D; signal pris   # fonte : 1 = glace fondue ou caisse brulee
 func _ready() -> void:
 	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, "caisse")); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
 	if genre == "rocher": corps.scale = Vector3.ONE * 1.35; var s := BoxShape3D.new(); s.size = Vector3(5.2, 3.0, 2.4); c.shape = s; demi = Vector3.ONE * 1.5; rayon = 2.6
@@ -42,6 +42,10 @@ func _consumer() -> void: # la glace fond pour de bon ; la caisse brule, puis re
 	actif = false; Fx.gerbe(jeu, global_position + Vector3.UP * demi.y, COULEURS.brulant, 24, 4.5); create_tween().tween_property(self, "fonte", 1.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); get_tree().create_timer(1.1, false).timeout.connect(func() -> void: if fonte >= 0.99: _presence(false))
 	if genre == "caisse": Sons.jouer("flamme", global_position); get_tree().create_timer(5.0, false).timeout.connect(func() -> void: if not actif: sceller_doux(); jeu.posees.erase(self); position = depart; vy = 0.0; fonte = 0.0; _presence(true); Fx.gerbe(jeu, depart, Color("#efe6cf"), 14, 3))
 func sceller(e: String) -> void:
+	if genre == "vieille" and e != "": # elle n'obeit qu'au vent de l'Avant
+		if jeu.avant.monde == 0: _refus("Le bois est pris dans la glace depuis des années. Elle ne bougera plus." if not Etat.fait("a_caisse") else "Elle est là depuis cinquante ans. Elle y est bien."); return
+		if e != "leger" or Etat.fait("a_caisse"): _refus("Pas besoin de la secouer davantage." if e == "leger" else "Dans l'Avant, ce mot-là ne lui dit rien. Essaie LÉGER."); return
+		var d: Vector3 = global_position - jeu.heros.global_position; vent = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.z) else Vector3(0, 0, signf(d.z)); if not Etat.fait("vent_dit"): Etat.faire("vent_dit"); jeu.hud.toast("Dans l'Avant, LÉGER appelle le vent : il souffle droit devant toi.")
 	if genre == "source" and not e in ["", "brulant"]: _refus("La source dort sous la glace. Il lui faudrait de la chaleur."); return
 	if genre in ["chaudiere", "tuyere"] and not e in ["", "brulant"]: _refus("Elle ne demande qu'à chauffer."); return
 	if genre == "pilon" and e in ["rebond", "brulant"]: _refus("L'acier rougit, et rien ne bouge." if e == "brulant" else "Trop massif pour rebondir."); return
@@ -90,6 +94,11 @@ func _physics_process(dt: float) -> void:
 				if bornes.has_point(Vector2(p.x + v.x, p.z + v.z)): p += v; va += dt
 				if va > 0.35: va = 0.0; Sons.jouer("pousse", global_position, 0.5)
 				pousse = Vector3.ZERO
+		"vieille": # le vent la pousse jusqu'au bord de son terrain
+			p.y = jeu.monde.sol(p.x, p.z) + demi.y + (0.12 + 0.05 * sin(t * 3.0) if essence == "leger" else 0.0)
+			if essence == "leger":
+				var v := vent * 2.6 * dt; var n := Vector2(clampf(p.x + v.x, bornes.position.x, bornes.end.x), clampf(p.z + v.z, bornes.position.y, bornes.end.y)); var bouge := absf(n.x - p.x) + absf(n.y - p.z) > 0.001; p.x = n.x; p.z = n.y; souffle -= dt
+				if souffle <= 0.0: souffle = 0.18; Fx.gerbe(jeu, p - vent * 1.4 + Vector3.UP * randf_range(-0.3, 0.8), Color("#eafcff"), 4, 1.2, 0.09, 0.6, 0.0); if bouge: Sons.jouer("souffle", p, 0.3)
 		"radeau": # leger, il glisse avec le vent vers l'autre rive ; sinon il flotte et revient
 			var v := Vector3.ZERO; var haut: float = Monde.EAU + 0.42; attend += dt
 			if essence == "leger": haut = 0.05 + flotte; v = (but - p) * Vector3(1, 0, 1)

@@ -17,7 +17,7 @@ func monter() -> void:
 	var a := Acteur.new("mamie"); a.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(a); jeu.pnj["mamie"] = a; a.position = MAMIE; a.rotation.y = atan2(-750 - MAMIE.x, 4 - MAMIE.z); R.mur_mamie = m.boite(MAMIE + Vector3.UP * 1.5, Vector3(1.9, 3, 1.9)); R.mamie = a
 	var g := Modele.creer("prison", false); jeu.add_child(g); g.position = MAMIE; g.rotation.y = 0.3; R.prison = g; var ma := StandardMaterial3D.new(); ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.albedo_color = Color(0.62, 0.90, 1.0, 0.36); ma.roughness = 0.1; ma.rim_enabled = true; ma.rim = 1.0; ma.emission_enabled = true; ma.emission = Color("#3f8fd0"); ma.emission_energy_multiplier = 0.25; ma.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for w in Modele.maillages(g): w.material_override = ma; w.material_overlay = null; w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	inter.append({"p": MAMIE, "r": 2.6, "txt": "Regarder la forgeronne", "si": func() -> bool: return Etat.fait("f_mamie") and not Etat.fait("mamie_libre"), "f": _regarder})
+	inter.append({"p": MAMIE, "r": 3.1, "txt": "Regarder la forgeronne", "si": func() -> bool: return Etat.fait("f_mamie") and not Etat.fait("mamie_libre"), "f": _regarder})
 	# 1. le pilon : la vapeur le leve, LOURD le fait tomber
 	C.ch1 = _chaudiere("ch1", -721.0, 8.6, PI); m.poser("portique", -716.2, 2.0, -PI / 2); for k: float in [-1.0, 1.0]: m.boite(Vector3(-716.2, 3.4, 2.0 + k * 1.35), Vector3(0.7, 6.8, 0.5))
 	C.pilon = jeu._chose("pilon", "pilon", Vector3(-716.2, 1.18, 2.0)); C.pilon.rotation.y = -PI / 2; C.pilon.pret = func() -> bool: return C.ch1.essence == "brulant"
@@ -53,7 +53,6 @@ func mecanismes(dt: float) -> void:
 	for i in [1, 2, 3]: var n: Node3D = R["s%d" % i]; var ok := Etat.fait("f_souf%d" % i); n.find_child("feu", true, false).visible = ok; n.find_child("haut", true, false).scale.y = 0.78 + 0.22 * sin(jeu.t * 2.6 + i) if ok else 0.52
 	R.gong.find_child("givre", true, false).visible = not Etat.fait("f_souf3"); R.four.find_child("flamme", true, false).visible = allume; R.four.find_child("givre", true, false).visible = not allume; if allume: R.four.find_child("flamme", true, false).scale = Vector3(1, 1.0 + 0.08 * sin(jeu.t * 8.0), 1)
 	if R.lum: R.lum.visible = allume; R.lum2.visible = nombre() == 3; R.lum.light_energy = 2.2 + 0.25 * sin(jeu.t * 7.0)
-	R.prison.visible = not Etat.fait("mamie_libre"); R.mamie.visible = R.prison.visible
 	if C.tuyere.essence == "brulant" and jeu.arene.is_empty(): # une braise toutes les deux secondes
 		braise_t -= dt
 		if braise_t <= 0.0: braise_t = 2.1; jeu.tirs.tirer(C.tuyere.position + Vector3(1.75, 0.35, 0), Vector3(8.5, 0, 0), 9.0, null, false, true)
@@ -65,7 +64,7 @@ func refuge() -> Vector3:
 	return Vector3(-750, 0.3, 27) if p.z > 14.0 or p.y < 4.0 and p.x < -738.0 and not Etat.fait("f_mamie") else Vector3(-750, 0.3, 6)
 func _regarder() -> void:
 	if not Etat.fait("sceau3"): jeu.hud.dire([["haru", "Un mot flotte dans la glace, tout près de son cœur. Il est trop pâle. Je n'arrive pas à le lire."], ["nilwen", "Rallumons d'abord le Fourneau."]]); return
-	jeu.hud.dire([["haru", "Le Fourneau brûle, et cette glace ne fond pas."]])
+	jeu.avant._regarder()
 # ------------------------------------------------------------------ histoire
 func histoire(p: Vector3) -> bool:
 	var s: Sylve = jeu.sylve
@@ -84,11 +83,11 @@ func sceau() -> void:
 	Sons.jouer("flamme", R.four.position); jeu.secouer(0.4); Fx.onde(jeu, Vector3(-750, 0.2, -52), 14.0, Chose.COULEURS.brulant, 1.4); Fx.gerbe(jeu, Vector3(-750, 3, -54), Color("#ffd36b"), 80, 9, 0.16, 1.6, -2.0); await get_tree().create_timer(1.2, false).timeout
 	jeu.hud.dire([["nilwen", "Il brûle ! Haru, il brûle !"], ["???", "Encore vous. Vous rallumez tout ce que j'éteins."], ["haru", "Alors arrête d'éteindre."], ["???", "...Je voulais seulement que plus rien ne change."], ["haru", "Il y a une page, dans ses cendres. Elle est chaude. Et l'encre... elle bouge."], ["nilwen", "Garde-la. Allons voir Ambrine."]], func() -> void: jeu.garder())
 func objectif() -> String:
-	if Etat.fait("sceau3"): return "Retourne près d'Ambrine, dans la grande salle"
+	if Etat.fait("sceau3"): return jeu.avant.objectif() if not Etat.fait("mamie_libre") else jeu.avant.apres()
 	if nombre() == 3: return "Passe la grande porte, et affronte ce qui dort sur le feu"
 	return "Réveille les trois soufflets du Grand Fourneau (%d sur 3)" % nombre()
 func but() -> Vector3:
-	if Etat.fait("sceau3"): return MAMIE
+	if Etat.fait("sceau3"): return jeu.avant.but()
 	if nombre() == 3: return SALLE
 	if not Etat.fait("f_souf1"): return C.pilon.position
 	if not Etat.fait("f_souf2"): return C.nacelle.position if jeu.heros.global_position.y < 4.0 else R.s2.position

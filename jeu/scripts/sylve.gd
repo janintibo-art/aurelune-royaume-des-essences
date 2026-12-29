@@ -86,7 +86,7 @@ func mecanismes(dt: float) -> void:
 	var a := C.poids.position + Vector3.UP * 0.6 as Vector3; var bout := Vector3(-35.0, 4.35, 3.3); R.corde.position = (a + bout) / 2; R.corde.scale = Vector3(1, maxf(0.05, bout.y - a.y), 1)
 	if h.x < -46.0: _portes(1 - exp(-2.5 * dt))
 	for i in lums.size():
-		var p: Vector3 = LUMIGNONS[i]; var l := lums[i]; l.visible = not Etat.fait("lum_%d" % i); if l.visible: l.global_position = Vector3(p.x, m.sol(p.x, p.z) + 0.25 + 0.12 * sin(jeu.t * 2.0 + i), p.z); l.rotation.y = lerp_angle(l.rotation.y, atan2(h.x - p.x, h.z - p.z), 1 - exp(-3 * dt))
+		var p: Vector3 = LUMIGNONS[i]; var l := lums[i]; l.visible = not Etat.fait("lum_%d" % i) and jeu.avant.monde == 0; if l.visible: l.global_position = Vector3(p.x, m.sol(p.x, p.z) + 0.25 + 0.12 * sin(jeu.t * 2.0 + i), p.z); l.rotation.y = lerp_angle(l.rotation.y, atan2(h.x - p.x, h.z - p.z), 1 - exp(-3 * dt))
 	tinte -= dt
 	if tinte <= 0.0: tinte = 2.6; for i in lums.size(): if lums[i].visible and Vector2(h.x - LUMIGNONS[i].x, h.z - LUMIGNONS[i].z).length() < 20.0: Sons.jouer("tinte", lums[i].global_position, 0.5)
 	if h.x > -300.0 or h.x < -484.0: return
@@ -148,6 +148,7 @@ func _fin() -> bool:
 	Etat.faire("s_fin"); jeu.pnj.elowen.position = Vector3(-140.4, m.sol(-140.4, -76.5), -76.5); jeu.pnj.orwen.position = Vector3(-135.6, m.sol(-135.6, -76.5), -76.5); jeu.pnj.elowen.rotation.y = 0.5; jeu.pnj.orwen.rotation.y = -0.5; Fx.gerbe(jeu, Vector3(-138, 14, -80), Color("#8fe6b0"), 80, 9, 0.16, 2.4, -1.0)
 	jeu.hud.dire([["elowen", "Regarde les branches, Relieur. L'Arbre-Mère ouvre les yeux."], ["orwen", "Nilwen. Ma liste. J'en ai fait une boule et je l'ai jetée."], ["nilwen", "...Elle était longue ?"], ["orwen", "Un seul mot, en fait. Reste."], ["nilwen", "Je ne peux pas. Mais je reviendrai. Avec des lettres, cette fois."], ["elowen", "Au nord-est, sous la falaise, les nains ont creusé des mines. Un froid étrange en sort. C'est là que l'Encre coule, maintenant."]], func() -> void: jeu.garder(); jeu._lune(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin2")); return true
 func _parler(e: String) -> void:
+	if e == "elowen" and Etat.fait("a_arbre") and not Etat.fait("a_souvenir"): _dire("a_souvenir", [["elowen", "Au Seuil, il y a un arbre en escalier. C'est un garçon qui l'a planté pour moi, quand j'étais jeune."], ["elowen", "Il avait tes yeux, et de la colle sur les doigts. J'ai mis cinquante ans à comprendre pourquoi tu me disais quelque chose."], ["haru", "Il a bien poussé."], ["elowen", "Je n'en ai jamais douté. Enfin. Si. Mais pas longtemps."]], func() -> void: Etat.ajouter("coeur")); return
 	if e == "elowen" and not Etat.fait("s_elowen"):
 		_dire("s_elowen", [["elowen", "Approche, enfant de l'autre rive. Je sens ton odeur de colle et de papier."], ["elowen", "Je suis Elowen. J'ai planté la moitié de ces arbres. L'Arbre-Mère, elle, m'a vue naître."], ["elowen", "Elle s'endort. Quelque chose a pris racine dans son cœur et boit sa sève. Quand elle dormira tout à fait, Sylve oubliera comment pousser."], ["haru", "Alors on va la réveiller."], ["elowen", "Tu dis cela comme on dit bonjour. J'aime bien. La porte de racines s'ouvrira devant toi, au nord."]], func() -> void: jeu.hud.toast("La porte de racines s'ouvre, au nord du village.")); return
 	if Etat.fait("s_orwen") and jeu.quetes.parler(e): return

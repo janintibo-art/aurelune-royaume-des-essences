@@ -71,7 +71,8 @@ func _limites() -> void: # on ne grimpe pas les pentes du bord, et on reste dans
 	var p := global_position; var q: Vector2 = jeu.monde.zone(p.x, p.z)
 	if q.x > 0.1:
 		var g := Vector2(jeu.monde.zone(p.x + 0.2, p.z).x - jeu.monde.zone(p.x - 0.2, p.z).x, jeu.monde.zone(p.x, p.z + 0.2).x - jeu.monde.zone(p.x, p.z - 0.2).x).normalized(); global_position -= Vector3(g.x, 0, g.y) * (q.x - 0.1)
-	if jeu.arene.size() > 0: var a := Vector2(p.x - jeu.arene[0].x, p.z - jeu.arene[0].z); if a.length() > jeu.arene[1] - 0.5: a = a.normalized() * (jeu.arene[1] - 0.5); global_position.x = jeu.arene[0].x + a.x; global_position.z = jeu.arene[0].z + a.y
+	var ar: Array = jeu.arene if jeu.arene.size() > 0 else jeu.avant.cercle() # ou dans la page de l'Avant
+	if ar.size() > 0: var a := Vector2(p.x - ar[0].x, p.z - ar[0].z); if a.length() > ar[1] - 0.5: a = a.normalized() * (ar[1] - 0.5); global_position.x = ar[0].x + a.x; global_position.z = ar[0].z + a.y
 func _libre() -> void: mode = "libre"; t = 0.0; elan = Vector3.ZERO; coup = ""
 func _pose(d: Vector2, sol: bool, dt: float) -> void:
 	if not sol and air > 0.09:

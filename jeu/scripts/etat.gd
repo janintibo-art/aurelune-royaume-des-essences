@@ -28,7 +28,7 @@ func garde() -> float: return _tenue("garde") + (0.10 if equip.charme == "broche
 func souffle() -> float: return 1.2 * (1.0 + 0.6 * rang("e4")) * (1.5 if equip.charme == "anneau" else 1.0)   # magie rendue par seconde
 func cout_croissant() -> float: return 5.0 if equip.arme == "aube" else 7.0
 func sceaux() -> int: return 2 + rang("e5")
-func delai_ronde() -> float: return 15.0 if rang("c3") > 0 else 22.0
+func delai_ronde() -> float: return (15.0 if rang("c3") > 0 else 22.0) * (0.65 if equip.charme == "montre" else 1.0)
 # ---------------- le sac
 func a(id: String) -> int: return eclats if id == "eclats" else int(sac.get(id, 0))
 func ajouter(id: String, n := 1, dire := true) -> void:

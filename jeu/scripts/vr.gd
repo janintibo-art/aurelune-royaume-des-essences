@@ -3,7 +3,7 @@ class_name Vr extends XROrigin3D
 const MAQUETTE := 5.0; const PEAU := 0.8; const YEUX := 1.30; const LOIN := 5.6; const HAUT := 4.2
 var jeu; var hud: Hud; var reel := false; var cam: XRCamera3D; var G: XRController3D; var D: XRController3D
 var vue: SubViewport; var ecran: MeshInstance3D; var rayon: MeshInstance3D; var gants: Array[Node3D] = []; var lame: Node3D; var voile: MeshInstance3D
-var cap := 0.0; var ancre := Vector3.ZERO; var tete0 := Vector3(0, 1.6, 0); var cap0 := 0.0; var avant := {}; var cran := false; var nav := 0.0; var noir := 0.0; var tunnel := 0.0; var haut := 0.0; var recentre := 3; var tourne := false; var main0 := Vector3.ZERO; var vite := 0.0; var arme := true; var peau := false
+var cap := 0.0; var ancre := Vector3.ZERO; var tete0 := Vector3(0, 1.6, 0); var cap0 := 0.0; var avant := {}; var cran := false; var nav := 0.0; var noir := 0.0; var tunnel := 0.0; var haut := 0.0; var recentre := 3; var tourne := false; var main0 := Vector3.ZERO; var vite := 0.0; var arme := true; var monte := false; var peau := false
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; process_priority = 10; cam = XRCamera3D.new(); cam.near = 0.05; cam.far = 500; add_child(cam)
 	G = XRController3D.new(); G.tracker = "left_hand"; G.pose = "aim"; D = XRController3D.new(); D.tracker = "right_hand"; D.pose = "aim"; add_child(G); add_child(D)
@@ -92,6 +92,10 @@ func _commandes(dt: float, h: Heros, menu: bool) -> void:
 	if M: jeu.pause(); return
 	if cg or cd: jeu.carnet("sac" if cg else "carte"); return
 	h.e.dir = Vector2(sg.x, -sg.y).rotated(-regard()); h.e.tenir_saut = D.is_button_pressed("ax_button")
+	if sd.y > 0.8 and absf(sd.x) < 0.4: # vers le haut : changer de monde
+		if not monte and Etat.fait("mondes"): jeu.avant.changer()
+		monte = true
+	elif sd.y < 0.4: monte = false
 	if Etat.reglages.vr_tourne: # en continu : la vue tourne autour de Haru
 		var r := sd.x if absf(sd.x) > 0.2 and absf(sd.x) > absf(sd.y) else 0.0; tourne = r != 0.0
 		if tourne: var q := -r * dt * 1.7; cap += q; ancre = h.global_position + (ancre - h.global_position).rotated(Vector3.UP, q)

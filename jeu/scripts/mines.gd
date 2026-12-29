@@ -31,7 +31,7 @@ func monter() -> void:
 	for i in WAGONS.size(): var q: Vector2 = WAGONS[i]; m.poser("wagonnet", q.x, q.y, i * 1.3, 0.92, 0.62); var c: Chose = jeu._chose("gel", "wag_%d" % i, Vector3(q.x, m.sol(q.x, q.y) + 0.5, q.y)); c.rotation.y = i * 1.3; C[c.id] = c; c.pris.connect(_degeler.bind(c)); m._cyl(Vector3(q.x, m.sol(q.x, q.y), q.y), 0.7, 0.9)
 	for q: Vector2 in PIMENTS: jeu.recolte(q, "piment", "piment", "Cueillir le piment-braise")
 	# le lac de cristal : ses sources soulevent, son brasero rechauffe
-	m.poser("lac_glace", -620, -16, 0.0, 1.0, 0.02); _brasero("m_feu2", -607.5, -11.5); R.lum2 = _lampe(C.m_feu2.position + Vector3.UP * 1.6, 9.0, 1.4)
+	R.lac = m.poser("lac_glace", -620, -16, 0.0, 1.0, 0.02); _brasero("m_feu2", -607.5, -11.5); R.lum2 = _lampe(C.m_feu2.position + Vector3.UP * 1.6, 9.0, 1.4)
 	for q: Array in [["src1", -618.0, -29.8], ["src2", -633.0, -17.8]]: C[q[0]] = jeu._chose("source", q[0], Vector3(q[1], m.sol(q[1], q[2]) + 0.05, q[2]))
 	for q: Array in [[-592.0, -14.6, PI / 2 + 0.1], [-600.5, -15.4, PI / 2 + 0.1]]: m.poser("etai", q[0], q[1], q[2])
 	m.poser("porte_fourneau", -642.5, -18.4, PI / 2); m.boite(Vector3(-644.2, 8.5, -18.4), Vector3(1.4, 6, 7)); inter.append({"p": FOURNEAU, "r": 2.8, "txt": "Entrer dans le Grand Fourneau", "si": func() -> bool: return true, "f": _entrer})
@@ -98,6 +98,7 @@ func histoire(p: Vector3) -> bool:
 	return false
 func _lancer(c: Dictionary) -> bool: jeu._lancer_combat(c); return true
 func objectif() -> String:
+	if Etat.fait("mamie_libre"): return jeu.avant.apres() if Etat.fait("m_fin") else "Rejoins le feu de Braseval"
 	if Fourneau.ici(jeu.heros.global_position): return jeu.fourneau.objectif()
 	if not Etat.essences.has("brulant"): return "Parle à Dagna, à Aubeclaire" if Etat.fait("bati_forge") else "Rebâtis la forge de Dagna, à Aubeclaire"
 	if not Etat.fait("m_glace1"): return "Fais fondre la glace, à la falaise des nains"
@@ -106,6 +107,7 @@ func objectif() -> String:
 	if not Etat.fait("m_feu1"): return "Rallume le brasero de la galerie"
 	return "Rejoins Braseval, par la corniche" if not Etat.fait("m_braseval") else ("Parle à Torvald, près du feu de Braseval" if not Etat.fait("m_torvald") else "Rejoins le Grand Fourneau, au-dessus du lac de cristal")
 func but() -> Vector3:
+	if Etat.fait("mamie_libre"): return jeu.avant.but() if Etat.fait("m_fin") else FOYER
 	if Fourneau.ici(jeu.heros.global_position): return jeu.fourneau.but()
 	if not Etat.essences.has("brulant"): return jeu.pnj.dagna.global_position
 	if not Etat.fait("m_glace1") or not ici(jeu.heros.global_position): return ENTREE

@@ -141,7 +141,8 @@ func plante(x: float, z: float, e: float, a: float, y := 0.0) -> Transform3D: re
 # ------------------------------------------------------------------ poser des choses
 func _cyl(p: Vector3, r: float, h: float) -> void: var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = r; s.height = h; c.shape = s; c.position = p + Vector3.UP * h / 2; murs[Regions.de(p.x)].add_child(c)
 func boite(p: Vector3, t: Vector3, a := 0.0) -> CollisionShape3D: var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = t; c.shape = s; c.position = p; c.rotation.y = a; murs[Regions.de(p.x)].add_child(c); return c
-func poser(nom: String, x: float, z: float, a := 0.0, e := 1.0, y := 0.0) -> Node3D: var m := Modele.creer(nom); m.position = Vector3(x, hauteur(x, z) + y, z); m.rotation.y = a; m.scale = Vector3.ONE * e; noeuds[Regions.de(x)].add_child(m); return m
+var casses: Array = []   # les piliers brises du Seuil
+func poser(nom: String, x: float, z: float, a := 0.0, e := 1.0, y := 0.0) -> Node3D: var m := Modele.creer(nom); m.position = Vector3(x, hauteur(x, z) + y, z); m.rotation.y = a; m.scale = Vector3.ONE * e; noeuds[Regions.de(x)].add_child(m); casses.append_array([m] if nom == "pilier_casse" else []); return m
 func pan(x: float, z: float, a := 0.0, y := 0.0) -> void: var m := poser("mur", x, z, a); m.position.y = y - 0.1; boite(Vector3(x, y + 4.0, z), Vector3(4.0, 8.4, 1.0), a)
 func _decor() -> void:
 	poser("portail", 0, 60); for k in [-1, 1]: boite(Vector3(k * 2.35, 1.2, 60), Vector3(0.9, 2.6, 1.0))

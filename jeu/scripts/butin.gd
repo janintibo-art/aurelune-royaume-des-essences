@@ -1,6 +1,6 @@
 class_name Butin extends RefCounted
 # Tout ce qu'on possede, fabrique ou apprend : objets, recettes, pages d'evolution, pierres de lune
-const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis", "marteau", "piment", "potee", "braise", "loupiote"]   # ordre des dessins dans objets.svg
+const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis", "marteau", "piment", "potee", "braise", "loupiote", "montre", "lettre"]   # ordre des dessins dans objets.svg
 const GENRES := {"soin": "À utiliser", "matiere": "Matière", "arme": "Arme", "tenue": "Tenue", "charme": "Charme", "cle": "Objet rare"}
 const OBJETS := {
 	"rosee": {"nom": "Rosée de lune", "genre": "soin", "desc": "Fraîche et un peu sucrée.", "effet": "Rend 40 % de ta vie."},
@@ -33,6 +33,8 @@ const OBJETS := {
 	"potee": {"nom": "Potée de Mirza", "genre": "soin", "desc": "Elle fume encore. Elle fumera demain.", "effet": "Rend toute ta vie et toute ta magie."},
 	"braise": {"nom": "Lame de braise", "genre": "arme", "desc": "L'acier d'Ambrine, le marteau de Dagna.", "effet": "Frappe 35 % plus fort les créatures de givre.", "force": 24},
 	"loupiote": {"nom": "Loupiote de Pépin", "genre": "charme", "desc": "Elle n'a explosé que deux fois.", "effet": "BRÛLANT brûle bien plus fort les ennemis."},
+	"montre": {"nom": "Montre d'Ambrine", "genre": "charme", "desc": "Elle retarde de cinquante ans, et n'en a pas honte.", "effet": "La Ronde des Lumignons revient 35 % plus vite."},
+	"lettre": {"nom": "Lettre d'Ambrine", "genre": "cle", "desc": "« À moi. À n'ouvrir qu'une fois. »", "effet": "À porter à Ambrine, dans l'Avant."},
 	"page": {"nom": "Page arrachée", "genre": "cle", "desc": "Une page du grand livre, encore blanche.", "effet": "Donne une page à écrire dans l'Évolution."}}
 const PRISES := ["arme", "tenue", "charme"]
 # recettes : lieu, ce qu'on donne (« eclats » : la monnaie), ce qu'on recoit
@@ -78,8 +80,9 @@ const PIERRES := {
 	"fourneau": {"nom": "Grand Fourneau", "p": Vector3(-757.6, 0, -6.0), "a": Vector3(-755.8, 0, -4.4), "vieux": "f_mamie", "t": 0.8}}
 # coffres : place, sens, eclats, contenu
 const COFFRES := {"coffre1": [6.5, 62.5, 2.4, 3, [["rosee", 2]]], "coffre2": [20.5, -28.0, -1.4, 4, [["plume", 1]]], "coffre3": [5.2, -80.0, 1.4, 5, [["anneau", 1], ["page", 1]]],
-	"coffre4": [-9.6, 39.2, 1.2, 8, [["minerai", 3]]], "coffre5": [-81.4, 52.6, 3.6, 8, [["sirop", 2]]], "coffre6": [-151.5, -6.5, 1.5, 5, [["resine", 1], ["rosee", 1]]], "coffre7": [-89.4, -69.0, -1.0, 12, [["coeur", 1], ["page", 1]]], "coffre8": [-411.8, 7.0, -2.4, 6, [["sirop", 1]]], "coffre9": [-398.6, -40.6, 0.8, 10, [["page", 1]]], "coffre10": [-147.4, -40.0, 1.6, 6, [["minerai", 2], ["resine", 1]]], "coffre11": [-566.0, -30.0, -0.24, 8, [["sirop", 2]]], "coffre12": [-618.0, -37.7, 0.0, 12, [["page", 1]]], "coffre13": [-555.0, 32.0, 2.0, 6, [["minerai", 3]]], "coffre14": [-779.8, -20.8, -2.2, 12, [["page", 1]]], "coffre15": [-727.6, 7.6, 2.4, 8, [["sirop", 2]]]}
-const FLEURS := [Vector2(5.2, 65.5), Vector2(-3.4, 40.5), Vector2(10.6, 42.0), Vector2(-17.0, 14.5), Vector2(-20.0, -7.0), Vector2(6.0, 5.5), Vector2(2.6, -14.5), Vector2(20.5, -23.0), Vector2(4.4, -32.0), Vector2(-74.5, 11.0), Vector2(-105.5, -6.5), Vector2(-150.0, 6.5), Vector2(-134.0, 31.0), Vector2(-145.0, -72.0)]
+	"coffre4": [-9.6, 39.2, 1.2, 8, [["minerai", 3]]], "coffre5": [-81.4, 52.6, 3.6, 8, [["sirop", 2]]], "coffre6": [-151.5, -6.5, 1.5, 5, [["resine", 1], ["rosee", 1]]], "coffre7": [-89.4, -69.0, -1.0, 12, [["coeur", 1], ["page", 1]]], "coffre8": [-411.8, 7.0, -2.4, 6, [["sirop", 1]]], "coffre9": [-398.6, -40.6, 0.8, 10, [["page", 1]]], "coffre10": [-147.4, -40.0, 1.6, 6, [["minerai", 2], ["resine", 1]]], "coffre11": [-566.0, -30.0, -0.24, 8, [["sirop", 2]]], "coffre12": [-618.0, -37.7, 0.0, 12, [["page", 1]]], "coffre13": [-555.0, 32.0, 2.0, 6, [["minerai", 3]]], "coffre14": [-779.8, -20.8, -2.2, 12, [["page", 1]]], "coffre15": [-727.6, 7.6, 2.4, 8, [["sirop", 2]]],
+	"coffre16": [9.2, 70.4, -2.5, 15, [["page", 1], ["fleur", 4]]], "coffre17": [-79.4, -29.6, -0.7, 20, [["page", 1], ["resine", 4], ["coeur", 1]]], "coffre18": [-620.0, 3.2, PI, 25, [["page", 1], ["minerai", 5]]]}
+const FLEURS := [Vector2(-0.6, 67.2), Vector2(-3.4, 40.5), Vector2(10.6, 42.0), Vector2(-17.0, 14.5), Vector2(-20.0, -7.0), Vector2(6.0, 5.5), Vector2(2.6, -14.5), Vector2(20.5, -23.0), Vector2(4.4, -32.0), Vector2(-74.5, 11.0), Vector2(-105.5, -6.5), Vector2(-150.0, 6.5), Vector2(-134.0, 31.0), Vector2(-145.0, -72.0)]
 const MINERAIS := [Vector2(-8.6, 63.5), Vector2(-3.6, 31.0), Vector2(-20.5, 1.5), Vector2(20.4, -32.6), Vector2(20.0, -75.0), Vector2(1.0, -106.0), Vector2(23.0, -116.0), Vector2(-100.5, -58.0), Vector2(-84.0, -51.5), Vector2(-133.0, -49.0), Vector2(-126.5, 50.0), Vector2(-151.0, -80.0), Vector2(-505.4, 38.0), Vector2(-583.0, -3.6), Vector2(-626.0, -2.2), Vector2(-608.5, -26.0)]
 # regions de la carte : nom, x et z de depart, x et z de fin
 const REGIONS := [["Ruines du Seuil", -29.0, 46.0, 58.0, 84.0], ["Prairie des Encriers", -29.0, 21.0, 58.0, 46.0], ["Aubeclaire", -29.0, -12.0, 58.0, 21.0], ["Clairière des gobelins", -29.0, -41.0, 58.0, -12.0], ["Temple des Poids", -29.0, -91.0, 58.0, -41.0], ["Terrasse du gardien", -29.0, -142.0, 58.0, -91.0],

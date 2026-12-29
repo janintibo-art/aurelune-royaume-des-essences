@@ -26,7 +26,7 @@ func _process(dt: float) -> void:
 	t -= dt; if t > 0.0: return
 	t = 0.35; var p: Vector3 = jeu.heros.global_position
 	for id: String in L:
-		var q: Dictionary = L[id]; var s: Dictionary = etat[id]; var d := Vector2(p.x - q.c.x, p.z - q.c.z).length(); var veut: bool = jeu.joue and not jeu.intro and jeu.arene.is_empty() and (q.si == "" or Etat.fait(q.si))
+		var q: Dictionary = L[id]; var s: Dictionary = etat[id]; var d := Vector2(p.x - q.c.x, p.z - q.c.z).length(); var veut: bool = jeu.joue and not jeu.intro and jeu.arene.is_empty() and jeu.avant.monde == 0 and (q.si == "" or Etat.fait(q.si))
 		if s.la.is_empty():
 			if s.repos <= 0.0: s.morts = 0
 			if veut and s.morts < q.qui.size() and s.morts == 0 and d < q.r + 27.0 and d > q.r + 4.0 and jeu.monde.pretes.has(Regions.de(q.c.x)): _peupler(id)
