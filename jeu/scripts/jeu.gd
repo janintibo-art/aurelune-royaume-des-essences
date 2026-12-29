@@ -252,7 +252,7 @@ func vaincu(e: Node3D) -> void:
 	if e is Ronce: sylve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
 	ennemis.erase(e); semer_eclats(e.centre(), {"encrier": 1, "souchard": 4}.get(e.sorte, 2) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
-	if randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
+	if Etat.a(e.q0.butin) == 0 or randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
 	if not e.camp.is_empty(): camps.mort(e); return
 	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"] or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return
 	combat.i += 1
