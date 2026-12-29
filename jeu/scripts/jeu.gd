@@ -294,7 +294,9 @@ func vaincu(e: Node3D) -> void:
 		for o in ennemis.duplicate(): if is_instance_valid(o) and o is Ennemi and o.camp.is_empty(): o.partir()
 	if combat.is_empty() or combat.id in CHEFS or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return
 	combat.i += 1
-	if combat.i < combat.vagues.size(): get_tree().create_timer(0.9, false).timeout.connect(_vague); return
+	if combat.i < combat.vagues.size():
+		if combat.has("lanterne"): Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * 0.35); Fx.onde(self, combat.lanterne + Vector3.UP * 0.2, 6.0, Color("#ffd27a"), 0.9); Sons.jouer("ronde", combat.lanterne, 0.7); hud.toast("La lanterne te réchauffe.") # entre deux vagues, elle soigne celui qui la garde
+		get_tree().create_timer(0.9, false).timeout.connect(_vague); return
 	var id: String = combat.id; if combat.has("faille"): _fermer_faille(combat)
 	else: Etat.faire(id)
 	choc(0.0, 0.1); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 1.0, 0.0, 0.6); get_tree().create_timer(0.7, false).timeout.connect(func() -> void: arene = []; rideau.visible = false; combat = {}; Sons.musique(_air()); Sons.jouer("resolu", heros.global_position); garder(); _apres(id))

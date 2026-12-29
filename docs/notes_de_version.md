@@ -18,6 +18,7 @@
 - FROID ouvre aussi un passage caché dans la vallée, à Sylve, dans les mines et au Bazar.
 - Huit coffres, une nouvelle épée, une nouvelle tenue, des charmes et une page de carte de plus.
 - L'eau sous le pont de Sylve se voit enfin.
+- Dans les failles à la lanterne, la lanterne rend de la vie entre deux vagues.
 
 **Déjà là**
 

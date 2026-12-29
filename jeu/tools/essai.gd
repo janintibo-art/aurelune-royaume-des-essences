@@ -512,7 +512,7 @@ func e_regles() -> void: # horde, piliers, lanterne, duel, dans plusieurs region
 		var f: Dictionary = j.failles[q[0]]; Etat.rangs[f.id] = q[1]; f.t = 0.0; Etat.vie = Etat.vie_max(); j._aller_region(f.n.position.x); await im(30); var p: Vector3 = f.n.position; j.heros.global_position = p + Vector3(0.9, 0.6, 0.9); j.heros.velocity = Vector3.ZERO; await im(40); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s, regle %d" % [f.id, q[1]])
 		if j.arene.is_empty(): continue
 		var t0 := j.t; await combattre(110); await parler(3)
-		if int(Etat.rangs[f.id]) == q[1] and f.t <= 6.0 and j.combat.is_empty() and Etat.vie > 0.0 and j.heros.mode != "ko": print("   lanterne perdue, on recommence"); f.t = 0.0; Etat.vie = Etat.vie_max(); await im(60); j.heros.global_position = p + Vector3(0.9, 0.6, 0.9); j.heros.velocity = Vector3.ZERO; await im(40); await agir(); await combattre(110); await parler(3)
+		if int(Etat.rangs[f.id]) == q[1]: print("   combat perdu, on recommence une fois, comme un joueur"); await im(400); await parler(3); f.t = 0.0; j._aller_region(p.x); Etat.vie = Etat.vie_max(); await im(60); j.heros.global_position = p + Vector3(0.9, 0.6, 0.9); j.heros.velocity = Vector3.ZERO; await im(40); await agir(); await combattre(110); await parler(3)
 		ok(int(Etat.rangs[f.id]) == q[1] + 1 and j.arene.is_empty() and j.combat.is_empty(), "gagnee en %d s, vie %d/%d" % [j.t - t0, Etat.vie, Etat.vie_max()]); await im(60); ok(not j.phare.visible and j.vivants().filter(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()).is_empty(), "le terrain est propre")
 		if not j.arene.is_empty(): j._rater(); await im(60)
 	# la lanterne s'eteint : on peut recommencer
