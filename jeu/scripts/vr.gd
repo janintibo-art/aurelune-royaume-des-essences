@@ -37,19 +37,25 @@ func changer_vue() -> void: peau = not peau; Etat.reglages.vr_peau = peau; Etat.
 func vibrer(s: float) -> void: D.trigger_haptic_pulse("haptic", 0, clampf(s * 4.0, 0.2, 1.0), 0.10, 0)
 func _front(c: XRController3D, b: String, analog := false) -> bool:
 	var v: bool = c.get_float(b) > 0.55 if analog else c.is_button_pressed(b); var k := str(c.tracker) + b; var f: bool = v and not avant.get(k, false); avant[k] = v if not analog else (v or (avant.get(k, false) and c.get_float(b) > 0.35)); return f
+var loin := LOIN
+func _recul(h: Vector3) -> float: # dans la Reserve, les rayonnages montent trop haut : la tete reste dans la salle
+	if not Reserve.ici(h) or peau: return LOIN
+	var k := LOIN; while k > 1.6 and jeu.monde.zone(h.x + sin(cap) * (k + 0.5), h.z + cos(cap) * (k + 0.5)).x > -0.3: k -= 0.4
+	return maxf(k, 1.6)
 func _voulu() -> Vector3:
 	var h: Vector3 = jeu.heros.global_position
 	if jeu.cine: var s: Vector4 = jeu.cine.siege(); return Vector3(s.x, s.y, s.z)
 	if peau: return h + Vector3.UP * YEUX
-	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce"]; return h + Vector3(sin(cap), 0, cos(cap)) * (LOIN + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
+	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
 func _process(dt: float) -> void:
 	if jeu.heros == null: return
 	var h: Heros = jeu.heros; var menu: bool = hud.ecran != ""; var hp := h.global_position
 	var ws: float = PEAU if peau or jeu.cine else MAQUETTE; if absf(world_scale - ws) > 0.01: world_scale = ws; recentre = 3; noir = 1.0
 	if jeu.cine: cap = jeu.cine.siege().w
-	if recentre > 0: recentre -= 1; tete0 = cam.position / world_scale; cap0 = cam.basis.get_euler().y; haut = 0.0; ancre = _voulu()
+	if recentre > 0: recentre -= 1; tete0 = cam.position / world_scale; cap0 = cam.basis.get_euler().y; haut = 0.0; loin = _recul(hp); ancre = _voulu()
 	# relief derriere Haru : on monte au-dessus
-	var p := hp + Vector3(sin(cap), 0, cos(cap)) * LOIN; var sol: float = maxf(jeu.monde.sol(p.x, p.z), jeu.monde.sol((p.x + hp.x) / 2, (p.z + hp.z) / 2) - 1.0) - hp.y; haut = 0.0 if jeu.cine else lerpf(haut, clampf(sol + 1.6 - HAUT, 0.0, 6.0), 1 - exp(-2.5 * dt))
+	loin = lerpf(loin, _recul(hp), 1 - exp(-3.0 * dt))
+	var p := hp + Vector3(sin(cap), 0, cos(cap)) * loin; var sol: float = maxf(jeu.monde.sol(p.x, p.z), jeu.monde.sol((p.x + hp.x) / 2, (p.z + hp.z) / 2) - 1.0) - hp.y; haut = 0.0 if jeu.cine else lerpf(haut, clampf(sol + 1.6 - HAUT, 0.0, 6.0), 1 - exp(-2.5 * dt))
 	var v := _voulu(); var ancre0 := ancre; var vif: bool = tourne or (peau and h.mode in ["esquive", "touche"]); tunnel = move_toward(tunnel, 0.0 if menu else (1.0 if vif and peau else (0.6 if tourne else 0.0)), dt * 5.0)
 	if ancre.distance_to(v) > (2.0 if peau or jeu.cine else 14.0): ancre = v; noir = 1.0
 	elif peau: ancre = Vector3(v.x, lerpf(ancre.y, v.y, 1 - exp(-12 * dt)), v.z)
