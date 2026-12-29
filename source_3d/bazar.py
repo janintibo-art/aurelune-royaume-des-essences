@@ -124,3 +124,44 @@ def faux_coffre(): # un coffre qui respire
     return [p, c]
 @modele
 def baluchon(): p = Piece(); p.boule((0, 0, -.16), (.17, .15, .18), VI, bas='#4a2a78', sub=3, bruit=.05); p.tour((0, 0, -.03), [(.05, 0), (.07, .03), (.10, .08), (.03, .09)], VI, n=10); p.tour((0, 0, -.01), [(.06, 0), (.065, .02), (.06, .04)], JA, n=10); p.bloc((0, -.13, -.16), (.12, .05, .12), JA, rot=(0, 0, .3), biseau=.02); return [p]
+# ---------------------------------------------------------------- la Grande Reserve
+@modele
+def passerelle(): # pont de planches, 2,6 x 9,4 m, dessus a zero
+    p = Piece(); [p.bloc((0, -4.4 + i * .8, -.10), (2.6, .70, .16), (BZ, '#a86a44')[i % 2], bas=BZ2, rot=(0, 0, .015 * (-1) ** i), biseau=.04, cuts=1) for i in range(12)]; [p.tube([(k * 1.0, -4.7, -.26), (k * 1.0, 4.7, -.26)], [.10, .10], BZ2, n=8, sub=2) for k in (-1, 1)]; [p.tour((k * 1.22, y, -.1), [(.07, 0), (.06, .55), (.10, .62), (.02, .72)], JA, n=8) for k in (-1, 1) for y in (-4.4, 4.4)]; return [p]
+@modele
+def panneau_gens(): # un ecriteau pendu bas : les choses passent dessous, pas les gens
+    p = Piece(); p.bloc((0, 0, 1.6), (5.0, .22, 3.0), BZ, bas=BZ2, biseau=.08); p.bloc((0, -.08, 1.6), (4.6, .14, 2.6), CR, bas='#e2c89a', biseau=.05); [p.tube([(k * 2.1, 0, 3.0), (k * 2.3, 0, 7.5)], [.05, .05], '#7f88a8', n=6, sub=1) for k in (-1, 1)]
+    p.boule((0, -.18, 2.35), (.26, .05, .26), VI, sub=2); p.tour((0, -.17, 1.15), [(.42, 0), (.34, .5), (.22, .85)], VI, ech=(1, .12), n=12); p.tube([(cos(i * .3927) * 1.12, -.20, 1.72 + sin(i * .3927) * 1.12) for i in range(17)], [.09] * 17, RG, n=6, sub=1); p.tube([(-.78, -.22, .95), (.78, -.22, 2.5)], [.09, .09], RG, n=6, sub=1); return [p]
+@modele
+def dalle_poids(): # la dalle qui attend une caisse
+    p = Piece(); p.bloc((0, 0, .02), (2.0, 2.0, .10), '#7f88a8', bas='#4c5478', biseau=.04); q = Piece('plateau', (0, 0, .07)); q.bloc((0, 0, .10), (1.6, 1.6, .10), JA, bas='#c07a2a', biseau=.04); [q.bloc((x, y, .155), (.22, .22, .02), OC2, biseau=.01, cuts=1) for x in (-.5, .5) for y in (-.5, .5)]; return [p, q]
+@modele
+def balance_poids(): # colonne et cadran de la Pesee
+    p = Piece(); p.bloc((0, 0, .15), (1.3, .9, .30), BZ, bas=BZ2, biseau=.06); p.tube([(0, 0, .2), (0, 0, 2.2)], [.16, .12], '#7f88a8', bas='#4c5478', n=10); p.tour((0, .12, 2.7), [(.02, 0), (.80, 0), (.86, .08), (.80, .24), (.02, .24)], JA, bas='#c07a2a', rot=(pi / 2, 0, 0), n=28); p.tour((0, -.13, 2.7), [(.02, 0), (.68, 0), (.68, .03), (.02, .03)], CR, rot=(pi / 2, 0, 0), n=28); return [p]
+@modele
+def etiquette(): # une grande etiquette de consigne
+    p = Piece(); p.bloc((0, 0, .55), (.66, .07, .90), CR, bas='#e2c89a', biseau=.05); p.tour((0, .05, .88), [(.05, 0), (.10, .01), (.10, .09), (.05, .10)], RG, rot=(pi / 2, 0, 0), n=14); p.tube([(0, 0, .90), (.10, 0, 1.12), (-.04, 0, 1.30), (0, 0, 1.45)], [.018] * 4, OC, n=6, sub=2); [p.bloc((-.02 * i, -.045, .60 - i * .14), (.42 - .08 * i, .02, .045), VI, biseau=.005, cuts=1) for i in range(3)]; return [p]
+@modele
+def grille_reserve(): # la grille du fond, 12,4 m, et ses trois crochets
+    p = Piece(); [p.tube([(-6.0 + i * .8, 0, 0), (-6.0 + i * .8, 0, 5.4)], [.085, .085], '#7f88a8', bas='#3c4468', n=8, sub=1) for i in range(16)]; [p.bloc((0, 0, z), (12.4, .24, .26), JA, bas='#a8662a', biseau=.05) for z in (.35, 2.7, 5.1)]; [p.tour((-6.0 + i * .8, 0, 5.4), [(.10, 0), (.03, .22), (.005, .40)], JA, n=7) for i in range(16)]
+    L = [p]
+    for j, x in enumerate((-2.4, 0, 2.4)): p.tour((x, -.16, 2.7), [(.02, 0), (.42, 0), (.46, .06), (.40, .12), (.02, .12)], BZ, rot=(pi / 2, 0, 0), n=20); q = Piece('tag%d' % j, (x, -.3, 2.9)); q.bloc((x, -.32, 2.55), (.56, .07, .78), CR, bas='#e2c89a', biseau=.04); q.tour((x, -.27, 2.82), [(.04, 0), (.08, .01), (.08, .09), (.04, .10)], RG, rot=(pi / 2, 0, 0), n=12); q.bloc((x, -.37, 2.50), (.34, .02, .05), VI, biseau=.005, cuts=1); L.append(q)
+    return L
+@modele
+def manege(): # trois etageres qui tournent autour d'un mat
+    p = Piece(); p.tube([(0, 0, -2.4), (0, 0, 3.6)], [.30, .24], BZ, bas=BZ2, n=14); p.tour((0, 0, 3.4), [(2.3, 0), (2.2, .14), (.9, .75), (.16, 1.15), (.10, 1.5)], RG, bas='#8a2438', n=24); [p.tour((cos(i * pi / 4) * 2.2, sin(i * pi / 4) * 2.2, 3.05), [(.03, 0), (.14, .10), (.12, .28), (.05, .36)], (JA, TU, VI)[i % 3], m='lueur', n=8) for i in range(8)]; p.tour((0, 0, -.25), [(.55, 0), (.62, .12), (.55, .30), (.02, .30)], JA, bas='#a8662a', n=20)
+    for k in range(3):
+        a = k * 2 * pi / 3; p.tube([(cos(a) * .4, sin(a) * .4, -.10), (cos(a) * 2.6, sin(a) * 2.6, -.10)], [.14, .10], BZ2, n=8); p.bloc((cos(a) * 3.0, sin(a) * 3.0, -.09), (1.75, 1.75, .18), BZ, bas=BZ2, rot=(0, 0, a), biseau=.05); p.tube([(cos(a) * 2.2, sin(a) * 2.2, 3.4), (cos(a) * 2.3, sin(a) * 2.3, 0)], [.04, .04], JA, n=6, sub=1)
+        if k: p.tour((cos(a) * 3.0, sin(a) * 3.0, 0), [(.28, 0), (.46, .30), (.40, .62), (.20, .76), (.28, .92)], (TU, VI)[k - 1], bas=BZ2, n=14)
+    return [p]
+@modele
+def crachoir(): # canon a bouchons de foire, tourne vers -Y
+    p = Piece(); p.bloc((0, .1, .22), (.9, 1.2, .40), BZ, bas=BZ2, biseau=.06); [p.tour((k * .52, .35, .26), [(.30, -.05), (.32, 0), (.32, .06), (.30, .10)], JA, rot=(0, k * pi / 2, 0), n=16) for k in (-1, 1)]; p.tube([(0, .75, .66), (0, .2, .76), (0, -.55, .85), (0, -.80, .85)], [.24, .30, .22, .30], RG, bas='#8a2438', n=16); p.boule((0, .80, .66), .14, JA, sub=2); p.tour((0, -.81, .85), [(.02, 0), (.19, 0), (.19, .02)], '#2a1240', rot=(pi / 2, 0, 0), n=16); return [p]
+@modele
+def poteau_colle(): # un poteau et sa tache de glu, a 3,5 m
+    p = Piece(); p.tube([(0, 0, 0), (0, 0, 4.6)], [.20, .16], BZ, bas=BZ2, n=10); g = random.Random(4); [p.boule((cos(a) * .10, sin(a) * .10 - .04, 3.5 + g.uniform(-.35, .35)), (g.uniform(.16, .30), g.uniform(.14, .24), g.uniform(.18, .32)), '#b9e34a', m='lueur' if i % 3 == 0 else None, sub=2, bruit=.03) if i % 3 == 0 else p.boule((cos(a) * .10, sin(a) * .10 - .04, 3.5 + g.uniform(-.35, .35)), (.24, .20, .26), '#a4cc34', sub=2, bruit=.03) for i, a in enumerate(x * .8 for x in range(8))]; p.tube([(0, -.24, 3.3), (0, -.26, 2.9), (.02, -.24, 2.7)], [.06, .035, .05], '#a4cc34', n=7); return [p]
+@modele
+def caisse_haute(): p = Piece(); caisse_(p, 0, 0, 0, 1.4, OC2); return [p]
+@modele
+def comptoir_reserve(): # le guichet des objets perdus
+    p = Piece(); p.bloc((0, 0, .55), (3.4, 1.0, 1.1), BZ, bas=BZ2, biseau=.06); p.bloc((0, -.05, 1.14), (3.7, 1.25, .12), '#a86a44', biseau=.04); [p.bloc((x, -.52, .55), (.8, .06, .7), CR if i % 2 else JA, bas=BZ2, biseau=.03) for i, x in enumerate((-1.15, 0, 1.15))]; p.tour((1.2, 0, 1.20), [(.22, 0), (.20, .10), (.05, .18), (.05, .24)], JA, n=14); p.bloc((-.7, -.05, 1.24), (.7, .5, .07), '#fff3d2', rot=(0, 0, .2), biseau=.01); [p.tube([(k * 1.65, .4, 1.1), (k * 1.65, .4, 3.0)], [.07, .06], BZ, n=8) for k in (-1, 1)]; p.bloc((0, .4, 3.1), (3.8, .16, .70), VI, bas='#4a2a78', biseau=.06); [p.boule((-1.2 + i * .6, .28, 3.1), .10, JA, m='lueur', sub=2) for i in range(5)]; return [p]

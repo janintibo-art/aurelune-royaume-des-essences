@@ -177,3 +177,9 @@ func s_b_rail() -> void: await est(["b_croute", "b_porte", "b_babiole", "b_poiss
 func s_b_coups() -> void:
 	await est(["b_croute", "b_porte"]); for k: String in Ennemi.REACTIONS: Etat.faire("re_" + k)
 	j.hud.ouvrir("coups"); await im(30)
+func res(L := []) -> void: await est(["b_croute", "b_porte", "b_babiole", "b_poisse", "b_enseigne", "b_aveu", "colle_dit", "r_vu", "r_dit0", "r_dit1", "r_dit2", "r_dit3", "r_hall", "r_arche", "r_pik"] + L); Etat.essences.append("collant"); Etat.choisi = 4
+func s_r_comptoir() -> void: await res(); ici(Vector3(-908.6, 0.2, 29.0), 0.12, -0.12); j.bazar.reserve.C.caisse.sceller("collant"); await im(5); j.bazar.reserve.C.wagon.sceller("leger"); await im(130)
+func s_r_hall() -> void: await res(["r_pont", "r_tag1"]); ici(Vector3(-910, 0.2, 5), 0.0, -0.06); await im(80)
+func s_r_pesee() -> void: await res(["r_pont"]); ici(Vector3(-886.5, 0.2, 4.6), -1.25, -0.14); await im(80)
+func s_r_manege() -> void: await res(["r_pont"]); ici(Vector3(-929.2, 0.2, 5.4), 1.25, -0.10); j.bazar.reserve.C.tourne.sceller("rebond"); await im(150)
+func s_r_cheminee() -> void: await res(["r_pont"]); ici(Vector3(-884.6, 0.2, -23.4), -0.35, 0.12); j.bazar.reserve.C.source.sceller("brulant"); await im(230)

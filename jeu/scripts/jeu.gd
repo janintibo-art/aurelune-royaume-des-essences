@@ -222,8 +222,8 @@ func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q =
 func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
 func _air() -> String:
 	if avant.monde == 1: return "avant"
-	if heros.global_position.x < -46.0: return sylve.air()
 	if Bazar.ici(heros.global_position): return bazar.air()
+	if heros.global_position.x < -46.0: return sylve.air()
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
 # ------------------------------------------------------------------ combats
 var nature := ""; var touches: Array = []; var phare: Node3D   # le geste de Haru en cours, ce qu'il vient de toucher, la lanterne a proteger
@@ -312,7 +312,7 @@ func _apres(id: String) -> void:
 		"c_canal": hud.toast("Une balance géante... Le plateau de droite mène à la terrasse.")
 		_: sylve.apres(id)
 func defaite() -> void:
-	var bois: bool = heros.global_position.x < -46.0; Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
+	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
 	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
@@ -335,20 +335,20 @@ func ralenti() -> void:
 # ------------------------------------------------------------------ essences
 func cibles() -> Array:
 	var L: Array = []
-	for c in choses: if c.actif: L.append(c)
+	for c in choses: if c.actif and not c.hors: L.append(c)
 	for c in vivants(): L.append(c)
 	return L
 func chercher_cible() -> Node3D: # ce que l'Essence toucherait
 	var m: Node3D = null; var b := 1e9; var o := heros.global_position + Vector3.UP * 0.8; var vers := Vector3(-sin(lacet), 0, -cos(lacet)) if vr == null else Vector3.ZERO; var regarde := heros.devant()
 	for c: Node3D in cibles():
 		var p: Vector3 = c.centre(); var d := p - o; var l := d.length(); if l > 15.0: continue
-		var s := 0.0
+		var s := 0.0; var refus: float = 2.5 if c is Chose and not c.prend(Etat.courante()) else 0.0
 		if heros.e.vise != null: # au laser : ecart au rayon
 			var q: Vector3 = p - heros.e.vise[0]; var k: float = q.dot(heros.e.vise[1]); if k < 0: continue
-			s = (q - heros.e.vise[1] * k).length() - (c.rayon if c is Chose else 0.8 + c.large); if s > 1.2: continue
+			s = (q - heros.e.vise[1] * k).length() - (c.rayon if c is Chose else 0.8 + c.large) + refus * 0.2; if s > 1.2: continue
 		else:
 			var pl := d * Vector3(1, 0, 1); var sous: bool = c is Chose and c.porte_heros(); var a := pl.angle_to(vers); var a2 := pl.angle_to(regarde); if minf(a, a2) > 1.1 and l > 2.6 and not sous: continue
-			s = l * 0.35 + minf(a, a2 + 0.25) * 4.0 - (6.0 if sous else 0.0)
+			s = l * 0.35 + minf(a, a2 + 0.25) * 4.0 - (6.0 if sous else 0.0) + refus
 		if s < b: b = s; m = c
 	return m
 func sceller() -> void:
@@ -374,7 +374,7 @@ func _mecanismes(dt: float) -> void:
 	for k in 2: var s := -1.0 if k == 0 else 1.0; plateaux[k].position = Vector3(12 + s * 4.5 * cos(angle), 2.05 + s * 4.5 * sin(angle) * (1.1 if s * angle > 0 else 1.0), -88.1)
 	poids.position = Vector3(12 - 4.5 * cos(angle), 2.05 - 4.5 * sin(angle) + 0.72 + (0.5 + 0.08 * sin(t * 2) if poids.essence == "leger" else 0.0), -88.1)
 func bouche(p: Vector3) -> bool: # Nilwen ne traverse ni la porte ni le rocher
-	return sylve.bouche(p) or mines.bouche(p) or (not Etat.fait("porte") and absf(p.z + 60.4) < 1.0) or (choses[0].essence != "leger" and Vector2(p.x - 1, p.z - 25).length() < 2.4)
+	return bazar.reserve.bouche(p) or sylve.bouche(p) or mines.bouche(p) or (not Etat.fait("porte") and absf(p.z + 60.4) < 1.0) or (choses[0].essence != "leger" and Vector2(p.x - 1, p.z - 25).length() < 2.4)
 # ------------------------------------------------------------------ histoire
 func _apprendre(e: String, L: Array) -> void: hud.dire(L, func() -> void: Etat.essences.append(e); Etat.choisi = Etat.essences.size() - 1; Etat.change.emit(); Sons.jouer("apprendre", heros.global_position); hud.banniere("ESSENCE APPRISE : " + Chose.NOMS[e]); Fx.gerbe(self, heros.global_position + Vector3.UP, Chose.COULEURS[e], 40, 6, 0.09, 1.0); hud.aide("sceller"); garder())
 func _lire_leger() -> void: _apprendre("leger", [["haru", "Le mot est là, juste sous les graines... LÉGER."], ["nilwen", "Tu peux le poser sur autre chose ! Vise le rocher. Et essaie donc sur un ennemi, à l'occasion."]])

@@ -29,6 +29,7 @@ func _physics_process(dt: float) -> void:
 		for c: Chose in jeu.choses:
 			if not c.visible: continue
 			var r := s - c.global_position; if absf(r.x) > c.demi.x + 0.28 or absf(r.z) > c.demi.z + 0.28 or absf(r.y) > c.demi.y + 0.35 or q.t < 0.05: continue
+			if c.ressort() and not q.ami and not c.stable(): fin = true; jeu.bazar.reserve.devie(); continue
 			if c.ressort() and not q.ami: _renvoyer(q, p, c); s = q.n.global_position; c.ecrase = 0.6; break
 			elif not c.ressort(): fin = true; if q.braise and c.genre == "caisse" and c.actif: jeu.posees.erase(c); c._consumer()
 		if q.ami:

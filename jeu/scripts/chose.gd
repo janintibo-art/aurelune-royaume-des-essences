@@ -4,9 +4,16 @@ const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
 var vent := Vector3.ZERO; var actif := true; var fonte := 0.0; var pret: Callable; var boite: CollisionShape3D; signal pris   # fonte : 1 = glace fondue ou caisse brulee
 # COLLANT : la chose s'attache a une prise (ou a une tache d'ambre) et la suit. L'hote mene, l'autre garde son ecart
-var hote: Chose = null; var ancre := false; var ecart := Vector3.ZERO; var glu: Chose = null; var prises: Array = []; var ambres: Array = []; var zones: Array = []; var perdu := 0.0; var chauffe: Callable; const MENE := ["wagonnet", "nacelle", "manege", "rocher"]
+var hote: Chose = null; var ancre := false; var ecart := Vector3.ZERO; var glu: Chose = null; var prises: Array = []; var ambres: Array = []; var zones: Array = []; var perdu := 0.0; var hors := false; var cage := false; var porteur: Chose = null; var chauffe: Callable; const MENE := ["wagonnet", "nacelle", "manege", "rocher"]
 func tenu() -> bool: return hote != null or ancre
 func touche_a(c: Chose) -> bool: var d := (c.position - position).abs() - demi - c.demi; return maxf(d.x, d.z) < 0.35 and d.y < 0.35
+func prend(e: String) -> bool: # ce mot-la lui fait-il quelque chose ?
+	if genre in ["source", "chaudiere", "tuyere", "glace", "gel", "croute", "brasero", "lampe"]: return e == "brulant"
+	return not (genre in ["pilon", "nacelle"] and e in ["rebond", "brulant", "collant"]) and not (e == "brulant" and chauffe.is_valid())
+func stable() -> bool: return porteur == null or porteur.essence == "collant" # sur le manege, tant qu'il tourne, rien ne rebondit droit
+func _heurte(q: Vector3, L: Array) -> bool: # une caisse n'entre pas dans une autre
+	for c: Chose in jeu.choses: if c.genre == "caisse" and c.visible and not L.has(c) and c.porteur == null and absf(c.position.x - q.x) < demi.x + c.demi.x and absf(c.position.z - q.z) < demi.z + c.demi.z and absf(c.position.y - q.y) < 1.2 and (c.position - q).length() < (c.position - position).length(): return true
+	return false
 func poids() -> int: return {"leger": 0, "lourd": 3}.get(essence, 1)
 func bloc() -> Array: # tout ce qui tient ensemble
 	var m: Chose = hote if hote != null else self; var L := [m]
@@ -28,7 +35,7 @@ func _coller() -> void: # cherche ce qui la touche
 		s.hote = m; s.ecart = s.position - m.position; s.glu = self; _colle(s); return
 func _colle(s: Chose) -> void: s.vy = 0.0; s.process_physics_priority = 1; s.sync_to_physics = true; Sons.jouer("colle", global_position); Fx.gerbe(jeu, global_position, COULEURS.collant, 14, 2.5, 0.08); secoue = 0.2; if not Etat.fait("colle_dit"): Etat.faire("colle_dit"); jeu.hud.toast("COLLANT : la chose s'attache à ce qu'elle touche, et le suit.")
 func _ready() -> void:
-	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, "caisse")); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
+	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "manege": "manege", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, "caisse")); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
 	if genre == "rocher": corps.scale = Vector3.ONE * 1.35; var s := BoxShape3D.new(); s.size = Vector3(5.2, 3.0, 2.4); c.shape = s; demi = Vector3.ONE * 1.5; rayon = 2.6
 	elif genre == "souche": corps.position.y = -0.5; var s := CylinderShape3D.new(); s.radius = 0.86; s.height = 1.0; c.shape = s; demi = Vector3(0.86, 0.5, 0.86); rayon = 1.5
 	elif genre in ["glace", "croute"]: corps.position.y = -1.7; var s := BoxShape3D.new(); s.size = Vector3(5.0, 5.0, 1.5); c.shape = s; demi = Vector3(1.6, 1.6, 1.6); rayon = 2.4
@@ -41,6 +48,7 @@ func _ready() -> void:
 	elif genre == "pilon": var s := BoxShape3D.new(); s.size = Vector3(1.7, 1.4, 1.5); c.shape = s; demi = Vector3(0.85, 0.7, 0.85); rayon = 1.7
 	elif genre == "nacelle": var s := BoxShape3D.new(); s.size = Vector3(2.6, 0.24, 2.6); c.shape = s; demi = Vector3(1.3, 0.12, 1.3); rayon = 1.9
 	elif genre == "wagonnet": var s := BoxShape3D.new(); s.size = Vector3(1.5, 1.2, 1.95); c.shape = s; c.position.y = -0.05; demi = Vector3(0.85, 0.55, 0.85); rayon = 1.7
+	elif genre == "manege": corps.position.y = 0.02; var s := CylinderShape3D.new(); s.radius = 0.35; s.height = 4.0; c.shape = s; demi = Vector3(0.4, 1.6, 0.4); rayon = 1.8
 	elif genre == "enseigne": var s := BoxShape3D.new(); s.size = Vector3(3.2, 0.9, 0.3); c.shape = s; demi = Vector3(1.6, 0.6, 0.4); rayon = 1.9
 	elif genre in ["poids", "masse", "contrepoids"]: corps.scale = Vector3.ONE * 0.62; var s := SphereShape3D.new(); s.radius = 0.8; c.shape = s; demi = Vector3.ONE * 0.75; rayon = 1.3
 	else: var s := BoxShape3D.new(); s.size = demi * 2.0; c.shape = s
@@ -51,10 +59,11 @@ func _jet() -> void: # la colonne de vapeur
 	jet = MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.95; y.bottom_radius = 0.55; y.height = HAUT_JET; y.radial_segments = 16; y.rings = 1; y.cap_top = false; y.cap_bottom = false; jet.mesh = y; jet.position.y = HAUT_JET / 2; jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var ma := StandardMaterial3D.new(); ma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.albedo_color = Color(0.93, 0.97, 1.0, 0.30); ma.cull_mode = BaseMaterial3D.CULL_DISABLED; jet.material_override = ma; jet.visible = false; add_child(jet)
 func _vapeur(dt: float) -> void: # BRULANT : elle souleve Haru jusqu'en haut
 	jet.visible = essence == "brulant"; if not jet.visible: return
-	jet.scale = Vector3(1.0 + 0.08 * sin(t * 13.0), minf(1.0, jet.scale.y + dt * 2.0) if t > 0.0 else 1.0, 1.0 + 0.08 * cos(t * 11.0)); jet.position.y = HAUT_JET / 2 * jet.scale.y; souffle -= dt
+	jet.scale = Vector3(1.0 + 0.08 * sin(t * 13.0), minf(1.0, jet.scale.y + dt * 2.0) if t > 0.0 else 1.0, 1.0 + 0.08 * cos(t * 11.0)); if cage: jet.scale.y = minf(jet.scale.y, 0.36)
+	jet.position.y = HAUT_JET / 2 * jet.scale.y; souffle -= dt
 	if souffle <= 0.0: souffle = 0.22; Fx.gerbe(jeu, global_position + Vector3.UP * 0.4, Color("#f2fbff"), 6, 7.0, 0.22, 0.8, -1.0); Sons.jouer("souffle", global_position, 0.35)
 	var h: Heros = jeu.heros; var d := h.global_position - global_position; var haut := HAUT_JET - 0.3
-	if Vector2(d.x, d.z).length() < 1.25 and d.y > -0.6 and d.y < haut + 0.6 and not h.bloque: h.velocity.y = clampf((haut - d.y) * 4.0, -1.0, 8.5) + 27.0 * dt; h.air = 0.0
+	if not cage and Vector2(d.x, d.z).length() < 1.25 and d.y > -0.6 and d.y < haut + 0.6 and not h.bloque: h.velocity.y = clampf((haut - d.y) * 4.0, -1.0, 8.5) + 27.0 * dt; h.air = 0.0
 func _fumer(dt: float, o: Vector3) -> void:
 	souffle -= dt; if souffle <= 0.0: souffle = 0.35; Fx.gerbe(jeu, global_position + o, Color("#f2fbff"), 6, 3.0, 0.2, 0.7, 1.0); Sons.jouer("souffle", global_position, 0.22)
 func _forme() -> void: taille = corps.scale
@@ -66,6 +75,9 @@ func _refus(s: String) -> void: Sons.jouer("non", global_position); jeu.hud.toas
 func _consumer() -> void: # la glace fond pour de bon ; la caisse brule, puis revient a sa place
 	actif = false; Fx.gerbe(jeu, global_position + Vector3.UP * demi.y, COULEURS.brulant, 24, 4.5); var w := create_tween(); w.tween_property(self, "fonte", 1.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(func() -> void: if not actif: _presence(false))
 	if genre == "caisse": Sons.jouer("flamme", global_position); get_tree().create_timer(5.0, false).timeout.connect(func() -> void: if not actif: sceller_doux(); jeu.posees.erase(self); position = depart; vy = 0.0; fonte = 0.0; _presence(true); Fx.gerbe(jeu, depart, Color("#efe6cf"), 14, 3))
+func revenir() -> void: # la cloche : retour au depart, meme pour ce qui roule
+	jeu.posees.erase(self); sceller_doux(); vy = 0.0; attend = 0.0; if position.distance_to(depart) < 0.3: return
+	Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); sync_to_physics = false; position = depart; Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); await get_tree().physics_frame; await get_tree().physics_frame; if not tenu(): sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]
 func sceller(e: String) -> void:
 	if genre == "vieille" and e != "": # elle n'obeit qu'au vent de l'Avant
 		if jeu.avant.monde == 0: _refus("Le bois est pris dans la glace depuis des années. Elle ne bougera plus." if not Etat.fait("a_caisse") else "Elle est là depuis cinquante ans. Elle y est bien."); return
@@ -108,6 +120,8 @@ func _physics_process(dt: float) -> void:
 	if ressort() and porte_heros() and jeu.heros.is_on_floor() and jeu.heros.velocity.y <= 0.1: ecrase = 1.0; jeu.heros.rebondir(REBOND)
 	ecrase = move_toward(ecrase, 0.0, dt * 2.2); var ec := 1.0 - 0.35 * ecrase * cos(ecrase * 9.0) + (0.03 * sin(t * 7.0) if essence == "rebond" else 0.0); corps.scale = taille * Vector3(1.0 / sqrt(ec), ec, 1.0 / sqrt(ec)) * maxf(0.02, 1.0 - fonte)
 	if genre == "source": _vapeur(dt); return
+	if porteur != null: var an := porteur.rotation.y; position = porteur.position + Vector3(cos(an) * 3.0, 0.67, -sin(an) * 3.0); rotation.y = an; pousse = Vector3.ZERO; return
+	if genre == "manege": va = move_toward(va, 0.0 if essence == "collant" else (1.1 if essence == "leger" else (0.25 if essence == "lourd" else 0.55)), dt * (4.0 if essence == "collant" else 0.6)); rotation.y = wrapf(rotation.y + va * dt, -PI, PI); return
 	if tenu(): position = ecart if ancre else hote.position + ecart; pousse = Vector3.ZERO; secoue = maxf(0, secoue - dt); corps.position.x = 0.05 * sin(t * 60) * minf(1, secoue * 4); return
 	match genre:
 		"masse", "contrepoids": # sa hauteur de repos depend du mecanisme
@@ -126,14 +140,14 @@ func _physics_process(dt: float) -> void:
 		"caisse":
 			var s: float = jeu.monde.sol(p.x, p.z) + demi.y + jeu.appui_dalle(self)
 			if s < depart.y - 1.2 and p.y < s + 0.1 and jeu.monde.pres_eau(p.x, p.z, 0.0): perdu += dt; if perdu > 1.6: perdu = 0.0; Fx.gerbe(jeu, p, Color("#efe6cf"), 14, 3); p = depart; s = p.y; vy = 0.0; Sons.jouer("pouf", p)
-			if chauffe.is_valid() and essence != "lourd": s += float(chauffe.call())
+			if chauffe.is_valid() and essence != "lourd" and not porte_heros(): s += float(chauffe.call())
 			if essence == "leger": vy = 0.0; p.y = lerpf(p.y, s + 0.45 + flotte, 1 - exp(-4 * dt))
 			elif chauffe.is_valid() and p.y < s - 0.01: vy = 0.0; p.y = move_toward(p.y, s, dt * 1.6)
 			elif p.y > s + 0.01: p.y = _tombe(p.y, s, dt)
 			else: p.y = s
 			if pousse != Vector3.ZERO: # se pousse le long d'un seul axe
 				var v := pousse * (2.6 if essence == "leger" else 1.7) * dt
-				var L := bloc(); if L.all(func(c: Chose) -> bool: return c._dans(c.position + v)): p += v; va += dt
+				var L := bloc(); if L.all(func(c: Chose) -> bool: return c._dans(c.position + v) and not c._heurte(c.position + v, L)): p += v; va += dt
 				if va > 0.35: va = 0.0; Sons.jouer("pousse", global_position, 0.5)
 				pousse = Vector3.ZERO
 		"vieille": # le vent la pousse jusqu'au bord de son terrain
