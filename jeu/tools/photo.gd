@@ -201,3 +201,30 @@ func s_asc2() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "
 func s_cape() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_enseigne", "r_fin", "b_fin", "b_vu", "b_aveu"]); Etat.sac.caravane = 1; Etat.sac.glu = 1; Etat.equiper("caravane"); Etat.equiper("glu"); j.heros.habiller(); ici(Vector3(113, 3.2, -10.6), -1.5, -0.14); await im(20); j.heros.corps.rotation.y = 1.4; await im(50)
 func s_quetes16() -> void: await est(["r_fin", "b_fin"]); Quetes.L.keys().map(func(k: String) -> void: Etat.quetes[k] = {"e": 1 if k.length() % 3 else 2, "n": 0}); j.carnet("quetes"); await im(30)
 func s_sac6() -> void: await est(["r_fin", "b_fin"]); Butin.ORDRE.map(func(k: String) -> void: Etat.sac[k] = 1); j.carnet("equip"); await im(30)
+func lun(L := []) -> void: await est(["b_croute", "b_porte", "b_babiole", "b_poisse", "b_enseigne", "b_aveu", "colle_dit", "r_vu", "r_fin", "b_fin", "l_vu"] + L); Etat.essences.append("collant"); Etat.niveau = 15; j._aller_region(320.0); await im(4)
+func s_l_vue() -> void: await lun(); ici(Vector3(320, 0.2, 33), -0.7, -0.05); await im(60)
+func s_l_ciel() -> void: await lun(); ici(Vector3(322, 0.2, 27), 0.3, 0.2); await im(60)
+func s_l_plaine() -> void: await lun(); ici(Vector3(386, 4.2, 5), -1.2, -0.2); await im(60)
+func s_l_rive() -> void: await lun(); ici(Vector3(371, 3.2, -30), 0.05, -0.18); await im(60)
+func fel(L := []) -> void: await lun(["l_vu", "l_village", "l_virgule", "miroir", "l_rive0", "l_rive", "l_parvis", "l_parvis_c", "f_vu", "f_hall", "f_dit1", "f_dit2", "f_dit3"] + L); j._aller_region(-1070.0); await im(4)
+func s_l_bourg() -> void: await lun(["l_village", "l_virgule"]); ici(Vector3(356, 2.2, 19), 0.0, -0.1); await im(60)
+func s_l_parvis() -> void: await lun(["l_village", "l_virgule", "miroir", "l_rive"]); ici(Vector3(372, 3.2, -72), 0.0, 0.02); await im(60)
+func s_f_entree() -> void: await fel(); ici(Vector3(-1070, 0.2, 34), 0.0, -0.06); await im(60)
+func s_f_hall() -> void: await fel(); ici(Vector3(-1070, 0.2, 8), 0.0, -0.06); await im(60)
+func s_f_dalles() -> void: await fel(); ici(Vector3(-1044, 6.2, 36), -1.57, -0.3); await im(60)
+func s_f_vent() -> void: await fel(); ici(Vector3(-1038, 0.2, 5), 0.0, -0.06); await im(60)
+func s_f_colonne() -> void: await fel(); ici(Vector3(-1040, 0.2, -31), -1.4, 0.15); await im(60)
+func s_f_lunes() -> void: await fel(); ici(Vector3(-1097, 0.2, 7), 0.5, -0.02); await im(60)
+func s_f_lunes1() -> void: await fel(); ici(Vector3(-1097, 0.2, 6), 0.5, -0.04); j.avant.mettre(1, "p_lun"); await im(60)
+func s_f_lunes2() -> void: await fel(["f_caisse"]); ici(Vector3(-1103, 4.9, -12.6), 1.57, -0.05); j.avant.mettre(2, "n_lun"); await im(30); j.encre.C.lun0.sceller("leger"); await im(40)
+func sn(ph: int, m: String, t: float) -> void:
+	await fel(["f_mq1", "f_mq2", "f_mq3", "f_porte", "f_sn"]); ici(Vector3(-1070, 0.2, -59), 0.0, -0.04); await im(200); var K: SansNom = j.lune.felure.chef
+	for i in ph - 1: K._tourner()
+	K.aller(m); K.t = t; j.heros.process_mode = Node.PROCESS_MODE_DISABLED
+func s_sn1() -> void: await sn(1, "vise", 0.2); await im(40)
+func s_sn2() -> void: await sn(2, "lances", 0.0); await im(70)
+func s_sn3() -> void: await sn(3, "suit", 0.0); await im(130)
+func s_sn4() -> void: await sn(3, "suit", 0.0); await im(10); j.lune.felure.chef.rejoint = 2; j.lune.felure.chef._fuir(3); await im(60)
+func s_l_bestes() -> void:
+	await lun(["l_village", "l_virgule"]); ici(Vector3(386, 4.2, 5), -1.2, -0.12); await im(20); for q: Array in [["rature", 392.0, 6.0], ["astre", 393.0, 2.5], ["reflet", 390.5, 8.5]]: j.naitre(q[0], Vector3(q[1], j.monde.sol(q[1], q[2]), q[2])); j.ennemis[-1].pause = 9.0
+	await im(50)

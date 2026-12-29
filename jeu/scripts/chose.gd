@@ -37,7 +37,7 @@ func _coller() -> void: # cherche ce qui la touche
 		s.hote = m; s.ecart = s.position - m.position; s.glu = self; _colle(s); return
 func _colle(s: Chose) -> void: s.vy = 0.0; s.process_physics_priority = 1; s.sync_to_physics = true; Sons.jouer("colle", global_position); Fx.gerbe(jeu, global_position, COULEURS.collant, 14, 2.5, 0.08); secoue = 0.2; if not Etat.fait("colle_dit"): Etat.faire("colle_dit"); jeu.hud.toast("COLLANT : la chose s'attache à ce qu'elle touche, et le suit.")
 func _ready() -> void:
-	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "manege": "manege", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle"}.get(genre, forme)); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
+	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "manege": "manege", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle", "miroir": "miroir_lune"}.get(genre, forme)); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
 	if genre == "rocher": corps.scale = Vector3.ONE * 1.35; var s := BoxShape3D.new(); s.size = Vector3(5.2, 3.0, 2.4); c.shape = s; demi = Vector3.ONE * 1.5; rayon = 2.6
 	elif genre == "souche": corps.position.y = -0.5; var s := CylinderShape3D.new(); s.radius = 0.86; s.height = 1.0; c.shape = s; demi = Vector3(0.86, 0.5, 0.86); rayon = 1.5
 	elif genre in ["glace", "croute"]: corps.position.y = -1.7; var s := BoxShape3D.new(); s.size = Vector3(5.0, 5.0, 1.5); c.shape = s; demi = Vector3(1.6, 1.6, 1.6); rayon = 2.4
@@ -51,6 +51,7 @@ func _ready() -> void:
 	elif genre == "nacelle": var s := BoxShape3D.new(); s.size = Vector3(2.6, 0.24, 2.6); c.shape = s; demi = Vector3(1.3, 0.12, 1.3); rayon = 1.9
 	elif genre == "wagonnet": var s := BoxShape3D.new(); s.size = Vector3(1.5, 1.2, 1.95); c.shape = s; c.position.y = -0.05; demi = Vector3(0.85, 0.55, 0.85); rayon = 1.7
 	elif genre == "manege": corps.position.y = 0.02; var s := CylinderShape3D.new(); s.radius = 0.35; s.height = 4.0; c.shape = s; demi = Vector3(0.4, 1.6, 0.4); rayon = 1.8
+	elif genre == "miroir": corps.position.y = -1.4; var s := BoxShape3D.new(); s.size = Vector3(2.2, 2.8, 0.5); c.shape = s; demi = Vector3(1.1, 1.4, 0.3); rayon = 1.6
 	elif genre == "enseigne": var s := BoxShape3D.new(); s.size = Vector3(3.2, 0.9, 0.3); c.shape = s; demi = Vector3(1.6, 0.6, 0.4); rayon = 1.9
 	elif genre in ["poids", "masse", "contrepoids"]: corps.scale = Vector3.ONE * 0.62; var s := SphereShape3D.new(); s.radius = 0.8; c.shape = s; demi = Vector3.ONE * 0.75; rayon = 1.3
 	else: var s := BoxShape3D.new(); s.size = demi * 2.0; c.shape = s
@@ -81,9 +82,13 @@ func revenir() -> void: # la cloche : retour au depart, meme pour ce qui roule
 	jeu.posees.erase(self); sceller_doux(); vy = 0.0; attend = 0.0; if position.distance_to(depart) < 0.3: return
 	Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); sync_to_physics = false; position = depart; Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); await get_tree().physics_frame; await get_tree().physics_frame; if not tenu(): sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]
 func sceller(e: String) -> void:
+	if genre == "miroir": # le mot revient sur celui qui se regarde ; le meme mot s'efface
+		if e != "": ecrase = 0.4; jeu.heros.porter_mot("" if jeu.heros.mot == e else e)
+		return
 	if genre == "vieille" and e != "": # elle n'obeit qu'au vent de l'Avant
-		if jeu.avant.monde == 0: _refus("Le bois est pris dans la glace depuis des années. Elle ne bougera plus." if not Etat.fait("a_caisse") else "Elle est là depuis cinquante ans. Elle y est bien."); return
-		if e != "leger" or Etat.fait("a_caisse"): _refus("Pas besoin de la secouer davantage." if e == "leger" else "Dans l'Avant, ce mot-là ne lui dit rien. Essaie LÉGER."); return
+		var fait := "a_caisse" if id == "vieille" else "f_caisse"
+		if jeu.avant.monde != 1: _refus("Cinquante ans d'encre sèche la collent au sol. Elle ne bougera plus." if fait == "f_caisse" and not Etat.fait(fait) else "Le bois est pris dans la glace depuis des années. Elle ne bougera plus." if not Etat.fait(fait) else "Elle est là depuis cinquante ans. Elle y est bien."); return
+		if e != "leger" or Etat.fait(fait): _refus("Pas besoin de la secouer davantage." if e == "leger" else "Dans l'Avant, ce mot-là ne lui dit rien. Essaie LÉGER."); return
 		var d: Vector3 = global_position - jeu.heros.global_position; vent = Vector3(signf(d.x), 0, 0) if absf(d.x) > absf(d.z) else Vector3(0, 0, signf(d.z)); if not Etat.fait("vent_dit"): Etat.faire("vent_dit"); jeu.hud.toast("Dans l'Avant, LÉGER appelle le vent : il souffle droit devant toi.")
 	if seul != "" and not e in ["", seul]: _refus("Elle est engluée de vieille colle. Seul COLLANT lui parle encore."); return
 	if genre == "estrade" and not e in ["", "collant"]: _refus("Ce lot est vissé au sol."); return
@@ -120,6 +125,7 @@ func _physics_process(dt: float) -> void:
 	if tenu() and (glu == null or glu.essence != "collant" or not glu.actif or not actif or essence == "brulant" or hote != null and (not hote.actif or hote.essence == "brulant")):
 		var g := glu; _decoller(); if g != null and g.essence == "collant" and g.actif: jeu.posees.erase(g); g.sceller("")
 	if essence == "collant" and actif and not tenu(): _coller()
+	if genre == "miroir": t += dt; ecrase = move_toward(ecrase, 0.0, dt * 1.6); corps.scale = Vector3.ONE * (1.0 + 0.05 * ecrase * sin(ecrase * 30.0)); return
 	t += dt; var flotte := 0.10 * sin(t * 1.7) if essence == "leger" else 0.0; corps.rotation.z = lerpf(corps.rotation.z, 0.06 * sin(t * 1.1) if essence == "leger" else 0.0, dt * 4); var p := position
 	if ressort() and porte_heros() and jeu.heros.is_on_floor() and jeu.heros.velocity.y <= 0.1: ecrase = 1.0; jeu.heros.rebondir(REBOND)
 	ecrase = move_toward(ecrase, 0.0, dt * 2.2); var ec := 1.0 - 0.35 * ecrase * cos(ecrase * 9.0) + (0.03 * sin(t * 7.0) if essence == "rebond" else 0.0); corps.scale = taille * Vector3(1.0 / sqrt(ec), ec, 1.0 / sqrt(ec)) * maxf(0.02, 1.0 - fonte)

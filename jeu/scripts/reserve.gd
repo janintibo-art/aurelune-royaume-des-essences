@@ -5,7 +5,7 @@ const COMBATS := [
 	{"id": "r_arche", "c": Vector3(-936, 0, -26), "r": 7.8, "niv": 14, "vagues": [["faux_coffre", "gluau"], ["archer", "faux_coffre", "chaman"]]}]
 const GRILLE := Vector3(-910, 0, -13); const PLATEAU := Vector2(-875.4, 2.0); const TAGS := ["r_tag1", "r_tag2", "r_tag3"]
 var jeu; var m: Monde; var C := {}; var R := {}; var graine_t := 1.0; var leve := 0.0; var pese := 0.0; var salle := ""; var dit := {}; var lots: Array = []; var chef: Commissaire; const SALLE := Vector3(-910, 0, -70)
-static func ici(p: Vector3) -> bool: return p.x < -830.0
+static func ici(p: Vector3) -> bool: return p.x < -830.0 and p.x > -985.0
 func ou(p: Vector3) -> String:
 	if p.x > -897.0: return "pesee" if p.z > -9.0 else "cheminee"
 	if p.x < -923.0: return "manege" if p.z > -9.0 else "arche"

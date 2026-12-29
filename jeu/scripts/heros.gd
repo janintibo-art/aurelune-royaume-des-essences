@@ -24,6 +24,7 @@ func habiller() -> void: # met la tenue et la lame choisies dans le carnet
 		corps = a; add_child(a)
 	else: epee.get_parent().queue_free()
 	epee = corps.tenir(l, "main_D", Vector3(-0.012, -0.055, 0.0)); epee.visible = vue; porte = [n, l]; if jeu.vr: jeu.vr.forger(l)
+	if mot != "": corps.teindre(Color(Chose.COULEURS[mot], 0.42))
 	if mode != "ko": _libre()
 func devant() -> Vector3: return Vector3(sin(corps.rotation.y), 0, cos(corps.rotation.y))
 func tourner_vers(p: Vector3, k := 1.0) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: corps.rotation.y = lerp_angle(corps.rotation.y, atan2(d.x, d.z), k)
@@ -59,12 +60,33 @@ func _physics_process(dt: float) -> void:
 		"ko": vh = elan * exp(-5 * t)
 	if englue > 0.0 and mode in ["libre", "coup"]: vh *= 0.5
 	if portee_t > 0.0: portee_t -= dt; vh += portee
+	if mot == "lourd" and mode in ["libre", "coup", "esquive"]: vh *= 0.7
+	elif mot != "lourd": vh += souffle
+	_porte_mot(dt, sol)
 	var k := 1 - exp((-16.0 if sol else -5.0) * dt); velocity.x = lerpf(velocity.x, vh.x, k if mode == "libre" else 1.0); velocity.z = lerpf(velocity.z, vh.z, k if mode == "libre" else 1.0)
-	saute = maxf(0, saute - dt); velocity.y -= (17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0) * dt
+	saute = maxf(0, saute - dt); _pesanteur(dt)
 	if mode == "coup" and not sol and jeu.plus_proche(global_position, 7.0, Vector3.ZERO) != null: velocity.y = maxf(velocity.y, -1.5) # on ne plane que face a un ennemi
 	move_and_slide(); _pousser(d, dt); _limites()
 	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
 	if global_position.y < Monde.EAU - 0.65: jeu.noyade()
+# --- un mot sur soi (chapitre 5) : pose par un miroir de lune, il change le corps de Haru
+var mot := ""; var mot_t := 0.0; var mot_saut := 0; var souffle := Vector3.ZERO; const MOT_DUREE := 20.0; const BONDS := [9.0, 11.0, 13.0, 15.0]
+func porter_mot(e: String) -> void:
+	if e == mot and e == "": return
+	mot = e; mot_t = MOT_DUREE if e != "" else 0.0; mot_saut = 0; corps.teindre(Color(Chose.COULEURS[e], 0.42) if e != "" else Color(0, 0, 0, 0)); Sons.jouer("sceau" if e != "" else "effacer", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * 0.9, Chose.COULEURS[e] if e != "" else Color("#cfeaff"), 22, 4.0, 0.09, 0.9); if e != "": Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.2, Chose.COULEURS[e], 0.5)
+func _porte_mot(dt: float, sol: bool) -> void:
+	if mot == "": return
+	mot_t -= dt; if mot_t <= 0.0 or mode == "ko" or not Lune.ici(global_position): porter_mot(""); return
+	if mot == "rebond":
+		if sol and velocity.y <= 0.1 and air <= 0.0 and mode == "libre" and not bloque: velocity.y = BONDS[mini(mot_saut, 3)]; mot_saut += 1; air = 0.2; saute = 0.0; Sons.jouer("rebond", global_position, 0.6); Fx.onde(jeu, global_position, 1.3, Chose.COULEURS.rebond, 0.3)
+	elif mot == "brulant":
+		for x in jeu.vivants(): if x is Ennemi and x.essence == "" and x.apres_r <= 0.0 and x.global_position.distance_to(global_position) < 1.6 + x.large: x.sceller("brulant")
+	if fmod(mot_t, 0.22) < dt: Fx.gerbe(jeu, global_position + Vector3.UP * randf_range(0.2, 1.4), Chose.COULEURS[mot], 2, 1.0, 0.06, 0.6, 1.0 if mot in ["leger", "brulant"] else -2.0)
+func _pesanteur(dt: float) -> void: # la lune attire moitie moins ; LEGER plane, LOURD retombe
+	var g := 17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0; if Lune.ici(global_position): g *= 0.5
+	if mot == "lourd": g = 27.0
+	elif mot == "leger" and velocity.y < 0.0: g *= 0.35
+	velocity.y -= g * dt; if mot == "leger" and mode != "plonge": velocity.y = maxf(velocity.y, -1.2)
 var englue := 0.0   # les pieds dans la glu : il marche deux fois moins vite
 var portee := Vector3.ZERO; var portee_t := 0.0   # une catapulte emmene aussi vers l'avant
 func rebondir(v: float) -> void: velocity.y = v; portee_t = 0.0; saute = 0.0; air = 0.2; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING; Sons.jouer("rebond", global_position); Fx.onde(jeu, global_position, 1.6, Chose.COULEURS.rebond, 0.35); if mode in ["coup", "esquive", "plonge"]: _libre()
@@ -95,7 +117,7 @@ func _pose(d: Vector2, sol: bool, dt: float) -> void:
 		if pas < 0.0: pas = 0.27; Sons.jouer("pas", global_position, 0.35)
 	else: corps.jouer("garde" if combat > 0.0 and epee.visible else "repos")
 func _actions(d: Vector2, sol: bool) -> void:
-	if e.prendre("saut") and (sol or air < 0.12): velocity.y = 8.1 if Etat.equip.charme != "trefle" else 9.4; saute = 0.32; air = 0.2; Sons.jouer("saut", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 6, 2.0, 0.07, 0.35, -2.0)
+	if e.prendre("saut") and (sol or air < 0.12): velocity.y = (8.1 if Etat.equip.charme != "trefle" else 9.4) * (0.75 if mot == "lourd" else 1.0); saute = 0.32; air = 0.2; Sons.jouer("saut", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 6, 2.0, 0.07, 0.35, -2.0)
 	if e.prendre("esquive") and sol: _esquiver(d); return
 	if epee.visible:
 		if e.prendre("coup"): _frapper("coup1"); return
@@ -149,6 +171,7 @@ func _signature() -> void: # chaque lame a sa facon de finir
 func _plonger() -> void: mode = "plonge"; t = 0.0; haut_t = 0.0; elan = Vector3.ZERO; portee_t = 0.0; combat = 4.0; invincible = maxf(invincible, 0.35); corps.jouer("elan", 2.4, 0.04, true); Sons.jouer("epee3", global_position, 0.7)
 func _impact() -> void: # le plongeon : tout ce qui est autour vacille
 	var r := 3.1 + (1.2 if Etat.equip.arme == "sentinelle" else 0.0); var f := Etat.force() * (1.6 + minf(1.0, haut_t * 2.0)) * _plus(); mode = "lancer"; t = -0.10; corps.jouer("coup3", 1.7, 0.03, true); Fx.onde(jeu, global_position, r, Color("#ffe0a0"), 0.35); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 18, 5.0, 0.11); Sons.jouer("boum", global_position, 0.7); jeu.secouer(0.16)
+	if jeu.lune: jeu.lune.impact(global_position)
 	jeu.nature = "plonge"; var n: int = jeu.frapper(global_position, devant(), r, 3.2, f, true); jeu.nature = ""; style("plonge", n); if n > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + 1.6 * n); jeu.choc(0.07, 0.2)
 	if n > 0 and riposte > 0.0: riposte = 0.0; Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Riposte !", Color("#ffb0a0"), 0.9)
 func _unisson() -> void: # l'attaque a deux : Haru appelle, Nilwen repond

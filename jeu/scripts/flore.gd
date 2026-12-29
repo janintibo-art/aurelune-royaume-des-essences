@@ -1,13 +1,13 @@
 class_name Flore extends RefCounted
 # Ce qui pousse dans chaque region. Tout est tire au sort, toujours pareil.
-const PLEINS := {"arbre1": [0.38, 3.0], "arbre2": [0.38, 3.0], "arbre3": [0.38, 3.0], "sapin": [0.38, 3.0], "roche": [0.8, 1.0], "geant1": [0.85, 5.0], "geant2": [1.0, 5.0], "geant3": [0.75, 5.0], "champi_geant": [0.34, 2.0], "stalagmite": [0.55, 2.0]}   # tronc : rayon, hauteur
-const VUE := {"herbe": [false, false, 1], "fleurs": [false, false, 1], "fleurs2": [false, false, 1], "champignon": [false, false, 1], "buisson": [true, false, 1], "fougere": [false, false, 1], "roche": [true, true, 0], "falaise": [true, true, 0], "geant1": [true, false, 2], "geant2": [true, false, 2], "geant3": [true, false, 2], "champi_geant": [true, true, 1], "arbre1": [true, false, 0], "arbre2": [true, false, 0], "arbre3": [true, false, 0], "sapin": [true, false, 0]}   # ombre, contour meme sur Quest 2, distance
+const PLEINS := {"arbre1": [0.38, 3.0], "arbre2": [0.38, 3.0], "arbre3": [0.38, 3.0], "sapin": [0.38, 3.0], "roche": [0.8, 1.0], "geant1": [0.85, 5.0], "geant2": [1.0, 5.0], "geant3": [0.75, 5.0], "champi_geant": [0.34, 2.0], "stalagmite": [0.55, 2.0], "roche_lune": [0.95, 1.1], "dent_lune": [1.1, 4.0], "arbre_lune": [0.36, 3.0], "cristal_lune": [0.45, 1.3]}   # tronc : rayon, hauteur
+const VUE := {"touffe_lune": [false, false, 1], "fleur_craie": [false, false, 1], "roche_lune": [true, true, 0], "dent_lune": [true, true, 0], "arbre_lune": [true, false, 0], "cristal_lune": [false, true, 0], "herbe": [false, false, 1], "fleurs": [false, false, 1], "fleurs2": [false, false, 1], "champignon": [false, false, 1], "buisson": [true, false, 1], "fougere": [false, false, 1], "roche": [true, true, 0], "falaise": [true, true, 0], "geant1": [true, false, 2], "geant2": [true, false, 2], "geant3": [true, false, 2], "champi_geant": [true, true, 1], "arbre1": [true, false, 0], "arbre2": [true, false, 0], "arbre3": [true, false, 0], "sapin": [true, false, 0]}   # ombre, contour meme sur Quest 2, distance
 const NUS := {"val": [[1, 25, 3], [5.6, 29, 2], [-14, 10, 4.5], [-17, -1, 4.5], [-6, -7, 4.5], [2, 9, 2.5], [0, 60, 4], [-25, 5, 3], [-34.5, 9, 2.5]],
-	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": [], "mines": [], "fourneau": [], "bazar": [[128, -10, 20], [88, -12, 5], [166, -76, 7], [107, 14, 4], [64, -19.5, 5], [30, -23, 5]], "reserve": []}   # places a laisser libres [x, z, r]
+	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": [], "mines": [], "fourneau": [], "bazar": [[128, -10, 20], [88, -12, 5], [166, -76, 7], [107, 14, 4], [64, -19.5, 5], [30, -23, 5]], "reserve": [], "felure": [], "lune": [[320, 30, 6], [356, 10, 13], [396, 2, 9], [372, -36, 8], [372, -60, 11], [372, -90, 15], [406, -13, 5], [411, 9, 5], [328, -22, 8]]}   # places a laisser libres [x, z, r]
 static func libre(id: String, x: float, z: float) -> bool:
 	for c: Array in NUS[id]: if Vector2(x - c[0], z - c[1]).length() < c[2]: return false
 	return true
-static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines, "fourneau": _mines.bind("fourneau"), "bazar": _bazar, "reserve": _reserve}[id].call(m)
+static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines, "fourneau": _mines.bind("fourneau"), "bazar": _bazar, "reserve": _reserve, "lune": _lune, "felure": _felure}[id].call(m)
 static func _arbres(m: Monde, r: RandomNumberGenerator, R: Dictionary, essais: int, d0: float, e1: float, e2: float, choix: Callable, L: Dictionary, id: String) -> void:
 	var G := {} # cases de 6 m : on ne compare qu'aux voisins
 	for i in essais:
@@ -73,11 +73,31 @@ static func _bazar(m: Monde) -> Dictionary: # un pays d'ocre : pins, roches, que
 		elif t < 0.38 and d > -3.0: L.champignon.append(m.plante(x, z, r.randf_range(0.7, 1.3), r.randf() * TAU))
 		elif m.bruit.get_noise_2d(x * 1.4, z * 1.4 + 300) > 0.14: L.fleurs.append(m.plante(x, z, r.randf_range(0.8, 1.2), r.randf() * TAU))
 	_herbe(m, r, R, [9000, 18000, 60000][f], [1.0, 2.0, 5.0][f], L, R.z0 + 8.0); return L
+static func _lune(m: Monde) -> Dictionary: # craie, cristaux, arbres de coton et herbe d'argent
+	var R: Dictionary = Regions.L.lune; var r := RandomNumberGenerator.new(); r.seed = 61; var L := {"roche_lune": [], "dent_lune": [], "arbre_lune": [], "cristal_lune": [], "fleur_craie": [], "touffe_lune": []}; var f := Etat.finesse
+	_arbres(m, r, R, 3600, 2.2, [6.4, 5.6, 5.0][f], [9.0, 8.2, 7.4][f], func(t: float, d: float, x: float, z: float) -> String:
+		var doux := Vector2(x - 356, z - 10).length() < 27.0 or Vector2(x - 328, z + 22).length() < 22.0
+		if t < (0.55 if doux else 0.16): return "arbre_lune"
+		return "dent_lune" if t > 0.72 and d > 3.4 else ("cristal_lune" if t > 0.60 else "roche_lune"), L, "lune")
+	for i in 4200:
+		var x := r.randf_range(R.x0 + 3, R.x1 - 3); var z := r.randf_range(R.z0 + 3, R.z1 - 3); var d := m.zone(x, z).x
+		if d > 5.0 or m.pres_eau(x, z, 1.2) or m.chemin(x, z) > 0.12 or m.dallage(x, z) > 0.1: continue
+		var t := r.randf(); var pre := m.bruit.get_noise_2d(x * 1.5, z * 1.5 + 90)
+		if d > -1.0 and d < 0.6 and t < 0.10 and libre("lune", x, z): L.roche_lune.append(m.plante(x, z, r.randf_range(0.28, 0.6), r.randf() * TAU))
+		elif t < 0.16 and pre > 0.05: L.fleur_craie.append(m.plante(x, z, r.randf_range(0.8, 1.4), r.randf() * TAU))
+		elif pre > -0.05: L.touffe_lune.append(m.plante(x, z, r.randf_range(0.7, 1.3), r.randf() * TAU))
+	return L
 static func _reserve(m: Monde) -> Dictionary: # des rayonnages jusqu'au plafond, et ce que les gobelins ont ramasse
 	var R: Dictionary = Regions.L.reserve; var r := RandomNumberGenerator.new(); r.seed = 17; var L := {"rayonnage": [], "rayonnage2": []}
 	for q: Array in _bords(R):
 		if m.zone(q[0], q[1]).x < 0.55: continue
 		var e := r.randf_range(0.95, 1.08); L["rayonnage2" if r.randf() < 0.4 else "rayonnage"].append(Transform3D(Basis(Vector3.UP, q[2] + r.randf_range(-0.04, 0.04)).scaled(Vector3(e, r.randf_range(0.95, 1.2), e)), Vector3(q[0], q[3], q[1])))
+	return L
+static func _felure(m: Monde) -> Dictionary: # des livres blancs du sol au plafond
+	var r := RandomNumberGenerator.new(); r.seed = 29; var L := {"rayon_lune": [], "rayon_lune2": []}
+	for q: Array in _bords(Regions.L.felure):
+		if m.zone(q[0], q[1]).x < 0.55: continue
+		L["rayon_lune2" if r.randf() < 0.4 else "rayon_lune"].append(Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3(0.97, r.randf_range(0.92, 1.12), 0.97)), Vector3(q[0] + sin(q[2]) * 0.6, q[3], q[1] + cos(q[2]) * 0.6)))
 	return L
 static func _bords(R: Dictionary) -> Array: # le tour des salles et des couloirs : place, sens, hauteur
 	var B: Array = []

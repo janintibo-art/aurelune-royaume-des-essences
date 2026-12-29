@@ -39,14 +39,14 @@ func _front(c: XRController3D, b: String, analog := false) -> bool:
 	var v: bool = c.get_float(b) > 0.55 if analog else c.is_button_pressed(b); var k := str(c.tracker) + b; var f: bool = v and not avant.get(k, false); avant[k] = v if not analog else (v or (avant.get(k, false) and c.get_float(b) > 0.35)); return f
 var loin := LOIN
 func _recul(h: Vector3) -> float: # dans la Reserve, les rayonnages montent trop haut : la tete reste dans la salle
-	if not Reserve.ici(h) or peau: return LOIN
+	if not (Reserve.ici(h) or Felure.ici(h)) or peau: return LOIN
 	var k := LOIN; while k > 1.6 and jeu.monde.zone(h.x + sin(cap) * (k + 0.5), h.z + cos(cap) * (k + 0.5)).x > -0.3: k -= 0.4
 	return maxf(k, 1.6)
 func _voulu() -> Vector3:
 	var h: Vector3 = jeu.heros.global_position
 	if jeu.cine: var s: Vector4 = jeu.cine.siege(); return Vector3(s.x, s.y, s.z)
 	if peau: return h + Vector3.UP * YEUX
-	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
+	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce", "sorel"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
 func _process(dt: float) -> void:
 	if jeu.heros == null: return
 	var h: Heros = jeu.heros; var menu: bool = hud.ecran != ""; var hp := h.global_position

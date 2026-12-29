@@ -69,6 +69,7 @@ func _nom(id: String) -> void:
 	var n: String = NOMS[nombre()]; Etat.faire(id); R[id].visible = false; var p: Vector3 = R[id].global_position; Fx.gerbe(jeu, p, Color("#ffe27a"), 34, 5.0, 0.09, 1.1); Fx.onde(jeu, p, 3.0, Color("#ffe27a"), 0.6); Sons.jouer("mot", p); jeu._xp(60); jeu.hud.toast("Un nom retrouvé : « %s » (%d sur 6)" % [n, nombre()])
 	if nombre() == 6: jeu.hud.dire([["haru", "« Anselme ». C'est le dernier. L'étiquette sent la violette."], ["nilwen", "Comme les mains de Mère Babiole."]])
 func _pik() -> void:
+	if Etat.fait("n_pik") and jeu.lune.pik_encre(): return
 	if Etat.fait("n_pik"): jeu.hud.dire([["pik_encre", "Je range mes affaires. J'en ai pour une minute. Tu lui diras, à l'autre moi, qu'il a de la chance ?"]]); return
 	jeu.sylve._dire("n_pik", [["pik_encre", "Rien à vendre. Je garde la place."], ["haru", "Pour qui ?"], ["pik_encre", "Pour quand on m'invitera."], ["nilwen", "Haru. Ici, personne n'est jamais tombé du ciel. Personne ne lui a parlé."], ["haru", "Viens à Aubeclaire, Pik. Il y a de la place."], ["pik_encre", "...Tu connais mon nom ?"], ["pik_encre", "Attends. Attends, je note. « Quelqu'un est venu. » Voilà. Ça tient sur la ligne."]], func() -> void: jeu.pnj.pik_encre.jouer("joie"))
 func _sans_nom() -> void:
@@ -83,10 +84,12 @@ func histoire(_p: Vector3) -> bool:
 	return true
 func objectif() -> String:
 	var a: Avant = jeu.avant
+	if a.ici == "n_lun": return "Ces trois marches n'ont plus de nom. Donne-leur un corps, et saute" if not Etat.fait("f_mq3") else "Reviens en Aurelune quand tu veux"
 	if a.ici == "n_res": return "Traverse le Trou d'encre : donne un corps à ce qui n'a plus de nom"
 	var r: int = LIEUX.keys().filter(func(id: String) -> bool: return LIEUX[id][1] == a.ici and not Etat.fait(id)).size()
 	return "Reviens en Aurelune quand tu veux" if r == 0 else "Relève les noms perdus (encore %d ici)" % r
 func but() -> Vector3:
-	var a: Avant = jeu.avant; if a.ici == "n_res": return Vector3(-910, 0, -46)
+	var a: Avant = jeu.avant; if a.ici == "n_lun": return Felure.MARQUES[2]
+	if a.ici == "n_res": return Vector3(-910, 0, -46)
 	for id: String in LIEUX: if LIEUX[id][1] == a.ici and not Etat.fait(id): return R[id].global_position
 	return Avant.PAGES[a.ici].page

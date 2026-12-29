@@ -3,7 +3,7 @@ class_name Bazar extends Node
 const CROUTE := Vector3(30, 0, -23.25); const PORTE := Vector3(54, 0, -20.7); const MAT := Vector3(128, 3, -10); const ETAL := Vector3(3.0, 0, 8.0)
 const GENS := {"babiole": [Vector3(125.2, 3, -5.4), 0.4], "poisse": [Vector3(121.8, 3, 2.4), 2.4], "ourlet": [Vector3(137.0, 3, -3.6), -2.2], "zita": [Vector3(119.6, 3, -16.8), 0.9], "grumo": [Vector3(51.4, 0, -19.6), -1.7]}
 var jeu; var m: Monde; var C := {}; var R := {}; var ou := "?"; var guet := 0.0
-static func ici(p: Vector3) -> bool: return p.x > 40.0 or Reserve.ici(p)
+static func ici(p: Vector3) -> bool: return (p.x > 40.0 and p.x < 250.0) or Reserve.ici(p)
 var reserve: Reserve
 func _vers(x: float, z: float) -> float: return atan2(MAT.x - x, MAT.z - z)
 func monter() -> void:

@@ -70,7 +70,7 @@ class Piece:
         return s.fin(vs, col, mat=Matrix.LocRotScale(V(p), Euler(rot), V((1, 1, 1))), **k)
     def cyl(s, p, r1, r2, h, col, rot=(0, 0, 0), n=20, b=.03, **k): return s.tour(p, [(max(r1 - b, .001), 0), (r1, b), ((r1 + r2) / 2, h / 2), (r2, h - b), (max(r2 - b, .001), h)], col, rot, n, **k)
     def bloc(s, p, t, col, rot=(0, 0, 0), biseau=.05, cuts=3, **k):
-        n0 = len(s.bm.verts); vs = bmesh.ops.create_cube(s.bm, size=2)['verts']; es = list({e for v in vs for e in v.link_edges}); bmesh.ops.subdivide_edges(s.bm, edges=es, cuts=cuts, use_grid_fill=True); s.bm.verts.ensure_lookup_table(); vs = list(s.bm.verts)[n0:]
+        n0 = len(s.bm.verts); vs = bmesh.ops.create_cube(s.bm, size=2)['verts']; es = list({e for v in vs for e in v.link_edges}); bmesh.ops.subdivide_edges(s.bm, edges=es, cuts=cuts, use_grid_fill=True) if cuts else None; s.bm.verts.ensure_lookup_table(); vs = list(s.bm.verts)[n0:]
         T = V(t) / 2; b = min(biseau, min(T) * .98)
         for v in vs:
             q = V([(math.copysign(1, v.co[i]) * (T[i] - b * .3) if abs(v.co[i]) > .99 else math.copysign(min(abs(v.co[i]) * T[i] * 1.0 + 0, T[i]), v.co[i])) for i in range(3)])
