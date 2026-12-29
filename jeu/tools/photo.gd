@@ -296,3 +296,7 @@ func s_a_chef2() -> void:
 func s_a_chef3() -> void:
 	await s_a_chef2(); j.cote.abysse.chef._chanter(); await im(20); j.hud.lignes.clear(); j.cote.abysse.chef._melodie(); await im(70)
 func s_a_papi() -> void: await cot(["w_phare", "w_maree", "w_fin"], Vector3(0.4, 0.2, 66.0), -0.7, -0.15); await im(20)
+func s_o_val() -> void: await cot([], Vector3(22, 0.2, -71.4), -1.2, -0.2)
+func s_o_bazar() -> void: await cot([], Vector3(156.4, 2.2, -47.0), 1.2, -0.2)
+func s_o_sylve() -> void: await cot([], Vector3(-91.4, 0.2, 45.6), 1.2, -0.05)
+func s_o_mines() -> void: await cot([], Vector3(-614.0, 0.2, -21.0), -0.8, -0.05)

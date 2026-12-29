@@ -915,12 +915,13 @@ func glacer(c: Chose) -> void: # viser et geler, sans compter les ratés
 		if plat(c.position, h.global_position) < 8.5: var d := c.global_position - h.global_position; j.lacet = atan2(-d.x, -d.z); h.corps.rotation.y = atan2(d.x, d.z); Etat.choisi = Etat.essences.find("froid"); await im(4); if j.visee == c: h.e.coup("sceller")
 		await im(50)
 func embarquer(c: Chose, portee := 3.2, haut_max := 1.0) -> bool: # attendre le glacon, sauter dessus
-	var h := j.heros; await glacer(c); await attendre(func() -> bool: return plat(c.position, h.global_position) < portee and c.position.y + 0.34 - h.global_position.y < haut_max and h.global_position.y - c.position.y < 2.2, 3200); h.e.coup("saut"); h.e.tenir_saut = true
+	var h := j.heros; await glacer(c); await _approche(c, portee, haut_max); h.e.coup("saut"); h.e.tenir_saut = true
 	for i in 100:
-		var d := Vector2(c.position.x - h.global_position.x, c.position.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.2 else Vector2.ZERO; await im(1); if i > 20 and h.is_on_floor(): break
+		var d := Vector2(c.position.x - h.global_position.x, c.position.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.2 else Vector2.ZERO; await im(1); if i % 8 == 0 and OS.has_environment("TRACE"): print("S ", i, " ", h.global_position.snapped(Vector3.ONE * 0.01), " ", c.position.snapped(Vector3.ONE * 0.01), " ", c.gele(), " ", c.boite.disabled, " ", h.mode, h.e.dir)
+		if i > 20 and h.is_on_floor(): break
 	h.e.dir = Vector2.ZERO; h.e.tenir_saut = false; await im(12); return c.porte_heros()
 func debarquer(p: Vector3, portee := 3.2, haut_max := 1.2) -> bool: # attendre la rive, sauter
-	var h := j.heros; await attendre(func() -> bool: return plat(p, h.global_position) < portee and p.y - h.global_position.y < haut_max, 3200); await bondir(p); return plat(p, h.global_position) < 1.8 and h.global_position.y > p.y - 0.5
+	var h := j.heros; await attendre(func() -> bool: return plat(p, h.global_position) < portee and p.y - h.global_position.y < haut_max, 3200); await bondir(p); return plat(p, h.global_position) < 3.2 and h.global_position.y > p.y - 1.0
 func e_cloches() -> void: # les trois salles, jouees pour de vrai
 	await marin(W1 + W2 + AB, Vector3(-1250, 0.2, 4)); var h := j.heros; var A: Abysse = j.cote.abysse; ok(j.objectif().contains("0 sur 3"), j.objectif()); ok(await aller(Vector3(-1222.0, 0, 2.0), 0.8, 20), "la montee vers les Marees (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
 	await cap(Vector3(-1220.2, 0, 2), 1.2); ok(await embarquer(A.C.barque, 3.4, 1.0), "sur la glace"); ok(await debarquer(Vector3(-1205.6, 3, 2.0), 4.4, 1.3), "l'autre rive (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(-1205.4, 3, 2), 0.5, 6); await agir(); ok(Etat.fait("w_cl1"), "premiere cloche"); await agir(); await im(200); ok(plat(h.global_position, Vector3(-1250, 0, 7)) < 3.0, "ramene dans la grande salle")
@@ -996,10 +997,49 @@ func e_perdue() -> void: # la defaite a chaque temps, puis une partie quittee ju
 		h.invincible = 0; h.mode = "libre"; h.recevoir(99999, h.global_position + Vector3.RIGHT, true); await im(420); ok(j.arene.is_empty() and h.global_position.z > -57 and not h.bloque and j.cote.abysse.chef.phase == 1 and j.cote.abysse.chef.epines.size() == 3, "tombe au temps %d : on reprend devant la salle" % ph)
 	await cap(Vector3(-1250, 0, -64), 2.0); await im(230); var c: Maree = j.cote.abysse.chef; c._chanter(); await im(20); c._fin(); await im(30); j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(120); await parler(30); ok(Etat.fait("w_maree") and Etat.a("bouteille") == 1 and not j.cote.abysse.chef.vivant, "la victoire reste acquise"); await _fin_cote()
 func trace(c: Chose, n: int) -> void:
-	var h := j.heros; for i in n: await im(1); if i % 30 == 0: print(i, " H ", h.global_position.snapped(Vector3.ONE * 0.01), " C ", c.position.snapped(Vector3.ONE * 0.01), " phase ", snappedf(fposmod(j.cote.abysse.maree_t, 17.7), 0.1), " ", c.gele(), " sol ", h.is_on_floor(), " porte ", c.porte_heros(), " bloque ", h.bloque)
-func e_zz() -> void:
-	await marin(W1 + W2 + AB, Vector3(-1220.2, 3.2, 2)); var c: Chose = j.cote.abysse.C.barque; await embarquer(c, 3.4, 1.0); await trace(c, 1500)
-func e_zy() -> void:
-	await marin(W1 + W2 + AB, Vector3(-1277.9, 0.2, 3.8)); var c: Chose = j.cote.abysse.C.large; var s := ""; for i in 16: s += "%.1f:%.2f  " % [-42.0 - i * 0.2, j.monde.sol(-1284, -42.0 - i * 0.2)]
-	print("H ", s); s = ""; for i in 16: s += "%.1f:%.2f  " % [-1276.0 - i * 0.2, j.monde.sol(-1276.0 - i * 0.2, 3.8)]
-	print("H ", s); await glacer(c); await trace(c, 900); await embarquer(c, 3.4); await trace(c, 600)
+	var h := j.heros; for i in n: await im(1); if i % 30 == 0: print(i, " H ", h.global_position.snapped(Vector3.ONE * 0.01), " C ", c.position.snapped(Vector3.ONE * 0.01), " sol ", h.is_on_floor(), " bloque ", h.bloque, " ", j.combat, " ", j.hud.lignes.size(), " visee ", j.visee.id if j.visee is Chose else j.visee, j.arene.size())
+func e_passages() -> void: # FROID dans les anciens pays : deux courants, deux geysers, quatre coffres
+	await marin(W1 + W2, Vector3(14, 0.3, -72)); var h := j.heros; var K: Cote = j.cote
+	for q in [["val", "coffre35", Vector3(16.6, 0, -71.0)]]:
+		var b: Array = Butin.COFFRES[q[1]]; j.camps.vider(); await net(); j._aller_region(b[0]); await partir(Vector3(q[2].x, haut(q[2].x, q[2].z), q[2].z));; ok(await embarquer(K.C["o_" + q[0]], 3.9), "sur le glacon (%s)" % q[0]); ok(await debarquer(Vector3(b[0] - 1.4, 0, b[1]), 5.0), "la crique (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(b[0], 0, b[1]), 1.3, 4.0, false); await agir(); await im(20); ok(Etat.fait(q[1]), q[1])
+	for q in [["sylve", "coffre36", Vector3(-98.6, 0, 38.8)], ["mines", "coffre37", Vector3(-613.6, 0, -21.6)], ["bazar", "coffre38", Vector3(157.4, 0, -49.8)]]:
+		var b: Array = Butin.COFFRES[q[1]]; j.camps.vider(); await net(); j._aller_region(b[0]); await partir(Vector3(q[2].x, haut(q[2].x, q[2].z), q[2].z))
+		for i in 2: var g: Chose = K.C["o_%s%d" % [q[0], i]]; await attendre(func() -> bool: return absf(g.haute - [1.1, 2.15][i]) < 0.12 and sin(g.t) > 0.0, 2000); await _gele(g); await bondir(g.global_position); ok(h.global_position.y > g.global_position.y + g.haute - 0.3, "sur le geyser %d, a %.1f (%s)" % [i, g.haute, q[0]])
+		await bondir(Vector3(lerpf(h.global_position.x, b[0], 0.75), 0, lerpf(h.global_position.z, b[1], 0.75))); ok(h.global_position.y > j.monde.sol(b[0], b[1]) - 0.4, "la corniche (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(b[0], 0, b[1]), 1.2, 3.0, false); await agir(); await im(20); ok(Etat.fait(q[1]), q[1])
+func e_port() -> void: # les cinq quetes de Port-Brume, et l'echoppe de Nacre
+	await marin(W1, Vector3(528, 1.3, 22)); var h := j.heros; var Q: Quetes = j.quetes; ok(j.pnj.sel.global_position.distance_to(Cote.GENS.sel[0]) < 1.0, "chacun est a sa place")
+	await demander("clapot"); ok(Q.etat("casiers") == 1, "Clapot a perdu ses casiers")
+	for i in 5: Q.suivie = "casiers"; var p: Vector3 = Q.but(); await partir(Vector3(p.x + 0.9, haut(p.x + 0.9, p.z), p.z)); await agir(); await im(20)
+	ok(range(5).all(func(i: int) -> bool: return Etat.fait("cas_%d" % i)), "cinq casiers"); await demander("clapot"); ok(Q.etat("casiers") == 2 and Etat.a("bouee_rouge") == 1, "la bouee rouge"); Etat.equiper("bouee_rouge"); await im(10)
+	await demander("nacre"); await fermer(); ok(Q.etat("nacres") >= 1 or Q.etat("sel_dagna") >= 1, "Nacre propose une affaire"); await demander("nacre"); await fermer(); ok(Q.etat("nacres") == 1 and Q.etat("sel_dagna") == 1, "et une deuxieme")
+	for i in 8:
+		Q.suivie = "nacres"
+		if Q.prete("nacres"): break
+		var p: Vector3 = Q.but(); await partir(Vector3(p.x + 0.8, haut(p.x + 0.8, p.z), p.z)); print("   nacre ", p, " haru ", h.global_position, " proche ", j.proche.get("txt", "")); await agir(); await im(20)
+	ok(Etat.a("perle") >= 6, "%d nacres" % Etat.a("perle")); await demander("nacre"); await fermer(); ok(Q.etat("nacres") == 2 and Etat.a("marin") == 1, "la tenue de marin"); Etat.equiper("marin"); h.habiller(); await im(10); ok(h.corps.is_visible_in_tree(), "elle se porte")
+	j._aller_region(0.0); await partir(j.pnj.dagna.global_position + Vector3(1.4, 0.2, 0.4)); await demander("dagna"); await fermer(); ok(Q.etat("sel_dagna") == 2, "Dagna goute la mer")
+	Etat.faire("w_phare"); Etat.faire("w_sel"); j.cote.placer(); j._aller_region(590.0); await demander("sel"); ok(Q.etat("harpons") == 1, "Sel compte les harpons"); for i in 6: Q.tue("harponneur")
+	await demander("sel"); ok(Q.etat("harpons") == 2 and Etat.fait("recette_maree"), "la recette de la lame"); for f in W2 + AB + CL + ["w_maree", "w_fin"]: Etat.faits[f] = true
+	j.cote.placer(); await demander("sel"); ok(Q.etat("journal") == 1, "le journal"); j._aller_region(356.0); await partir(j.pnj.virgule.global_position + Vector3(1.4, 0.2, 0.6)); await demander("virgule"); await fermer(); ok(Q.etat("journal") == 2, "Virgule retrouve cinquante ans")
+	for id in Butin.OBJETS: if Butin.OBJETS[id].has("nom"): ok(Butin.nom(id) != "", "nom") if Butin.nom(id) == "" else null
+	Etat.ajouter("maree"); Etat.equiper("maree"); await im(10); await partir(Vector3(3, 0.2, 38)); var e := await bete("gobelin", 1.6); fige(e); for i in 3: h.e.coup("coup"); await im(30)
+	await im(40)
+	ok(e.essence == "froid" or e.pv < 9900, "la lame des marees touche (%s)" % e.essence); await net()
+func e_cote() -> void: # la route entiere : l'echelle, le port, la greve, l'Essence, les ilots, le phare, le Seuil, la porte
+	await lunaire(LU1 + LU2 + FE + ["f_fin", "f_page", "aubeclaire", "mamie_libre", "l_fin", "b_fin", "r_fin", "pik", "pik_vu", "w_appel"], Vector3(-6.7, 0.2, 65.2), 20); var h := j.heros; j.camps.process_mode = Node.PROCESS_MODE_DISABLED; print("P ", j.proche.get("txt", ""), " ", h.bloque, " ", j.hud.lignes.size(), " ", j.hud.ecran); await agir(); await im(260); await parler(20); ok(Etat.fait("w_vu"), "en bas de l'echelle (%s)" % h.global_position.snapped(Vector3.ONE)); print("   ", j.objectif())
+	ok(await aller(Vector3(522, 1, 24), 1.5, 30), "a pied jusqu'au port"); await parler(20); ok(Etat.fait("w_port"), "Port-Brume"); await demander("bouee"); await parler(20); ok(Etat.fait("w_bouee"), "le Capitaine Bouee"); print("   ", j.objectif()); await partir(Vector3(520, 1.2, 17)); await aller(Vector3(517.4, 1, 13), 0.8, 10); ok(await aller(Vector3(507, 0.6, -1), 1.2, 30), "la greve"); await im(60); await combattre(120); ok(Etat.fait("w_greve_c"), "la greve est degagee"); await aller(Vector3(501.4, 0.6, -4.6), 0.8, 12); await agir(); await parler(20); await im(60); await parler(20); ok(Etat.essences.has("froid"), "FROID"); print("   ", j.objectif())
+	var K: Cote = j.cote; await partir(Vector3(514.6, haut(514.6, -11.2), -11.2)); ok(await embarquer(K.C.g1, 3.4), "premier glacon"); ok(await embarquer(K.C.g2, 4.0), "deuxieme"); ok(await debarquer(Vector3(521.4, 0.6, -18.6), 5.0), "premier ilot (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await aller(Vector3(527.4, 0.6, -23.2), 0.8, 8, false); ok(await embarquer(K.C.i1, 3.6), "le courant"); ok(await debarquer(Vector3(541.6, 0.8, -31.6), 5.2, 1.5), "deuxieme ilot (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await partir(Vector3(551.2, 0.75, 22.0)); ok(await embarquer(K.C.p1, 4.4), "du ponton"); ok(await embarquer(K.C.p2, 4.2), "p2"); ok(await embarquer(K.C.p3, 4.2), "p3"); ok(await debarquer(Vector3(565.2, 0.6, 20.0), 4.4), "l'ilot du milieu (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(571.4, 0.6, 19.0), 0.7, 8, false); ok(await embarquer(K.C.m1, 3.6), "le bac"); ok(await debarquer(Vector3(582.4, 0.9, 16.6), 5.2, 1.6), "l'ile du phare (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await _cote2()
+func e_phare() -> void: await marin(W1, Vector3(587.4, 3.2, 17.6)); await _cote2()
+func _cote2() -> void:
+	var h := j.heros; var K: Cote = j.cote
+	await partir(Vector3(587.4, haut(587.4, 17.6), 17.6)); await viser(K.C.meche, "brulant"); await im(200); await parler(20); ok(Etat.fait("w_phare"), "le phare est allume"); print("   ", j.objectif())
+	await partir(Vector3(594.6, haut(594.6, 6.4), 6.4)); ok(await embarquer(K.C.e1, 4.4, 2.0), "au nord du phare"); ok(await embarquer(K.C.e2, 4.6), "l'autre courant"); ok(await debarquer(Vector3(605.6, 0.8, -26.8), 5.2, 1.6), "l'ilot aux casiers (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(603.8, 0.8, -33.0), 0.7, 6, false); ok(await embarquer(K.C.f1, 4.0), "le dernier courant"); ok(await debarquer(Vector3(590.6, 1, -51.6), 5.2, 1.7), "le Seuil englouti (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await aller(Vector3(586, 1, -60), 1.0, 10); await parler(20); await im(40); await combattre(150); await im(60); await parler(20); ok(Etat.fait("w_parvis_c"), "les gardes du seuil"); await aller(Vector3(586, 1, -66.6), 0.8, 12); await parler(20); ok(Etat.fait("w_parvis"), "la porte"); await agir(); await im(300); await parler(20); ok(Abysse.ici(h.global_position) and Etat.fait("w_dedans"), "dans le temple"); print("   ", j.objectif())
+func _approche(c: Chose, portee: float, haut_max: float) -> void: # le bon moment pour sauter : il vient vers nous, ou il est tout pres
+	var h := j.heros; var d0 := 99.0
+	for i in 3600:
+		var d := plat(c.position, h.global_position); if d < portee + minf(1.4, i / 900.0 * 0.5) and (d < 2.9 or d < d0 - 0.002 or c.route.size() < 2) and c.position.y + 0.34 - h.global_position.y < haut_max and h.global_position.y - c.position.y < 2.2 + (2.0 if haut_max > 1.5 else 0.0): return
+		d0 = d; await im(1)

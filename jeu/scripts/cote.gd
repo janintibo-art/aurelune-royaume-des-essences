@@ -6,7 +6,7 @@ const CABANES := [["cabane", 520.4, 31.0], ["cabane2", 517.6, 20.8], ["cabane3",
 const REMOUS := { # une place : il reste la ; deux places : le courant l'emporte, et le ramene
 	"g1": [Vector2(515.8, -13.4)], "g2": [Vector2(518.3, -15.7)], "i1": [Vector2(530.2, -24.7), Vector2(538.0, -29.3)],
 	"s1": [Vector2(554.2, -39.3), Vector2(563.2, -45.2)], "s2": [Vector2(574.1, -52.3), Vector2(566.1, -47.1)],
-	"p1": [Vector2(555.0, 21.6)], "p2": [Vector2(558.4, 21.0)], "p3": [Vector2(561.8, 20.4)], "m1": [Vector2(574.6, 18.4), Vector2(581.2, 16.7)], "n1": [Vector2(568.4, 13.6), Vector2(569.6, -1.6)],
+	"p1": [Vector2(555.0, 21.6)], "p2": [Vector2(558.4, 21.0)], "p3": [Vector2(561.8, 20.4)], "m1": [Vector2(574.6, 18.4), Vector2(578.4, 17.3)], "n1": [Vector2(568.4, 13.6), Vector2(569.6, -1.6)],
 	"e1": [Vector2(595.4, 3.4), Vector2(599.2, -8.6)], "e2": [Vector2(604.0, -23.4), Vector2(600.2, -11.8)], "f1": [Vector2(602.4, -35.4), Vector2(593.4, -49.0)]}
 const CASIERS := [Vector3(512.6, 0.6, -9.0), Vector3(525.6, 0.6, -24.0), Vector3(568.0, 0.6, 23.0), Vector3(572.0, 0.6, -10.4), Vector3(608.4, 0.8, -31.6)]
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}
@@ -51,6 +51,11 @@ func monter() -> void:
 		inter.append({"qui": e, "r": 2.4, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return x.visible, "f": _parler.bind(e)})
 	for i in CASIERS.size(): var p := m.au_sol(CASIERS[i]); var n := m.poser("casier", p.x, p.z, i * 1.3); R["casier%d" % i] = n; inter.append({"p": p, "r": 2.0, "txt": "Ramasser le casier", "si": func() -> bool: return n.visible, "f": _casier.bind(i)})
 	for q: Vector2 in [Vector2(510.6, 45.4), Vector2(524.0, 12.0), Vector2(513.0, 0.4), Vector2(498.4, 1.6), Vector2(526.6, -18.6), Vector2(548.8, -30.0), Vector2(543.4, -37.8), Vector2(565.8, 18.4), Vector2(597.0, 18.6), Vector2(568.2, -6.4), Vector2(604.2, -28.4), Vector2(592.8, -56.0)]: jeu.recolte(q, "nacre_or", "perle", "Ramasser la nacre")
+	# FROID ouvre aussi quelque chose dans chaque ancien pays
+	for q: Array in [["val", [Vector2(14.6, -67.8), Vector2(35.2, -66.3)]]]:
+		var L: Array = q[1].map(func(v: Vector2) -> Vector3: return Vector3(v.x, Monde.EAU, v.y)); C["o_" + q[0]] = jeu._chose("remous", "w_o_" + q[0], L[0]); C["o_" + q[0]].suivre(L, 1.8)
+	for q: Array in [["sylve", [Vector2(-97.6, 41.4), Vector2(-95.6, 44.2)]], ["mines", [Vector2(-611.4, -23.6), Vector2(-609.8, -26.4)]], ["bazar", [Vector2(154.6, -50.4), Vector2(151.6, -48.8)]]]:
+		for i in 2: var c: Chose = jeu._chose("geyser", "w_o_%s%d" % [q[0], i], m.au_sol(Vector3(q[1][i].x, 0, q[1][i].y))); c.pic = [3.0, 4.0][i]; c.rythme = [0.70, 0.82][i]; c.t = i * 2.4; C["o_%s%d" % [q[0], i]] = c
 func _faisceau(a: float) -> MeshInstance3D: # un long cone de lumiere
 	var me := CylinderMesh.new(); me.top_radius = 4.6; me.bottom_radius = 0.35; me.height = 60.0; me.radial_segments = 16; me.cap_top = false; me.cap_bottom = false; var n := MeshInstance3D.new(); n.mesh = me; n.basis = Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, PI / 2 + 0.02); n.position = Basis(Vector3.UP, a) * Vector3(0, 0, 30.4); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ma := StandardMaterial3D.new(); ma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; ma.cull_mode = BaseMaterial3D.CULL_DISABLED; ma.albedo_color = Color(1.0, 0.86, 0.55, 0.13); ma.disable_fog = true; n.material_override = ma; return n

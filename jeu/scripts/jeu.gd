@@ -371,7 +371,7 @@ func chercher_cible() -> Node3D: # ce que l'Essence toucherait
 			s = (q - heros.e.vise[1] * k).length() - (c.rayon if c is Chose else 0.8 + c.large) + refus * 0.2; if s > 1.2: continue
 		else:
 			var pl := d * Vector3(1, 0, 1); var porte: bool = c is Chose and c.porte_heros(); var glace: bool = porte and c.essence == "froid"; var sous := porte and not glace; var a := pl.angle_to(vers); var a2 := pl.angle_to(regarde); if minf(a, a2) > 1.1 and l > 2.6 and not sous: continue
-			s = l * 0.35 + minf(a, a2 + 0.25) * 4.0 - (6.0 if sous else 0.0) + refus + (3.0 if glace else 0.0) # la glace qui nous porte passe apres le reste
+			s = l * 0.35 + minf(a, a2 + 0.25) * 4.0 - (6.0 if sous else 0.0) + refus + (6.0 if glace else 0.0) # la glace qui nous porte passe apres le reste
 		if s < b: b = s; m = c
 	return m
 func sceller() -> void:

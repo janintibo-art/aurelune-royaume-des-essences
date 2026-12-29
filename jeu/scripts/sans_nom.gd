@@ -21,6 +21,7 @@ func sceller(e: String) -> void:
 			if CONTRAIRES.get(porte, "") == e: fendre()
 			elif porte == e: _dire("Il porte déjà ce mot-là. Quel serait son contraire ?")
 			elif CONTRAIRES.has(e): _emprunter(e); _dire("Il avale ton mot et le porte à la place ! Pose-lui le contraire.")
+			elif e == "froid": _dire("FROID n'a pas de contraire ici : l'encre gèle et repart. Regarde le mot qu'il porte.")
 			else: _dire("BRÛLANT n'a pas de contraire, il s'éteint sur lui. Regarde le mot qu'il porte.")
 		2: _dire("Le mot lui passe au travers. Il faut que quelqu'un le lui apporte : prends-le sur toi, dans un miroir.")
 		3: _dire("Il a déjà porté trop de mots. Il lui en manque un seul.")
