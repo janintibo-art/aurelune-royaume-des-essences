@@ -13,7 +13,7 @@ func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
 	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
 	for f in L: Etat.faits[f] = true
 	Etat.essences = ess.duplicate(); if reste: j._remettre()
-	j.heros.relever(); j.heros.bloque = false; j.heros.global_position = p; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(10)
+	j.monde.attendre(Regions.de(p.x)); j.heros.relever(); j.heros.bloque = false; j.heros.global_position = p; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(10)
 func parler(max_s := 12.0) -> void: # lit tous les dialogues en cours
 	for i in int(max_s * 90):
 		if j.hud.lignes.is_empty() and i > 30: break
@@ -995,7 +995,7 @@ func e_perdue() -> void: # la defaite a chaque temps, puis une partie quittee ju
 		if ph > 1: c.phase = 2; c.pv = c.pv0 * 0.66; c.aller("suit"); c.sceller("froid"); await im(30)
 		if ph > 2: c._chanter(); await parler(20); await im(30)
 		h.invincible = 0; h.mode = "libre"; h.recevoir(99999, h.global_position + Vector3.RIGHT, true); await im(420); ok(j.arene.is_empty() and h.global_position.z > -57 and not h.bloque and j.cote.abysse.chef.phase == 1 and j.cote.abysse.chef.epines.size() == 3, "tombe au temps %d : on reprend devant la salle" % ph)
-	await cap(Vector3(-1250, 0, -64), 2.0); await im(230); var c: Maree = j.cote.abysse.chef; c._chanter(); await im(20); c._fin(); await im(30); j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(120); await parler(30); ok(Etat.fait("w_maree") and Etat.a("bouteille") == 1 and not j.cote.abysse.chef.vivant, "la victoire reste acquise"); await _fin_cote()
+	await cap(Vector3(-1250, 0, -64), 2.0); await im(230); var c: Maree = j.cote.abysse.chef; c._chanter(); await im(20); c._fin(); await im(30); j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(2); ok(j.hud.lignes.is_empty(), "l'ancien dialogue est oublie"); await im(118); await parler(30); ok(Etat.fait("w_maree") and Etat.a("bouteille") == 1 and not j.cote.abysse.chef.vivant, "la victoire reste acquise"); await _fin_cote()
 func trace(c: Chose, n: int) -> void:
 	var h := j.heros; for i in n: await im(1); if i % 30 == 0: print(i, " H ", h.global_position.snapped(Vector3.ONE * 0.01), " C ", c.position.snapped(Vector3.ONE * 0.01), " sol ", h.is_on_floor(), " bloque ", h.bloque, " ", j.combat, " ", j.hud.lignes.size(), " visee ", j.visee.id if j.visee is Chose else j.visee, j.arene.size())
 func e_passages() -> void: # FROID dans les anciens pays : deux courants, deux geysers, quatre coffres

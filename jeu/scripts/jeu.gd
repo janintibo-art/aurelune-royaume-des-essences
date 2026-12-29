@@ -178,7 +178,7 @@ func batir(n: String) -> void:
 	Etat.eclats -= BATIS[n].prix; Etat.faire("bati_" + n); hud.fermer(); get_tree().paused = false; _bati(n, true); Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); hud.toast("%s renaît : %s !%s" % [BATIS[n].nom, BATIS[n].effet, {"auberge": " On peut y cuisiner.", "forge": " On peut y forger.", "arbre": ""}[n]]); hud.banniere("AUBECLAIRE GRANDIT"); garder()
 func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle partie ou partie chargee)
 	for e in ennemis: if is_instance_valid(e) and e != gardien: e.queue_free()
-	ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); noye = false
+	ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); noye = false; hud.lignes.clear(); hud.parle = ""; hud.apres = Callable() # une replique ouverte ne suit pas dans la partie suivante
 	for e in eclats: if is_instance_valid(e): e.queue_free()
 	eclats.clear()
 	camps.vider(true); tirs.vider()
