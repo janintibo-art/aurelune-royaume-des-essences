@@ -46,6 +46,10 @@ shaders/enabled=true
 
 [shader_globals]
 
+gris={
+"type": "float",
+"value": 0.0
+}
 heros={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

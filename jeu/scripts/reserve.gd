@@ -4,7 +4,7 @@ const COMBATS := [
 	{"id": "r_hall", "c": Vector3(-910, 0, 0), "r": 10.6, "niv": 13, "vagues": [["gluau", "chapardeur", "gluau"], ["garde", "chaman", "gobelin"]]},
 	{"id": "r_arche", "c": Vector3(-936, 0, -26), "r": 7.8, "niv": 14, "vagues": [["faux_coffre", "gluau"], ["archer", "faux_coffre", "chaman"]]}]
 const GRILLE := Vector3(-910, 0, -13); const PLATEAU := Vector2(-875.4, 2.0); const TAGS := ["r_tag1", "r_tag2", "r_tag3"]
-var jeu; var m: Monde; var C := {}; var R := {}; var graine_t := 1.0; var leve := 0.0; var pese := 0.0; var salle := ""; var dit := {}
+var jeu; var m: Monde; var C := {}; var R := {}; var graine_t := 1.0; var leve := 0.0; var pese := 0.0; var salle := ""; var dit := {}; var lots: Array = []; var chef: Commissaire; const SALLE := Vector3(-910, 0, -70)
 static func ici(p: Vector3) -> bool: return p.x < -830.0
 func ou(p: Vector3) -> String:
 	if p.x > -897.0: return "pesee" if p.z > -9.0 else "cheminee"
@@ -36,6 +36,8 @@ func monter() -> void:
 	# les trois etiquettes
 	for i in 3: var q: Vector3 = [Vector3(-875.0, 1.2, -1.8), Vector3(-930.4, 0.0, -2.0), Vector3(-884.0, 5.6, -38.6)][i]; var e := Modele.creer("etiquette"); e.position = Vector3(q.x, m.sol(q.x, q.z) + 0.3, q.z); m.noeuds.reserve.add_child(e); R["tag%d" % i] = e
 	inter.append({"p": Vector3(-884.0, 5.6, -38.4), "r": 2.4, "txt": "Prendre l'étiquette", "si": func() -> bool: return not Etat.fait("r_tag3"), "f": func() -> void: _tag(2)})
+	for q: Vector3 in [Vector3(-915.4, 0, -65.0), Vector3(-904.6, 0, -65.0), Vector3(-910, 0, -76.6)]: var c: Chose = Chose.new(); c.jeu = jeu; c.genre = "estrade"; c.id = "r_lot%d" % lots.size(); c.forme = "estrade"; c.demi = Vector3(1.7, 0.03, 1.7); c.rayon = 1.9; c.position = q + Vector3.UP * 0.03; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); c.boite.disabled = true; lots.append(c)
+	for i in 2: C["lot%d" % i] = jeu._chose("caisse", "r_lotc%d" % i, Vector3(-917.0 + 14.0 * i, 0.67, -72.0)); C["lot%d" % i].bornes = Rect2(-919, -79, 18, 18)
 	R.grille = m.poser("grille_reserve", GRILLE.x, GRILLE.z); R.grille_col = m.boite(GRILLE + Vector3.UP * 3, Vector3(13, 6, 0.6))
 	for q: Array in [["comptoir", -905.4, 29.0], ["pesee", -887.4, 7.6], ["cheminee", -889.6, -22.6]]:
 		var n := m.poser("cloche", q[1], q[2]); m._cyl(Vector3(q[1], 0, q[2]), 0.25, 2.4); inter.append({"p": Vector3(q[1], 0, q[2]), "r": 1.9, "txt": "Tirer la cloche : tout remettre en place", "si": func() -> bool: return jeu.arene.is_empty(), "f": _ranger.bind(q[0], n)})
@@ -51,7 +53,10 @@ func _tag(i: int) -> void:
 	Etat.faire(id); var n := nombre(); var e: Node3D = R["tag%d" % i]; Fx.gerbe(jeu, e.global_position + Vector3.UP * 0.6, Color("#ffe27a"), 30, 5.0, 0.09, 1.0); Fx.onde(jeu, e.global_position, 3.0, Color("#ffe27a"), 0.6); Sons.jouer("resolu", e.global_position); jeu._xp(80)
 	if i == 1: var f: Node3D = R.gong.find_child("fleur", true, false); Sons.jouer("cloche", R.gong.position); var w := f.create_tween(); for k in 5: w.tween_property(f, "rotation:x", 0.4 * (1 if k % 2 == 0 else -1) / (k + 1.0), 0.16)
 	jeu.hud.toast("Étiquette retrouvée ! (%d sur 3)" % n if n < 3 else "Les trois étiquettes sont là : la grille du fond s'ouvre !"); jeu.garder()
-func remettre() -> void: _portes(1.0); graine_t = 1.0; dit = {}
+func naitre() -> void:
+	if is_instance_valid(chef): jeu.ennemis.erase(chef); chef.queue_free()
+	chef = Commissaire.new(); chef.jeu = jeu; chef.process_mode = PROCESS_MODE_PAUSABLE; chef.centre_salle = SALLE; chef.position = SALLE + Vector3(0, 0, -9.0); jeu.add_child(chef); chef.vivant = not Etat.fait("r_fin"); chef.visible = chef.vivant; chef.mur(chef.vivant)
+func remettre() -> void: naitre(); _portes(1.0); graine_t = 1.0; dit = {}
 func _portes(k: float) -> void:
 	var o := nombre() == 3; var y := -6.4 if o else 0.0; if o and k < 1.0 and R.grille.position.y > -0.05: Sons.jouer("porte", R.grille.position); jeu.secouer(0.15)
 	R.grille.position.y = lerpf(R.grille.position.y, y, k); R.grille_col.disabled = o; for i in 3: R.grille.find_child("tag%d" % i, true, false).visible = Etat.fait(TAGS[i]); R["tag%d" % i].visible = not Etat.fait(TAGS[i])
@@ -61,7 +66,9 @@ func _portes(k: float) -> void:
 func _indice(id: String, s: String) -> void: if not dit.has(id): dit[id] = true; jeu.hud.toast(s)
 func mecanismes(dt: float) -> void:
 	var p: Vector3 = jeu.heros.global_position; if not ici(p): return
-	_portes(1 - exp(-2.4 * dt)); salle = ou(p); for q: Array in [["comptoir", ["wagon", "caisse"]], ["pesee", ["a", "b"]], ["manege", ["manege", "tourne"]], ["cheminee", ["source", "monte"]]]: for k: String in q[1]: C[k].hors = q[0] != salle
+	_portes(1 - exp(-2.4 * dt)); salle = ou(p); for c: Chose in lots: c.hors = salle != "fond" or chef.phase != 1 or not chef.vivant
+	for i in 2: C["lot%d" % i].hors = salle != "fond"
+	for q: Array in [["comptoir", ["wagon", "caisse"]], ["pesee", ["a", "b"]], ["manege", ["manege", "tourne"]], ["cheminee", ["source", "monte"]]]: for k: String in q[1]: C[k].hors = q[0] != salle
 	for i in 3: R["tag%d" % i].rotation.y = jeu.t * 1.2; R["tag%d" % i].scale = Vector3.ONE * (1.0 if i != 0 else 0.9)
 	# le Comptoir
 	var c: Chose = C.caisse; var sur := Vector2(c.position.x + 909.98, c.position.z - 11.9).length() < 0.65; R.dalle.find_child("plateau", true, false).position.y = lerpf(R.dalle.find_child("plateau", true, false).position.y, -0.06 if sur and not c.tenu() else 0.07, 1 - exp(-10 * dt))
@@ -80,7 +87,7 @@ func mecanismes(dt: float) -> void:
 func devie() -> void: _indice("devie", "Elle tourne trop vite : le bouchon part n'importe où. Il faudrait arrêter le manège.")
 func bouche(p: Vector3) -> bool: return nombre() < 3 and absf(p.z - GRILLE.z) < 1.2 and absf(p.x - GRILLE.x) < 6.6
 func refuge() -> Vector3:
-	var p: Vector3 = jeu.heros.global_position; if p.z < -50.0: return Vector3(-910, 0.3, -44.0)
+	var p: Vector3 = jeu.heros.global_position; if p.z < -50.0: return Vector3(-910, 0.3, -51.6)
 	return Vector3(-910, 0.3, 5) if Etat.fait("r_pont") and p.z < 10.0 else Vector3(-910, 0.3, 33)
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 func histoire(p: Vector3) -> bool:
@@ -92,13 +99,25 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("r_dit2") and ou(p) == "manege": return _dire("r_dit2", [["haru", "Un manège d'étagères ! Et ce petit canon n'arrête pas de tirer des bouchons."], ["nilwen", "Il y a un gong, là-bas, derrière le rayonnage. Un bouchon qui rebondirait au bon endroit..."]])
 	if not Etat.fait("r_dit3") and ou(p) == "cheminee" and p.z < -19.0: return _dire("r_dit3", [["haru", "La troisième étiquette est tout là-haut."], ["nilwen", "La vieille bouche de vapeur peut lever cette caisse. Mais pas une caisse avec quelqu'un dessus."], ["haru", "Et ce poteau est couvert de glu. La glu de Poisse. Elle est vraiment partout."]])
 	if not Etat.fait("r_grille") and nombre() == 3 and ou(p) == "hall": return _dire("r_grille", [["nilwen", "La grille est ouverte."], ["haru", "Pik n'est plus là. Il n'a pas attendu."]])
+	if Etat.fait("r_grille") and not Etat.fait("encre") and p.z < -14.6: return _dire("encre", [["nilwen", "Un gouffre d'encre. Il y avait un pont, ici. On voit encore les crochets."], ["haru", "Il y a une page, là. Toute noire."], ["???", "Trois mondes. Le tien, celui d'avant, et celui où tu n'es jamais venu."], ["haru", "Elle m'attire ! Nilwen !"]], func() -> void: jeu.avant.montrer(); jeu.avant.basculer(2, "n_res"))
+	if chef.vivant and Etat.fait("r_trou") and p.z < -57.5:
+		if not Etat.fait("r_chef"): return _dire("r_chef", [["commissaire", "Approchez, approchez ! Noms d'occasion, souvenirs dépareillés, enfances à peine entamées !"], ["pik", "C'est lui. Le client sans visage. C'est à lui que j'ai vendu les masques."], ["commissaire", "Ah ! Mon fournisseur ! Je vous fais un prix sur votre propre nom ?"], ["haru", "Rien de tout ça n'est à vendre."], ["commissaire", "Tout est à vendre, jeune homme. Une fois !"]])
+		jeu.combat = {"id": "commissaire"}; jeu.camps.vider(); jeu._clore(SALLE, 13.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien"); jeu.hud.banniere("UNE FOIS !"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
+func sceau() -> void:
+	Etat.faire("r_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
+	for c: Chose in lots + [C.lot0, C.lot1]: if c.essence != "": c.sceller(""); jeu.posees.erase(c)
+	jeu._xp(700); jeu.semer_eclats(chef.centre(), 28); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("reserve"); await get_tree().create_timer(3.0, false).timeout
+	if not jeu.joue: return
+	for i in 6: Fx.gerbe(jeu, SALLE + Vector3(randf_range(-6, 6), randf_range(1, 5), randf_range(-6, 6)), Color("#fff3dc"), 16, 4.0, 0.12, 2.0, -0.5)
+	jeu.avant.montrer(); jeu.bazar.placer(); jeu.hud.dire([["pik", "Zita. Z, I, T, A. Il est à elle. Je le lui rapporte moi-même."], ["haru", "Et ta boutique ? Tes deux chaussettes ?"], ["pik", "Il est mort avant d'encaisser. C'est la meilleure affaire de ma vie."], ["nilwen", "Tous ces papiers qui volent... ce sont des noms. Ils rentrent chez eux."], ["haru", "Pas tous. Il en manque. Ils sont restés dans l'Encre."], ["pik", "Alors on les cherchera. Mais d'abord, je dois dire quelque chose à quelqu'un. Devant tout le monde."]], func() -> void: jeu.garder())
 func objectif() -> String:
 	if not Etat.fait("r_pont"): return "Fais passer la caisse sur la dalle, de l'autre côté"
 	if nombre() < 3: return "Retrouve les étiquettes de la Réserve (%d sur 3)" % nombre()
-	return "Passe la grille du fond, et retrouve Pik"
+	if not Etat.fait("r_trou"): return "Passe la grille du fond, et retrouve Pik" if not Etat.fait("encre") else "Repasse dans l'Encre, près de la page noire"
+	return "Arrête la vente, au fond de la Réserve" if not Etat.fait("r_fin") else "Retourne au Bazar : Pik a quelque chose à dire"
 func but() -> Vector3:
 	if not Etat.fait("r_pont"): return C.wagon.position
 	if not Etat.fait("r_tag1"): return Vector3(-882, 0, 2)
 	if not Etat.fait("r_tag2"): return Vector3(-931, 0, 2)
-	return Vector3(-880.4, 0, -30.4) if not Etat.fait("r_tag3") else Vector3(-910, 0, -24)
+	return Vector3(-880.4, 0, -30.4) if not Etat.fait("r_tag3") else (Vector3(-910, 0, -17) if not Etat.fait("r_trou") else (Vector3(-910, 0, -62) if not Etat.fait("r_fin") else Vector3(-910, 0, 37)))

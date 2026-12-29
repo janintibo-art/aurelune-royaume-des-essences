@@ -33,6 +33,7 @@ func monter() -> void:
 		var a := Acteur.new(e); a.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(a); jeu.pnj[e] = a; var p: Vector3 = GENS[e][0]; a.position = Vector3(p.x, m.sol(p.x, p.z), p.z); a.rotation.y = GENS[e][1]
 		inter.append({"qui": e, "r": 2.6 if e == "grumo" else 2.3, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return e == "grumo" or Etat.fait("b_porte"), "f": _parler.bind(e)})
 	# l'etal vide de Pik, a Aubeclaire
+	jeu.encre = Encre.new(); jeu.encre.jeu = jeu; jeu.add_child(jeu.encre); jeu.encre.monter()
 	reserve = Reserve.new(); reserve.jeu = jeu; jeu.add_child(reserve); reserve.monter()
 	R.ardoise = m.poser("ardoise", 2.0, 7.4, -1.4); inter.append({"p": Vector3(1.8, 0, 7.6), "r": 2.3, "txt": "Lire l'ardoise de Pik", "si": func() -> bool: return R.ardoise.visible, "f": _ardoise})
 	inter.append({"p": Vector3(123.6, 3, -0.8), "r": 2.4, "txt": "Lire l'Essence de la glu", "si": func() -> bool: return Etat.fait("b_poisse") and not Etat.essences.has("collant"), "f": _lire})
@@ -54,7 +55,7 @@ func remettre() -> void:
 func allumer() -> void: if R.has("lum"): R.lum.light_energy = 0.5 if not Etat.fait("b_enseigne") else 1.4
 var marche := 0.0
 func mecanismes(dt: float) -> void:
-	reserve.mecanismes(dt)
+	reserve.mecanismes(dt); jeu.encre.mecanismes(dt)
 	if not Etat.fait("b_enseigne") and C.enseigne.ancre: _recollee()
 	if marche > 0.0: marche -= dt; return
 	guet -= dt; if guet > 0.0: return

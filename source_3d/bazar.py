@@ -165,3 +165,48 @@ def caisse_haute(): p = Piece(); caisse_(p, 0, 0, 0, 1.4, OC2); return [p]
 @modele
 def comptoir_reserve(): # le guichet des objets perdus
     p = Piece(); p.bloc((0, 0, .55), (3.4, 1.0, 1.1), BZ, bas=BZ2, biseau=.06); p.bloc((0, -.05, 1.14), (3.7, 1.25, .12), '#a86a44', biseau=.04); [p.bloc((x, -.52, .55), (.8, .06, .7), CR if i % 2 else JA, bas=BZ2, biseau=.03) for i, x in enumerate((-1.15, 0, 1.15))]; p.tour((1.2, 0, 1.20), [(.22, 0), (.20, .10), (.05, .18), (.05, .24)], JA, n=14); p.bloc((-.7, -.05, 1.24), (.7, .5, .07), '#fff3d2', rot=(0, 0, .2), biseau=.01); [p.tube([(k * 1.65, .4, 1.1), (k * 1.65, .4, 3.0)], [.07, .06], BZ, n=8) for k in (-1, 1)]; p.bloc((0, .4, 3.1), (3.8, .16, .70), VI, bas='#4a2a78', biseau=.06); [p.boule((-1.2 + i * .6, .28, 3.1), .10, JA, m='lueur', sub=2) for i in range(5)]; return [p]
+# ---------------------------------------------------------------- l'Encre et le Commissaire-Priseur
+@modele
+def page_noire(): # le passage : socle, stele creuse, page qui flotte au milieu (a part) ; 2,6 m
+    p = Piece(); g = random.Random(5); p.tour((0, 0, -.1), [(1.15, 0), (1.12, .16), (.92, .20), (.90, .40), (.70, .44)], '#3a3450', bas='#1c1830', n=8, carre=1)
+    p.tube([(-.80, 0, .30), (-.88, 0, 1.1), (-.70, 0, 1.95), (0, 0, 2.42), (.70, 0, 1.95), (.88, 0, 1.1), (.80, 0, .30)], [(.17, .22), (.15, .19), (.16, .20), (.22, .24), (.16, .20), (.15, .19), (.17, .22)], '#4a4266', bas='#221c38', haut=(0, 1, 0), n=8, bruit=.02, freq=3)
+    p.tour((0, -.20, 2.44), [(.005, 0), (.17, .02), (.17, .07), (.005, .09)], '#c8c2dc', bas='#5c5678', rot=(pi / 2, 0, 0), n=20)
+    for i in range(6): a = pi * (.12 + i * .152); p.boule((cos(a) * .86, -.17, .85 + sin(a) * 1.18), (.055, .03, .055), '#b48cff', m='lueur', sub=1)
+    [p.boule((g.uniform(-1.0, 1.0), g.uniform(-.9, -.4), .10), (.20, .15, .07), '#2c2640', sub=2, bruit=.05) for _ in range(5)]
+    f = Piece('page', (0, 0, 1.25)); f.bloc((0, 0, 1.25), (.86, .035, 1.18), '#17122a', bas='#2c2348', biseau=.012)
+    for i in range(5): f.bloc((-.04 if i % 2 else 0, -.026, 1.62 - i * .17), (.58 - .10 * (i == 4), .012, .035), '#d8c8ff', biseau=.004, m='lueur')
+    return [p, f]
+@modele
+def dalle_oubli(): # une dalle du pont perdu, 5,4 x 8,4 m, dessus a zero
+    p = Piece(); g = random.Random(9); p.bloc((0, 0, -.22), (5.4, 8.4, .36), '#8d86a8', bas='#4a4468', biseau=.08)
+    for i in range(3):
+        for j in range(5): p.bloc((-1.72 + i * 1.72, -3.28 + j * 1.64, -.055), (1.60, 1.52, .11), ('#c9c2dc', '#b4accc', '#d8d2e6')[g.randrange(3)], bas='#8d86a8', rot=(0, 0, g.uniform(-.015, .015)), biseau=.04, cuts=1)
+    [p.bloc((k * 2.62, 0, .06), (.22, 8.3, .22), '#ffcb52', bas='#b8792e', biseau=.04) for k in (-1, 1)]; return [p]
+@modele
+def bloc_oubli(): # une marche fantome, 2 x 2 x 2 m, centree
+    p = Piece(); p.bloc((0, 0, 0), (1.96, 1.96, 1.96), '#b4accc', bas='#6a6288', biseau=.12); [p.bloc((x, y, .92), (.9, .9, .16), ('#d8d2e6', '#c9c2dc')[(i + j) % 2], biseau=.04, cuts=1) for i, x in enumerate((-.48, .48)) for j, y in enumerate((-.48, .48))]; [p.tour((0, k * .97, 0), [(.02, 0), (.44, 0), (.50, .05), (.40, .09), (.02, .09)], '#ffcb52', rot=(pi / 2 * (1 if k < 0 else -1), 0, 0), n=20) for k in (-1, 1)]; return [p]
+@modele
+def grille_oubli(): # une grille de 2,6 m : elle n'arrete que si elle porte un mot
+    p = Piece(); [p.tube([(-1.2 + i * .4, 0, -1.3), (-1.2 + i * .4, 0, 1.2)], [.06, .06], '#7f88a8', bas='#3c4468', n=7, sub=1) for i in range(7)]; [p.bloc((0, 0, z), (2.6, .20, .18), '#ffcb52', bas='#b8792e', biseau=.04) for z in (-1.0, .1, 1.1)]; return [p]
+@modele
+def commissaire(): # 3,8 m : manteau de masques, haut-de-forme, coffre au ventre, maillet au poing
+    g = random.Random(12); MA = ('#efe4d0', '#d8a4b8', '#a4c8d8', '#e8c878', '#b8a4d8', '#c8d8a4'); NO = '#2a1a4a'; N2 = '#140c28'; OR = '#ffcb52'; O2 = '#b8792e'; RO = '#a8243c'
+    p = Piece('corps'); p.tour((0, 0, .10), [(.05, 0), (1.22, .05), (1.10, .7), (.86, 1.4), (.74, 1.95), (.92, 2.35), (.42, 2.68)], NO, bas=N2, n=24, bruit=.02)
+    for r, (z, rr, n) in enumerate(((.45, 1.17, 13), (.95, 1.03, 11), (1.42, .88, 10))):
+        for i in range(n):
+            a = 2 * pi * (i + .5 * (r % 2)) / n - pi / 2
+            if r > 0 and abs(a + pi / 2) < .62 or r > 0 and abs(a - 1.5 * pi) < .62: continue
+            x, y = cos(a) * rr, sin(a) * rr; c = MA[g.randrange(6)]; p.boule((x, y, z), (.21, .21, .27), c, sub=2); u = V((cos(a), sin(a), 0)); s = V((-sin(a), cos(a), 0)); [p.boule(tuple(V((x, y, z + .06)) + u * .165 + s * k * .08), (.045, .045, .055), N2, sub=1) for k in (-1, 1)]; p.boule(tuple(V((x, y, z - .10)) + u * .17), (.07, .07, .03), N2, sub=1)
+    [p.tube([(k * .30, -.62, 2.55), (k * .52, -.84, 1.9), (k * .56, -.98, 1.2), (k * .50, -1.16, .35)], [(.12, .05), (.16, .05), (.13, .05), (.05, .03)], RO, bas='#5a1028', n=8) for k in (-1, 1)]; p.tour((0, 0, 2.42), [(.60, 0), (.86, .10), (.80, .22), (.40, .30)], CR, bas='#c8b48c', n=18)
+    q = Piece('coeur', (0, -.80, 1.45)); q.boule((0, -.80, 1.45), (.26, .16, .32), '#ff5f8f', m='lueur', sub=2); L = [p, q]
+    for n, k in (('porteG', 1), ('porteD', -1)): d = Piece(n, (k * .46, -.86, 1.45)); d.bloc((k * .23, -1.00, 1.45), (.45, .14, .96), BZ, bas=BZ2, biseau=.05); [d.bloc((k * .23, -1.08, z), (.45, .05, .09), OR, bas=O2, biseau=.015) for z in (1.10, 1.80)]; d.boule((k * .05, -1.11, 1.45), (.07, .05, .09), OR, sub=2); L.append(d)
+    t = Piece('tete', (0, 0, 2.70)); t.boule((0, 0, 3.05), (.42, .40, .50), N2, sub=3); t.boule((0, -.16, 3.05), (.40, .30, .52), '#fff3dc', bas='#d8c4a0', sub=3); [t.tube([(k * .27, -.42, 3.16), (k * .16, -.47, 3.24), (k * .05, -.47, 3.17)], [.03, .045, .03], N2, n=6) for k in (-1, 1)]; [t.boule((k * .16, -.44, 3.10), (.055, .03, .05), '#ff5f8f', m='lueur', sub=2) for k in (-1, 1)]; t.tube([(cos(i * .4488) * .12 - .16, -.48, 3.10 + sin(i * .4488) * .12) for i in range(15)], [.018] * 15, OR, n=6, sub=1); t.tube([(-.04, -.46, 3.06), (0, -.60, 2.98), (.03, -.47, 2.90)], [.04, .07, .04], '#e8d4b0', n=7); t.tube([(-.20, -.42, 2.80), (0, -.45, 2.73), (.20, -.42, 2.82)], [.02, .04, .02], RO, n=7)
+    t.tour((0, .02, 3.42), [(.02, 0), (.72, 0), (.74, .05), (.40, .08), (.38, .60), (.46, .86), (.02, .88)], NO, bas=N2, n=24); t.tour((0, .02, 3.50), [(.405, 0), (.41, .02), (.40, .16), (.385, .18)], RO, n=24); t.bloc((.30, -.30, 3.66), (.22, .04, .30), CR, rot=(0, .2, .75), biseau=.02); L.append(t)
+    for n, k in (('brasG', 1), ('brasD', -1)):
+        b = Piece(n, (k * .72, 0, 2.38)); b.boule((k * .82, 0, 2.38), (.32, .30, .28), NO, bas=N2, sub=2); b.tour((k * .82, 0, 2.52), [(.30, 0), (.34, .05), (.10, .16)], OR, bas=O2, n=14); b.tube([(k * .90, 0, 2.3), (k * 1.14, -.08, 1.85), (k * 1.12, -.40, 1.45)], [.19, .16, .24], NO, bas=N2, n=12); b.tour((k * 1.12, -.42, 1.36), [(.20, 0), (.25, .05), (.24, .15), (.18, .17)], CR, n=14); b.boule((k * 1.12, -.50, 1.28), (.17, .19, .15), '#fff3dc', sub=2)
+        if k < 0: b.tube([(-1.12, .15, 1.24), (-1.12, -.6, 1.28), (-1.12, -1.75, 1.36)], [.07, .06, .07], BZ, bas=BZ2, n=10); b.tour((-1.12, -1.85, .72), [(.02, 0), (.40, 0), (.44, .08), (.36, .20), (.36, 1.08), (.44, 1.20), (.40, 1.28), (.02, 1.28)], '#a8583a', bas='#5a2c20', n=22); [b.tour((-1.12, -1.85, z), [(.37, 0), (.42, .02), (.42, .09), (.37, .11)], OR, bas=O2, n=22) for z in (.98, 1.60)]
+        L.append(b)
+    return L
+@modele
+def estrade(): # un lot : disque de vente vissé au sol, 3,4 m
+    p = Piece(); p.tour((0, 0, -.04), [(1.72, 0), (1.70, .08), (1.52, .11), (.02, .11)], BZ, bas=BZ2, n=30); p.tour((0, 0, .05), [(1.40, 0), (1.42, .03), (1.30, .04), (1.28, 0)], JA, n=30); p.tour((0, 0, .06), [(.02, 0), (.62, 0), (.62, .025), (.02, .025)], RG, bas='#8a2438', n=24); [p.boule((cos(a) * 1.55, sin(a) * 1.55, .08), (.07, .07, .04), JA, m='lueur', sub=1) for a in (i * pi / 5 for i in range(10))]; return [p]

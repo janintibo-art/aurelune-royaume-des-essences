@@ -6,7 +6,7 @@ var joue := false; var auto := false; var manette := false; var lacet := 0.0; va
 var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array[Dictionary] = []; var pnj := {}; var arene: Array = []; var jetons := 0; var combat: Dictionary = {}; var posees: Array = []; var proche: Dictionary = {}; var visee: Node3D = null; var marque: MeshInstance3D; var rideau: MeshInstance3D; var gardien: Sentinelle
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
-var bazar: Bazar; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
+var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
 	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "garde", "gobelin"]]},
@@ -140,7 +140,7 @@ func en_combat() -> bool: return not arene.is_empty() or vivants().any(func(e: N
 func abri(p: Vector3) -> bool: # les betes n'approchent pas une pierre de lune eveillee
 	for id: String in Butin.PIERRES: if Etat.fait("pierre_" + id) and Vector2(p.x - Butin.PIERRES[id].p.x, p.z - Butin.PIERRES[id].p.z).length() < 4.2: return true
 	return false
-func pas_voyage() -> String: return "Reviens d'abord en Aurelune." if avant.monde == 1 else "Impossible de voyager pendant un combat." if en_combat() else ("Impossible pour l'instant." if voyage or noye or heros.mode == "ko" else "")
+func pas_voyage() -> String: return "Reviens d'abord en Aurelune." if avant.monde != 0 else "Impossible de voyager pendant un combat." if en_combat() else ("Impossible pour l'instant." if voyage or noye or heros.mode == "ko" else "")
 func vue_libre(p: Vector3) -> float: # la direction la plus proche du nord ou aucun mur ne cache Haru
 	var esp := get_world_3d().direct_space_state
 	for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.57, -1.57, 2.1, -2.1, 2.6, -2.6, PI]:
@@ -193,7 +193,7 @@ func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle part
 func _lune() -> void:
 	for n in ambiance.get_children():
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
-		if m is ShaderMaterial: m.set_shader_parameter("fente", 0.0 if avant != null and avant.monde == 1 else 0.1 if Etat.fait("m_fin") else 0.25 if Etat.fait("sceau2") else (0.55 if Etat.fait("sceau") else 1.0))
+		if m is ShaderMaterial: m.set_shader_parameter("fente", 0.0 if avant != null and avant.monde == 1 else 1.0 if avant != null and avant.monde == 2 else 0.35 if Etat.fait("b_fin") else 0.1 if Etat.fait("m_fin") else 0.25 if Etat.fait("sceau2") else (0.55 if Etat.fait("sceau") else 1.0))
 # ------------------------------------------------------------------ menus et partie
 func titre() -> void: joue = false; heros.bloque = true; heros.position = Vector3(-1.5, 0.1, 12.0); heros.corps.rotation.y = 0.4; heros.epee.visible = true; hud.ouvrir("titre"); Sons.musique("aubeclaire")
 func ouverture() -> void: # la cinematique, puis la partie
@@ -221,7 +221,7 @@ func quitter_titre() -> void: garder(); fermer(); _remettre(); titre()
 func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q == NOTIFICATION_APPLICATION_PAUSED: garder()
 func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
 func _air() -> String:
-	if avant.monde == 1: return "avant"
+	if avant.monde != 0: return "avant" if avant.monde == 1 else "encre"
 	if Bazar.ici(heros.global_position): return bazar.air()
 	if heros.global_position.x < -46.0: return sylve.air()
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
@@ -274,13 +274,14 @@ func appeler_encriers(p: Vector3) -> void: if vivants().size() < 4: naitre("encr
 func vaincu(e: Node3D) -> void:
 	if e is Sentinelle: _sceau(); return
 	if e is Ronce: sylve.sceau(); return
+	if e is Commissaire: bazar.reserve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
 	ennemis.erase(e); semer_eclats(e.centre(), int(e.q0.get("eclats", {"encrier": 1, "souchard": 4}.get(e.sorte, 2))) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
 	if Etat.a(e.q0.butin) == 0 or randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
 	if not e.camp.is_empty(): camps.mort(e); return
 	if e.genre == "pilier" and combat.has("piliers") and not vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.genre == "pilier"): # le dernier pilier tombe, tout s'efface
 		for o in ennemis.duplicate(): if is_instance_valid(o) and o is Ennemi and o.camp.is_empty(): o.partir()
-	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"] or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return
+	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi", "commissaire"] or vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.camp.is_empty()): return
 	combat.i += 1
 	if combat.i < combat.vagues.size(): get_tree().create_timer(0.9, false).timeout.connect(_vague); return
 	var id: String = combat.id; if combat.has("faille"): _fermer_faille(combat)
@@ -297,11 +298,11 @@ func _lancer_combat(c: Dictionary) -> void:
 	for k: String in ["piliers", "duel"]: if c.has(k): combat[k] = true
 	if c.has("lanterne"): combat.lum0 = 190.0 * (1.24 + 0.12 * c.get("rang", 0)) * (0.9 + 0.1 * combat.niv); combat.lum = combat.lum0; combat.lanterne = Vector3(c.c.x, monde.sol(c.c.x, c.c.z), c.c.z); phare.position = combat.lanterne
 	_clore(c.c, c.r); Sons.musique("combat"); _vague()
-	if Etat.fait("c_prairie") and not combat.id in ["gardien", "ronce", "roi"] and not combat.has("piliers") and not combat.has("lanterne"): # une lecon par combat, tant qu'il en reste
+	if Etat.fait("c_prairie") and not combat.id in ["gardien", "ronce", "roi", "commissaire"] and not combat.has("piliers") and not combat.has("lanterne"): # une lecon par combat, tant qu'il en reste
 		for l: String in (["contre"] if combat.has("duel") else ["envol", "contre", "plonge", "tour"]): if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
 func _clore(c: Vector3, r: float) -> void: arene = [c, r]; rideau.visible = true; rideau.position = c + Vector3.UP * 1.2; rideau.scale = Vector3(r, 3.4, r); rideau.set_instance_shader_parameter("force", 0.0); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 0.0, 1.0, 0.6)
 func _vague() -> void:
-	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"]: return
+	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi", "commissaire"]: return
 	var v: Array = combat.vagues[combat.i]; var c: Vector3 = combat.c
 	var tour_: bool = combat.has("piliers") or combat.has("lanterne") or v.size() > 5
 	for i in v.size(): var a := PI + (i - (v.size() - 1) / 2.0) * (0.8 if not tour_ else TAU / v.size()); naitre(v[i], c + Vector3(sin(a), 0, cos(a)) * (5.0 if not tour_ else minf(7.0, arene[1] - 1.6)))
@@ -316,6 +317,7 @@ func defaite() -> void:
 	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
+	if combat.get("id", "") == "commissaire": bazar.reserve.naitre()
 	ennemis.clear(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
 	if g: gardien.queue_free(); gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); heros.global_position = Vector3(12, 4.2, -92.6)
 	elif bois: heros.global_position = sylve.refuge()
@@ -396,7 +398,7 @@ func _sceau() -> void:
 	hud.dire([["nilwen", "Il s'éteint... Haru, la lune ! La fêlure se referme !"], ["haru", "Un peu seulement. Il y a encore des pages arrachées, là-haut. Et une voix."], ["???", "Relieur... Rends-moi... mon nom."], ["nilwen", "Tu as entendu quoi ? Tu es tout pâle."], ["haru", "Rien. Rentrons à Aubeclaire. Les autres vont vouloir fêter ça."]], func() -> void: _lune(); garder(); hud.fondu(1.0); await get_tree().create_timer(0.8).timeout; heros.global_position = Vector3(-4, 0.2, 8); pivot = heros.global_position; lacet = 0.0; nilwen.rejoindre(Vector3(-2.6, 0, 7), false); pnj.dagna.jouer("joie"); if pnj.pik.visible: pnj.pik.jouer("joie"); hud.fondu(0.0); Sons.jouer("niveau", heros.global_position); hud.ouvrir("fin"); garder())
 func objectif() -> String:
 	if not Etat.fait("epee"): return ""
-	if avant.monde == 1 and quetes.suivie != "lettre": return avant.objectif()
+	if avant.monde == 2 or avant.monde == 1 and quetes.suivie != "lettre": return avant.objectif()
 	if quetes.suivie != "": return quetes.ou()
 	return histoire_principale()
 func histoire_principale() -> String:
@@ -412,7 +414,7 @@ func histoire_principale() -> String:
 	if heros.global_position.z > -91: return "Monte sur la terrasse avec la balance"
 	return "Réveille la Sentinelle, et bats-la"
 func but() -> Vector3: # ou va la fleche de la boussole
-	if avant.monde == 1 and quetes.suivie != "lettre": return avant.but()
+	if avant.monde == 2 or avant.monde == 1 and quetes.suivie != "lettre": return avant.but()
 	if quetes.suivie != "": return quetes.but()
 	if avant.monde == 1: return avant.but()
 	if Bazar.ici(heros.global_position) and Etat.fait("m_fin"): return bazar.but()
@@ -536,7 +538,7 @@ func _input(ev: InputEvent) -> void:
 func _camera(dt: float) -> void:
 	if cam == null or not joue: return
 	var h := heros.global_position; pivot = Vector3(lerpf(pivot.x, h.x, 1 - exp(-14 * dt)), lerpf(pivot.y, h.y, 1 - exp(-7 * dt)), lerpf(pivot.z, h.z, 1 - exp(-14 * dt))); var but_r := 6.0
-	if not arene.is_empty(): but_r = 7.4 if not combat.get("id", "") in ["gardien", "ronce", "roi"] else 9.4
+	if not arene.is_empty(): but_r = 7.4 if not combat.get("id", "") in ["gardien", "ronce", "roi", "commissaire"] else 9.4
 	if not hud.lignes.is_empty(): but_r = 4.4
 	decale = lerpf(decale, 0.35 if hud.lignes.is_empty() else 1.25, 1 - exp(-4 * dt)); recul = lerpf(recul, but_r, 1 - exp(-2.5 * dt)); var p := pivot + Vector3.UP * 1.35; var b := Basis(Vector3.UP, lacet) * Basis(Vector3.RIGHT, tangage); var ar := b.z; var q := PhysicsRayQueryParameters3D.create(p, p + ar * (recul + 0.3), 1); var r := get_world_3d().direct_space_state.intersect_ray(q); var l := recul if r.is_empty() else maxf(0.9, p.distance_to(r.position) - 0.3)
 	if h.x < -300.0: # dans l'arbre, on ne recule pas dans l'ecorce

@@ -183,3 +183,15 @@ func s_r_hall() -> void: await res(["r_pont", "r_tag1"]); ici(Vector3(-910, 0.2,
 func s_r_pesee() -> void: await res(["r_pont"]); ici(Vector3(-886.5, 0.2, 4.6), -1.25, -0.14); await im(80)
 func s_r_manege() -> void: await res(["r_pont"]); ici(Vector3(-929.2, 0.2, 5.4), 1.25, -0.10); j.bazar.reserve.C.tourne.sceller("rebond"); await im(150)
 func s_r_cheminee() -> void: await res(["r_pont"]); ici(Vector3(-884.6, 0.2, -23.4), -0.35, 0.12); j.bazar.reserve.C.source.sceller("brulant"); await im(230)
+func enc(L := []) -> void: await res(["r_pont", "r_tag1", "r_tag2", "r_tag3", "r_grille", "mondes", "m_fin", "encre", "n_vu", "n_aube_vu", "n_sylv_vu", "n_bras_vu"] + L)
+func s_n_trou() -> void: await enc(); ici(Vector3(-909, 0.2, -15.2), 0.0, -0.16); j.avant.mettre(2, "n_res"); await im(30); j.encre.C.trou1.sceller("collant"); await im(60)
+func s_n_page() -> void: await enc(); ici(Vector3(-911.5, 0.2, -13.4), 0.5, -0.10); await im(60)
+func s_n_aube() -> void: await enc(["r_trou", "r_fin", "aubeclaire"]); ici(Vector3(3.4, 0.2, 9.6), 0.55, -0.12); j.avant.mettre(2, "n_aube"); await im(60)
+func s_n_sylv() -> void: await enc(["r_trou", "r_fin", "aubeclaire"]); ici(Vector3(-131.5, j.monde.sol(-131.5, 5.5) + 0.2, 5.5), 0.95, -0.12); j.monde.attendre("sylve"); j.avant.mettre(2, "n_sylv"); await im(60); j.encre.C.sylv1.sceller("collant"); await im(40)
+func s_n_bras() -> void: await enc(["r_trou", "r_fin", "aubeclaire"]); ici(Vector3(-571, j.monde.sol(-571, -3.2) + 0.2, -3.2), 0.35, -0.12); j.monde.attendre("mines"); j.avant.mettre(2, "n_bras"); await im(60)
+func chef(ph: int, m: String, t: float) -> void:
+	await enc(["r_trou", "r_chef"]); ici(Vector3(-910, 0.2, -59), 0.0, -0.04); await im(200); var K: Commissaire = j.bazar.reserve.chef; K.phase = ph; K.global_position = Vector3(-911.5, 0, -67); K.aller(m); K.t = t; j.heros.process_mode = Node.PROCESS_MODE_DISABLED
+func s_prix1() -> void: await chef(1, "vise", 0.2); j.bazar.reserve.lots[1].sceller("collant"); await im(60)
+func s_prix2() -> void: await chef(2, "jette", 0.3); j.bazar.reserve.C.lot1.sceller("rebond"); await im(70)
+func s_prix3() -> void: await chef(3, "double", 0.5); await im(110)
+func s_prix4() -> void: await chef(1, "suit", 0.0); j.bazar.reserve.chef.fendre(); await im(50)

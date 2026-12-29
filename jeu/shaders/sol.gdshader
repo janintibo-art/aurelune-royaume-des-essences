@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_disabled;
+global uniform float gris; // l'Encre : le decor perd ses couleurs, pas ceux qui la visitent
+vec3 sans_nom(vec3 c) { return mix(c, vec3(0.92, 0.90, 1.06) * (0.10 + 0.80 * dot(c, vec3(0.30, 0.55, 0.15))), gris); }
 #include "res://shaders/sol.gdshaderinc"
 uniform float seuil = 0.46; uniform float doux = 0.05; uniform float bord = 0.0;
 varying vec3 pw; varying vec3 nw;
@@ -32,6 +34,6 @@ void fragment() {
 		float chaud = smoothstep(0.0, 1.0, COLOR.r); vec3 pl = mix(vec3(0.17, 0.18, 0.29), vec3(0.23, 0.25, 0.37), he) * (0.92 + 0.16 * f.g); pl = mix(pl, vec3(0.10, 0.10, 0.19), je * 0.7);
 		pl = mix(pl, vec3(0.42, 0.56, 0.74) * (0.94 + 0.12 * f.b), smoothstep(0.50, 0.60, gr.r + (f.b - 0.5) * 0.10 + (b.g - 0.5) * 0.14) * 0.8 * (1.0 - chaud)); pl = mix(pl, pl * vec3(1.9, 1.25, 0.80) + vec3(0.07, 0.03, 0.0), chaud);
 		vec3 mu = mix(vec3(0.10, 0.10, 0.19), vec3(0.22, 0.23, 0.36), smoothstep(0.35, 0.62, texture(bruits, vec2(pw.x + pw.z, pw.y * 1.4) * 0.05).g)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
-	ALBEDO = c; ROUGHNESS = 1.0;
+	ALBEDO = sans_nom(c); ROUGHNESS = 1.0;
 }
 #include "res://shaders/lumiere.gdshaderinc"
