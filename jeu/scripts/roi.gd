@@ -28,6 +28,7 @@ func sceller(e: String) -> void:
 			elif phase == 1 or mode == "tombe": fendre()
 			elif phase == 2: _dire("Son souffle éteint le mot ! Il faut plus chaud : attire-le au-dessus d'une source.")
 			else: _dire("Son souffle éteint le mot.")
+		"collant": _dire("La glu gèle avant de prendre.")
 		"lourd":
 			if phase == 3 and haut > 0.8: aller("tombe"); Sons.jouer("golem", global_position)
 			else: _dire("LOURD : il glisse moins vite.")

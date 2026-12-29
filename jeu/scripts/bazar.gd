@@ -18,35 +18,56 @@ func monter() -> void:
 	for q: Array in [["etal_colle", 119.6, 4.2], ["etal_tissu", 140.0, -1.4], ["etal_pik", 117.6, -18.8], ["etal_bazar", 131.0, 4.8], ["etal_bazar", 129.4, -26.0], ["etal", 143.6, -10.4]]: _meuble(q[0], q[1], q[2], _vers(q[1], q[2]), Vector3(3.4, 2.0, 2.1) if q[0] != "etal" else Vector3(2.7, 1.2, 1.2))
 	for q: Array in [["tente", 138.0, 5.4], ["tente2", 113.8, -1.6], ["tente2", 122.0, -26.6], ["tente", 136.4, -26.4]]: m.poser(q[0], q[1], q[2], _vers(q[1], q[2])); m._cyl(Vector3(q[1], m.sol(q[1], q[2]), q[2]), 1.9, 2.6)
 	for q: Array in [[125.0, 6.6], [135.2, 1.6], [115.6, -14.6], [142.6, -15.6], [125.8, -23.6]]: m.poser("bazar_vrac", q[0], q[1], q[0] * 3.0); m._cyl(Vector3(q[0], m.sol(q[0], q[1]), q[1]), 0.95, 1.0)
-	m.poser("marmite", 122.8, 0.4); m._cyl(Vector3(122.8, m.sol(122.8, 0.4), 0.4), 1.0, 1.4); R.enseigne = m.poser("enseigne", 131.6, -7.4, 0.9); R.enseigne.rotation.x = -1.35; R.enseigne.position.y += 0.35
+	m.poser("marmite", 122.8, 0.4); m._cyl(Vector3(122.8, m.sol(122.8, 0.4), 0.4), 1.0, 1.4)
 	for i in 6: # les guirlandes, du mat aux perches
 		var a := i * TAU / 6.0 + 0.55; var d := Vector3(cos(a), 0, sin(a)); var g := m.poser("guirlande", MAT.x + d.x * 4.2, MAT.z + d.z * 4.2, -a); g.position.y = MAT.y + 3.9; var p := MAT + d * 7.25; m.poser("banniere", p.x, p.z, -a + PI / 2, 1.05); m._cyl(Vector3(p.x, m.sol(p.x, p.z), p.z), 0.12, 3.6)
 	if Etat.finesse > 0: R.lum = _lampe(MAT + Vector3.UP * 5.0, 22.0, 1.3)
+	C.enseigne = jeu._chose("enseigne", "b_enseigne", MAT + Vector3(-3.4, 0.4, 0)); C.enseigne.rotation.y = -PI / 2; C.enseigne.but = MAT + Vector3(-0.75, 5.0, 0); C.enseigne.ambres = [C.enseigne.but]
+	# la Mare de glu : une caisse, un wagonnet, et le Perchoir
+	for i in 5: var z := 30.3 - i * 3.0; var ra := m.poser("rail", 100.0, z); ra.position.y = 0.03
+	C.wagon = jeu._chose("wagonnet", "b_wagon", Vector3(100.0, 0.9, 30.3)); C.wagon.but = Vector3(100.0, 0.9, 18.4)
+	C.caisse = jeu._chose("caisse", "b_caisse", Vector3(101.62, 0.67, 30.3)); C.caisse.bornes = Rect2(94.0, 14.2, 10.6, 6.6); C.caisse.prises = [C.wagon]
 	m.poser("mur", 160.5, -83.2, 0.3); m.poser("mur", 171.5, -83.2, -0.3); R.entree = m.poser("porte", 166, -84.2)
 	for e: String in GENS:
 		var a := Acteur.new(e); a.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(a); jeu.pnj[e] = a; var p: Vector3 = GENS[e][0]; a.position = Vector3(p.x, m.sol(p.x, p.z), p.z); a.rotation.y = GENS[e][1]
 		inter.append({"qui": e, "r": 2.6 if e == "grumo" else 2.3, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return e == "grumo" or Etat.fait("b_porte"), "f": _parler.bind(e)})
 	# l'etal vide de Pik, a Aubeclaire
 	R.ardoise = m.poser("ardoise", 2.0, 7.4, -1.4); inter.append({"p": Vector3(1.8, 0, 7.6), "r": 2.3, "txt": "Lire l'ardoise de Pik", "si": func() -> bool: return R.ardoise.visible, "f": _ardoise})
+	inter.append({"p": Vector3(123.6, 3, -0.8), "r": 2.4, "txt": "Lire l'Essence de la glu", "si": func() -> bool: return Etat.fait("b_poisse") and not Etat.essences.has("collant"), "f": _lire})
 	inter.append({"p": MAT + Vector3(0, 0, 1.6), "r": 1.7, "txt": "Lire le registre des dettes", "si": func() -> bool: return true, "f": _registre})
 func _meuble(n: String, x: float, z: float, a: float, t: Vector3) -> void: m.poser(n, x, z, a); m.boite(Vector3(x, m.sol(x, z) + t.y / 2, z), t, a)
 func _lampe(p: Vector3, r: float, f: float) -> OmniLight3D: var l := OmniLight3D.new(); l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffc26a"); l.shadow_enabled = false; l.position = p; m.noeuds.bazar.add_child(l); return l
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 # ------------------------------------------------------------------ l'etat du monde
-func place_pik() -> String: return "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_aveu") else "absent")))
+func place_pik() -> String: return "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_enseigne") else ("mat" if not Etat.fait("b_aveu") else "absent"))))
 func placer() -> void:
 	ou = place_pik(); var p: Acteur = jeu.pnj.pik; R.ardoise.visible = Etat.fait("m_fin") and not Etat.fait("b_fin"); if ou == "val": p.visible = true; if Etat.fait("pik"): p.position = Vector3(1.8, 0, 7.6); p.rotation.y = -1.4
-	if ou != "val": var q := Vector3(48.6, 0, -21.9) if ou in ["porte", "absent"] else Vector3(114.6, 0, -13.4); p.visible = ou != "absent"; p.position = Vector3(q.x, m.sol(q.x, q.z), q.z); p.rotation.y = 1.4 if ou == "porte" else 0.8
+	if ou != "val": var q: Vector3 = {"bazar": Vector3(114.6, 0, -13.4), "mat": Vector3(125.6, 0, -8.6)}.get(ou, Vector3(48.6, 0, -21.9)); p.visible = ou != "absent"; p.position = Vector3(q.x, m.sol(q.x, q.z), q.z); p.rotation.y = 1.4 if ou == "porte" else 0.8
 	var o := Etat.fait("b_porte"); R.porte_col.set_deferred("disabled", o); R.barriere.rotation.z = -1.3 if o else 0.0
 func remettre() -> void:
 	for e: String in GENS: jeu.pnj[e].jouer("repos")
-	placer()
+	placer(); marche = 0.0; if Etat.fait("b_enseigne"): var e: Chose = C.enseigne; e.position = e.but; e.corps.rotation.x = 0.0; e.actif = false; e.set_physics_process(false)
+	else: C.enseigne.actif = true; C.enseigne.set_physics_process(true)
+	allumer()
+func allumer() -> void: if R.has("lum"): R.lum.light_energy = 0.5 if not Etat.fait("b_enseigne") else 1.4
+var marche := 0.0
 func mecanismes(dt: float) -> void:
+	if not Etat.fait("b_enseigne") and C.enseigne.ancre: _recollee()
+	if marche > 0.0: marche -= dt; return
 	guet -= dt; if guet > 0.0: return
 	guet = 0.5; if place_pik() != ou and (ou != "val" or jeu.heros.global_position.distance_to(jeu.pnj.pik.global_position) > 12.0): placer()
 func _fondue(c: Chose) -> void:
 	Etat.faire(c.id); Sons.jouer("fonte", c.global_position); for k in 3: Fx.gerbe(jeu, c.global_position + Vector3.UP * (k - 1), Color("#5a3aa8"), 20, 4.5, 0.12, 0.9, -3.0)
 	get_tree().create_timer(1.0, false).timeout.connect(func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
+func _lire() -> void: jeu._apprendre("collant", [["haru", "Le mot est au fond de la marmite. Il fait des bulles... COLLANT."], ["poisse", "Tu sais LIRE ma colle ? Moi, je sais seulement la touiller."], ["haru", "Chez mon grand-père, ça sentait pareil. Il disait : la colle, ce n'est pas pour empêcher de partir."], ["nilwen", "C'est pour quoi, alors ?"], ["haru", "Pour que ça tienne quand on tourne la page."], ["poisse", "L'enseigne est couchée contre le mât. Fais-la monter, et colle-la là-haut !"]])
+func _recollee() -> void:
+	Etat.faire("b_enseigne"); var e: Chose = C.enseigne; e.actif = false; e.set_physics_process(false); jeu.posees.erase(e); Modele.param(e.corps, "teinte", Color(0, 0, 0, 0)); create_tween().tween_property(e, "position", e.but, 0.4); Sons.jouer("resolu", e.position); Fx.onde(jeu, MAT + Vector3.UP * 0.3, 9.0, Chose.COULEURS.collant, 0.9); allumer(); jeu._xp(60)
+	var p: Acteur = jeu.pnj.pik; ou = "mat"; marche = 3.4; p.visible = true; p.position = m.au_sol(Vector3(116.6, 0, -12.6)); _marcher(p, Vector3(125.6, 0, -8.6), 2.6, _aveu)
+func _marcher(p: Acteur, b: Vector3, d: float, fin: Callable) -> void:
+	var a := p.position; p.rotation.y = atan2(b.x - a.x, b.z - a.z); p.jouer("marche"); var w := p.create_tween(); w.tween_method(func(k: float) -> void: p.position = m.au_sol(a.lerp(b, k)), 0.0, 1.0, d); w.tween_callback(func() -> void: p.jouer("repos"); fin.call())
+func _aveu() -> void:
+	if not jeu.joue or Etat.fait("b_aveu"): return
+	_dire("b_aveu", [["zita", "PIK ! C'est Pik ! Je t'ai gardé ta place !"], ["babiole", "Tiens donc. Trois ans. Tu nous dois au moins un bonjour."], ["pik", "C'est moi."], ["babiole", "Oui, on voit bien que c'est toi."], ["pik", "Non. Les masques. C'est moi. Je les ai vendus. Trois sous pièce, un prix d'ami."], ["grumo", "...Oh."], ["pik", "Un client sans visage. Il payait bien. Je croyais que c'était pour une fête."], ["babiole", "Et tu es parti sans rien dire."], ["pik", "Je ne savais pas quoi écrire dans le registre. Ça ne tenait pas sur la ligne."], ["zita", "Moi, j'ai gardé ta place. Tu me dois trois ans."], ["pik", "Les pages arrachées sont dans la Grande Réserve. J'y vais. C'est ma dette, pas la vôtre."], ["haru", "Pik, attends !"], ["nilwen", "Il court vite, pour quelqu'un qui a les jambes si courtes."], ["babiole", "La Réserve, c'est au bout du cimetière des chariots. Ramène-le, garant. Le registre, on verra après."]], func() -> void: jeu._xp(80); marche = 3.6; _marcher(jeu.pnj.pik, Vector3(139.0, 0, -21.6), 2.6, func() -> void: marche = 0.0; placer()); jeu.hud.banniere("LE SECRET DE PIK"); jeu.garder())
 func air() -> String: return "bazar" if Etat.fait("b_porte") or jeu.heros.global_position.x > 58.0 else "prairie"
 func refuge() -> Vector3:
 	var p: Vector3 = jeu.heros.global_position; var L := [Vector3(44, 0, -21.6)]
@@ -75,6 +96,7 @@ func _registre() -> void: jeu.hud.dire([["haru", "Des noms, des dettes, des trai
 func _parler(e: String) -> void:
 	if e == "grumo" and not Etat.fait("b_porte"): jeu.hud.dire([["grumo", "Le Bazar est fermé aux inconnus. Mille excuses. Vraiment."]]); return
 	if e == "babiole" and not Etat.fait("b_babiole"): _babiole(); return
+	if e == "poisse" and Etat.fait("b_babiole") and not Etat.fait("b_poisse"): _dire("b_poisse", [["poisse", "Touche pas, ça col... Trop tard."], ["haru", "Ma manche !"], ["poisse", "C'est de la bonne. Elle tient les toits, les roues, et un cousin que je n'aimais pas trop."], ["poisse", "Mais depuis que l'Encre est passée, elle ne prend plus. Comme si les choses ne voulaient plus se toucher."], ["nilwen", "Haru, regarde au fond de la marmite. Il y a un mot."]]); return
 	if jeu.quetes.parler(e): return
 	var L: Array = {"babiole": [["babiole", "Le registre, petit. Quand une ligne s'efface, deux personnes se perdent d'un coup."]],
 		"grumo": [["grumo", "Je vous en prie. Après vous. Attention à la marche. Il n'y a pas de marche, mais attention."]],
@@ -94,9 +116,12 @@ func objectif() -> String:
 	if not Etat.fait("b_croute"): return "Suis les traces de Pik, à l'est de la clairière des gobelins"
 	if not Etat.fait("b_porte"): return "Suis la route de l'est jusqu'au portique"
 	if not Etat.fait("b_babiole"): return "Parle à Mère Babiole, près du grand mât du Bazar"
-	return "Parle à Poisse, qui fait la colle du Bazar"
+	if not Etat.fait("b_poisse"): return "Parle à Poisse, qui fait la colle du Bazar"
+	if not Etat.essences.has("collant"): return "Lis l'Essence dans la marmite de Poisse"
+	if not Etat.fait("b_enseigne"): return "Recolle la grande enseigne en haut du mât : LÉGER, puis COLLANT"
+	return "Rejoins la Grande Réserve, après le cimetière des chariots"
 func but() -> Vector3:
 	if not Etat.fait("b_ardoise"): return Vector3(1.8, 0, 7.6)
 	if not Etat.fait("b_croute"): return CROUTE
 	if not Etat.fait("b_porte"): return GENS.grumo[0]
-	return jeu.pnj.babiole.global_position if not Etat.fait("b_babiole") else jeu.pnj.poisse.global_position
+	return jeu.pnj.babiole.global_position if not Etat.fait("b_babiole") else (jeu.pnj.poisse.global_position if not Etat.fait("b_poisse") else (Vector3(122.8, 3, 0.4) if not Etat.essences.has("collant") else (C.enseigne.position if not Etat.fait("b_enseigne") else Vector3(166, 5, -82.4))))

@@ -15,7 +15,8 @@ func sceller(e: String) -> void:
 	essence = e; ess_t = 9.0; Sons.jouer("sceau", global_position)
 	if e == "leger": ouvert = 9.0; Modele.param(P.plaque, "teinte", Color(Chose.COULEURS.leger, 0.7)); Fx.chiffre(jeu, centre() + Vector3.UP * 1.6, "Le cœur est à nu !", Color("#ffb0d0"), 1.0); Fx.gerbe(jeu, centre(), Color("#8ff6ff"), 20, 5)
 	elif e == "lourd": Modele.param(P.brasG, "teinte", Color(Chose.COULEURS.lourd, 0.6)); Modele.param(P.brasD, "teinte", Color(Chose.COULEURS.lourd, 0.6))
-	else: ess_t = 0.01
+	else:
+		ess_t = 0.01; if e == "collant": jeu.hud.toast("La glu glisse sur la pierre polie.")
 func _poses(k: float) -> void: # chaque piece va vers sa place ; k : douceur
 	var R := {"corps": Vector3.ZERO, "tete": Vector3.ZERO, "brasG": Vector3(0.1 * sin(phase), 0, 0.10), "brasD": Vector3(-0.1 * sin(phase), 0, -0.10), "jambeG": Vector3.ZERO, "jambeD": Vector3.ZERO}; var y := 0.05 * sin(phase * 1.4)
 	match mode:

@@ -520,7 +520,9 @@ func e_regles() -> void: # horde, piliers, lanterne, duel, dans plusieurs region
 	ok(j.combat.get("lum", 0.0) < l0, "les creatures attaquent la lanterne"); j.blesser_lanterne(9999.0); await im(60); ok(j.arene.is_empty() and int(Etat.rangs[f.id]) == 3 and not j.phare.visible, "perdue : la faille garde son rang"); await im(600); ok(f.n.visible, "elle se rouvre vite")
 # ---------------------------------------------------------------- 0.6 : le Bazar
 const EST := ["m_fin", "m_torvald", "coffre16", "coffre17", "coffre18", "pik_vu"]
-func est(L: Array, p: Vector3) -> void: await forgeron(P + EST + L, p); Etat.niveau = 11; Etat.vie = Etat.vie_max(); await im(10)
+func est(L: Array, p: Vector3) -> void:
+	await forgeron(P + EST + L, p); j.monde.attendre("bazar"); if p.x > 58.0: await partir(p)
+	Etat.niveau = 11; Etat.vie = Etat.vie_max(); await im(10)
 func e_socle() -> void: # le terrain de l'est et de la Reserve est tel que prevu, et se marche
 	await est(["b_ardoise", "b_croute", "b_porte", "b_vu", "b_babiole"], Vector3(26, 0.3, -23.6)); j.camps.process_mode = Node.PROCESS_MODE_DISABLED; j.monde.attendre("bazar"); j.monde.attendre("reserve")
 	for id: String in ["bazar", "reserve"]:
@@ -544,3 +546,32 @@ func e_bazar() -> void: # l'ardoise, la croute, le portique, le mat
 	j.heros.global_position = Vector3(90, 1.2, -12); Etat.vie = 0.5; j.heros.invincible = 0; j.heros.mode = "libre"; j.heros.recevoir(9999, j.heros.global_position + Vector3.RIGHT); await im(420); ok(j.heros.global_position.x > 70 and Etat.vie > 50, "une defaite ramene sur la route (%.0f, %.0f)" % [j.heros.global_position.x, j.heros.global_position.z])
 	j.garder(); j.quitter_titre(); await im(30); j.continuer(); await im(40); await parler(); ok(j.heros.global_position.x > 58 and Etat.fait("b_porte") and j.bazar.R.barriere.rotation.z < -1.0, "la partie reprend a l'est")
 func partir(p: Vector3) -> void: var h := j.heros; h.global_position = p; h.velocity = Vector3.ZERO; h.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(12)
+const COL := ["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_vu", "b_babiole"]
+func colle(L: Array, p: Vector3) -> void: await est(COL + ["b_poisse", "b_enseigne", "b_aveu", "colle_dit"] + L, p); if not Etat.essences.has("collant"): Etat.essences.append("collant"); await im(4)
+func poser_mot(c: Node3D, e: String) -> void: c.sceller(e); if c is Chose and c.essence == e and e != "": j.posees.erase(c); j.posees.append(c); while j.posees.size() > Etat.sceaux(): j.posees.pop_front().sceller("")
+func e_collant() -> void: # la marmite, l'enseigne, l'aveu
+	await est(COL, Vector3(122.6, 3.2, 3.8)); await im(20); await agir(); await parler(20); ok(Etat.fait("b_poisse"), "Poisse explique sa colle"); await aller(Vector3(125.0, 0, 0.6), 0.5, 5); await aller(Vector3(124.2, 0, -1.2), 0.4, 5); await agir(); await parler(20); ok(Etat.essences.has("collant") and Etat.courante() == "collant", "COLLANT est appris"); ok(j.objectif().contains("enseigne") or j.quetes.suivie != "", j.objectif())
+	var e: Chose = j.bazar.C.enseigne; await partir(Vector3(119.4, 3.1, -9.6)); poser_mot(e, "collant"); await im(60); ok(not e.ancre and e.position.y < 4, "COLLANT au sol ne suffit pas"); poser_mot(e, ""); poser_mot(e, "leger"); await im(25); poser_mot(e, "collant"); await im(60); ok(not Etat.fait("b_enseigne") and e.position.y < 4.0, "trop tot, elle retombe"); poser_mot(e, "leger"); await im(420); ok(e.position.y > 7.6, "LEGER la monte (%.1f)" % e.position.y); await viser(e, "collant"); await im(40); ok(Etat.fait("b_enseigne"), "COLLANT la tient en haut")
+	await im(330); ok(j.hud.lignes.size() > 0, "Pik arrive et parle"); await parler(30); ok(Etat.fait("b_aveu"), "l'aveu"); await im(400); ok(not j.pnj.pik.visible, "Pik est parti"); ok(e.position.distance_to(e.but) < 0.1, "l'enseigne reste la-haut"); j.quetes.suivie = ""; ok(j.objectif().contains("Réserve"), j.objectif())
+	j.garder(); j.quitter_titre(); await im(30); j.continuer(); await im(30); await parler(); ok(e.position.distance_to(e.but) < 0.1 and not e.actif, "elle y est encore apres une reprise")
+func e_mare() -> void: # la caisse, le wagonnet et le Perchoir
+	await colle([], Vector3(98.6, 0.2, 18.0)); var W: Chose = j.bazar.C.wagon; var K: Chose = j.bazar.C.caisse; await im(40); ok(W.position.distance_to(W.depart) < 0.1 and K.touche_a(W), "la caisse touche le wagonnet"); var y: float = j.monde.sol(107, 14); ok(y > 2.6, "le Perchoir est a %.2f" % y)
+	await aller(Vector3(103.0, 0, 14.6), 0.5, 6); j.heros.e.dir = Vector2(1, 0); for i in 6: j.heros.e.coup("saut"); j.heros.e.tenir_saut = true; await im(45)
+	j.heros.e.dir = Vector2.ZERO; ok(j.heros.global_position.y < 2.0, "on n'y monte pas en sautant (%.1f)" % j.heros.global_position.y); await partir(Vector3(98.4, 0.2, 18.4)); await viser(W, "leger"); await im(420); ok(W.position.z < 19 and K.position.z > 30, "le wagonnet seul vient sans la caisse"); poser_mot(W, ""); await im(1000); ok(W.position.distance_to(W.depart) < 0.2, "il repart")
+	poser_mot(K, "collant"); await im(20); ok(K.hote == W, "la caisse est collee"); var ec := K.position - W.position; poser_mot(W, "leger"); var pire := 0.0; for i in 420: await im(1); pire = maxf(pire, (K.position - W.position).distance_to(ec))
+	ok(K.position.z < 19 and pire < 0.08, "elle traverse avec lui, ecart au pire %.3f" % pire); poser_mot(K, ""); await im(30); ok(not K.tenu() and absf(K.position.y - K.demi.y - j.monde.sol(K.position.x, K.position.z)) < 0.05, "detachee, posee au sol")
+	await partir(Vector3(K.position.x, 0.1, K.position.z + 1.5)); j.heros.e.dir = Vector2(0, -1); await im(230); j.heros.e.dir = Vector2.ZERO; await partir(Vector3(K.position.x - 1.5, 0.1, K.position.z)); j.heros.e.dir = Vector2(1, 0); await im(300); j.heros.e.dir = Vector2.ZERO; ok(K.position.x > 103.0, "poussee au pied du Perchoir (%.1f, %.1f)" % [K.position.x, K.position.z])
+	await partir(K.position + Vector3(0, 0.75, 0)); await im(20); j.heros.e.dir = Vector2(1, -0.1); j.heros.e.coup("saut"); j.heros.e.tenir_saut = true; await im(70); j.heros.e.dir = Vector2.ZERO; ok(j.heros.global_position.y > 2.4, "de la caisse, on monte (%.1f)" % j.heros.global_position.y); await aller(Vector3(107.4, 0, 14.0), 0.5, 5); await agir(); await im(30); ok(Etat.fait("coffre19"), "le coffre est ouvert")
+	# au milieu de la mare, on lache : elle revient chez elle
+	poser_mot(W, ""); j._remettre(); await im(700); poser_mot(K, "collant"); await im(10); poser_mot(W, "leger"); await im(200); poser_mot(K, ""); await im(400); ok(K.position.distance_to(K.depart) < 0.2, "lachee dans la glu, la caisse revient (%.1f)" % K.position.z)
+	poser_mot(W, ""); poser_mot(K, "collant"); await im(600); poser_mot(K, "brulant"); await im(60); ok(not K.tenu() and not K.actif, "BRULANT fait fondre la glu et brule la caisse"); await im(520); ok(K.actif and K.position.distance_to(K.depart) < 0.2, "la caisse est revenue")
+	j._remettre(); await im(5); ok(not K.tenu() and K.essence == "", "tout est propre apres une reprise")
+func e_glu() -> void: # les pieds colles, et deux reactions sur quatre
+	await partie(T, TOUT, Vector3(3, 0.2, 38)); Etat.niveau = 5; Etat.xp = Etat.PAR_NIVEAU[4]; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net()
+	for g: String in ["encrier", "gobelin", "garde", "archer", "souchard", "bogue", "noctuelle", "brute"]:
+		var e: Ennemi = await bete(g, 5.0); e.pv = 9999.0; e.pv0 = 9999.0; await im(60); e.sceller("collant"); await im(5); var p := e.global_position; var r := e.corps.rotation.y; j.heros.global_position += Vector3(2.5, 0, 0); await im(200)
+		ok(Vector2(e.global_position.x - p.x, e.global_position.z - p.z).length() < 0.35 and absf(angle_difference(e.corps.rotation.y, r)) < 0.1, "%s cloue (%.2f m)" % [g, e.global_position.distance_to(p)]); await im(330); ok(e.essence == "", "%s libere" % g); for o in j.ennemis.duplicate(): o.partir()
+		j.tirs.vider(); j.jetons = 0; Etat.vie = Etat.vie_max(); await im(30)
+func e_grappe() -> void: await _reactions(["collant+leger", "collant+lourd"])
+func e_caramel() -> void: await _reactions(["collant+rebond", "brulant+collant"])

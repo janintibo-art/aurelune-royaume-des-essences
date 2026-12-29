@@ -29,7 +29,7 @@ func devant() -> Vector3: return Vector3(sin(corps.rotation.y), 0, cos(corps.rot
 func tourner_vers(p: Vector3, k := 1.0) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: corps.rotation.y = lerp_angle(corps.rotation.y, atan2(d.x, d.z), k)
 func _physics_process(dt: float) -> void:
 	e.vieillir(dt); t += dt; invincible = maxf(0, invincible - dt); combat = maxf(0, combat - dt); parfait = maxf(0, parfait - dt); riposte = maxf(0, riposte - dt); if combat <= 0.0 and unisson < 100.0: unisson = maxf(0, unisson - 5 * dt)
-	lueur = maxf(0, lueur - dt); aide = maxf(0, aide - dt); Etat.festin = maxf(0, Etat.festin - dt); ronde = maxf(0, ronde - dt); RenderingServer.global_shader_parameter_set("heros", Vector4(global_position.x, global_position.y, global_position.z, 0))
+	englue = maxf(0, englue - dt); lueur = maxf(0, lueur - dt); aide = maxf(0, aide - dt); Etat.festin = maxf(0, Etat.festin - dt); ronde = maxf(0, ronde - dt); RenderingServer.global_shader_parameter_set("heros", Vector4(global_position.x, global_position.y, global_position.z, 0))
 	var d := e.dir.limit_length(1.0)
 	if bloque or mode == "ko": d = Vector2.ZERO; e.coups.clear()
 	var vh := Vector3.ZERO; var sol := is_on_floor(); air = 0.0 if sol else air + dt
@@ -57,6 +57,7 @@ func _physics_process(dt: float) -> void:
 			elif t > 2.0: _libre()
 		"unisson": _unir()
 		"ko": vh = elan * exp(-5 * t)
+	if englue > 0.0 and mode in ["libre", "coup"]: vh *= 0.5
 	if portee_t > 0.0: portee_t -= dt; vh += portee
 	var k := 1 - exp((-16.0 if sol else -5.0) * dt); velocity.x = lerpf(velocity.x, vh.x, k if mode == "libre" else 1.0); velocity.z = lerpf(velocity.z, vh.z, k if mode == "libre" else 1.0)
 	saute = maxf(0, saute - dt); velocity.y -= (17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0) * dt
@@ -64,6 +65,7 @@ func _physics_process(dt: float) -> void:
 	move_and_slide(); _pousser(d, dt); _limites()
 	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
 	if global_position.y < Monde.EAU - 0.65: jeu.noyade()
+var englue := 0.0   # les pieds dans la glu : il marche deux fois moins vite
 var portee := Vector3.ZERO; var portee_t := 0.0   # une catapulte emmene aussi vers l'avant
 func rebondir(v: float) -> void: velocity.y = v; portee_t = 0.0; saute = 0.0; air = 0.2; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING; Sons.jouer("rebond", global_position); Fx.onde(jeu, global_position, 1.6, Chose.COULEURS.rebond, 0.35); if mode in ["coup", "esquive", "plonge"]: _libre()
 func _pousser(d: Vector2, dt: float) -> void: # mesure a la main : le moteur oublie parfois de signaler le contact

@@ -14,7 +14,7 @@ func reveil() -> void: aller("reveil"); Sons.jouer("ronce", global_position)
 func sceller(e: String) -> void:
 	if not vivant or mode == "dort": return
 	essence = e; ess_t = 7.0; Sons.jouer("sceau", global_position); Modele.param(P.socle, "teinte", Color(Chose.COULEURS[e], 0.5))
-	if dit <= 0.0: dit = 8.0; jeu.hud.toast({"leger": "Ses racines la tiennent : elle ne s'envolera pas.", "lourd": "LOURD : ses lianes tombent plus lentement.", "rebond": "Elle est fermée. Le REBOND servira mieux sur une souche.", "brulant": "Ses feuilles fument, mais la sève éteint le feu."}.get(e, ""))
+	if dit <= 0.0: dit = 8.0; jeu.hud.toast({"leger": "Ses racines la tiennent : elle ne s'envolera pas.", "lourd": "LOURD : ses lianes tombent plus lentement.", "rebond": "Elle est fermée. Le REBOND servira mieux sur une souche.", "brulant": "Ses feuilles fument, mais la sève éteint le feu.", "collant": "Ses racines la tiennent déjà : elle n'ira pas plus loin."}.get(e, ""))
 func _vers_heros() -> float: var d: Vector3 = jeu.heros.global_position - global_position; return atan2(-d.z, d.x)
 func _physics_process(dt: float) -> void:
 	phase += dt; dit -= dt; bouge = move_toward(bouge, 0.0, dt * 2.5); _poses(dt)
