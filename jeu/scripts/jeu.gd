@@ -85,7 +85,7 @@ func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, 
 			for w in Modele.maillages(m): w.visibility_range_end = 55.0
 			inter.append({"p": m.position, "r": 1.6 if k == 0 else 1.9, "txt": "Cueillir la fleur de lune" if k == 0 else "Casser la roche étoilée", "si": func() -> bool: return r.t <= 0.0 and (k == 0 or Etat.fait("epee")), "f": _recolter.bind(r)})
 	phare = Node3D.new(); add_child(phare); var lan := Modele.creer("lanterne"); lan.scale = Vector3.ONE * 1.25; phare.add_child(lan); phare.visible = false
-	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"]]:
+	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"], ["lune", Vector3(321.6, 1, -29.4), {"c": Vector3(328, 1, -22), "r": 10.4}, "miroir"]]:
 		var m := monde.poser("faille", q[1].x, q[1].z, 0.0); var f := {"id": q[0], "n": m, "c": q[2].c, "r": q[2].r, "si": q[3], "t": 0.0}; failles.append(f)
 		inter.append({"p": m.position, "r": 2.4, "txt": "", "faille": f, "si": func() -> bool: return m.visible, "f": _ouvrir_faille.bind(f)})
 func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce qu'une region offre a cueillir
@@ -96,6 +96,7 @@ func _recolter(r: Dictionary) -> void:
 const FAILLES := { # par region : niveau, creatures ordinaires, renforts
 	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
 	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]],
+	"lune": [16, ["rature", "astre", "rature"], ["reflet", "astre", "chaman"]],
 	"halte": [12, ["gluau", "chapardeur", "gluau"], ["faux_coffre", "chaman", "archer"]]}
 func _ouvrir_faille(f: Dictionary) -> void: # chaque rang change la regle du combat
 	var g := int(Etat.rangs.get(f.id, 0)); var q: Array = FAILLES[f.id]; var c := {"id": "faille_" + f.id, "c": f.c, "r": f.r, "rang": g, "niv": q[0], "faille": f}; var regle := ""
@@ -130,11 +131,12 @@ func _vivre(dt: float) -> void: # ce qui repousse, ce qui s'eveille, ce qui se r
 		etinc = 2.4; var c := plus_proche(p, 9.0, Vector3.ZERO); if c: fleche(esprits[randi() % 3].global_position if vr == null else p + Vector3.UP * 1.4, c, (4.0 + Etat.niveau) * Etat.rang("c4"), "etincelle")
 func carnet(page: String) -> void:
 	if joue and not intro and hud.ecran == "" and hud.lignes.is_empty() and not voyage and heros.mode != "ko" and not noye: get_tree().paused = true; hud.ouvrir("carnet:" + page)
-func peut_consommer(id: String) -> bool: return Etat.a(id) > 0 and heros.mode != "ko" and ((id == "rosee" and Etat.vie < Etat.vie_max() - 0.5) or (id == "encre_claire" and Etat.magie < Etat.magie_max() - 0.5) or (id in ["sirop", "potee"] and (Etat.vie < Etat.vie_max() - 0.5 or Etat.magie < Etat.magie_max() - 0.5)) or (id == "tourte" and (Etat.vie < Etat.vie_max() - 0.5 or Etat.festin < 30.0)))
+func peut_consommer(id: String) -> bool: return Etat.a(id) > 0 and heros.mode != "ko" and ((id == "rosee" and Etat.vie < Etat.vie_max() - 0.5) or (id == "encre_claire" and Etat.magie < Etat.magie_max() - 0.5) or (id in ["sirop", "potee", "pain"] and (Etat.vie < Etat.vie_max() - 0.5 or Etat.magie < Etat.magie_max() - 0.5)) or (id == "tourte" and (Etat.vie < Etat.vie_max() - 0.5 or Etat.festin < 30.0)))
 func consommer(id: String) -> bool:
 	if not peut_consommer(id): return false
 	Etat.ajouter(id, -1, false); if id in ["encre_claire", "sirop", "potee"]: Etat.magie = Etat.magie_max()
-	if id != "encre_claire": Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * {"rosee": 0.4, "sirop": 0.7, "potee": 1.0}.get(id, 1.0))
+	elif id == "pain": Etat.magie = minf(Etat.magie_max(), Etat.magie + Etat.magie_max() * 0.5)
+	if id != "encre_claire": Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * {"rosee": 0.4, "pain": 0.6, "sirop": 0.7, "potee": 1.0}.get(id, 1.0))
 	if id == "tourte": Etat.festin = 90.0
 	Sons.jouer("ronde", heros.global_position, 0.7); Fx.onde(self, heros.global_position, 1.8, Color("#8fe6a0") if id != "encre_claire" else Color("#7fc4ff"), 0.5); return true
 func en_combat() -> bool: return not arene.is_empty() or vivants().any(func(e: Node3D) -> bool: return e is Ennemi and e.fache and e.global_position.distance_to(heros.global_position) < 14.0)
@@ -307,7 +309,10 @@ func _lancer_combat(c: Dictionary) -> void:
 	_clore(c.c, c.r); Sons.musique("combat"); _vague()
 	if Etat.fait("c_prairie") and not combat.id in CHEFS and not combat.has("piliers") and not combat.has("lanterne"): # une lecon par combat, tant qu'il en reste
 		for l: String in (["contre"] if combat.has("duel") else ["envol", "contre", "plonge", "tour"]): if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
-func _clore(c: Vector3, r: float) -> void: arene = [c, r]; rideau.visible = true; rideau.position = c + Vector3.UP * 1.2; rideau.scale = Vector3(r, 3.4, r); rideau.set_instance_shader_parameter("force", 0.0); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 0.0, 1.0, 0.6)
+func _clore(c: Vector3, r: float) -> void:
+	arene = [c, r]
+	if Etat.equip.charme == "aiguille": heros.gagner_unisson(50.0)
+	rideau.visible = true; rideau.position = c + Vector3.UP * 1.2; rideau.scale = Vector3(r, 3.4, r); rideau.set_instance_shader_parameter("force", 0.0); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 0.0, 1.0, 0.6)
 func _vague() -> void:
 	if combat.is_empty() or combat.id in CHEFS: return
 	var v: Array = combat.vagues[combat.i]; var c: Vector3 = combat.c
@@ -529,7 +534,7 @@ func _commandes(dt: float) -> void:
 	if Input.is_action_just_pressed("carnet"): carnet("sac" if Etat.points() < 1 else "arbre"); return
 	if Input.is_action_just_pressed("carte"): carnet("carte"); return
 	if Input.is_action_just_pressed("monde"): avant.changer(); return
-	if Input.is_action_just_pressed("potion") and not consommer("rosee"): Sons.jouer("non", heros.global_position); hud.toast("Plus de Rosée de lune : cuisine-en à l'auberge, ou vois Pik." if Etat.a("rosee") == 0 else "Ta vie est déjà pleine.")
+	if Input.is_action_just_pressed("potion") and not consommer("rosee") and not consommer("pain"): Sons.jouer("non", heros.global_position); hud.toast("Plus de Rosée de lune : cuisine-en à l'auberge, ou vois Pik." if Etat.a("rosee") == 0 else "Ta vie est déjà pleine.")
 	lacet -= c.x * 2.8 * dt; tangage = clampf(tangage - c.y * 1.8 * dt, -1.15, 0.25)
 	var d := Input.get_vector("ga", "dr", "av", "ar") + Input.get_vector("jx-", "jx+", "jy-", "jy+"); commun(d.limit_length(1).rotated(-lacet))
 func commun(d: Vector2) -> void:

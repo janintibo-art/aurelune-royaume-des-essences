@@ -10,7 +10,7 @@ const COUPS := {
 	"tour": {"dur": 0.66, "impact": 0.16, "suite": 0.55, "force": 1.5, "loin": 2.9, "angle": 3.2, "avance": 1.5, "arc": [-3.1, 3.1, 0.7, 0.8], "gros": true}, # deux coups puis coup lourd : tout autour
 	"estoc": {"dur": 0.42, "impact": 0.11, "suite": 0.30, "force": 1.45, "loin": 3.3, "angle": 0.55, "avance": 8.0, "arc": [-0.25, 0.25, 0.85, 0.85], "gros": true}} # coup en sortie d'esquive
 const GESTES := {"coup1": "coup1", "coup2": "coup2", "coup3": "coup3", "coup4": "lourd", "lourd": "lourd", "envol": "coup2", "tour": "lourd", "estoc": "coup3"}
-const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise", "glu": "epee_glu"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c", "caravane": "haru_d"}
+const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise", "glu": "epee_glu", "lune": "epee_lune"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c", "caravane": "haru_d", "lunin": "haru_e"}
 var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
 var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0; var unisson := 0.0; var derniers := ["", ""]; var salve := 0; var haut_t := 0.0; var cap_coup := 0.0   # unisson : monte quand on varie les coups
 func _ready() -> void:
@@ -71,9 +71,10 @@ func _physics_process(dt: float) -> void:
 	if global_position.y < Monde.EAU - 0.65: jeu.noyade()
 # --- un mot sur soi (chapitre 5) : pose par un miroir de lune, il change le corps de Haru
 var mot := ""; var mot_t := 0.0; var mot_saut := 0; var souffle := Vector3.ZERO; const MOT_DUREE := 20.0; const BONDS := [9.0, 11.0, 13.0, 15.0]
+func duree_mot() -> float: return MOT_DUREE + (10.0 if Etat.equip.charme == "lunettes" else 0.0)
 func porter_mot(e: String) -> void:
 	if e == mot and e == "": return
-	mot = e; mot_t = MOT_DUREE if e != "" else 0.0; mot_saut = 0; corps.teindre(Color(Chose.COULEURS[e], 0.42) if e != "" else Color(0, 0, 0, 0)); Sons.jouer("sceau" if e != "" else "effacer", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * 0.9, Chose.COULEURS[e] if e != "" else Color("#cfeaff"), 22, 4.0, 0.09, 0.9); if e != "": Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.2, Chose.COULEURS[e], 0.5)
+	mot = e; mot_t = duree_mot() if e != "" else 0.0; mot_saut = 0; corps.teindre(Color(Chose.COULEURS[e], 0.42) if e != "" else Color(0, 0, 0, 0)); Sons.jouer("sceau" if e != "" else "effacer", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * 0.9, Chose.COULEURS[e] if e != "" else Color("#cfeaff"), 22, 4.0, 0.09, 0.9); if e != "": Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.2, Chose.COULEURS[e], 0.5)
 func _porte_mot(dt: float, sol: bool) -> void:
 	if mot == "": return
 	mot_t -= dt; if mot_t <= 0.0 or mode == "ko" or not Lune.ici(global_position): porter_mot(""); return
@@ -86,7 +87,7 @@ func _pesanteur(dt: float) -> void: # la lune attire moitie moins ; LEGER plane,
 	var g := 17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0; if Lune.ici(global_position): g *= 0.5
 	if mot == "lourd": g = 27.0
 	elif mot == "leger" and velocity.y < 0.0: g *= 0.35
-	velocity.y -= g * dt; if mot == "leger" and mode != "plonge": velocity.y = maxf(velocity.y, -1.2)
+	velocity.y -= g * dt; if mot == "leger" and mode != "plonge": velocity.y = maxf(velocity.y, -0.95)
 var englue := 0.0   # les pieds dans la glu : il marche deux fois moins vite
 var portee := Vector3.ZERO; var portee_t := 0.0   # une catapulte emmene aussi vers l'avant
 func rebondir(v: float) -> void: velocity.y = v; portee_t = 0.0; saute = 0.0; air = 0.2; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING; Sons.jouer("rebond", global_position); Fx.onde(jeu, global_position, 1.6, Chose.COULEURS.rebond, 0.35); if mode in ["coup", "esquive", "plonge"]: _libre()
@@ -166,6 +167,9 @@ func _signature() -> void: # chaque lame a sa facon de finir
 			"aube": jeu.croissant(global_position + Vector3.UP * 0.8, devant(), Etat.force() * 0.7, true)
 			"braise": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant and x.essence == "": x.sceller("brulant")
 			"glu": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant and x.essence == "": x.sceller("collant")
+			"lune":
+				var c: Node3D = jeu.plus_proche(global_position, 8.0, Vector3.ZERO)
+				if c: var p := c.global_position; Fx.gerbe(jeu, p + Vector3.UP * 3.0, Color("#fff3cf"), 16, 3.0, 0.12, 0.5, -14.0); Fx.onde(jeu, p + Vector3.UP * 0.1, 2.4, Color("#cfeaff"), 0.35); Sons.jouer("magie", p, 0.6); jeu.frapper(p, devant(), 2.0, 3.2, Etat.force() * 0.7, false)
 			"seve": for x in jeu.vivants(): if x is Ennemi and x.global_position.distance_to(global_position) < 6.0: x.attirer(global_position)
 	elif coup == "lourd" and Etat.equip.arme == "sentinelle": Fx.onde(jeu, global_position + devant() * 1.4, 3.0, Color("#ffd27f"), 0.35); jeu.secouer(0.15)
 func _plonger() -> void: mode = "plonge"; t = 0.0; haut_t = 0.0; elan = Vector3.ZERO; portee_t = 0.0; combat = 4.0; invincible = maxf(invincible, 0.35); corps.jouer("elan", 2.4, 0.04, true); Sons.jouer("epee3", global_position, 0.7)

@@ -228,3 +228,20 @@ func s_sn4() -> void: await sn(3, "suit", 0.0); await im(10); j.lune.felure.chef
 func s_l_bestes() -> void:
 	await lun(["l_village", "l_virgule"]); ici(Vector3(386, 4.2, 5), -1.2, -0.12); await im(20); for q: Array in [["rature", 392.0, 6.0], ["astre", 393.0, 2.5], ["reflet", 390.5, 8.5]]: j.naitre(q[0], Vector3(q[1], j.monde.sol(q[1], q[2]), q[2])); j.ennemis[-1].pause = 9.0
 	await im(50)
+func s_l_retour() -> void: await lun(["l_fin0", "f_fin", "f_page", "aubeclaire"]); j._aller_region(0.0); ici(Vector3(-4, 0.2, 8), 0.0, -0.12); j.lune._retour(); j.hud.lignes.clear(); j.hud.parle = ""; await im(40)
+func epi(k: int, t: float) -> void:
+	await lun(["f_page"]); j.auto = false; j.lune._epilogue(); await im(5)
+	for i in k: j.cine.suivant(); await im(3)
+	for i in int(t * 60): await im(1)
+	j.hud.noir = 0.0
+func s_ep0() -> void: await epi(0, 3.0)
+func s_ep1() -> void: await epi(1, 3.5)
+func s_ep2() -> void: await epi(2, 3.0)
+func s_ep3() -> void: await epi(3, 5.0)
+func s_ep4() -> void: await epi(4, 4.0)
+func s_l_sac() -> void: await lun(); Butin.ORDRE.map(func(k: String) -> void: Etat.sac[k] = 1); j.carnet("equip"); await im(30)
+func s_l_quetes() -> void: await lun(); Quetes.L.keys().map(func(k: String) -> void: Etat.quetes[k] = {"e": 1 if k.length() % 3 else 2, "n": 0}); j.carnet("quetes"); await im(30)
+func s_l_carte() -> void:
+	await lun(); for i in 40: Etat.faits["vu_%d" % i] = true
+	ici(Vector3(356, 2.2, 15), 0.0); j.carnet("carte"); await im(40)
+func s_l_tenue() -> void: await lun(["l_village", "l_virgule"]); Etat.sac.lunin = 1; Etat.sac.lune = 1; Etat.equiper("lunin"); Etat.equiper("lune"); j.heros.habiller(); ici(Vector3(358, 2.2, 15), 0.3, -0.2); j._aller_region(358.0); await im(20); j.heros.corps.rotation.y = 1.0; j.heros.porter_mot("leger"); await im(40)

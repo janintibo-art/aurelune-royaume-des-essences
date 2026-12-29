@@ -4,8 +4,9 @@ const DEPART := Vector3(33, 0, 0); const ARRIVEE := Vector3(320, 0, 30); const T
 const GENS := {"pomme": [Vector3(351.0, 2, 13.6), -0.9], "virgule": [Vector3(356.4, 2, 7.6), 0.0], "tic": [Vector3(361.6, 2, 13.0), -1.2], "toc": [Vector3(362.8, 2, 11.6), -1.4], "brume": [Vector3(331.6, 1, -14.6), -0.6]}
 const MIROIRS := {"plaine": [Vector3(396, 4, -5.6), 0.0], "rive": [Vector3(365.6, 3, -43.6), 0.6], "parvis": [Vector3(364.4, 3, -79.0), 1.2], "jardin": [Vector3(320.6, 1, -27.4), 1.0], "crete": [Vector3(404.6, 4, 7.6), -1.9]}
 const MAISONS := [["maison_lune2", 346.8, 3.6], ["maison_lune", 353.0, -2.6], ["maison_lune3", 366.6, 0.4], ["maison_lune", 366.4, 18.0], ["maison_lune3", 357.4, 23.0], ["maison_lune2", 348.6, 21.8]]
+const LIVRES := [Vector3(-8.4, 0, 61.0), Vector3(-18.6, 0, 9.0), Vector3(-146.5, 0, 8.6), Vector3(-584.0, 0, -18.0), Vector3(134.6, 0, -23.6), Vector3(316.0, 0, -33.6)]; const TITRES := ["« Mille façons de tomber »", "« Le pain, une histoire creuse »", "« Parler aux arbres sans se fâcher »", "« Le feu expliqué aux glaçons »", "« Compter jusqu'à cent, et revenir »", "« Comment descendre d'ici »"]
 const PIECES := ["l_toile", "l_braise", "l_filin"]
-var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var felure: Felure
+var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var felure: Felure; var fete := false
 static func ici(p: Vector3) -> bool: return p.x > 250.0 or Felure.ici(p)
 func nombre() -> int: return PIECES.reduce(func(n: int, t: String) -> int: return n + int(Etat.fait(t)), 0)
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
@@ -35,20 +36,32 @@ func monter() -> void:
 	for e: String in GENS:
 		var x := Acteur.new(e); x.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(x); jeu.pnj[e] = x; x.position = m.au_sol(GENS[e][0]); x.rotation.y = GENS[e][1]
 		inter.append({"qui": e, "r": 2.4, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return true, "f": _parler.bind(e)})
+	for q: Vector2 in [Vector2(322.6, -17.0), Vector2(333.4, -18.4), Vector2(331.6, -29.8), Vector2(324.6, -26.0), Vector2(398.6, -8.8), Vector2(389.0, 8.0), Vector2(343.6, 9.4), Vector2(366.4, -30.0), Vector2(313.6, 29.0), Vector2(376.6, -74.6)]: jeu.recolte(q, "fleur_craie", "craie", "Cueillir la fleur de craie")
+	for i in LIVRES.size(): var p := m.au_sol(LIVRES[i]); var n := m.poser("livre", p.x, p.z, i * 1.3, 0.75); n.position.y += 0.5; R["livre%d" % i] = n; inter.append({"p": p, "r": 2.0, "txt": "Ramasser le livre en retard", "si": func() -> bool: return n.visible and absf(jeu.heros.global_position.y - p.y) < 1.6, "f": _livre.bind(i)})
 	felure = Felure.new(); felure.jeu = jeu; jeu.add_child(felure); felure.monter()
 func miroir(id: String, p: Vector3, a: float) -> Chose: var c: Chose = jeu._chose("miroir", id, p + Vector3.UP * 1.4); c.rotation.y = a; return c
 func _rond(p: Vector3, r: float, h: float) -> CollisionShape3D: return jeu.avant._rond(p, r, h)
 func _lampe(q: Vector2) -> void: m.poser("lampe_lune", q.x, q.y, q.x * 2.0); m._cyl(m.au_sol(Vector3(q.x, 0, q.y)), 0.16, 2.6)
 # ------------------------------------------------------------------ l'etat du monde
 func remettre() -> void:
-	dit = {}; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
+	dit = {}; fete = false; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
 	felure.remettre()
 func placer() -> void:
 	var o := Etat.fait("l_lanterne"); R.lanterne.visible = o; R.lanterne_col.set_deferred("disabled", not o); R.toile.visible = Etat.fait("l_appel") and not Etat.fait("l_toile")
 	if o and not Etat.fait("l_vu"): var d: Acteur = jeu.pnj.dagna; d.position = m.au_sol(Vector3(29.4, 0, -3.4)); d.rotation.y = 0.9
+func _livre(i: int) -> void:
+	Etat.faire("ret_%d" % i); var n: int = jeu.quetes._compte("ret_"); Fx.gerbe(jeu, R["livre%d" % i].global_position, Color("#ffe9a8"), 18, 4.0, 0.08, 0.9); Sons.jouer("eclat", jeu.heros.global_position); jeu._xp(40); jeu.hud.toast("%s. (%d sur 6)%s" % [TITRES[i], n, " Rapporte-les à Maître Virgule." if n == 6 else ""]); jeu.garder()
+func livre_suivant() -> Vector3:
+	var p: Vector3 = jeu.heros.global_position; var b: Vector3 = jeu.pnj.virgule.global_position; var d := 1e9
+	for i in LIVRES.size(): if not Etat.fait("ret_%d" % i) and p.distance_to(LIVRES[i]) < d: d = p.distance_to(LIVRES[i]); b = m.au_sol(LIVRES[i])
+	return b
 func _indice(id: String, s: String) -> void: if not dit.has(id): dit[id] = true; jeu.hud.toast(s)
 func mecanismes(dt: float) -> void:
-	felure.mecanismes(dt); var p: Vector3 = jeu.heros.global_position; var su: bool = Etat.fait("miroir")
+	felure.mecanismes(dt); var p: Vector3 = jeu.heros.global_position; var li: bool = jeu.quetes.etat("livres") == 1
+	for i in LIVRES.size(): var n: Node3D = R["livre%d" % i]; n.visible = li and not Etat.fait("ret_%d" % i); if n.visible: n.rotation.y = jeu.t * 0.9
+	if Etat.equip.charme == "graine_craie" and jeu.arene.is_empty() and jeu.heros.combat <= 0.0 and jeu.heros.mode != "ko" and Etat.vie < Etat.vie_max(): Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * 0.012 * dt)
+	if fete and p.distance_to(Vector3(-4, 0, 4)) > 34.0 and jeu.hud.lignes.is_empty(): fete = false; felure.placer(); jeu.avant.placer(); _dagna_rentre()
+	var su: bool = Etat.fait("miroir")
 	for k: String in MIROIRS: C[k].hors = not su
 	for q: String in ["lanterne", "retour"]: var n: Node3D = R[q]; if n.visible and n.position.distance_to(p) < 60.0: n.rotation.z = 0.025 * sin(jeu.t * 0.8); n.rotation.x = 0.02 * sin(jeu.t * 0.63)
 	if p.x > 250.0 and jeu.heros.mot == "leger" and p.z < -49.0 and p.z > -72.0: _indice("plane", "LÉGER : tu planes. Garde le cap jusqu'à l'autre rive.")
@@ -95,6 +108,7 @@ func _toile() -> bool: return _dire("l_toile", [["nilwen", "La voilà. Elowen a 
 func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if not Etat.fait("b_fin"): return false
 	if not ici(p):
+		if Etat.fait("f_page") and not Etat.fait("l_fin"): return p.x > -30.0 and p.distance_to(Vector3(-4, 0, 4)) < 13.0 and not jeu.bazar.fete and _retour()
 		if not Etat.fait("l_appel"): return p.x > -30.0 and p.distance_to(Vector3(-4, 0, 4)) < 13.0 and not jeu.bazar.fete and _appel()
 		if not Etat.fait("l_toile") and Vector2(p.x - TOILE.x, p.z - TOILE.z).length() < 7.5:
 			if Etat.fait("l_toile_c"): return _toile()
@@ -104,7 +118,7 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if not Etat.fait("l_vu"): return _dire("l_vu", [["haru", "On y est. Et là-haut... c'est Aurelune ?"], ["nilwen", "Toute ronde. On pourrait la mettre dans une poche."], ["haru", "Nilwen, regarde : je ne pèse presque rien !"], ["nilwen", "Haru, redescends de là."], ["nilwen", "...Attends-moi, j'essaie aussi."]], func() -> void: placer(); _dagna_rentre(); jeu.hud.banniere("LA LUNE FÊLÉE"); jeu.hud.toast("Ici, tu pèses moitié moins : tu sautes bien plus haut et plus loin."))
 	if not Etat.fait("l_village") and Vector2(p.x - BOURG.x, p.z - BOURG.z).length() < 13.5: return _dire("l_village", [["pomme", "Oh ! Des gens ! Avec des ombres et tout ! Vous avez faim, vous avez l'air d'avoir faim, asseyez-vous, non pas là, c'est le pain !"], ["haru", "Bonjour ?"], ["pomme", "Bonjour ! Pomme, boulangère. On n'a pas eu de visite depuis... attendez, je compte... depuis avant."], ["nilwen", "Vous êtes des Lunins. Je croyais que c'était une berceuse."],
 		["pomme", "On EST la berceuse ! Chaque nuit, l'Encre efface des mots, et nous, on les recopie. À la main. Elle en efface mille, on en réécrit cent."], ["haru", "Alors, si Aurelune tient encore debout..."], ["pomme", "C'est qu'on se couche tard. Allez voir Maître Virgule, il sait tout ! Enfin, il savait."]], func() -> void: jeu.hud.banniere("CROISSANT, LE VILLAGE DES LUNINS"))
-	if not Etat.fait("miroir") and p.distance_to(MIROIRS.plaine[0]) < 6.5: return _miroir()
+	if not Etat.fait("miroir") and p.distance_to(MIROIRS.plaine[0]) < 7.5: return _miroir()
 	if not Etat.fait("l_rive") and p.z < -34.0 and p.z > -50.0 and p.x > 360.0:
 		if not Etat.fait("miroir"): return not Etat.fait("l_rive0") and _dire("l_rive0", [["haru", "La fêlure. Vue d'en bas, on aurait dit un trait."], ["nilwen", "Même ici, c'est trop loin pour un saut. Il y a une plaine de miroirs, à l'est du village. Le vieux savant en parlera peut-être."]])
 		return _dire("l_rive", [["haru", "La Bibliothèque est juste en face. Trop loin pour sauter."], ["nilwen", "Il y a un miroir, là. Si tu ne pesais plus rien du tout..."], ["haru", "Je planerais. Comme une feuille."], ["nilwen", "Comme une feuille qui regarde où elle va, s'il te plaît."]])
@@ -112,6 +126,20 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 		if Etat.fait("l_parvis_c"): return _parvis()
 		jeu._lancer_combat({"id": "l_parvis_c", "c": Vector3(372, 3, -84), "r": 10.6, "niv": 17, "vagues": [["rature", "rature"], ["astre", "rature", "astre"]]}); return true
 	return false
+func _retour() -> bool: # toute la vallee attendait
+	fete = true; for q: Array in [["sorel", Vector3(-3.0, 0, 1.6)], ["mamie", Vector3(-6.6, 0, 1.4)], ["dagna", Vector3(-5.2, 0, 0.8)]]: var a: Acteur = jeu.pnj[q[0]]; a.visible = true; a.position = m.au_sol(q[1]); a.rotation.y = 0.2; a.jouer("repos")
+	for i in 5: Fx.gerbe(jeu, Vector3(randf_range(-9, 1), randf_range(3, 6), randf_range(-2, 7)), [Color("#ffcb52"), Color("#ff7ac0"), Color("#7ff0ff")][i % 3], 18, 4.0, 0.11, 1.8, 2.0)
+	jeu.hud.dire([["dagna", "L'elfe. Le petit. Mon filin. ...Et un de plus. Bon. On remettra de l'eau dans la soupe."], ["sorel", "Il y a du vent. Et des gens. Il y a beaucoup de gens."], ["mamie", "Il est tout blanc, celui-là. Donnez-lui à manger avant de lui parler."],
+		["pik", "Attends. Le client sans visage, c'est toi ? Tu en as un, finalement !"], ["sorel", "Je te dois cent masques."], ["pik", "Non. C'est moi qui... Oh, on verra ça demain ?"], ["sorel", "Demain. ...D'accord. Demain."],
+		["nilwen", "Haru. La lune est refermée. Le livre est recollé. Tu peux rentrer chez toi."], ["haru", "Je sais."], ["nilwen", "Tu ne dis rien ?"], ["haru", "J'ai peur de perdre la page."], ["sorel", "Tiens. C'était le mien. Avec un marque-page, on ne perd rien. On s'arrête, c'est tout."], ["haru", "Dans les deux sens ?"], ["sorel", "C'est à ça que ça sert."],
+		["nilwen", "Alors va. Embrasse-le pour nous. Et reviens dîner."], ["haru", "Il y a de la soupe ?"], ["nilwen", "Il y a toujours de la soupe."]], _epilogue); return true
+func _epilogue() -> void:
+	if not jeu.joue: return
+	if jeu.auto: _fini(); return
+	jeu.camps.vider(); jeu.joue = false; jeu.heros.bloque = true; jeu.cine = Cinema.new(); jeu.cine.epilogue = true; jeu.cine.jeu = jeu; jeu.cine.fin = _fini.unbind(1); jeu.add_child(jeu.cine); if jeu.vr: jeu.vr.recentrer()
+func _fini() -> void:
+	Etat.faire("l_fin"); jeu.joue = true; jeu.heros.bloque = false; jeu.heros.relever(); jeu._aller_region(jeu.heros.global_position.x); if jeu.vr: jeu.vr.recentrer()
+	jeu._xp(800); Etat.ajouter("eclats", 40); Etat.ajouter("page", 1); Sons.musique(jeu._air()); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin5")
 func _dagna_rentre() -> void: var d: Acteur = jeu.pnj.dagna; d.position = Vector3(-11.5, 0, -1.5); d.rotation.y = 1.2
 func _parvis() -> bool: return _dire("l_parvis", [["nilwen", "Cette porte, c'est deux livres. Et le rideau, entre les deux, c'est une page."], ["haru", "Elle est toute noire. Mais on peut passer au travers."], ["???", "Tu es monté jusqu'ici. Lui, il n'est jamais remonté."], ["haru", "Qui, lui ?"], ["???", "..."]])
 func _miroir() -> bool: return _dire("miroir", [["haru", "Je me vois. Mais j'ai quelque chose d'écrit sur le front, à l'envers."], ["nilwen", "Qu'est-ce que ça dit ?"], ["haru", "Rien. C'est un blanc. Comme une ligne qui attend."], ["???", "Ne te regarde pas trop longtemps. On finit par oublier qui regarde."], ["nilwen", "Encore lui ?"], ["haru", "Il a l'air de s'y connaître en miroirs."], ["nilwen", "Pose un mot dedans. S'il marche sur les pierres, il marchera bien sur toi."], ["haru", "Tu me compares à une pierre ?"], ["nilwen", "À une caisse, plutôt."]],
@@ -126,12 +154,13 @@ func _parler(e: String) -> void:
 		"tic": [["tic", "Nous, on recopie les mots qui commencent..."], ["toc", "...et moi, ceux qui finissent."]] if not f else [["tic", "Ce soir, on ne recopie..."], ["toc", "...rien du tout !"]],
 		"toc": [["toc", "...et c'est pour ça qu'il ne faut jamais commencer par la fin."], ["tic", "Tu as oublié..."], ["toc", "...le début. Je sais."]],
 		"brume": [["brume", "Chut, mes belles. Il y a du monde. Non, je ne lui parlerai pas. ...Dites-lui, vous, qu'il marche sur une racine."]] if not Etat.fait("q_brume") else [["brume", "Elles disent que tu peux rester un peu. Moi aussi, je le dis."]]}[e]
-	jeu.hud.dire(L)
+	jeu.hud.dire(L, func() -> void: if e == "pomme": jeu.hud.ouvrir("etabli:pomme"))
 func objectif() -> String:
 	var p: Vector3 = jeu.heros.global_position; if Felure.ici(p): return felure.objectif()
 	if Etat.fait("l_fin"): return "Explore Aurelune et la lune. La porte est ouverte dans les deux sens" if jeu.encre.nombre() >= 6 else "Il reste des noms dans l'Encre, près des pages noires (%d sur 6)" % jeu.encre.nombre()
 	if not Etat.fait("l_appel"): return "Rentre à Aubeclaire : tout le monde regarde la lune"
 	if not Etat.fait("l_lanterne"): return "Grande Lanterne (%d sur 3) : %s" % [nombre(), {"l_toile": "la toile, au champ des Échos", "l_braise": "la braise, chez Mamie Ambrine" if not Etat.fait("l_mamie") or Etat.fait("l_deux") else "demande deux braises à la jeune Ambrine, dans l'Avant", "l_filin": "le filin, chez le Pik de l'Encre, à Aubeclaire"}[_manque()]] if nombre() < 3 else "Porte les trois pièces à Dagna"
+	if Etat.fait("f_page") and not ici(p): return "Retrouve les autres sur la place d'Aubeclaire"
 	if not Etat.fait("l_vu") or not ici(p): return "Monte dans la Grande Lanterne, à l'est d'Aubeclaire"
 	if Etat.fait("f_fin"): return "Rentre à Aubeclaire, avec la Grande Lanterne"
 	if not Etat.fait("l_village"): return "Monte jusqu'au village, à l'est"
@@ -148,6 +177,7 @@ func but() -> Vector3:
 	if Etat.fait("l_fin"): return jeu.encre.page_suivante()
 	if not Etat.fait("l_appel"): return Vector3(-5, 0, 4)
 	if not Etat.fait("l_lanterne"): return _ou(_manque()) if nombre() < 3 else jeu.pnj.dagna.global_position
+	if Etat.fait("f_page") and not ici(p): return Vector3(-4, 0, 4)
 	if not Etat.fait("l_vu") or not ici(p): return DEPART
 	if Etat.fait("f_fin"): return Vector3(314, 0, 33.6)
 	if not Etat.fait("l_village"): return BOURG

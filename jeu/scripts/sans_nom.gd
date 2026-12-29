@@ -3,7 +3,7 @@ class_name SansNom extends RoiGivre
 const CONTRAIRES := {"leger": "lourd", "lourd": "leger", "rebond": "collant", "collant": "rebond"}; const NOMS := ["SOREN", "SOREL", "MARCEL"]; const COULEUR := Color("#b9a8ff")
 var porte := "lourd"; var nommer := 0; var garcon: Acteur; var tag: Label3D; var pages: Array[Dictionary] = []; var rejoint := 0; var salve := 0.0; var coup := Vector3.ZERO; var reste := 0.0; var phase_t := 0.0
 func _ready() -> void:
-	pv = 2700.0; pv0 = 2700.0; modele = Modele.creer("sans_nom"); add_child(modele)
+	pv = 6600.0; pv0 = 6600.0; modele = Modele.creer("sans_nom"); add_child(modele)
 	for n in ["corps", "tete", "brasG", "brasD", "coeur"]: P[n] = modele.find_child(n, true, false); P0[n] = P[n].transform
 	var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 1; col = CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.9; s.height = 3.4; col.shape = s; col.position.y = 1.7; b.add_child(col); add_child(b)
 	trace = _marque(BoxMesh.new()); (trace.mesh as BoxMesh).size = Vector3(1.9, 0.04, 11.0); var y := TorusMesh.new(); y.inner_radius = 0.90; y.outer_radius = 1.0; y.rings = 40; y.ring_segments = 5; anneau = _marque(y); anneau.material_override.albedo_color = Color(0.78, 0.70, 1.0, 0.8)

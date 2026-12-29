@@ -3,7 +3,7 @@ class_name Avant extends Node
 # Ce qu'on y fait se voit encore en Aurelune, des annees plus tard.
 const PAGES := {"p_four": {"c": Vector3(-750, 0, 0), "r": 12.0, "page": Vector3(-743.6, 0, 6.6), "a": -2.4, "nom": "GRANDE SALLE DU FOURNEAU"}, "p_val": {"c": Vector3(1, 0, 61), "r": 14.6, "page": Vector3(-6.2, 0, 66.2), "a": 2.4, "nom": "SEUIL"},
 	"p_sylve": {"c": Vector3(-87.6, 1.5, -21.5), "r": 13.4, "page": Vector3(-95.4, 1.5, -16.6), "a": 2.0, "nom": "SOUS-BOIS DE SYLVE"}, "p_lac": {"c": Vector3(-622, 0, -6), "r": 12.0, "page": Vector3(-626.6, 0, -13.4), "a": 0.6, "nom": "LAC DE CRISTAL"},
-	"p_lun": {"c": Vector3(-1102, 0, 1), "r": 10.2, "page": Vector3(-1109.0, 0, 5.6), "a": 1.9, "nom": "BIBLIOTHÈQUE"}, "n_lun": {"w": 2, "c": Vector3(-1113, 0, -12.8), "r": 16.5, "page": Vector3(-1106.4, 4.7, -14.0), "a": 0.5, "nom": "BIBLIOTHÈQUE"},
+	"p_lun": {"c": Vector3(-1102, 0, 1), "r": 10.2, "page": Vector3(-1109.0, 0, 5.6), "a": 1.9, "nom": "BIBLIOTHÈQUE"}, "n_lun": {"w": 2, "c": Vector3(-1113, 0, -12.8), "r": 16.5, "page": Vector3(-1106.4, 4.3, -14.0), "a": 0.5, "nom": "BIBLIOTHÈQUE"},
 	"n_res": {"w": 2, "c": Vector3(-910, 0, -32), "r": 24.0, "page": Vector3(-914.6, 0, -16.4), "a": 0.5, "nom": "TROU D'ENCRE"}, "n_aube": {"w": 2, "c": Vector3(1, 0, 6), "r": 10.0, "page": Vector3(8.0, 0, 2.0), "a": -0.9, "nom": "AUBECLAIRE"},
 	"n_sylv": {"w": 2, "c": Vector3(-134, 0, -1), "r": 10.0, "page": Vector3(-130.5, 0, -8.0), "a": 0.2, "nom": "SYLVERINE"}, "n_bras": {"w": 2, "c": Vector3(-570, 0, -14), "r": 11.0, "page": Vector3(-575.0, 0, -20.5), "a": 0.5, "nom": "BRASEVAL"}}
 static func vers(id: String) -> int: return PAGES[id].get("w", 1) if id != "" else 1

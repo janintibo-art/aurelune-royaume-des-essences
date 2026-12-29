@@ -3,8 +3,8 @@ class_name Felure extends Node
 const ENTREE := Vector3(-1070, 0, 35.4); const SALLE := Vector3(-1070, 0, -70); const PORTE := Vector3(-1070, 0, -30); const TAGS := ["f_mq1", "f_mq2", "f_mq3"]
 const HALL := {"id": "f_hall", "c": Vector3(-1070, 0, 0), "r": 11.6, "niv": 18, "vagues": [["rature", "noctuelle", "rature"], ["reflet", "astre", "rature"]]}
 const FOSSE := Vector3(-1029.5, 6, 36); const FELEES := [1, 6, 8, 11, 13]; const COLONNE := Vector3(-1034.0, 0, -31.0); const CAISSE := Vector2(-1103.0, -7.2)
-const MARQUES := [Vector3(-1026.6, 0, 33.4), Vector3(-1028.4, 9, -31), Vector3(-1126.0, 11.9, -12.5)]
-var jeu; var m: Monde; var C := {}; var R := {}; var dalles: Array[Dictionary] = []; var salle := ""; var dit := {}; var chef: SansNom; var brise := 0.0; var glaces: Array[Chose] = []
+const MARQUES := [Vector3(-1026.6, 0, 33.4), Vector3(-1028.4, 9, -31), Vector3(-1126.0, 11.2, -12.5)]
+var jeu; var m: Monde; var C := {}; var R := {}; var dalles: Array[Dictionary] = []; var salle := ""; var dit := {}; var chef: SansNom; var brise := 0.0; var attend := false; var glaces: Array[Chose] = []
 static func ici(p: Vector3) -> bool: return p.x < -985.0
 func ou(p: Vector3) -> String:
 	if p.x > -1058.0: return "dalles" if p.z > 20.0 else "vent"
@@ -28,7 +28,7 @@ func monter() -> void:
 	C.haut = lune.miroir("f_m_haut", Vector3(-1043.4, 6, 40.6), PI - 0.2); C.bas = lune.miroir("f_m_bas", Vector3(-1031.4, 0, 40.6), PI - 0.2)
 	# la salle du Vent : LOURD pour remonter, LEGER pour s'envoler
 	R.livre = m.poser("livre_vent", -1038, -36.0); m.boite(Vector3(-1038, 1.4, -36.4), Vector3(4.2, 2.8, 0.9)); R.livre2 = m.poser("livre_vent", COLONNE.x, COLONNE.z); R.livre2.rotation = Vector3(-PI / 2, PI / 2, 0); R.livre2.scale = Vector3.ONE * 0.62; R.livre2.position.y = -0.25
-	C.vent = lune.miroir("f_m_vent", Vector3(-1045.4, 0, -1.2), 0.7); C.fond = lune.miroir("f_m_fond", Vector3(-1042.4, 0, -33.6), 0.8)
+	C.vent = lune.miroir("f_m_vent", Vector3(-1045.4, 0, -1.2), 0.7); C.fond = lune.miroir("f_m_fond", Vector3(-1033.4, 0, -35.0), -0.5)
 	# la salle des Trois Lunes : une caisse dans l'Avant, trois marches dans l'Encre
 	var c := Chose.new(); c.jeu = jeu; c.genre = "vieille"; c.id = "f_vieille"; c.demi = Vector3.ONE * 0.9; c.rayon = 1.6; c.position = Vector3(-1098.5, 0.9, 5.5); c.process_mode = Node.PROCESS_MODE_PAUSABLE; jeu.add_child(c); c.corps.scale = Vector3.ONE * 0.9 / 0.67; c.bornes = Rect2(CAISSE.x, CAISSE.y, 4.5, 12.7); jeu.choses.append(c); C.caisse = c
 	for i in 3: jeu.encre.fantome("lun%d" % i, "n_lun", Vector3(-1110.5 - 3.2 * i, 5.5 + 1.8 * i, -12.5), "bloc_oubli", Vector3.ONE)
@@ -51,11 +51,13 @@ func naitre() -> void:
 	if is_instance_valid(chef): jeu.ennemis.erase(chef); chef.queue_free()
 	chef = SansNom.new(); chef.jeu = jeu; chef.process_mode = Node.PROCESS_MODE_PAUSABLE; chef.centre_salle = SALLE; chef.position = SALLE + Vector3(0, 0, -8.0); jeu.add_child(chef); chef.vivant = not Etat.fait("f_fin"); chef.visible = chef.vivant; chef.mur(chef.vivant)
 func remettre() -> void:
-	naitre(); dit = {}; salle = ""; _portes(1.0); for d in dalles: _dalle(d, not Etat.fait("f_mq1"))
+	attend = false; naitre(); dit = {}; salle = ""; _portes(1.0); for d in dalles: _dalle(d, not Etat.fait("f_mq1"))
 	if Etat.fait("f_caisse"): C.caisse.position = Vector3(CAISSE.x, 0.9, CAISSE.y)
 	for k in ["sorel", "sorel_avant"]: jeu.pnj[k].jouer("repos")
 	placer()
-func placer() -> void: jeu.pnj.sorel.visible = Etat.fait("f_fin")
+func placer() -> void: # Sorel, dans l'entree de sa Bibliotheque
+	if jeu.lune.fete: return
+	var s: Acteur = jeu.pnj.sorel; s.visible = Etat.fait("f_page"); s.position = Vector3(-1066.4, 0, 30.4); s.rotation.y = 2.4
 func _portes(k: float) -> void:
 	var o := nombre() == 3; if o and k < 1.0 and R.porte.position.y > -0.05: Sons.jouer("porte", R.porte.position); jeu.secouer(0.15)
 	R.porte.position.y = lerpf(R.porte.position.y, -7.4 if o else 0.0, k); R.porte_col.disabled = o
@@ -107,6 +109,9 @@ func refuge() -> Vector3:
 # ------------------------------------------------------------------ histoire
 func histoire(p: Vector3) -> bool:
 	if jeu.avant.monde != 0: return false
+	if Etat.fait("f_fin") and not Etat.fait("f_page"): # une partie quittee juste apres le combat
+		if not attend: fin()
+		return true
 	if not Etat.fait("f_vu"): return _dire("f_vu", [["nilwen", "Des livres jusqu'au plafond. Tout ce qui a été dit une fois, en Aurelune."], ["haru", "Ils sont blancs. Tous."], ["nilwen", "Pas tous. Celui-là a une dédicace. « À mon ami, pour qu'il revienne. »"], ["haru", "Revenir d'où ?"], ["???", "De chez toi."]])
 	if not Etat.fait("f_hall") and p.distance_to(HALL.c) < 10.4: jeu._lancer_combat(HALL); return true
 	if not Etat.fait("f_dit1") and salle == "dalles" and p.x > -1050.0: return _dire("f_dit1", [["haru", "Le plancher est fêlé par endroits. Et il y a du vide, dessous."], ["nilwen", "Quelque chose brille, au fond. Haru, ne saute pas n'importe où."], ["haru", "Justement. Je me demande où sauter."]])
@@ -124,10 +129,9 @@ func _sorel() -> void:
 	if jeu.quetes.parler("sorel"): return
 	jeu.hud.dire([["sorel", "J'ai rangé le rayon bleu. Il reste tous les autres. J'ai cinquante ans d'avance sur l'ennui."], ["haru", "Tu veux de l'aide ?"], ["sorel", "Demain. Aujourd'hui, je lis mon nom sur la porte. Il y est toujours."]] if Etat.fait("l_fin") else [["sorel", "Il est vieux, maintenant ? Il a des lunettes ?"], ["haru", "Deux paires. Il cherche toujours l'autre."], ["sorel", "...Rentre. Dis-lui que la porte n'est plus fermée."]])
 func sceau() -> void:
-	Etat.faire("f_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
+	attend = true; Etat.faire("f_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
 	jeu.heros.porter_mot(""); jeu._xp(1000); jeu.semer_eclats(chef.global_position + Vector3.UP * 1.5, 34); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("bibliotheque"); await get_tree().create_timer(2.6, false).timeout
-	if not jeu.joue: return
-	fin()
+	attend = false; if jeu.joue: fin()
 func fin() -> void: # rejouable : une partie quittee juste avant la reprend
 	if Etat.fait("f_page"): return
 	jeu.hud.dire([["sorel", "Sorel."], ["sorel", "Sorel. Sorel. C'est moi. Je m'appelle Sorel !"], ["nilwen", "Bonjour, Sorel."], ["haru", "C'est le nom de l'atelier. Mon grand-père l'a peint sur la vitrine, en lettres dorées. Il le repeint tous les printemps."], ["sorel", "Il s'en souvient ?"], ["haru", "Il ne dit jamais pourquoi. Il dit juste : « Un nom, c'est quelqu'un qui s'en souvient. »"], ["sorel", "...Il a arraché la page pour rentrer. Il ne savait pas que j'étais écrit dessus."],

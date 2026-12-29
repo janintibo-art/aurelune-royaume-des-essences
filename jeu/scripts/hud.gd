@@ -1,6 +1,6 @@
 class_name Hud extends Control
 # Tout ce qui s'ecrit a l'ecran (ou sur le panneau du casque) : jauges, dialogues, menus
-const QUI := {"haru": ["Haru", "#3f7fe0"], "nilwen": ["Nilwen", "#2f9a74"], "dagna": ["Dagna", "#c8582e"], "pik": ["Pik", "#9a4fc0"], "orwen": ["Orwen", "#3d7f8f"], "tilia": ["Tilia", "#b8457a"], "elowen": ["Elowen", "#4a6ac0"], "fenn": ["Fenn", "#c98a2a"], "torvald": ["Torvald", "#5a6488"], "mirza": ["Mirza", "#b03a52"], "pepin": ["Pépin", "#2f8a7a"], "ambrine": ["Ambrine", "#8a4a9a"], "mamie": ["Mamie Ambrine", "#7a5a9a"], "babiole": ["Mère Babiole", "#7a3f8a"], "grumo": ["Grumo", "#4a5a98"], "poisse": ["Poisse", "#2f9a8c"], "ourlet": ["Ourlet", "#8a4fc0"], "zita": ["Zita", "#e08a1a"], "commissaire": ["Le Commissaire", "#a8243c"], "pomme": ["Pomme", "#c8486a"], "virgule": ["Maître Virgule", "#3a5298"], "tic": ["Tic", "#3a78c8"], "toc": ["Toc", "#c86a2a"], "brume": ["Brume", "#3f8a80"], "sorel": ["Sorel", "#5a55b0"], "pik_encre": ["Pik d'encre", "#6a6288"], "???": ["???", "#4a3270"]}
+const QUI := {"haru": ["Haru", "#3f7fe0"], "papi": ["Le grand-père", "#8a6a4a"], "nilwen": ["Nilwen", "#2f9a74"], "dagna": ["Dagna", "#c8582e"], "pik": ["Pik", "#9a4fc0"], "orwen": ["Orwen", "#3d7f8f"], "tilia": ["Tilia", "#b8457a"], "elowen": ["Elowen", "#4a6ac0"], "fenn": ["Fenn", "#c98a2a"], "torvald": ["Torvald", "#5a6488"], "mirza": ["Mirza", "#b03a52"], "pepin": ["Pépin", "#2f8a7a"], "ambrine": ["Ambrine", "#8a4a9a"], "mamie": ["Mamie Ambrine", "#7a5a9a"], "babiole": ["Mère Babiole", "#7a3f8a"], "grumo": ["Grumo", "#4a5a98"], "poisse": ["Poisse", "#2f9a8c"], "ourlet": ["Ourlet", "#8a4fc0"], "zita": ["Zita", "#e08a1a"], "commissaire": ["Le Commissaire", "#a8243c"], "pomme": ["Pomme", "#c8486a"], "virgule": ["Maître Virgule", "#3a5298"], "tic": ["Tic", "#3a78c8"], "toc": ["Toc", "#c86a2a"], "brume": ["Brume", "#3f8a80"], "sorel": ["Sorel", "#5a55b0"], "pik_encre": ["Pik d'encre", "#6a6288"], "???": ["???", "#4a3270"]}
 const NUIT := Color(0.06, 0.04, 0.13); const ENCRE := Color("#2b1f4a"); const PAPIER := Color("#fff8e6"); const OR := Color("#ffc94a")
 var jeu; var vr := false; var ecran := ""; var choix := 0; var zones: Array = []; var lignes: Array = []; var apres: Callable; var ecrit := 0.0; var parle := ""; var toasts := ""; var toast_t := 0.0; var ban := ""; var ban_t := 0.0; var aid := ""; var aid_t := 0.0; var noir := 0.0; var noir_but := 0.0; var t := 0.0; var vie_vue := 60.0; var portraits := {}; var f: FontVariation; var fg: FontVariation; var sur_neuf := false; var voile := 0.0; var voile_c := NUIT; var ob_y := 0.0; var carnet: Carnet; var gains: Array = []
 func _ready() -> void:
@@ -43,7 +43,7 @@ func options() -> Array:
 		"commandes": return [["Coups et réactions", func() -> void: ouvrir("coups")], ["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
 		"coups": return [["Retour", func() -> void: ouvrir("commandes")]]
 		"batir": return [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
-		"fin", "fin2", "fin3", "fin4": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
+		"fin", "fin2", "fin3", "fin4", "fin5": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
 	return []
 func _neuve() -> void:
 	if Etat.existe() and not sur_neuf and not jeu.auto: sur_neuf = true
@@ -97,7 +97,7 @@ func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe 
 func _draw() -> void:
 	var W := size.x; var H := size.y
 	if noir > 0.0: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.04, 0.13, noir))
-	if jeu.joue and not jeu.intro and not ecran in ["fin", "fin2", "fin3", "fin4"]: _jauges(W, H)
+	if jeu.joue and not jeu.intro and not ecran in ["fin", "fin2", "fin3", "fin4", "fin5"]: _jauges(W, H)
 	if not lignes.is_empty(): _dialogue(W, H)
 	if jeu.cine: _film(W, H)
 	if ban_t > 0.0 and ecran == "": ruban(H * (0.20 if not vr else 0.36), ban, 44, clampf(minf(ban_t * 2, (3.4 - ban_t) * 4), 0, 1))
@@ -123,6 +123,8 @@ func _jauges(W: float, H: float) -> void:
 	# objectif et boussole
 	var ob: String = jeu.objectif(); var d := (34.0 if not vr else 110.0)
 	if ob != "": var l := f.get_string_size(ob, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 86; ob_y = 60.0 if W - l - d < o.x + 134 + lv + 110 else 0.0; var r := Rect2(W - l - d, (34 if not vr else 50) + ob_y, l, 50); cadre(r, Color(ENCRE, 0.78), Color(OR, 0.8), 25, 2); ecris(r.position + Vector2(64, 33), ob, 23, PAPIER); var bu: Vector3 = jeu.but() - jeu.heros.global_position; var la: float = jeu.lacet if jeu.vr == null else jeu.vr.regard(); var an := atan2(bu.x, -bu.z) + la; var q := r.position + Vector2(32, 25); draw_circle(q, 18, PAPIER); var u := Vector2(sin(an), -cos(an)); var v := Vector2(-u.y, u.x); draw_colored_polygon(PackedVector2Array([q + u * 14, q - u * 9 + v * 9, q - u * 4, q - u * 9 - v * 9]), Color("#ff5b3e"))
+	if jeu.heros.mot != "": # le mot que Haru porte sur lui, et le temps qu'il reste
+		var c := Vector2(W / 2, H - 96.0 if not vr else H - 170.0); glyphe(c, jeu.heros.mot, 34); draw_arc(c, 45, -PI / 2, -PI / 2 + TAU * clampf(jeu.heros.mot_t / jeu.heros.duree_mot(), 0, 1), 40, Color("#ffffff"), 6, true); ecris(c + Vector2(-100, 72), "%s sur toi" % Chose.NOMS[jeu.heros.mot], 21, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, true)
 	# essences et pouvoirs, en bas a droite
 	var b := Vector2(W - 110, H - 110) if not vr else Vector2(W - 190, H - 170)
 	if not Etat.essences.is_empty():
@@ -152,7 +154,7 @@ func _monde(W: float) -> void: # la page est a portee : on peut passer
 	touche(r.position + Vector2(52, 6), n); ecris(r.position + Vector2(64 + k, 33), s, 22, PAPIER)
 func _film(W: float, H: float) -> void: # bandes noires et sous-titres
 	var b := H * 0.105; if not vr: draw_rect(Rect2(0, 0, W, b), Color(0.03, 0.02, 0.07)); draw_rect(Rect2(0, H - b, W, b), Color(0.03, 0.02, 0.07))
-	var c: Cinema = jeu.cine; var a := clampf(minf(c.t * 1.6, (float(Cinema.PLANS[c.k][0]) - c.t) * 2.5), 0, 1); draw_string_outline(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, 8, Color(0.03, 0.02, 0.07, a)); draw_string(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, Color(PAPIER, a))
+	var c: Cinema = jeu.cine; var a := clampf(minf(c.t * 1.6, (float(c.plans[c.k][0]) - c.t) * 2.5), 0, 1); draw_string_outline(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, 8, Color(0.03, 0.02, 0.07, a)); draw_string(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, Color(PAPIER, a))
 	if c.demande > 0.0: ecris(Vector2(0, b * 0.65 if not vr else H * 0.94), "Appuie encore pour passer", 22, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_CENTER, W - 40.0, 6)
 func _aide(W: float, H: float) -> void:
 	var L: Array = {"bouger": [["bouger", "avancer"], ["saut", "sauter"], ["agir", "parler, ouvrir"]], "combat": [["coup", "frapper"], ["lourd", "coup lourd"], ["esquive", "esquiver"]], "sceller": [["sceller", "poser l'Essence sur la cible marquée, ou la reprendre"]], "lumignons": [["lumignons", "Ronde des Lumignons : te soigne"]], "carnet": [["carnet", "ouvrir le carnet"]], "carte": [["carte", "carte et voyage"]], "monde": [["monde", "changer de monde"]], "potion": [["potion", "boire une Rosée de lune"]], "envol": [["coup", "puis"], ["lourd", "l'ennemi s'envole"]], "tour": [["coup", "deux fois, puis"], ["lourd", "tourbillon"]], "plonge": [["saut", "puis en l'air"], ["lourd", "plongeon"]], "contre": [["coup", "quand le cercle devient doré : contre"]]}.get(aid, []); var l := 40.0
@@ -172,11 +174,11 @@ func _menu(W: float, H: float) -> void:
 		x = W * 0.09; y = H * 0.50; draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W * 0.55, 0), Vector2(W * 0.30, H), Vector2(0, H)]), PackedColorArray([Color(ENCRE, 0.72), Color(ENCRE, 0.0), Color(ENCRE, 0.0), Color(ENCRE, 0.82)]))
 		ecris(Vector2(W * 0.085, H * 0.29), "AURELUNE", 124, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, true); var ll := fg.get_string_size("AURELUNE", HORIZONTAL_ALIGNMENT_LEFT, -1, 124).x; draw_line(Vector2(W * 0.09, H * 0.32), Vector2(W * 0.09 + ll, H * 0.32), OR, 4); ecris(Vector2(W * 0.09, H * 0.375), "Le Royaume des Essences", 40, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12); ecris(Vector2(W * 0.09, H - 30), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
 	else:
-		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4"}[e]; var hp := 150.0 + o.size() * 66
+		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4", "fin5": "FIN DE L'HISTOIRE"}[e]; var hp := 150.0 + o.size() * 66
 		if e == "commandes": hp = 830
 		elif e == "coups": hp = 760
 		elif e == "batir": hp = 400
-		elif e in ["fin", "fin2", "fin3", "fin4"]: hp = 430 if not e in ["fin3", "fin4"] else 540
+		elif e in ["fin", "fin2", "fin3", "fin4", "fin5"]: hp = 430 if not e in ["fin3", "fin4", "fin5"] else 540
 		var pl := 620.0 if e != "commandes" else 1000.0; if e == "coups": pl = 1240.0
 		var r := Rect2(W / 2 - pl / 2, H / 2 - hp / 2, pl, hp); cadre(r, Color(PAPIER, 0.97), OR, 36, 5); ruban(r.position.y - 34, ti, 42, 1.0); y = r.end.y - 30 - o.size() * 66
 		if e == "commandes":
@@ -193,5 +195,6 @@ func _menu(W: float, H: float) -> void:
 		elif e == "fin2": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "L'Arbre-Mère a rouvert les yeux.\n\nDeux pages recousues, et une voix qui hésite.\n\nMerci d'avoir joué ! Suite : les mines des nains.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin3": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "Le Grand Fourneau ronfle, et Braseval dégèle.\n\nL'Avant t'est ouvert : trois pages de pierre t'attendent.\n\nMerci d'avoir joué ! Suite : le grand bazar des gobelins.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin4": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "Le Bazar a retrouvé ses noms, et Pik a commencé à payer.\n\nTrois pages noires sont sorties de terre : six noms t'attendent dans l'Encre.\n\nMerci d'avoir joué ! Suite : la lune fêlée.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
+		elif e == "fin5": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "La lune est refermée, et Sorel a son nom.\n\nLa porte reste ouverte dans les deux sens : failles, quêtes, noms perdus, tout Aurelune t'attend encore.\n\nMerci d'avoir joué !", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "pause" and vr: ecris(Vector2(r.position.x, r.end.y - 8), "%d images par seconde" % Engine.get_frames_per_second(), 18, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
 	for i in o.size(): var z := Rect2(x, y + i * 66, l, 56); zones.append(z); var s := i == choix; cadre(z, Color("#ff5b3e") if s else Color(ENCRE, 0.82 if e == "titre" else 0.9), PAPIER if s else Color(OR, 0.55), 28, 3 if s else 2); ecris(z.position + Vector2(0, 38), o[i][0], 27, Color.WHITE if s else PAPIER, HORIZONTAL_ALIGNMENT_CENTER, l, 0, s)

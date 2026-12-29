@@ -167,3 +167,7 @@ def sans_nom(): # le Sans-Nom : manteau de pages noircies, capuche, masque blanc
         if k < 0: b.tube([(-1.10, -.10, .55), (-1.10, -.50, 1.35), (-1.10, -.95, 2.35)], [.03, .05, .05], LU_OR2, n=8, sub=2); b.tube([(-1.10, -.95, 2.3), (-1.22, -1.15, 2.9), (-1.05, -1.30, 3.7)], [(.05, .02), (.30, .03), (.01, .01)], '#c9c2f4', bas=E1, haut=(0, 1, 0), n=8, sub=3); b.tour((-1.10, -.06, .30), [(.002, 0), (.06, .14), (.05, .28)], LU_OR, n=8)
         L.append(b)
     return L
+@modele
+def epee_lune(): # Lame de lune : un croissant de craie sur du ciel de nuit
+    p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#35407f', n=10); p.boule((0, .155, 0), .036, LU_OR, sub=2); lu_croissant(p, 0, -.062, 0, .15, .05, LU_OR, ouv=.9); p.boule((0, -.068, 0), (.040, .040, .040), '#cfeaff', m='lueur', sub=2)
+    p.tube([(0, -.09, 0), (0, -.34, .02), (0, -.76, .05), (0, -1.02, .13)], [(.060, .017), (.074, .017), (.074, .015), (.004, .003)], '#f4f1ff', bas='#a49ddc', haut=(1, 0, 0), n=8); p.tube([(0, -.13, .01), (0, -.45, .03), (0, -.88, .075)], [(.014, .021), (.020, .021), (.004, .012)], '#bfe4ff', m='lueur', haut=(1, 0, 0), n=8); return [p]

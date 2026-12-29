@@ -153,6 +153,7 @@ def haru(ve='#2f6fd0', v2='#2454ad', o='#ffcb52', pant='#4b5a86', plastron=False
         p.tour((0, .012, .80), [(.19, .0), (.215, .01), (.175, .13), (.125, .20)], '#c8523a', bas='#8a2f2a', os='poitrine', n=30, ech=(1.08, .92)); p.boule((0, -.155, .985), (.028, .016, .028), '#b9e34a', os='poitrine', m='lueur', sub=2)
     crins(p, C, h, h2); return C, p
 def haru_d(): return haru('#7a4aa8', '#52307a', '#ffcb52', '#5a4a3a', False, True)
+def haru_e(): return haru('#dcd8f4', '#9a93d0', '#ffd76a', '#35407f', False, True)
 def haru_b(): return haru('#2f8f6b', '#1d6450', '#ffe9a8', '#6b5236')
 def haru_c(): return haru('#4a4f7e', '#2d3158', '#8ff0ff', '#3a3f5c', True)
 def crins_longs(p, C, h, h2, style='long'):
@@ -382,6 +383,11 @@ def toc(): return lunin('#e8894a', '#b0552c', '#5a3f60', '#fff3dc', .46, 'bonnet
 def brume(): return lunin('#6fb8a8', '#3f7f80', '#5a5296', '#e9d0ff', .68, 'paille', long=True, le=.115, bras_l=.46, plis=(.7, .7))
 def sorel(): # seize ans, bibliothecaire de la lune
     return elfe('#f6dcd2', '#eeecff', '#a49ddc', '#35407f', '#1f2654', '#f7f4ff', '#565a90', '#4a3f6a', '#ffd76a', H=.68, E=1.06, le=.132, rt=.232, bras_l=.45, coiffe='court', cap=('#5a63b8', '#2f3674'), oreille=.12, mach=.40, ceint='#ffd76a')
+def papi(): # le grand-pere : une page arrachee, cinquante ans de colle
+    C, p = elfe('#f3c6a4', '#efeaf2', '#aaa2b8', '#7a5a48', '#523a30', '#f3ead6', '#5a5470', '#6b4438', '#d9a066', H=.66, E=1.05, le=.150, rt=.228, bras_l=.45, coiffe='court', oreille=.05, mach=.8, gros=1.1, tablier='#c98a5a', ceint='#6b4438'); r = C.rt; z = C.tete
+    for x, l, zz in ((-.60, .070, -1.12), (.60, .070, -1.12), (-.30, .078, -1.34), (.30, .078, -1.34), (0, .084, -1.46)): petale(p, C, (x, -.52 - .34 * (1 - abs(x)), -.52 - .36 * (1 - abs(x))), (x * .70, -.94, zz), '#f7f3fa', l, .036, '#aaa2b8', (x * .14, -.20, .04))
+    for k in (-1, 1): petale(p, C, (k * .03, -.99, -.62), (k * .52, -.92, -.82), '#ffffff', .032, .026, '#aaa2b8', (k * .10, -.08, .05)); p.tube([(k * .088 + math.cos(a) * .058, -r * 1.06 + .02 * abs(math.cos(a)), z - .058 + math.sin(a) * .054) for a in (i * math.pi / 8 for i in range(17))], [.0065] * 17, '#d9a83a', os='tete', n=6)
+    p.tube([(-.03, -r * 1.10, z - .05), (.03, -r * 1.10, z - .05)], [.006] * 2, '#d9a83a', os='tete', n=6); return C, p
 # --------------------------------------------------------------- les poses. bras : (avant, ecart, tourne) ; avant-bras : pli ; jambes : (avant, ecart) ; genou : pli
 def poser(o, C, d):
     pb = o.pose.bones
@@ -433,6 +439,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, haru_d, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel):
+for f in (haru, haru_b, haru_c, haru_d, haru_e, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)
