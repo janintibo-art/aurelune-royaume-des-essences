@@ -24,7 +24,7 @@ env:
   MODELES_SHA256: b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78
   VENDORS_SHA256: feeac18cae3274b007607ddd032bdf4aaf3f1f60cba13619b7d7e02019dee2f8
   # Empreinte publique de la cle qui signe l'APK
-  EMPREINTE_CLE: A_REMPLIR
+  EMPREINTE_CLE: 154a5e58ee16c9f20f248f4fbeb38b730ea2c711b79cdb6ff6fd68db27d2dde4
 
 jobs:
   fabriquer:
@@ -193,6 +193,7 @@ jobs:
           if [ -n "$CLE_BASE64" ] && [ -n "$CLE_MDP" ]; then
             base64 -d <<< "$CLE_BASE64" > "$C"
             keytool -list -keystore "$C" -storepass:env CLE_MDP -alias aurelune > /dev/null || { echo "::error::la cle rangee dans les secrets ne s'ouvre pas"; exit 1; }
+            [ ${#EMPREINTE_CLE} = 64 ] || { echo "::error::EMPREINTE_CLE absente"; exit 1; }
             echo "stable=true" >> "$GITHUB_OUTPUT"
           elif [ -n "$CLE_BASE64$CLE_MDP" ]; then
             echo "::error::il manque un des deux secrets : AURELUNE_CLE_BASE64 ou AURELUNE_CLE_MDP"; exit 1
