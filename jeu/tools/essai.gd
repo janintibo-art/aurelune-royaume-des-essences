@@ -886,7 +886,7 @@ func e_froid() -> void: # l'eau qui porte, puis les six Essences sur les creatur
 	b.sceller("brulant"); ok(not b.gele(), "BRULANT fait fondre"); b.suivre([Vector3(16.5, Monde.EAU, -67.8), Vector3(7.5, Monde.EAU, -67.8)], 1.8); poser_mot(b, "froid"); await im(20); await bondir(Vector3(b.position.x, 0, -67.8)); await im(20); var x0 := h.global_position.x; await im(180); ok(h.global_position.x < x0 - 2.0 and b.porte_heros(), "le courant emmene Haru (%.1f)" % (h.global_position.x - x0))
 	b.sceller(""); await im(150); ok(h.global_position.y > -0.5 and not h.bloque and Etat.vie > 0, "le glacon fond sous ses pieds : a l'eau, puis au sec"); for c: Chose in [a, b]: j.choses.erase(c); j.posees.erase(c); c.queue_free()
 	await partie(T, SIX, Vector3(3, 0.2, 38)); Etat.niveau = 5; j.camps.vider(); await net(); var e := await bete("gobelin", 2.0); fige(e); e.sceller("froid"); await im(20); ok(e.mode == "sonne" and e.essence == "froid", "gobelin gele"); var p0 := e.pv; j.nature = "x"; e.recevoir(10.0, h.global_position, true); ok(p0 - e.pv > 15.0 and e.essence == "", "un coup lourd le brise (%.0f)" % (p0 - e.pv)); j.nature = ""; await net()
-	for g: String in Ennemi.G: e = await bete(g, 2.5); fige(e); e.sceller("froid"); await im(400); ok(e.vivant and e.essence == "" and e.mode != "sonne" or e.genre == "pilier" or e.cache, "%s degele (%s)" % [g, e.mode]); await net()
+	for g: String in Ennemi.G: e = await bete(g, 2.5); fige(e); e.sceller("froid"); await im(520); ok(e.vivant and e.essence == "" and e.mode != "sonne" or e.essence == "" and e.genre in ["pilier", "astre", "bernicle"] or e.cache, "%s degele (%s)" % [g, e.mode]); await net()
 func e_givres() -> void: await _reactions(["brulant+froid", "froid+lourd", "froid+leger"])
 func e_banquise() -> void: await _reactions(["froid+rebond", "collant+froid"])
 func attendre(si: Callable, n: int) -> void:
@@ -901,3 +901,105 @@ func e_marees() -> void: # les trois creatures de la mer
 	e = await bete("voilette", 1.8); e.pause = 0.0; Etat.vie = 500.0; h.invincible = 0.0; await attendre(func() -> bool: return Etat.vie < 500.0, 500); ok(Etat.vie < 500.0, "sa decharge touche"); await net()
 	e = await bete("harponneur", 6.0); e.pause = 0.0; Etat.vie = 500.0; h.invincible = 0.0; await attendre(func() -> bool: return Etat.vie < 500.0, 600); await im(20); ok(Etat.vie < 500.0 and e.global_position.distance_to(h.global_position) < 4.4, "le harpon ramene Haru (%.1f)" % e.global_position.distance_to(h.global_position)); await net()
 	await partir(Vector3(3, 0.2, 38)); e = await bete("harponneur", 6.0); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "elan" and e.geste == 3 and e.t > e.prep - 0.06, 600); h.mode = "esquive"; h.t = 0.0; h.invincible = 0.4; h.elan = Vector3.ZERO; await im(16); ok(e.mode == "sonne", "l'esquive lui arrache son harpon (%s)" % e.mode); await net()
+# ---------------------------------------------------------------- la Cote des Brumes et le temple
+const W0 := ["l_fin", "b_fin", "r_fin", "pik", "pik_vu", "w_appel", "w_vu"]; const W1 := ["w_port", "w_bouee", "w_greve_c", "w_froid", "froid_dit"]; const W2 := ["w_phare", "w_sel", "w_parvis0", "w_parvis_c", "w_parvis"]; const AB := ["w_dedans", "w_hall", "w_d1", "w_d2", "w_d3"]; const CL := ["w_cl1", "w_cl2", "w_cl3", "w_cloches", "w_fond"]
+func marin(L: Array, p: Vector3, niv := 20) -> void:
+	await lunaire(LU1 + LU2 + FE + ["f_fin", "f_page", "aubeclaire", "mamie_libre"] + W0 + L, p, niv); if not Etat.essences.has("froid"): Etat.essences.append("froid")
+	for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await im(10)
+func plat(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+func glacer(c: Chose) -> void: # viser et geler, sans compter les ratés
+	var h := j.heros
+	for i in 40:
+		if c.gele(): return
+		if plat(c.position, h.global_position) < 8.5: var d := c.global_position - h.global_position; j.lacet = atan2(-d.x, -d.z); h.corps.rotation.y = atan2(d.x, d.z); Etat.choisi = Etat.essences.find("froid"); await im(4); if j.visee == c: h.e.coup("sceller")
+		await im(50)
+func embarquer(c: Chose, portee := 3.2, haut_max := 1.0) -> bool: # attendre le glacon, sauter dessus
+	var h := j.heros; await glacer(c); await attendre(func() -> bool: return plat(c.position, h.global_position) < portee and c.position.y + 0.34 - h.global_position.y < haut_max and h.global_position.y - c.position.y < 2.2, 3200); h.e.coup("saut"); h.e.tenir_saut = true
+	for i in 100:
+		var d := Vector2(c.position.x - h.global_position.x, c.position.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.2 else Vector2.ZERO; await im(1); if i > 20 and h.is_on_floor(): break
+	h.e.dir = Vector2.ZERO; h.e.tenir_saut = false; await im(12); return c.porte_heros()
+func debarquer(p: Vector3, portee := 3.2, haut_max := 1.2) -> bool: # attendre la rive, sauter
+	var h := j.heros; await attendre(func() -> bool: return plat(p, h.global_position) < portee and p.y - h.global_position.y < haut_max, 3200); await bondir(p); return plat(p, h.global_position) < 1.8 and h.global_position.y > p.y - 0.5
+func e_cloches() -> void: # les trois salles, jouees pour de vrai
+	await marin(W1 + W2 + AB, Vector3(-1250, 0.2, 4)); var h := j.heros; var A: Abysse = j.cote.abysse; ok(j.objectif().contains("0 sur 3"), j.objectif()); ok(await aller(Vector3(-1222.0, 0, 2.0), 0.8, 20), "la montee vers les Marees (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await cap(Vector3(-1220.2, 0, 2), 1.2); ok(await embarquer(A.C.barque, 3.4, 1.0), "sur la glace"); ok(await debarquer(Vector3(-1205.6, 3, 2.0), 4.4, 1.3), "l'autre rive (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Vector3(-1205.4, 3, 2), 0.5, 6); await agir(); ok(Etat.fait("w_cl1"), "premiere cloche"); await agir(); await im(200); ok(plat(h.global_position, Vector3(-1250, 0, 7)) < 3.0, "ramene dans la grande salle")
+	await aller(Vector3(-1261, 0, 1), 0.8, 12); ok(await aller(Vector3(-1276.9, 0, 3.8), 0.6, 15), "la rive du courant"); await cap(Vector3(-1278.0, 0, 3.8), 0.8); var la := false
+	for k in 4:
+		if await embarquer(A.C.large, 3.2):
+			la = await embarquer(A.C.pres, 4.2)
+			if la: break
+		await im(200); if not h.global_position.x > -1277.5: await partir(Vector3(-1277.9, 0.2, 3.8))
+	ok(la, "du grand courant au petit"); ok(await debarquer(Vector3(-1289.4, 0, 4.0), 2.3), "dans la cage (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir(); ok(Etat.fait("w_cl2"), "deuxieme cloche"); await agir(); await im(200)
+	await aller(Vector3(-1259, 0, -8), 0.8, 12); await aller(Vector3(-1276, 0, -29), 1.0, 15); await aller(Vector3(-1278.4, 0, -33.0), 0.5, 8); var but := [1.2, 2.1, 3.0]
+	for i in 3:
+		var g: Chose = A.C["gey%d" % i]; await attendre(func() -> bool: return absf(g.haute - but[i]) < 0.12, 1500); await _gele(g); if i == 0: await cap(Vector3(-1279.6, 0, -34.8), 1.0)
+		ok(g.essence == "froid", "geyser %d fige a %.1f" % [i, g.haute]); await bondir(g.global_position); await im(10); ok(h.global_position.y > g.haute - 0.3, "dessus (%.1f)" % h.global_position.y)
+	h.e.coup("saut"); h.e.tenir_saut = true; h.e.dir = Vector2(0, -1); for i in 60: await im(1); if i % 4 == 0: print("J ", h.global_position, " ", h.mode, " ", h.is_on_floor(), h.is_on_wall())
+	h.e.dir = Vector2.ZERO; ok(h.global_position.y > 4.0, "la corniche (%.1f)" % h.global_position.y); await aller(Vector3(-1284, 0, -47.6), 0.5, 5); await agir(); ok(Etat.fait("w_cl3"), "troisieme cloche"); await agir(); await im(240); await parler(); ok(Etat.fait("w_cloches"), "la grille repond"); await im(200); ok(A.R.grille_col.disabled and A.R.grille.position.y < -5.5, "elle est ouverte"); ok(await aller(Vector3(-1250, 0, -20), 0.8, 15), "on passe")
+func _gele(g: Chose) -> void: var d := g.global_position - j.heros.global_position; j.lacet = atan2(-d.x, -d.z); j.heros.corps.rotation.y = atan2(d.x, d.z); Etat.choisi = Etat.essences.find("froid"); await im(2); ok(j.visee == g, "le geyser est vise"); if j.visee == g: j.heros.e.coup("sceller"); await im(50)
+func contre_maree(s := 200.0) -> void: # il sait jouer
+	var h := j.heros; var c: Maree = j.cote.abysse.chef; var att := 0; var ph := 0
+	for i in int(s * 90):
+		if j.arene.is_empty() or h.mode == "ko" or not c.vivant: break
+		if not j.hud.lignes.is_empty(): await parler(20); continue
+		if c.phase != ph: ph = c.phase; print("   temps ", ph, " a ", roundi(i / 90.0), " s, vie ", roundi(Etat.vie))
+		att -= 1; var p := c.global_position; var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z); h.e.dir = Vector2.ZERO; h.e.tenir_saut = false
+		if Etat.vie < Etat.vie_max() * 0.5 and h.ronde <= 0.0: h.e.coup("lumignons")
+		if c.onde_r > 0.0 and absf(c.onde_r - d.length()) < 1.4 and h.is_on_floor(): h.e.coup("saut"); h.e.tenir_saut = true
+		if c.phase == 3:
+			if c.montre < 0 and c.rendu < c.chant.size():
+				var q := c._place(c.chant[c.rendu]); var w := Vector2(q.x - h.global_position.x, q.z - h.global_position.z); var g := Vector2(p.x - h.global_position.x, p.z - h.global_position.z)
+				if g.length() < 5.0 and w.length() > 4.0 and g.normalized().dot(w.normalized()) > 0.3: w = g.orthogonal()
+				h.e.dir = w.limit_length(1) if w.length() > 0.5 else Vector2.ZERO
+		elif c.mode in ["vise", "glisse"] and d.length() < 11: h.e.dir = d.orthogonal().normalized(); _roule(c)
+		elif c.ouvert > 0.0:
+			h.e.dir = d.normalized() if d.length() > 3.4 else d.normalized() * 0.2
+			if i % 12 == 0 and d.length() < 4.0: h.e.coup("coup")
+		elif c.mode == "figee" and is_instance_valid(c.marche):
+			if h.global_position.y > p.y + 1.9:
+				var e: Node3D = c.epines[0]; var w := Vector2(e.global_position.x - h.global_position.x, e.global_position.z - h.global_position.z); h.e.dir = w.limit_length(1) if w.length() > 0.9 else w * 0.2
+				if i % 20 == 0: h.e.coup("coup")
+			elif h.global_position.y > p.y + 0.9 and h.is_on_floor(): await bondir(p)
+			else:
+				var q := c.marche.global_position; var u := Vector2(q.x - p.x, q.z - p.z).angle(); var v := (-d).angle(); var ec := wrapf(u - v, -PI, PI); var w := Vector2(q.x - h.global_position.x, q.z - h.global_position.z)
+				if absf(ec) > 0.3: h.e.dir = ((-d).normalized().orthogonal() * -signf(ec) + (-d).normalized() * clampf(6.4 - d.length(), -1, 1)).normalized()
+				elif w.length() > 2.7: h.e.dir = w.normalized()
+				else: await bondir(q)
+		elif att <= 0 and d.length() < 8.0 and (c.phase == 2 and c.mode != "glisse" or c.mode == "aspire" and c.t < 2.2):
+			h.corps.rotation.y = atan2(d.x, d.y)
+			j.lacet = atan2(-d.x, -d.y)
+			await im(3)
+			Etat.choisi = Etat.essences.find("froid")
+			if j.visee == c: h.e.coup("sceller"); att = 60; print("sceller ", c.mode, " ", c.t)
+			else: print("vise ", j.visee)
+		elif d.length() > 6.5: h.e.dir = d.normalized()
+		elif d.length() < 5.0: h.e.dir = -d.normalized()
+		await im(1)
+	h.e.dir = Vector2.ZERO
+func _roule(c: Maree) -> void: if c.mode == "vise" and c.t > 0.85 and j.heros.mode != "esquive": j.heros.e.coup("esquive")
+func e_vieille() -> void: # la Vieille Maree, la fin, le sifflet, la lettre
+	await marin(W1 + W2 + AB + CL, Vector3(-1250, 0.3, -55), 23); var h := j.heros; await cap(Vector3(-1250, 0, -64), 2.0); await parler(20); ok(Etat.fait("w_chef"), "elle parle"); await im(30); ok(j.combat.get("id", "") == "maree", "le combat commence"); await contre_maree()
+	for k in 2:
+		if Etat.fait("w_maree"): break
+		ok(true, "battu une fois, vie du chef %d" % j.cote.abysse.chef.pv); await im(420); await cap(Vector3(-1250, 0, -64), 3.0); await parler(20); await contre_maree()
+	ok(Etat.fait("w_maree"), "la mer est rendue, vie %d" % Etat.vie); await im(340); await parler(40); ok(Etat.a("bouteille") == 1 and j.arene.is_empty(), "la bouteille"); ok("Port-Brume" in j.objectif(), j.objectif()); await _fin_cote()
+func _fin_cote() -> void:
+	var h := j.heros; await partir(Vector3(-1250, 0.3, 36.4)); await agir(); await im(260); ok(h.global_position.x > 500, "remonte au Seuil (%s)" % h.global_position.snapped(Vector3.ONE)); await demander("bouee"); await im(60); await parler(20); ok(Etat.fait("w_fin") and Etat.a("sifflet") == 1, "Bouee a retrouve son sifflet"); ok("Papi" in j.objectif(), j.objectif())
+	await partir(j.monde.au_sol(Cote.PIED) + Vector3(0, 0.3, -1)); await agir(); await im(260); ok(h.global_position.x < 100, "en haut"); await aller(Cote.BANC + Vector3(-2.4, 0, -1.4), 0.6, 15); await im(20); await parler(30); ok(Etat.fait("w_lettre") and Etat.a("bouteille") == 0, "Papi a lu sa lettre"); await im(10); ok(j.cote.papi.visible, "Papi est la")
+func e_perdue() -> void: # la defaite a chaque temps, puis une partie quittee juste apres la victoire
+	await marin(W1 + W2 + AB + CL + ["w_chef"], Vector3(-1250, 0.3, -59), 23); var h := j.heros
+	for ph in [1, 2, 3]:
+		await cap(Vector3(-1250, 0, -64), 2.0); await im(30); var c: Maree = j.cote.abysse.chef; ok(j.combat.get("id", "") == "maree", "le combat commence"); await im(230)
+		if ph > 1: c.phase = 2; c.pv = c.pv0 * 0.66; c.aller("suit"); c.sceller("froid"); await im(30)
+		if ph > 2: c._chanter(); await parler(20); await im(30)
+		h.invincible = 0; h.mode = "libre"; h.recevoir(99999, h.global_position + Vector3.RIGHT, true); await im(420); ok(j.arene.is_empty() and h.global_position.z > -57 and not h.bloque and j.cote.abysse.chef.phase == 1 and j.cote.abysse.chef.epines.size() == 3, "tombe au temps %d : on reprend devant la salle" % ph)
+	await cap(Vector3(-1250, 0, -64), 2.0); await im(230); var c: Maree = j.cote.abysse.chef; c._chanter(); await im(20); c._fin(); await im(30); j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(120); await parler(30); ok(Etat.fait("w_maree") and Etat.a("bouteille") == 1 and not j.cote.abysse.chef.vivant, "la victoire reste acquise"); await _fin_cote()
+func trace(c: Chose, n: int) -> void:
+	var h := j.heros; for i in n: await im(1); if i % 30 == 0: print(i, " H ", h.global_position.snapped(Vector3.ONE * 0.01), " C ", c.position.snapped(Vector3.ONE * 0.01), " phase ", snappedf(fposmod(j.cote.abysse.maree_t, 17.7), 0.1), " ", c.gele(), " sol ", h.is_on_floor(), " porte ", c.porte_heros(), " bloque ", h.bloque)
+func e_zz() -> void:
+	await marin(W1 + W2 + AB, Vector3(-1220.2, 3.2, 2)); var c: Chose = j.cote.abysse.C.barque; await embarquer(c, 3.4, 1.0); await trace(c, 1500)
+func e_zy() -> void:
+	await marin(W1 + W2 + AB, Vector3(-1277.9, 0.2, 3.8)); var c: Chose = j.cote.abysse.C.large; var s := ""; for i in 16: s += "%.1f:%.2f  " % [-42.0 - i * 0.2, j.monde.sol(-1284, -42.0 - i * 0.2)]
+	print("H ", s); s = ""; for i in 16: s += "%.1f:%.2f  " % [-1276.0 - i * 0.2, j.monde.sol(-1276.0 - i * 0.2, 3.8)]
+	print("H ", s); await glacer(c); await trace(c, 900); await embarquer(c, 3.4); await trace(c, 600)

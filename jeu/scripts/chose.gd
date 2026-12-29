@@ -128,13 +128,12 @@ func _geler(e: String) -> void:
 	essence = e; boite.set_deferred("disabled", e == ""); corps.visible = e == ""; var w := create_tween(); glacon.visible = true
 	if e != "": glacon.scale = Vector3(0.1, 0.4, 0.1); w.tween_property(glacon, "scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Sons.jouer("gel", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * 0.3, Color("#e6fbff"), 24, 4.5, 0.10, 0.8); Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.4, COULEURS.froid, 0.4)
 	else: w.tween_property(glacon, "scale", Vector3(0.6, 0.05, 0.6), 0.18); w.tween_callback(func() -> void: if not gele(): glacon.visible = false); Sons.jouer("fonte", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#d9f8ff"), 14, 3.0)
-func _derive(dt: float) -> void:
-	t += dt; corps.rotation.y = t * 0.9; if niveau.is_valid(): position.y = float(niveau.call())
-	if arrete.is_valid() and arrete.call(self): return
-	if route.size() > 1:
-		var c: Vector3 = route[etape]; c.y = position.y; position = position.move_toward(c, allure * dt)
-		if position.distance_to(c) < 0.02: etape = (etape + 1) % route.size()
-	secoue = maxf(0, secoue - dt)
+func _derive(dt: float) -> void: # la position ne s'ecrit qu'une fois par pas : le corps est synchronise a la physique
+	t += dt; corps.rotation.y = t * 0.9; secoue = maxf(0, secoue - dt); var q := position; if niveau.is_valid(): q.y = float(niveau.call())
+	if route.size() > 1 and not (arrete.is_valid() and arrete.call(self)):
+		var c: Vector3 = route[etape]; c.y = q.y; q = q.move_toward(c, allure * dt)
+		if q.distance_to(c) < 0.02: etape = (etape + 1) % route.size()
+	if q != position: position = q
 var niveau: Callable; var arrete: Callable   # l'eau qui monte et qui descend ; un obstacle sur la route
 # un geyser monte et retombe. FROID le fige a la hauteur ou il se trouve : une marche de glace
 var pic := 3.6; var rythme := 1.0; var haute := 0.3; var eau: MeshInstance3D; var glacee: Node3D; var brule := 0.0
@@ -158,7 +157,9 @@ func _jaillir(dt: float) -> void:
 	if brule <= 0.0 and Vector2(d.x, d.z).length() < 1.1 and d.y > -0.4 and d.y < haute - 0.15 and he.mode != "ko" and not he.bloque: brule = 1.2; he.recevoir(9.0, global_position, true)
 func dessous() -> bool: # quelqu'un sous la chose : elle attend pour retomber
 	var h: Vector3 = jeu.heros.global_position; return Vector2(h.x - global_position.x, h.z - global_position.z).length() < rayon + 0.3 and h.y < global_position.y - demi.y * 0.5
-func porte_heros() -> bool: var h: Vector3 = jeu.heros.global_position; return absf(h.x - global_position.x) < demi.x + 0.3 and absf(h.z - global_position.z) < demi.z + 0.3 and h.y > global_position.y + demi.y - 0.25 and h.y < global_position.y + demi.y + 0.5
+func porte_heros() -> bool:
+	var h: Vector3 = jeu.heros.global_position; if genre == "geyser": return essence == "froid" and Vector2(h.x - global_position.x, h.z - global_position.z).length() < 1.2 and absf(h.y - global_position.y - haute) < 0.4
+	return absf(h.x - global_position.x) < demi.x + 0.3 and absf(h.z - global_position.z) < demi.z + 0.3 and h.y > global_position.y + demi.y - 0.25 and h.y < global_position.y + demi.y + 0.5
 func ressort() -> bool: return essence == "rebond" and genre in ["caisse", "souche", "rocher"]
 func poussee(d: Vector3) -> void:
 	if genre != "caisse" or ancre: return

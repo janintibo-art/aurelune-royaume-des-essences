@@ -4,7 +4,7 @@ const ENTREE := Vector3(-1250, 0, 35.4); const SALLE := Vector3(-1250, 0, -76); 
 const COMBATS := [
 	{"id": "w_hall", "c": Vector3(-1250, 0, 0), "r": 11.6, "niv": 22, "vagues": [["bernicle", "voilette"], ["harponneur", "voilette", "harponneur"]]},
 	{"id": "w_fond", "c": Vector3(-1250, 0, -37), "r": 8.4, "niv": 23, "vagues": [["voilette", "bernicle", "voilette"], ["harponneur", "brute", "harponneur"]]}]
-const CLOCHES := [Vector3(-1204.4, 3, 2.0), Vector3(-1287.5, 0, 4.0), Vector3(-1284, 4.6, -48.6)]; const TONS := [0.8, 1.0, 1.26]; const TEINTES := [Color("#8ff6ff"), Color("#ffd27a"), Color("#ffb0d0")]
+const CLOCHES := [Vector3(-1204.4, 3, 2.0), Vector3(-1287.5, 0, 4.0), Vector3(-1284, 4.2, -48.6)]; const TONS := [0.8, 1.0, 1.26]; const TEINTES := [Color("#8ff6ff"), Color("#ffd27a"), Color("#ffb0d0")]
 const ILE := Vector3(-1288, 0, 4); const HAUTE := 2.3; const BASSE := Monde.EAU; const ARCHE := -1213.5
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var chef: Maree; var maree_t := 0.0; var evts: Array = []; var cloches: Array = []
 static func ici(p: Vector3) -> bool: return p.x < -1150.0
@@ -24,14 +24,14 @@ func monter() -> void:
 	R.nappe = MeshInstance3D.new(); var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m._nappe(["maree", -1213.5, 6.0, -14.0, 18.0])); R.nappe.mesh = me; R.nappe.material_override = m.mats_eau.abysse; R.nappe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.noeuds.abysse.add_child(R.nappe)
 	var ar := m.poser("arche_maree", ARCHE, 2.0, PI / 2); ar.position.y = 0.0; for k: float in [-1.0, 1.0]: m.boite(Vector3(ARCHE, 3.2, 2.0 + k * 7.4), Vector3(1.0, 12.4, 11.2))
 	m.boite(Vector3(ARCHE, 5.8, 2.0), Vector3(1.0, 7.2, 3.8))
-	C.barque = jeu._chose("remous", "w_barque", Vector3(-1217.6, Monde.EAU, 2.0)); C.barque.suivre([Vector3(-1217.6, 0, 2.0), Vector3(-1209.4, 0, 2.0)], 1.5); C.barque.niveau = func() -> float: return m.maree; C.barque.arrete = _attend_arche
+	C.barque = jeu._chose("remous", "w_barque", Vector3(-1217.6, Monde.EAU, 2.0)); C.barque.suivre([Vector3(-1217.6, 0, 2.0), Vector3(-1209.4, 0, 2.0)], 1.5); C.barque.arrete = _attend_arche; C.barque.niveau = func() -> float: return m.maree
 	# la salle du Courant : deux ronds contraires, deux cheminees brulantes, une cage ouverte a l'ouest
-	C.large = jeu._chose("remous", "w_large", Vector3.ZERO); C.large.suivre(_cercle(7.2, 1.0, 0.6), 2.0); C.pres = jeu._chose("remous", "w_pres", Vector3.ZERO); C.pres.suivre(_cercle(3.5, -1.0, 2.2), 1.5)
+	var la := _cercle(7.2, 1.0, 0.6); var pe := _cercle(3.5, -1.0, 2.2); C.large = jeu._chose("remous", "w_large", la[0]); C.large.suivre(la, 2.0); C.pres = jeu._chose("remous", "w_pres", pe[0]); C.pres.suivre(pe, 1.5)
 	var il := m.poser("ile_cloche", ILE.x, ILE.z, -PI / 2); il.position.y = 0.0; var so := CollisionShape3D.new(); var cy := CylinderShape3D.new(); cy.radius = 1.95; cy.height = 2.8; so.shape = cy; so.position = ILE + Vector3.UP * -1.4; m.murs.abysse.add_child(so)
-	for i in 15: var a := PI + (i - 7) * TAU / 18.0 + PI; m.boite(ILE + Vector3(cos(a) * 1.86, 2.2, sin(a) * 1.86), Vector3(0.66, 4.4, 0.24), -a + PI / 2)
+	for i in 13: var a := PI + (i - 6) * TAU / 18.0 + PI; m.boite(ILE + Vector3(cos(a) * 1.86, 2.2, sin(a) * 1.86), Vector3(0.66, 4.4, 0.24), -a + PI / 2)
 	for a: float in [PI - 0.62, PI + 0.62]: var p := ILE + Vector3(cos(a) * 7.2, 0, sin(a) * 7.2); var n := m.poser("event_chaud", p.x, p.z); n.position.y = Monde.EAU + 0.1; n.scale = Vector3(1, 0.9, 1); evts.append(Vector3(p.x, Monde.EAU + 0.6, p.z))
 	# la salle des Vapeurs : trois geysers, a figer chacun a la bonne hauteur
-	for i in 3: var q: Vector2 = [Vector2(-1279.6, -36.4), Vector2(-1281.6, -39.2), Vector2(-1284.0, -41.7)][i]; var c: Chose = jeu._chose("geyser", "w_gey%d" % i, Vector3(q.x, 0.02, q.y)); c.rythme = [0.95, 1.10, 1.25][i]; c.t = i * 2.1; C["gey%d" % i] = c
+	for i in 3: var q: Vector2 = [Vector2(-1280.2, -36.9), Vector2(-1282.0, -39.6), Vector2(-1284.0, -42.4)][i]; var c: Chose = jeu._chose("geyser", "w_gey%d" % i, Vector3(q.x, 0.02, q.y)); c.rythme = [0.70, 0.78, 0.86][i]; c.t = i * 2.1; c.pic = [3.0, 3.4, 4.2][i]; C["gey%d" % i] = c
 	# les cloches, et la grille
 	for i in 3:
 		var b := m.poser("cloche_mer", CLOCHES[i].x, CLOCHES[i].z, [-PI / 2, -PI / 2, 0.0][i], [1.0, 0.72, 0.9][i]); b.position.y = CLOCHES[i].y; R["cl%d" % i] = b
@@ -43,8 +43,9 @@ func monter() -> void:
 	inter.append({"p": SALLE + Vector3(0, 0, 3.4), "r": 4.6, "txt": "Parler à la Vieille Marée", "si": func() -> bool: return Etat.fait("w_maree") and jeu.arene.is_empty(), "f": _causer})
 	if Etat.finesse > 0: for q: Array in [[Vector3(-1250, 5, 0), 20.0, 1.3], [Vector3(-1214, 7, 2), 16.0, 1.2], [Vector3(-1288, 5, 4), 16.0, 1.3], [Vector3(-1284, 6, -36), 15.0, 1.2], [SALLE + Vector3.UP * 7, 24.0, 1.3]]: _lampe(q[0], q[1], q[2])
 func _lampe(p: Vector3, r: float, f: float) -> void: var l := OmniLight3D.new(); l.omni_range = r; l.light_energy = f; l.light_color = Color("#9fe6ff"); l.shadow_enabled = false; l.position = p; m.noeuds.abysse.add_child(l)
-func _attend_arche(c: Chose) -> bool: # il ne s'engage sous l'arche qu'a maree basse
-	var d := ARCHE - c.position.x; var va: float = signf(c.route[c.etape].x - c.position.x); return m.maree > BASSE + 0.05 and absf(d) < 2.4 and signf(d) == va
+func _attend_arche(c: Chose) -> bool: # a chaque bout il attend la mer haute, puis il attend devant l'arche que la mer redescende
+	var x := fposmod(maree_t, 17.7); var q: Vector3 = c.route[1 - c.etape]; if absf(c.position.x - q.x) < 0.05: return x < 11.5 or x > 15.0
+	var d := ARCHE - c.position.x; return x > 5.4 and absf(d) > 2.38 and absf(d) < 2.46 and signf(d) == signf(c.route[c.etape].x - c.position.x)
 func _sous_arche() -> bool: return absf(C.barque.position.x - ARCHE) < 2.35
 func _sonner(i: int) -> void:
 	var id: String = TAGS[i]; if Etat.fait(id): return
@@ -59,7 +60,6 @@ func naitre() -> void:
 	chef = Maree.new(); chef.jeu = jeu; chef.process_mode = PROCESS_MODE_PAUSABLE; chef.centre_salle = SALLE; chef.position = SALLE + Vector3(0, 0, -4.0); jeu.add_child(chef); chef.vivant = not Etat.fait("w_maree"); chef.mur(true); if not chef.vivant: chef.apaiser()
 func remettre() -> void:
 	naitre(); _portes(1.0); dit = {}; maree_t = 0.0; m.maree = BASSE
-	C.barque.position = Vector3(-1217.6, BASSE, 2.0); C.barque.etape = 1; for k: String in ["large", "pres"]: C[k].position = C[k].route[0]; C[k].etape = 1
 func _portes(k: float) -> void:
 	var o := nombre() == 3; if o and k < 1.0 and R.grille.position.y > -0.05: Sons.jouer("porte", R.grille.position); jeu.secouer(0.15)
 	R.grille.position.y = lerpf(R.grille.position.y, -6.4 if o else 0.0, k); R.grille_col.disabled = o; for i in 3: R.grille.find_child("tag%d" % i, true, false).visible = Etat.fait(TAGS[i])

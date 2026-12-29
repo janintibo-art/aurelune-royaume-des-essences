@@ -196,8 +196,8 @@ def arche_maree(): # le mur qui coupe la salle des Marees : 26 m, une arche au r
 @modele
 def ile_cloche(): # l'ilot du courant : un socle et sa cage de corail, ouverte d'un seul cote (devant)
     p = Piece(); p.tour((0, 0, -2.8), [(2.1, 0), (1.9, 1.2), (1.95, 2.6), (2.0, 2.8), (.01, 2.82)], AB_W, bas=AB_N, n=18, carre=1)
-    for i in range(15):
-        a = -pi / 2 + (i - 7) * 2 * pi / 18 + pi
+    for i in range(13):
+        a = -pi / 2 + (i - 6) * 2 * pi / 18 + pi
         p.tube([(cos(a) * 1.86, sin(a) * 1.86, -.1), (cos(a + .06) * 1.98, sin(a + .06) * 1.98, 1.3), (cos(a - .05) * 1.80, sin(a - .05) * 1.80, 2.5), (cos(a) * 1.35, sin(a) * 1.35, 3.5)], [.13, .11, .09, .04], '#ff8a7a', bas='#8a3560', n=7, sub=2); p.boule((cos(a) * 1.35, sin(a) * 1.35, 3.5), .08, '#fff0e4', sub=1)
     return [p]
 @modele

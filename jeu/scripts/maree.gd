@@ -3,7 +3,7 @@ class_name Maree extends RoiGivre
 const COULEUR := Color("#7fe0d0"); const FIGEE := 13.0
 var epines: Array[Node3D] = []; var marche: AnimatableBody3D; var dessus := 0.0; var chant: Array = []; var rendu := 0; var tour := 1; var ecoute := 0.0; var montre := -1; var salve := 0.0; var pres := -1; var pres_t := 0.0; var ronds: Array = []; var piq := 0.0
 func _ready() -> void:
-	pv = 7600.0; pv0 = 7600.0; large = 2.7; mal_onde = 19.0; modele = Modele.creer("vieille_maree"); add_child(modele)
+	pv = 15000.0; pv0 = 15000.0; large = 2.7; mal_onde = 19.0; modele = Modele.creer("vieille_maree"); add_child(modele)
 	for n in ["corps", "coquille", "tete", "patteG", "patteD", "piedG", "piedD"]: P[n] = modele.find_child(n, true, false); P0[n] = P[n].transform
 	var b := AnimatableBody3D.new(); b.sync_to_physics = false; b.collision_layer = 1; col = CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 2.65; s.height = 2.2; col.shape = s; col.position.y = 1.1; b.add_child(col)
 	var c2 := CollisionShape3D.new(); var s2 := CylinderShape3D.new(); s2.radius = 1.7; s2.height = 0.6; c2.shape = s2; c2.position.y = 2.45; b.add_child(c2); add_child(b)
