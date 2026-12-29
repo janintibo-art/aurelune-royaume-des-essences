@@ -21,6 +21,9 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![Croissant, le village de la lune](docs/captures/07_croissant.jpg) | ![LÉGER sur soi : Haru plane au-dessus de la Fêlure](docs/captures/07_plane.jpg) |
 | ![La Bibliothèque de la Fêlure](docs/captures/07_bibliotheque.jpg) | ![Le Sans-Nom tourne la page](docs/captures/07_gardien.jpg) |
 | ![L'habit et la lame de lune](docs/captures/07_tenue.jpg) | ![Le dernier combat dans un casque](docs/captures/07_vr.jpg) |
+| ![La mer, le ponton et le phare](docs/captures/08_mer.jpg) | ![Port-Brume, le village des Loutrins](docs/captures/08_port.jpg) |
+| ![Le Seuil englouti](docs/captures/08_seuil.jpg) | ![La salle du Courant, dans le Temple des Marées](docs/captures/08_courant.jpg) |
+| ![Sur le dos de la Vieille Marée](docs/captures/08_gardienne.jpg) | ![Un glaçon sur la mer, dans un casque](docs/captures/08_vr.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -37,14 +40,15 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 2, la forêt de Sylve : le village elfe de Sylverine, le donjon de l'Arbre-Mère et la Reine-Ronce.
 - Chapitre 3, les mines des nains : Braseval, le lac de cristal, le donjon du Grand Fourneau et le Roi-Givre.
 - Chapitre 4, le bazar des gobelins : la route de l'est, le secret de Pik, la Grande Réserve et le Commissaire-Priseur.
-- Chapitre 5, la lune fêlée : le village de Croissant, la Plaine des Miroirs, la Bibliothèque de la Fêlure, le Sans-Nom et la fin de l'histoire.
+- Chapitre 5, la lune fêlée : le village de Croissant, la Plaine des Miroirs, la Bibliothèque de la Fêlure, le Sans-Nom et la fin de l'histoire de Sorel.
+- Chapitre 6, la Côte des Brumes : Port-Brume et ses Loutrins, le phare, la mer que l'on gèle, le Temple des Marées et la Vieille Marée.
 - Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
-- Cinq Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT et COLLANT. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
+- Six Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT, COLLANT et FROID. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
-- Deux Essences posées sur un même ennemi réagissent : dix réactions à découvrir.
+- Deux Essences posées sur un même ennemi réagissent : quinze réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
-- Vingt et une quêtes secondaires, vingt-huit coffres, des Lumignons perdus, une forge, une auberge et une boutique.
+- Vingt-six quêtes secondaires, trente-six coffres, des Lumignons perdus, une forge, une auberge et une boutique.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
 - Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
 

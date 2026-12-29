@@ -31,3 +31,5 @@ Univers, noms, personnages, musiques et modèles originaux.
 **L'Encre.** Le monde où le Sans-Nom a gagné. Les choses n'y sont que des fantômes : seul un mot leur rend un corps.
 
 **Chapitre 5, la lune fêlée.** Un nom, c'est quelqu'un qui s'en souvient. Le Sans-Nom s'appelait Sorel ; il gardait les livres de la lune. Le grand-père de Haru, à seize ans, a été son ami, puis il a arraché une page pour rentrer chez lui. Haru rapporte le nom.
+
+**Chapitre 6, la Côte des Brumes.** La lune guérie, la mer revient après cinquante ans. À Port-Brume, les Loutrins ont peur de l'eau ou lui font la tête. Haru apprend FROID, rallume le phare de Sel et descend au Temple des Marées. La Vieille Marée s'était couchée sur la fêlure pour retenir la mer. Elle rend au Capitaine Bouée son sifflet, et à Haru une lettre que son grand-père, à seize ans, avait confiée à l'eau. La mer ne vole rien, elle garde.
