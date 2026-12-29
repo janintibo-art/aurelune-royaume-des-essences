@@ -106,7 +106,7 @@ func apres(id: String) -> void:
 func _toile() -> bool: return _dire("l_toile", [["nilwen", "La voilà. Elowen a cousu des étoiles partout, pour qu'on la prenne pour un bout de ciel."], ["haru", "Et les noctuelles l'ont prise pour un nid."], ["nilwen", "Ça veut dire qu'elle est douce."]], _piece.bind("La toile de la lanterne"))
 # ------------------------------------------------------------------ histoire
 func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
-	if not Etat.fait("b_fin"): return false
+	if not Etat.fait("b_fin") or jeu.avant.monde != 0: return false
 	if not ici(p):
 		if Etat.fait("f_page") and not Etat.fait("l_fin"): return p.x > -30.0 and p.distance_to(Vector3(-4, 0, 4)) < 13.0 and not jeu.bazar.fete and _retour()
 		if not Etat.fait("l_appel"): return p.x > -30.0 and p.distance_to(Vector3(-4, 0, 4)) < 13.0 and not jeu.bazar.fete and _appel()
@@ -162,7 +162,7 @@ func objectif() -> String:
 	if not Etat.fait("l_lanterne"): return "Grande Lanterne (%d sur 3) : %s" % [nombre(), {"l_toile": "la toile, au champ des Échos", "l_braise": "la braise, chez Mamie Ambrine" if not Etat.fait("l_mamie") or Etat.fait("l_deux") else "demande deux braises à la jeune Ambrine, dans l'Avant", "l_filin": "le filin, chez le Pik de l'Encre, à Aubeclaire"}[_manque()]] if nombre() < 3 else "Porte les trois pièces à Dagna"
 	if Etat.fait("f_page") and not ici(p): return "Retrouve les autres sur la place d'Aubeclaire"
 	if not Etat.fait("l_vu") or not ici(p): return "Monte dans la Grande Lanterne, à l'est d'Aubeclaire"
-	if Etat.fait("f_fin"): return "Rentre à Aubeclaire, avec la Grande Lanterne"
+	if Etat.fait("f_fin"): return "Rentre à Aubeclaire, avec la Grande Lanterne" if Etat.fait("f_page") else "Rejoins le garçon dans la Bibliothèque"
 	if not Etat.fait("l_village"): return "Monte jusqu'au village, à l'est"
 	if not Etat.fait("l_virgule") and not Etat.fait("miroir"): return "Parle à Maître Virgule, à son pupitre"
 	if not Etat.fait("miroir"): return "Va à la Plaine des Miroirs, à l'est du village"
@@ -179,7 +179,7 @@ func but() -> Vector3:
 	if not Etat.fait("l_lanterne"): return _ou(_manque()) if nombre() < 3 else jeu.pnj.dagna.global_position
 	if Etat.fait("f_page") and not ici(p): return Vector3(-4, 0, 4)
 	if not Etat.fait("l_vu") or not ici(p): return DEPART
-	if Etat.fait("f_fin"): return Vector3(314, 0, 33.6)
+	if Etat.fait("f_fin"): return Vector3(314, 0, 33.6) if Etat.fait("f_page") else SEUIL
 	if not Etat.fait("l_village"): return BOURG
 	if not Etat.fait("miroir"): return GENS.virgule[0] if not Etat.fait("l_virgule") else MIROIRS.plaine[0]
 	return MIROIRS.rive[0] if p.z > -48.0 and jeu.heros.mot != "leger" else SEUIL

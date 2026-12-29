@@ -26,4 +26,8 @@ Univers, noms, personnages, musiques et modèles originaux.
 
 **L'Avant.** Le royaume avant que la lune se fêle. On y passe par les pages de pierre, à la même place, sans pouvoir sortir de la page. Ce qui a poussé, bougé ou été promis là-bas se retrouve en Aurelune. LÉGER y appelle le vent.
 
-**Suite prévue.** Bazar des gobelins (COLLANT) et l'Encre, le monde où le Sans-Nom a gagné ; puis la Lune fêlée.
+**Chapitre 4, le bazar des gobelins.** Haru apprend COLLANT, lave le nom de Pik et vide la Grande Réserve, où dorment les objets que plus personne ne réclame.
+
+**L'Encre.** Le monde où le Sans-Nom a gagné. Les choses n'y sont que des fantômes : seul un mot leur rend un corps.
+
+**Chapitre 5, la lune fêlée.** Un nom, c'est quelqu'un qui s'en souvient. Le Sans-Nom s'appelait Sorel ; il gardait les livres de la lune. Le grand-père de Haru, à seize ans, a été son ami, puis il a arraché une page pour rentrer chez lui. Haru rapporte le nom.

@@ -201,7 +201,7 @@ func s_asc2() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "
 func s_cape() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_enseigne", "r_fin", "b_fin", "b_vu", "b_aveu"]); Etat.sac.caravane = 1; Etat.sac.glu = 1; Etat.equiper("caravane"); Etat.equiper("glu"); j.heros.habiller(); ici(Vector3(113, 3.2, -10.6), -1.5, -0.14); await im(20); j.heros.corps.rotation.y = 1.4; await im(50)
 func s_quetes16() -> void: await est(["r_fin", "b_fin"]); Quetes.L.keys().map(func(k: String) -> void: Etat.quetes[k] = {"e": 1 if k.length() % 3 else 2, "n": 0}); j.carnet("quetes"); await im(30)
 func s_sac6() -> void: await est(["r_fin", "b_fin"]); Butin.ORDRE.map(func(k: String) -> void: Etat.sac[k] = 1); j.carnet("equip"); await im(30)
-func lun(L := []) -> void: await est(["b_croute", "b_porte", "b_babiole", "b_poisse", "b_enseigne", "b_aveu", "colle_dit", "r_vu", "r_fin", "b_fin", "l_vu"] + L); Etat.essences.append("collant"); Etat.niveau = 15; j._aller_region(320.0); await im(4)
+func lun(L := []) -> void: await est(["b_croute", "b_porte", "b_babiole", "b_poisse", "b_enseigne", "b_aveu", "colle_dit", "r_vu", "r_fin", "b_fin", "l_appel", "l_toile", "l_braise", "l_filin", "l_lanterne", "l_vu"] + L); Etat.essences.append("collant"); Etat.niveau = 15; j._aller_region(320.0); await im(4)
 func s_l_vue() -> void: await lun(); ici(Vector3(320, 0.2, 33), -0.7, -0.05); await im(60)
 func s_l_ciel() -> void: await lun(); ici(Vector3(322, 0.2, 27), 0.3, 0.2); await im(60)
 func s_l_plaine() -> void: await lun(); ici(Vector3(386, 4.2, 5), -1.2, -0.2); await im(60)
@@ -245,3 +245,11 @@ func s_l_carte() -> void:
 	await lun(); for i in 40: Etat.faits["vu_%d" % i] = true
 	ici(Vector3(356, 2.2, 15), 0.0); j.carnet("carte"); await im(40)
 func s_l_tenue() -> void: await lun(["l_village", "l_virgule"]); Etat.sac.lunin = 1; Etat.sac.lune = 1; Etat.equiper("lunin"); Etat.equiper("lune"); j.heros.habiller(); ici(Vector3(358, 2.2, 15), 0.3, -0.2); j._aller_region(358.0); await im(20); j.heros.corps.rotation.y = 1.0; j.heros.porter_mot("leger"); await im(40)
+func s_l_plane() -> void:
+	await lun(["l_village", "l_virgule", "miroir", "l_rive"]); ici(Vector3(372, 6.0, -53), 0.0, -0.12); j.heros.porter_mot("leger"); await im(50); j.heros.global_position = Vector3(372, 6.4, -55); j.heros.velocity = Vector3(0, 1, -5); await im(24)
+func mur(p: Vector3, lac: float) -> void: ici(p, lac, 0.0); await im(60); var c := j.cam.global_position; var h := j.heros.global_position; print("MUR haru ", h, " zone ", j.monde.zone(h.x, h.z).x, " camera ", c, " zone ", j.monde.zone(c.x, c.z).x, " recul ", j.recul_vu, " vu ", j.heros.corps.visible)
+func s_mur0() -> void: await fel(); await mur(Vector3(-1040, 0.2, -31), -1.4)
+func s_mur1() -> void: await fel(); await mur(Vector3(-1040, 0.2, -31), 0.0)
+func s_mur2() -> void: await fel(); await mur(Vector3(-1033, 0.2, -31), 1.4)
+func s_mur3() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), 1.57)
+func s_mur4() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), -1.57)

@@ -559,8 +559,8 @@ func _camera(dt: float) -> void:
 	if not hud.lignes.is_empty(): but_r = 4.4
 	decale = lerpf(decale, 0.35 if hud.lignes.is_empty() else 1.25, 1 - exp(-4 * dt)); recul = lerpf(recul, but_r, 1 - exp(-2.5 * dt)); var p := pivot + Vector3.UP * 1.35; var b := Basis(Vector3.UP, lacet) * Basis(Vector3.RIGHT, tangage); var ar := b.z; var q := PhysicsRayQueryParameters3D.create(p, p + ar * (recul + 0.3), 1); var r := get_world_3d().direct_space_state.intersect_ray(q); var l := recul if r.is_empty() else maxf(0.9, p.distance_to(r.position) - 0.3)
 	if h.x < -300.0: # dans l'arbre, on ne recule pas dans l'ecorce
-		var k := 0.8
-		while k < l and monde.zone(p.x + ar.x * k + b.x.x * decale, p.z + ar.z * k + b.x.z * decale).x < -0.55: k += 0.25
+		var k := 0.0
+		while k < l and monde.zone(p.x + ar.x * k + b.x.x * decale, p.z + ar.z * k + b.x.z * decale).x < -0.55: k += 0.1
 		l = minf(l, k)
 	recul_vu = l if l < recul_vu else lerpf(recul_vu, l, 1 - exp(-3 * dt)); var s := secousse * secousse * 0.6; cam.global_transform = Transform3D(b, p + ar * recul_vu + b.x * decale + Vector3(randf_range(-s, s), randf_range(-s, s), 0)); heros.corps.visible = recul_vu > 0.95
 func _camera_titre() -> void:
