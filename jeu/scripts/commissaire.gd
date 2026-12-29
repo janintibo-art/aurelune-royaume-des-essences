@@ -4,7 +4,7 @@ class Double extends Node3D: # une copie : on la touche, elle s'envole en papier
 	var jeu; var maitre; var vivant := true; var mode := "suit"; var essence := ""; var ess_t := 0.0; var pv := 1.0; var pv0 := 1.0; var large := 1.0
 	func centre() -> Vector3: return global_position + Vector3.UP * 1.9
 	func sceller(_e: String) -> void: envoler("Ce n'était qu'une copie. Cherche celle qui porte un nom lisible.")
-	func recevoir(_f: float, _d: Vector3, _g: bool) -> void: envoler("Une copie ! Les coups n'y font rien : cherche le vrai nom.")
+	func recevoir(_f: float, _d: Vector3, _g: bool) -> void: if jeu.nature != "": envoler("Une copie ! Les coups n'y font rien : cherche le vrai nom.")
 	func graine() -> void: envoler("")
 	func envoler(s: String) -> void:
 		if not vivant: return
@@ -76,7 +76,7 @@ func _physics_process(dt: float) -> void:
 			if t > [0.0, 1.5, 1.2, 1.1][phase] and libre:
 				suite += 1; var bg: int = jeu.vivants().filter(func(e: Node3D) -> bool: return e is Ennemi).size()
 				if phase == 3 and (doubles.is_empty() or not doubles.any(func(q: Variant) -> bool: return is_instance_valid(q) and q.vivant) and suite % 3 == 0): aller("double")
-				elif phase == 2 and suite % 3 != 0: aller("jette")
+				elif phase == 2 and suite % 3 != 0: lancees = 0; aller("jette")
 				elif suite % 7 == 6 and bg == 0: aller("appel")
 				elif phase == 1 and suite % 4 == 3: aller("lances")
 				else: aller("vise")

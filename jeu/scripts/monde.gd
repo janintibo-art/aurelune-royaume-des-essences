@@ -42,7 +42,7 @@ func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du
 	for e: Array in Regions.L[Regions.de(x)].eaux:
 		if e[0] == "rond":
 			if Vector2(x - e[1], z - e[2]).length() < e[3] + m: return true
-		elif absf((x if e[0] == "x" else z) - e[1]) < e[2] + m and (e[0] == "z" or (z > e[3] - 7.0 and z < e[4] + 7.0)): return true
+		elif absf((x if e[0] == "x" else z) - e[1]) < e[2] + m and (x > e[3] - m and x < e[4] + m if e[0] == "z" and x < -830.0 else (e[0] == "z" or (z > e[3] - 7.0 and z < e[4] + 7.0))): return true
 	return false
 func hauteur(x: float, z: float) -> float:
 	var q := zone(x, z); var n := bruit.get_noise_2d(x, z); var d := q.x + n * 1.1; var y := q.y

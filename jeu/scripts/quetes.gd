@@ -80,7 +80,9 @@ func offerte(id: String) -> bool: return etat(id) == 0 and Etat.fait(L[id].si) a
 func remettre() -> void: suivie = str(Etat.quetes.get("suivie", "")); if suivie != "" and etat(suivie) != 1: suivie = ""
 func suivre(id: String) -> void: suivie = "" if suivie == id else id; Etat.quetes["suivie"] = suivie
 func ou() -> String: var q: Dictionary = L[suivie]; return ("%s : reviens voir %s" % [q.titre, Hud.QUI[q.a][0]]) if prete(suivie) and q.type != "livrer" else ("%s (%d sur %d)" % [q.but, nombre(suivie), q.n] if q.n > 1 else q.but)
-func but() -> Vector3: var q: Dictionary = L[suivie]; return jeu.pnj[q.a].global_position if prete(suivie) or q.type == "livrer" else q.ou
+func but() -> Vector3:
+	if suivie == "enseignes" and not prete(suivie): return jeu.encre.page_suivante()
+	var q: Dictionary = L[suivie]; return jeu.pnj[q.a].global_position if prete(suivie) or q.type == "livrer" else q.ou
 func tue(genre: String) -> void:
 	for id: String in L:
 		if etat(id) == 1 and L[id].type == "tuer" and L[id].quoi == genre and nombre(id) < int(L[id].n): Etat.quetes[id].n = nombre(id) + 1; if prete(id): jeu.hud.toast("%s : c'est fait ! Retourne voir %s." % [L[id].titre, Hud.QUI[L[id].a][0]])

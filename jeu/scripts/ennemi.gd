@@ -102,7 +102,7 @@ func _reaction(av: String, e: String) -> void: # deux Essences qui se rencontren
 func _happer(p: Vector3) -> void: # attire vers un point, et sonne
 	if not vivant: return
 	fache = true; if genre == "brute" or mode in ["naitre", "vole"]: return
-	_jeton(); aller("sonne"); sonne_r = 2.4; elan = (p - global_position) * Vector3(1, 0, 1) * 5.0
+	_jeton(); param("teinte", _teinte()); aller("sonne"); sonne_r = 2.4; elan = (p - global_position) * Vector3(1, 0, 1) * 5.0
 func _lancer(v: float, f: float, d: float) -> void: # projete contre les murs et les autres
 	if genre == "pilier": _blesser(Etat.force() * 1.5, Color("#ffe08a")); return
 	_jeton(); aller("ricoche"); fort_r = f; long_r = d; heurte = [self]; var u: Vector3 = (global_position - jeu.heros.global_position) * Vector3(1, 0, 1); elan = (u.normalized() if u.length() > 0.1 else devant()) * v * (0.65 if sorte == "souchard" or genre == "brute" else 1.0); Sons.jouer("rebond", global_position); _blesser(Etat.force() * 0.5, Color("#ffe08a"))
@@ -111,7 +111,12 @@ func _plaque() -> void: # nom, niveau et vie : rouge si elle est bien plus forte
 	jauge = MeshInstance3D.new(); var b := QuadMesh.new(); b.size = Vector2(1.0, 0.09); jauge.mesh = b; var m := ShaderMaterial.new(); m.shader = load("res://shaders/jauge.gdshader"); jauge.material_override = m; jauge.position.y = q0.haut + 0.10; jauge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(jauge)
 func centre() -> Vector3: return global_position + Vector3.UP * ((0.55 if sorte != "souchard" else 1.1) + leve)
 func param(p: String, v: Variant) -> void: Modele.param(corps, p, v)
-func aller(m: String) -> void: mode = m; t = 0.0; if cercle: cercle.queue_free(); cercle = null
+func aller(m: String) -> void:
+	if cache and m != "flane": _demasquer()
+	if m == "sonne": elan = Vector3.ZERO
+	mode = m; t = 0.0; if cercle: cercle.queue_free(); cercle = null
+func restituer() -> void:
+	if vole > 0: Etat.eclats += vole; vole = 0; Etat.change.emit()
 func _teinte() -> Color: return Color(Chose.COULEURS[essence], 0.5) if essence != "" else (Color(0.62, 0.2, 1.0, 0.55) if voile > 0 else (Color(1.0, 0.45, 0.1, 0.4) if fendu > 0.0 else Color(0, 0, 0, 0)))
 func sceller(e: String) -> void:
 	if not vivant: return
@@ -261,7 +266,7 @@ func _coup(d: Vector3, l: float, h: Vector3) -> void:
 			if t > 1.1: _souffler(1.0, 1.8)
 		_:
 			var gob := a != null; var bras := (1.75 if genre != "brute" else 2.3) + (0.0 if geste == 0 else -0.4)
-			if not touche and t > (0.12 if gob else 0.02) and t < (0.32 if geste != 1 else 0.55) and l < (bras if gob else 1.05 + maxf(0.0, large)) and absf(h.y - global_position.y) < 1.5 and (d.normalized().dot(devant()) > 0.35 or l < 0.6): touche = true; var mord := _toucher(f, global_position, genre == "brute" and geste == 1); if genre == "chapardeur" and mord and vole == 0 and Etat.eclats > 0: _chaparder(); return
+			if not touche and t > (0.12 if gob else 0.02) and t < (0.32 if geste != 1 else 0.55) and l < (bras if gob else 1.05 + maxf(0.0, large)) and absf(h.y - global_position.y) < 1.5 and (d.normalized().dot(devant()) > 0.35 or l < 0.6): touche = true; var mord := _toucher(f, global_position, genre == "brute" and geste == 1); if genre == "chapardeur" and mord and not sur_lanterne and vivant and vole == 0 and Etat.eclats > 0: _chaparder(); return
 			if serie > 0 and t > 0.38: serie -= 1; _armer_suite(); return
 			if t > (0.6 if geste != 1 else 1.0): _souffler(1.2, 2.6)
 func _demasquer() -> void: cache = false; M.vrai.queue_free(); corps.get_child(0).visible = true; Fx.gerbe(jeu, global_position + Vector3.UP * 0.6, Color("#efe6cf"), 14, 3.5)
@@ -324,7 +329,7 @@ func _contrer() -> void: # frappe juste avant que son coup parte
 func _exit_tree() -> void: if is_instance_valid(cercle): cercle.queue_free()
 func partir() -> void: # le camp se vide sans bruit
 	if not vivant: return
-	vivant = false; _jeton(); if cercle: cercle.queue_free(); cercle = null
+	restituer(); vivant = false; _jeton(); if cercle: cercle.queue_free(); cercle = null
 	jeu.ennemis.erase(self); var w := create_tween(); w.tween_property(corps, "scale", Vector3.ONE * 0.01, 0.3); w.tween_callback(queue_free)
 func _fin() -> void:
 	vivant = false; _jeton(); _rendre(2); if cercle: cercle.queue_free(); cercle = null

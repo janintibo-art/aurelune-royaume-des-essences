@@ -52,14 +52,15 @@ func cases() -> Array: # [nom, action, place, genre, id]
 			for id: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[id]; c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + q.l * 112), Vector2(88, 88)), "page", id])
 			c.append(["Tout redistribuer" if not sur else "Vraiment tout effacer ?", _oublier, Rect2(p + Vector2(910, H - 82), Vector2(400, 50)), "bouton", ""])
 		"quetes":
-			for id: String in liste(): c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + (c.size() - N) * 57), Vector2(700, 51)), "quete", id])
+			var li := liste(); var pas := 57.0 if li.size() <= 11 else 39.0
+			for id: String in li: c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + (c.size() - N) * pas), Vector2(700, pas - 6)), "quete", id])
 		"carte":
 			for id: String in Butin.PIERRES: var q: Vector3 = Butin.PIERRES[id].p; if Etat.fait("vu_%d" % Butin.region(q)): c.append([Butin.PIERRES[id].nom, _partir.bind(id), Rect2(lieu(q) - Vector2(27, 27), Vector2(54, 54)), "pierre", id])
 	return c
 func liste() -> Array: # d'abord celles en cours, puis les finies
 	var L := []
 	for e in [1, 2]: for id: String in Quetes.L: if jeu.quetes.etat(id) == e: L.append(id)
-	return L.slice(0, 11) # la page en montre onze
+	return L
 func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()
@@ -206,8 +207,8 @@ func _quetes(p: Vector2, c: Array, s: Array) -> void:
 	if c.size() == N: texte(p + Vector2(60, 110), "Pas encore de quête. Les habitants qui ont besoin d'aide ont un « ! » au-dessus de la tête.", 660, 27, Hud.ENCRE)
 	for i in range(N, c.size()):
 		var z: Rect2 = c[i][2]; var id: String = c[i][4]; var q: Dictionary = Quetes.L[id]; var fini: bool = jeu.quetes.etat(id) == 2; var ch := i == h.choix; h.cadre(z, Color("#fff") if ch else Color("#ffe9b8"), Color("#ff5b3e") if ch else (Color("#ff8a3a") if jeu.quetes.suivie == id else Color("#d9c08a")), 20, 5 if ch else (4 if jeu.quetes.suivie == id else 2))
-		var m := z.position + Vector2(38, 25); h.draw_circle(m, 20, Hud.ENCRE); h.draw_circle(m, 16, Color("#4fc98a") if fini else (Color("#8ff6ff") if jeu.quetes.prete(id) else Color("#ffd23a"))); h.ecris(m + Vector2(-20, 10), "✓" if fini else ("?" if jeu.quetes.prete(id) else "!"), 27, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
-		h.ecris(z.position + Vector2(74, 35), q.titre, 27, Color(Hud.ENCRE, 0.5 if fini else 1.0)); h.ecris(z.position + Vector2(0, 35), "Terminée" if fini else "%d / %d" % [jeu.quetes.nombre(id), q.n], 23, Color("#2f8a5a") if fini or jeu.quetes.prete(id) else Color("#b8703c"), HORIZONTAL_ALIGNMENT_RIGHT, z.size.x - 24, 0, true)
+		var bas := -9.0 if z.size.y < 40.0 else 0.0; var m := z.position + Vector2(38, 25 + bas); h.draw_circle(m, 20, Hud.ENCRE); h.draw_circle(m, 16, Color("#4fc98a") if fini else (Color("#8ff6ff") if jeu.quetes.prete(id) else Color("#ffd23a"))); h.ecris(m + Vector2(-20, 10), "✓" if fini else ("?" if jeu.quetes.prete(id) else "!"), 27, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
+		h.ecris(z.position + Vector2(74, 35 + bas), q.titre, 27 if bas == 0.0 else 23, Color(Hud.ENCRE, 0.5 if fini else 1.0)); h.ecris(z.position + Vector2(0, 35 + bas), "Terminée" if fini else "%d / %d" % [jeu.quetes.nombre(id), q.n], 23, Color("#2f8a5a") if fini or jeu.quetes.prete(id) else Color("#b8703c"), HORIZONTAL_ALIGNMENT_RIGHT, z.size.x - 24, 0, true)
 	var r := Rect2(p + Vector2(780, 80), Vector2(530, 620)); h.cadre(r, Color("#fdeecb"), Color("#d9c08a"), 26, 2)
 	if s[3] != "quete": h.ecris(r.position + Vector2(0, 56), "L'histoire", 32, Color("#c8582e"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 0, true); texte(r.position + Vector2(34, 84), jeu.histoire_principale(), r.size.x - 68, 27, Hud.ENCRE); return
 	var id: String = s[4]; var q: Dictionary = Quetes.L[id]; var et: int = jeu.quetes.etat(id)
@@ -239,8 +240,8 @@ func _carte(p: Vector2, c: Array, s: Array) -> void:
 	for i in range(N, c.size()): var m: Vector2 = c[i][2].get_center(); if dedans(m): var ev := Etat.fait("pierre_" + c[i][4]); h.draw_circle(m, 24 if i == h.choix else 18, Color("#ff5b3e") if i == h.choix else Hud.ENCRE); h.draw_circle(m, 15, Color("#8ff6ff") if ev else Color("#8d8398")); h.draw_circle(m + Vector2(5, -3), 11, Color("#2b6f9a") if ev else Color("#6a6076"))
 	if Etat.fait("mondes"): # les pages de pierre : une arche doree
 		for q: String in Avant.PAGES:
-			var w: Vector3 = Avant.PAGES[q].page; var m := lieu(w); if not dedans(m) or not Etat.fait("vu_%d" % Butin.region(w)): continue
-			h.draw_rect(Rect2(m + Vector2(-8, -12), Vector2(16, 24)), Hud.ENCRE); h.draw_circle(m + Vector2(0, -12), 8, Hud.ENCRE); h.draw_rect(Rect2(m + Vector2(-4, -10), Vector2(8, 19)), Color("#ffd98a"))
+			var w: Vector3 = Avant.PAGES[q].page; var m := lieu(w); if not Avant.ouverte(q) or not dedans(m) or not Etat.fait("vu_%d" % Butin.region(w)): continue
+			h.draw_rect(Rect2(m + Vector2(-8, -12), Vector2(16, 24)), Hud.ENCRE); h.draw_circle(m + Vector2(0, -12), 8, Hud.ENCRE); h.draw_rect(Rect2(m + Vector2(-4, -10), Vector2(8, 19)), Color("#ffd98a") if Avant.vers(q) == 1 else Color("#b48cff"))
 	var ob: String = jeu.objectif(); var cap: Vector3 = jeu.but()
 	if ob != "": # hors du cadre, le drapeau se colle au bord
 		var g := r.grow(-34); var m := lieu(cap); var bord := not g.has_point(m); m = m.clamp(g.position, g.end) - Vector2(0, 6 + 4 * absf(sin(h.t * 3))); if not bord or feuille(cap.x) == feuille(centre.x): h.draw_line(m, m - Vector2(0, 30), Hud.ENCRE, 4); h.draw_colored_polygon(PackedVector2Array([m - Vector2(0, 32), m + Vector2(20, -24), m - Vector2(0, 15)]), Color("#ff5b3e"))

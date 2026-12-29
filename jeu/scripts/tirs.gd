@@ -21,7 +21,7 @@ func _renvoyer(q: Dictionary, p: Vector3, c: Chose) -> void: # la graine repart
 	q.n.global_position = haut if c else p; q.v = (ou - q.n.global_position).normalized() * maxf(13.0, q.v.length() * 1.3)
 func parer(p: Vector3, vers: Vector3, r: float, a: float) -> int: # l'epee renvoie ce qui passe a sa portee
 	var n := 0
-	for q in L: var d: Vector3 = (q.n.global_position - p) * Vector3(1, 0, 1); if not q.ami and not q.has("lot") and d.length() < r + 0.4 and (d.normalized().angle_to(vers) < a or d.length() < 0.7): _renvoyer(q, q.n.global_position, null); n += 1
+	for q in L: var d: Vector3 = (q.n.global_position - p) * Vector3(1, 0, 1); if not q.ami and not q.has("lot") and not q.has("bouchon") and d.length() < r + 0.4 and (d.normalized().angle_to(vers) < a or d.length() < 0.7): _renvoyer(q, q.n.global_position, null); n += 1
 	return n
 func _physics_process(dt: float) -> void:
 	for q in L.duplicate():

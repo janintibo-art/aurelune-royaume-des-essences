@@ -199,4 +199,5 @@ func s_fete() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_po
 func s_asc() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "faille_dit"]); ici(Vector3(9.0, 0.2, 33.0), PI + 0.15, -0.05); await im(60)
 func s_asc2() -> void: await est(["r_fin", "b_fin", "c_prairie", "aubeclaire", "s_elowen", "faille_dit"]); ici(Vector3(-126.0, 2.2, 42.0), PI, -0.05); await im(90)
 func s_cape() -> void: await est(["b_ardoise", "b_croute_vue", "b_croute", "b_porte", "b_enseigne", "r_fin", "b_fin", "b_vu", "b_aveu"]); Etat.sac.caravane = 1; Etat.sac.glu = 1; Etat.equiper("caravane"); Etat.equiper("glu"); j.heros.habiller(); ici(Vector3(113, 3.2, -10.6), -1.5, -0.14); await im(20); j.heros.corps.rotation.y = 1.4; await im(50)
+func s_quetes16() -> void: await est(["r_fin", "b_fin"]); Quetes.L.keys().map(func(k: String) -> void: Etat.quetes[k] = {"e": 1 if k.length() % 3 else 2, "n": 0}); j.carnet("quetes"); await im(30)
 func s_sac6() -> void: await est(["r_fin", "b_fin"]); Butin.ORDRE.map(func(k: String) -> void: Etat.sac[k] = 1); j.carnet("equip"); await im(30)

@@ -31,7 +31,7 @@ func monter() -> void:
 	R.gong = m.poser("gong", -931.4, -4.4, atan2(-6.0, 5.0)); R.gong.find_child("givre", true, false).visible = false; m.boite(Vector3(-931.4, 1.2, -4.8), Vector3(2.0, 2.4, 0.5), atan2(-6.0, 5.0)); jeu.tirs.cloche("r_gong", R.gong, func() -> void: _tag(1))
 	# la Cheminee : la vapeur leve la caisse, la glu la garde en haut
 	C.source = jeu._chose("source", "r_source", Vector3(-880.4, 0.05, -32.8)); C.source.cage = true; C.monte = jeu._chose("caisse", "r_monte", Vector3(-880.4, 0.70, -32.8)); C.monte.chauffe = func() -> float: return 2.86 if C.source.essence == "brulant" else 0.0
-	C.monte.ambres = [Vector3(-880.4, 3.5, -31.9)]; m.poser("poteau_colle", -880.4, -31.6)
+	C.monte.seul = "collant"; C.monte.ambres = [Vector3(-880.4, 4.4, -31.9)]; m.poser("poteau_colle", -880.4, -31.6)
 	m.poser("caisse_haute", -878.3, -30.0, 0.6); m.boite(Vector3(-878.3, 0.7, -30.0), Vector3(1.4, 1.4, 1.4), 0.6)
 	# les trois etiquettes
 	for i in 3: var q: Vector3 = [Vector3(-875.0, 1.2, -1.8), Vector3(-930.4, 0.0, -2.0), Vector3(-884.0, 5.6, -38.6)][i]; var e := Modele.creer("etiquette"); e.position = Vector3(q.x, m.sol(q.x, q.z) + 0.3, q.z); m.noeuds.reserve.add_child(e); R["tag%d" % i] = e
@@ -83,12 +83,12 @@ func mecanismes(dt: float) -> void:
 	elif n == 3: _indice("trois", "Trois ! Il manque le poids d'une caisse. Et si l'autre s'accrochait à celle-ci ?")
 	# le Manege crache un bouchon toutes les deux secondes
 	if salle == "manege" and jeu.arene.is_empty() and not Etat.fait("r_tag2"):
-		graine_t -= dt; if graine_t <= 0.0: graine_t = 1.9; jeu.tirs.tirer(Vector3(-935.4, 1.15, 8.3), Vector3(0, 0, -8.5), 9.0); Fx.gerbe(jeu, Vector3(-935.4, 1.1, 8.4), Color("#efe6cf"), 6, 2.0)
+		graine_t -= dt; if graine_t <= 0.0: graine_t = 1.9; jeu.tirs.tirer(Vector3(-935.4, 1.15, 8.3), Vector3(0, 0, -8.5), 9.0); jeu.tirs.L[-1]["bouchon"] = true; Fx.gerbe(jeu, Vector3(-935.4, 1.1, 8.4), Color("#efe6cf"), 6, 2.0)
 func devie() -> void: _indice("devie", "Elle tourne trop vite : le bouchon part n'importe où. Il faudrait arrêter le manège.")
 func bouche(p: Vector3) -> bool: return nombre() < 3 and absf(p.z - GRILLE.z) < 1.2 and absf(p.x - GRILLE.x) < 6.6
 func refuge() -> Vector3:
 	var p: Vector3 = jeu.heros.global_position; if p.z < -50.0: return Vector3(-910, 0.3, -51.6)
-	return Vector3(-910, 0.3, 5) if Etat.fait("r_pont") and p.z < 10.0 else Vector3(-910, 0.3, 33)
+	return Vector3(-910, 0.3, 5) if Etat.fait("r_hall") and p.z < 10.0 else Vector3(-910, 0.3, 33)
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 func histoire(p: Vector3) -> bool:
 	if not Etat.fait("r_vu"): return _dire("r_vu", [["nilwen", "Des étagères jusqu'au plafond. Tout ce qui s'est perdu en Aurelune finit ici."], ["haru", "Un parapluie. Une couronne. Une seule chaussette. Encore une seule chaussette."], ["nilwen", "Les gobelins ne volent pas, Haru. Ils rangent. Regarde : chaque objet a son étiquette."], ["haru", "Et toutes les étiquettes sont blanches."]])
@@ -115,6 +115,7 @@ func objectif() -> String:
 	if not Etat.fait("r_pont"): return "Fais passer la caisse sur la dalle, de l'autre côté"
 	if nombre() < 3: return "Retrouve les étiquettes de la Réserve (%d sur 3)" % nombre()
 	if not Etat.fait("r_trou"): return "Passe la grille du fond, et retrouve Pik" if not Etat.fait("encre") else "Repasse dans l'Encre, près de la page noire"
+	if Etat.fait("b_fin"): return "La Réserve est calme. Fouille les étagères, ou ressors au Parvis"
 	return "Arrête la vente, au fond de la Réserve" if not Etat.fait("r_fin") else "Retourne au Bazar : Pik a quelque chose à dire"
 func but() -> Vector3:
 	if not Etat.fait("r_pont"): return C.wagon.position

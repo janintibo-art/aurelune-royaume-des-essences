@@ -195,7 +195,7 @@ func _lune() -> void:
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
 		if m is ShaderMaterial: m.set_shader_parameter("fente", 0.0 if avant != null and avant.monde == 1 else 1.0 if avant != null and avant.monde == 2 else 0.35 if Etat.fait("b_fin") else 0.1 if Etat.fait("m_fin") else 0.25 if Etat.fait("sceau2") else (0.55 if Etat.fait("sceau") else 1.0))
 # ------------------------------------------------------------------ menus et partie
-func titre() -> void: joue = false; heros.bloque = true; heros.position = Vector3(-1.5, 0.1, 12.0); heros.corps.rotation.y = 0.4; heros.epee.visible = true; hud.ouvrir("titre"); Sons.musique("aubeclaire")
+func titre() -> void: joue = false; heros.bloque = true; heros.position = Vector3(-1.5, 0.1, 12.0); heros.corps.rotation.y = 0.4; heros.epee.visible = true; hud.ouvrir("titre"); ambiance.profil("val", true); Sons.musique("aubeclaire")
 func ouverture() -> void: # la cinematique, puis la partie
 	if auto: nouvelle(); return
 	hud.fermer(); joue = false; cine = Cinema.new(); cine.jeu = self; cine.fin = func(coupe: bool) -> void: nouvelle(not coupe)
@@ -217,8 +217,10 @@ func garder() -> void: if joue and not intro: Etat.pos = heros.sur if avant.mond
 func pause() -> void: if joue and hud.ecran == "" and not voyage: get_tree().paused = true; hud.ouvrir("pause")
 func fermer() -> void: hud.fermer(); get_tree().paused = false
 func _aller_region(x: float) -> void: monde.attendre(Regions.de(x)); ambiance.profil(Regions.de(x), true)
-func quitter_titre() -> void: garder(); fermer(); _remettre(); titre()
-func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q == NOTIFICATION_APPLICATION_PAUSED: garder()
+func rendre_vole(e: Variant) -> void:
+	if e is Ennemi and e.vivant: e.restituer()
+func quitter_titre() -> void: vivants().map(rendre_vole); garder(); fermer(); _remettre(); titre()
+func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q == NOTIFICATION_APPLICATION_PAUSED: vivants().map(rendre_vole); garder()
 func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
 func _air() -> String:
 	if avant.monde != 0: return "avant" if avant.monde == 1 else "encre"
@@ -242,6 +244,7 @@ func vivants() -> Array: return ennemis.filter(func(e: Node3D) -> bool: return i
 func plus_proche(p: Vector3, r: float, vers: Vector3) -> Node3D:
 	var m: Node3D = null; var b := 1e9
 	for e: Node3D in vivants():
+		if e is Ennemi and e.cache: continue
 		var d: Vector3 = (e.centre() - p) * Vector3(1, 0, 1); var l: float = d.length() - e.large; var s := l + (d.normalized().angle_to(vers) * 1.6 if vers != Vector3.ZERO else 0.0)
 		if l < r and s < b: b = s; m = e
 	return m
@@ -315,7 +318,7 @@ func _apres(id: String) -> void:
 		_: sylve.apres(id)
 func defaite() -> void:
 	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
-	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: e.queue_free()
+	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: rendre_vole(e); e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
 	if combat.get("id", "") == "commissaire": bazar.reserve.naitre()

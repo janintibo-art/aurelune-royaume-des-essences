@@ -47,7 +47,7 @@ func _meuble(n: String, x: float, z: float, a: float, t: Vector3) -> void: m.pos
 func _lampe(p: Vector3, r: float, f: float) -> OmniLight3D: var l := OmniLight3D.new(); l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffc26a"); l.shadow_enabled = false; l.position = p; m.noeuds.bazar.add_child(l); return l
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 # ------------------------------------------------------------------ l'etat du monde
-func place_pik() -> String: return "mat" if fete or Etat.fait("r_fin") and not Etat.fait("b_fin") else "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_enseigne") else ("mat" if not Etat.fait("b_aveu") else ("grille" if Etat.fait("r_vu") and not Etat.fait("r_grille") else "absent")))))
+func place_pik() -> String: return "mat" if fete or Etat.fait("r_fin") and not Etat.fait("b_fin") else "val" if not Etat.fait("m_fin") or Etat.fait("b_fin") else ("absent" if not Etat.fait("b_croute") else ("porte" if not Etat.fait("b_porte") else ("bazar" if not Etat.fait("b_enseigne") else ("mat" if not Etat.fait("b_aveu") else ("grille" if Etat.fait("r_vu") and reserve.nombre() < 3 else "absent")))))
 func placer() -> void:
 	ou = place_pik(); var p: Acteur = jeu.pnj.pik; R.ardoise.visible = Etat.fait("m_fin") and not Etat.fait("b_fin"); if ou == "val": p.visible = true; if Etat.fait("pik"): p.position = Vector3(1.8, 0, 7.6); p.rotation.y = -1.4
 	if ou != "val": var q: Vector3 = {"bazar": Vector3(114.6, 0, -13.4), "mat": Vector3(125.6, 0, -8.6), "grille": Vector3(-908.4, 0, -15.4)}.get(ou, Vector3(48.6, 0, -21.9)); p.visible = ou != "absent"; p.position = Vector3(q.x, m.sol(q.x, q.z), q.z); p.rotation.y = {"porte": 1.4, "grille": 0.0}.get(ou, 0.8)
@@ -85,7 +85,7 @@ func _fete() -> void: # la fete des dettes
 	fete = true; placer(); allumer(); _invites(); Sons.jouer("bati", MAT); for i in 5: Fx.gerbe(jeu, MAT + Vector3(randf_range(-5, 5), randf_range(3, 6), randf_range(-5, 5)), [Color("#ffcb52"), Color("#ff7ac0"), Color("#7ff0ff")][i % 3], 20, 4.0, 0.11, 1.8, 2.0)
 	_dire("b_fin", [["pik", "Écoutez-moi tous ! J'ai... j'ai préparé un discours. Je l'ai vendu. Alors voilà : pardon."], ["pik", "Zita. Ton nom. Je l'ai porté dans ma poche, il est un peu chiffonné."], ["zita", "Z, I, T, A. C'est moi, ça ? C'est joli !"], ["zita", "Tu me dois quand même trois ans."], ["pik", "Je sais. Je paierai. Jusqu'au bout."], ["babiole", "Non. Efface pas ta dette, Pik. Paie un peu. Reviens demain."], ["pik", "Demain ?"], ["babiole", "Et après-demain. C'est à ça que ça sert, une dette. À revenir."],
 		["mamie", "Belle louche. Deux éclats."], ["babiole", "Dix."], ["mamie", "Deux, et je vous dis qu'elle est tordue."], ["babiole", "Douze, et je vous dis que vous aussi."], ["dagna", "Ça fait une heure. Elles n'ont jamais été aussi heureuses, ni l'une ni l'autre."], ["mamie", "Enfin quelqu'un."],
-		["nilwen", "Haru. Viens voir le registre. Les pages sont revenues, et il y a une ligne..."], ["haru", "« Client : (effacé). Pris : cent masques. Doit : un nom. Adresse : la lune. »"], ["nilwen", "Et ce tampon, dessous ? Une petite aiguille, et du fil."], ["haru", "C'est celui de l'atelier. C'est le tampon de mon grand-père."], ["???", "Demande-lui, à lui, qui a arraché ma page."], ["haru", "..."]], func() -> void: jeu._xp(300); Etat.ajouter("eclats", 20); jeu.avant.montrer(); jeu._lune(); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin4"))
+		["nilwen", "Haru. Viens voir le registre. Les pages sont revenues, et il y a une ligne..."], ["haru", "« Client : (effacé). Pris : cent masques. Doit : un nom. Adresse : la lune. »"], ["nilwen", "Et ce tampon, dessous ? Une petite aiguille, et du fil."], ["haru", "C'est celui de l'atelier. C'est le tampon de mon grand-père."], ["???", "Demande-lui, à lui, qui a arraché ma page."], ["haru", "..."]], func() -> void: jeu._xp(300); Etat.ajouter("eclats", 20); jeu.avant.montrer(); _invites(); jeu._lune(); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin4"))
 func _invites() -> void: # Dagna et Mamie Ambrine ont fait la route
 	for q: Array in [["mamie", Vector3(127.2, 0, -4.6)], ["dagna", Vector3(128.6, 0, -6.0)]]: var a: Acteur = jeu.pnj[q[0]]; a.visible = true; a.position = m.au_sol(q[1]); var v: Vector3 = jeu.pnj.babiole.position - a.position; a.rotation.y = atan2(v.x, v.z); a.jouer("repos")
 func _fin_fete() -> void: fete = false; placer(); jeu.avant.placer(); var d: Acteur = jeu.pnj.dagna; d.position = Vector3(-11.5, 0, -1.5); d.rotation.y = 1.2
@@ -110,6 +110,7 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 			if Etat.fait("b_ardoise"): _garant(); return true
 			if not Etat.fait("b_ferme"): return _dire("b_ferme", [["grumo", "Mille excuses. Le Bazar est fermé aux inconnus."], ["haru", "On n'est pas des inconnus, on est..."], ["grumo", "Je ne vous connais pas. C'est, je le crains, la définition."], ["nilwen", "Il nous faudrait quelqu'un du pays. Pik, peut-être."]])
 		return false
+	if Etat.fait("b_enseigne") and not Etat.fait("b_aveu") and marche <= 0.0 and p.distance_to(MAT) < 20.0: _aveu(); return true # partie quittee pendant que Pik marchait
 	if Etat.fait("r_fin") and not Etat.fait("b_fin") and p.distance_to(MAT) < 13.0: _fete(); return true
 	if not Etat.fait("b_vu") and p.distance_to(MAT) < 20.0: return _dire("b_vu", [["haru", "C'est immense ! Et... c'est très calme, pour un marché."], ["nilwen", "Regarde les enseignes. Elles sont toutes blanches."], ["pik", "Avant, on s'entendait à peine crier. C'était merveilleux."], ["pik", "Allez voir Mère Babiole, près du mât. Moi, je... je vais rester un peu en arrière."]], func() -> void: jeu.hud.banniere("LE GRAND BAZAR"))
 	return false
@@ -127,6 +128,7 @@ func _parler(e: String) -> void:
 		"poisse": [["poisse", "Touche pas, ça col... Trop tard. Attends, j'ai du solvant. Le solvant colle aussi."]],
 		"ourlet": [["ourlet", "Je n'habille pas les gens, je les révèle. Vous, par exemple, vous êtes... attendez, de quel côté êtes-vous ?"]],
 		"zita": [["zita", "C'est l'étal de Pik. Je vends des cailloux en attendant."], ["haru", "En attendant quoi ?"], ["zita", "Ben, Pik."]]}[e]
+	if e == "zita" and Etat.fait("b_fin"): L = [["zita", "Pik revient demain. Il l'a dit. Et après-demain aussi, c'est écrit au registre."]]
 	jeu.hud.dire(L)
 func _babiole() -> void:
 	_dire("b_babiole", [["babiole", "Haru, garant de Pik. L'encre est encore fraîche. Approche, que je voie la tête d'un imprudent."], ["haru", "Qu'est-ce qui est arrivé au Bazar ?"], ["babiole", "Un matin, les enseignes étaient blanches. Le lendemain, la moitié du registre. Puis les gens ont oublié à qui ils devaient. Alors ils ont arrêté de se parler."], ["babiole", "Moi, j'ai oublié le nom de mon mari. Quarante ans de dettes entre nous. Je sais qu'il chantait faux."], ["nilwen", "Je suis désolée."], ["babiole", "Ne sois pas désolée, sois utile. La grande enseigne est tombée du mât. Si elle remonte, ils lèveront peut-être le nez."], ["haru", "Recoller les choses, c'est mon métier."], ["babiole", "Alors va voir Poisse. Elle fait la meilleure colle du monde. Ne lui serre pas la main."]], func() -> void: jeu._xp(40))
@@ -147,11 +149,12 @@ func objectif() -> String:
 	if not Etat.fait("b_poisse"): return "Parle à Poisse, qui fait la colle du Bazar"
 	if not Etat.essences.has("collant"): return "Lis l'Essence dans la marmite de Poisse"
 	if not Etat.fait("b_enseigne"): return "Recolle la grande enseigne en haut du mât : LÉGER, puis COLLANT"
-	if Etat.fait("b_fin"): return "Le Bazar est en fête ! Il reste des noms dans l'Encre, et des gens à aider"
+	if Etat.fait("b_fin"): return "Explore Aurelune. La lune est encore fêlée" if jeu.encre.nombre() >= 6 else "Il reste des noms dans l'Encre, près des pages noires (%d sur 6)" % jeu.encre.nombre()
 	if Etat.fait("r_fin"): return "Rejoins tout le monde au pied du grand mât"
 	return "Rejoins la Grande Réserve, après le cimetière des chariots"
 func but() -> Vector3:
 	if Reserve.ici(jeu.heros.global_position): return reserve.but()
+	if Etat.fait("b_fin"): return jeu.encre.page_suivante()
 	if Etat.fait("r_fin"): return MAT
 	if not Etat.fait("b_ardoise"): return Vector3(1.8, 0, 7.6)
 	if not Etat.fait("b_croute"): return CROUTE

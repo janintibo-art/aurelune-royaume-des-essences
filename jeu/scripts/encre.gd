@@ -18,16 +18,21 @@ func monter() -> void:
 	for i in 4: var d := Vector3(sin(i * PI / 2), 0, cos(i * PI / 2)) * 1.3; fantome("bras%d" % i, "n_bras", Vector3(-576, m.sol(-576, -9) + 1.3, -9) + d, "grille_oubli", Vector3(1.3, 1.3, 0.12) if i % 2 == 0 else Vector3(0.12, 1.3, 1.3), i * PI / 2)
 	for id: String in LIEUX:
 		var q: Vector3 = LIEUX[id][0]; var n := Modele.creer("etiquette"); q.y += m.sol(q.x, q.z) if id != "ens_4" else m.sol(-138, 4); n.position = q + Vector3.UP * 0.5; m.noeuds[Regions.de(q.x)].add_child(n); n.visible = false; R[id] = n
-		inter.append({"p": q, "m": 2, "r": 1.9, "txt": "Relever ce nom perdu", "si": func() -> bool: return jeu.avant.ici == LIEUX[id][1] and not Etat.fait(id), "f": _nom.bind(id)})
+		inter.append({"p": q, "m": 2, "r": 1.1 if id == "ens_6" else 1.9, "txt": "Relever ce nom perdu", "si": func() -> bool: return jeu.avant.ici == LIEUX[id][1] and not Etat.fait(id) and jeu.heros.is_on_floor() and absf(jeu.heros.global_position.y - q.y) < 0.9, "f": _nom.bind(id)})
 	# deux habitants de l'Encre
 	for q: Array in [["pik", "pik_encre", Vector3(5.6, 0, 5.4), -1.2], ["haru", "sans_nom", Vector3(-566.0, 0, -7.6), 2.6]]:
 		var a := Acteur.new(q[0]); a.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(a); jeu.pnj[q[1]] = a; a.position = Vector3(q[2].x, m.sol(q[2].x, q[2].z), q[2].z); a.rotation.y = q[3]; a.teindre(Color(0.42, 0.38, 0.56, 0.75) if q[0] == "pik" else Color(0.10, 0.06, 0.18, 0.95)); a.param("encre", 0.6 if q[0] == "pik" else 1.0); a.visible = false
 		if q[1] == "sans_nom": var o := StandardMaterial3D.new(); o.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; o.albedo_color = Color("#120b22"); for x in a.mailles: x.material_override = o
 	inter.append({"qui": "pik_encre", "m": 2, "r": 2.4, "txt": "Parler au petit marchand", "si": func() -> bool: return jeu.pnj.pik_encre.visible, "f": _pik}); inter.append({"qui": "sans_nom", "m": 2, "r": 2.6, "txt": "S'asseoir à côté de lui", "si": func() -> bool: return jeu.pnj.sans_nom.visible, "f": _sans_nom})
+func page_suivante() -> Vector3: # la page noire du prochain nom perdu
+	for id: String in LIEUX:
+		if not Etat.fait(id): return Avant.PAGES[LIEUX[id][1]].page
+	return Bazar.MAT
 func nombre() -> int: return LIEUX.keys().filter(func(id: String) -> bool: return Etat.fait(id)).size()
 func solide(c: Chose) -> bool: # un mot, ou une voisine qui colle
 	if c.get_meta("page") == "n_res" and Etat.fait("r_trou"): return true
 	if c.essence != "": return true
+	if c.get_meta("page") == "n_bras" and C.bras0.essence == "collant": return true
 	for o in F: if o != c and o.essence == "collant" and o.visible and c.touche_a(o): return true
 	return false
 func montrer() -> void: # apres chaque changement de monde
