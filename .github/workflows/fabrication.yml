@@ -70,7 +70,7 @@ jobs:
           LIMITE=300 UNITE=120 bash outils/verif.sh
 
       - name: Jouer toutes les parties
-        run: ENSEMBLE=3 LIMITE=600 bash outils/essai.sh tout
+        run: ENSEMBLE=3 LIMITE=600 bash outils/essai.sh tout && GRAINE=_60 IPS=60 ENSEMBLE=3 LIMITE=600 bash outils/essai.sh givre mines wagon lac four
 
       - name: Jouer avec un casque simulé
         run: |

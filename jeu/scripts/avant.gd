@@ -38,8 +38,8 @@ func monter() -> void:
 	# --- le lac : de l'eau tiede, et une caisse que le vent pousse
 	_chose_de(jeu.mines.R.lac, 0); var e := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 13.4; y.bottom_radius = 13.4; y.height = 0.02; y.radial_segments = 48; y.cap_bottom = false; e.mesh = y; e.position = Vector3(-620, 0.16, -14.5); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ma := StandardMaterial3D.new(); ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.albedo_color = Color(0.25, 0.78, 0.86, 0.62); ma.roughness = 0.08; ma.metallic_specular = 0.7; ma.emission_enabled = true; ma.emission = Color("#1c8a9a"); ma.emission_energy_multiplier = 0.35; e.material_override = ma; jeu.add_child(e); _chose_de(e, 1)
-	C.caisse = jeu._chose("vieille", "vieille", Vector3(-628.0, m.sol(-628.0, -9.4) + 0.67, -9.4)); C.caisse.bornes = Rect2(-628.0, -9.4, 8.0, 7.5)
-	inter.append({"p": Vector3(-629.6, 0, -11.0), "m": 1, "r": 2.0, "txt": "Lire l'étiquette de la caisse", "si": func() -> bool: return not Etat.fait("a_caisse"), "f": func() -> void: jeu.hud.dire([["haru", "« Propriété de Torvald, 7 ans. PAS TOUCHER. »"], ["nilwen", "Il avait déjà le même caractère."]])})
+	C.caisse = jeu._chose("vieille", "vieille", Vector3(-626.0, m.sol(-626.0, -9.4) + 0.67, -9.4)); C.caisse.bornes = Rect2(-626.0, -9.4, 6.0, 7.5)
+	inter.append({"p": Vector3(-627.6, 0, -11.0), "m": 1, "r": 2.0, "txt": "Lire l'étiquette de la caisse", "si": func() -> bool: return not Etat.fait("a_caisse"), "f": func() -> void: jeu.hud.dire([["haru", "« Propriété de Torvald, 7 ans. PAS TOUCHER. »"], ["nilwen", "Il avait déjà le même caractère."]])})
 	# --- Mamie Ambrine, une fois liberee
 	inter.append({"qui": "mamie", "r": 2.3, "txt": "Parler à Mamie Ambrine", "si": func() -> bool: return Etat.fait("mamie_libre"), "f": _mamie})
 	var o: MeshInstance3D = jeu.rideau.duplicate(); var mo: ShaderMaterial = jeu.rideau.material_override.duplicate(); mo.set_shader_parameter("couleur", Color(1.0, 0.80, 0.42, 1.0)); mo.set_shader_parameter("vif", Color(1.0, 0.96, 0.74, 1.0)); o.material_override = mo; o.visible = false; jeu.add_child(o); o.set_instance_shader_parameter("force", 0.55); R.rideau = o
@@ -62,7 +62,7 @@ func changer() -> void:
 	if gene(1 - monde, p): _non("Quelque chose occupe déjà cette place, dans l'autre monde. Fais un pas de côté."); return
 	jeu.voyage = true; h.bloque = true; h.velocity = Vector3.ZERO; h.e.dir = Vector2.ZERO; h.corps.jouer("joie" if monde == 0 else "repos"); Sons.jouer("monde", p); Fx.onde(jeu, p + Vector3.UP * 0.2, 5.0, Color("#ffe08a"), 0.7); Fx.gerbe(jeu, p + Vector3.UP, Color("#fff0b8"), 50, 5.0, 0.10, 0.9, 1.0)
 	jeu.hud.voile_c = Color(1.0, 0.93, 0.74); jeu.hud.fondu(1.0); await get_tree().create_timer(0.55, false).timeout
-	if not jeu.joue: jeu.voyage = false; return
+	if not jeu.joue: jeu.hud.fondu(0.0); jeu.voyage = false; return
 	mettre(1 - monde, id if monde == 0 else ici); await get_tree().create_timer(0.15, false).timeout; jeu.hud.fondu(0.0); h.bloque = false; jeu.voyage = false; Sons.musique(jeu._air()); jeu.hud.banniere("L'AVANT" if monde == 1 else "AURELUNE")
 	if monde == 0: jeu.garder()
 	await get_tree().create_timer(0.6, false).timeout; jeu.hud.voile_c = Hud.NUIT
@@ -90,7 +90,8 @@ func _montrer_cache(q: Dictionary) -> void:
 	else: q.n.visible = true; q.n.get_meta("mur").set_deferred("disabled", false)
 func _dedans(p: Vector3) -> bool: return Vector2(p.x - PAGES[ici].c.x, p.z - PAGES[ici].c.z).length() < PAGES[ici].r + 1.0
 func remettre() -> void: # nouvelle partie ou partie chargee : toujours en Aurelune
-	caches.clear(); monde = 0; ici = ""; jeu.hud.voile_c = Hud.NUIT; if Etat.fait("a_caisse"): C.caisse.position = Vector3(CAISSE.x, m.sol(CAISSE.x, CAISSE.y) + 0.67, CAISSE.y)
+	for q in caches: if q.has("n"): _montrer_cache(q)
+	caches.clear(); monde = 0; ici = ""; jeu._lune(); jeu.hud.voile_c = Hud.NUIT; if Etat.fait("a_caisse"): C.caisse.position = Vector3(CAISSE.x, m.sol(CAISSE.x, CAISSE.y) + 0.67, CAISSE.y)
 	for k in ["ambrine", "elowen_avant", "mamie"]: jeu.pnj[k].jouer("repos")
 	montrer()
 func mecanismes(dt: float) -> void:
@@ -110,7 +111,7 @@ func _regarder() -> void: # devant la glace d'Ambrine, une fois le Fourneau rall
 func histoire(p: Vector3) -> bool:
 	var s: Sylve = jeu.sylve
 	if monde == 1:
-		if not Etat.fait("a_vu"): return s._dire("a_vu", [["nilwen", "Haru... Il fait chaud. Tout sonne, tout brille."], ["haru", "C'est la même salle. Mais il y a longtemps. Regarde, le cristal n'est plus là !"], ["nilwen", "L'Avant. Les anciens racontaient ça, le soir. Le royaume, quand la lune était entière."], ["haru", "Il y a quelqu'un, près de l'enclume."]])
+		if ici == "p_four" and not Etat.fait("a_vu"): return s._dire("a_vu", [["nilwen", "Haru... Il fait chaud. Tout sonne, tout brille."], ["haru", "C'est la même salle. Mais il y a longtemps. Regarde, le cristal n'est plus là !"], ["nilwen", "L'Avant. Les anciens racontaient ça, le soir. Le royaume, quand la lune était entière."], ["haru", "Il y a quelqu'un, près de l'enclume."]])
 		if ici == "p_val" and not Etat.fait("a_val"): return s._dire("a_val", [["nilwen", "Les colonnes du Seuil... Je ne les ai jamais vues debout."], ["haru", "Et la lune ! Elle n'a pas une égratignure."], ["nilwen", "Elle est... si ronde. Laisse-moi la regarder un peu."]])
 		if ici == "p_sylve" and not Etat.fait("a_bois"): return s._dire("a_bois", [["haru", "Le grand arbre d'or a disparu !"], ["nilwen", "Non. Il est là, regarde. Tout petit."]])
 		if ici == "p_lac" and not Etat.fait("a_lac"): return s._dire("a_lac", [["haru", "Le lac n'est pas gelé ! L'eau est tiède, et on a pied."], ["nilwen", "Il y a une caisse, là. La même qu'en Aurelune, mais libre."]])
@@ -135,7 +136,7 @@ func _reveil() -> void: # la braise de sa poche fait fondre le temps
 func _braseval() -> void: # tout le monde se retrouve autour du feu
 	await jeu.sylve._aller(Vector3(-564.8, 0, -15.2), 0.75); _fin()
 func _fin() -> void:
-	Etat.faire("m_fin"); placer(); var d: Acteur = jeu.pnj.dagna; var a: Acteur = jeu.pnj.mamie; d.position = Vector3(-567.3, m.sol(-567.3, -20.4), -20.4); d.rotation.y = -1.0; a.rotation.y = 1.9; d.jouer("repos"); jeu.heros.tourner_vers(d.position)
+	Etat.faire("m_fin"); Etat.faire("m_torvald"); placer(); var d: Acteur = jeu.pnj.dagna; var a: Acteur = jeu.pnj.mamie; d.position = Vector3(-567.3, m.sol(-567.3, -20.4), -20.4); d.rotation.y = -1.0; a.rotation.y = 1.9; d.jouer("repos"); jeu.heros.tourner_vers(d.position)
 	jeu.hud.dire([["dagna", "On m'a dit de venir. On ne m'a pas dit pourquoi. Haru, si c'est encore Pik qui..."], ["mamie", "Tu te tiens toujours aussi mal, ma fille."], ["dagna", "..."], ["dagna", "Mamie ?"], ["mamie", "Vingt ans, et pas une lettre. Et cette lame, à la ceinture du petit, c'est toi qui l'as affûtée ? Hm. Pas mal."], ["dagna", "Je n'ai pas su te sortir de là. J'ai essayé toute la nuit. Et après, je n'ai plus su rester."], ["mamie", "Je sais. Je t'entendais cogner. C'est ça qui m'a tenu chaud, idiote. Viens là."], ["torvald", "...C'est la fumée. Elle pique, cette fumée."], ["nilwen", "Haru, la lune. Elle se referme encore."], ["???", "Vous m'avez pris même l'Avant."], ["haru", "Non. On l'a visité. Tu peux venir, toi aussi."], ["???", "..."]], func() -> void: jeu._lune(); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin3"))
 func _mamie() -> void:
 	if jeu.quetes.parler("mamie"): return
@@ -154,13 +155,15 @@ func objectif() -> String:
 		if ici == "p_four": return "Parle à la jeune forgeronne" if not Etat.fait("a_ambrine") else "Reviens en Aurelune, près du cristal d'Ambrine" if not Etat.fait("mamie_libre") else "Reviens en Aurelune quand tu veux"
 		if ici == "p_val": return "Parle à la jardinière" if not Etat.fait("a_elowen") else ("Plante la graine de lune dans la terre meuble" if not Etat.fait("a_graine") else "Reviens en Aurelune, et va voir la graine")
 		if ici == "p_lac": return "Pousse la caisse au pied de la corniche, avec LÉGER" if not Etat.fait("a_caisse") else "Reviens en Aurelune, et monte sur la caisse"
-		return "Passe derrière la jeune pousse"
+		if Etat.fait("coffre17"): return "Repasse devant la jeune pousse, puis reviens en Aurelune"
+		return "Reviens en Aurelune, ici même" if jeu.heros.global_position.x > -84.0 else "Passe derrière la jeune pousse"
 	return "Retourne près d'Ambrine, dans la grande salle" if not Etat.fait("mondes") else "Change de monde, dans la grande salle" if not Etat.fait("a_ambrine") else "Reviens près du cristal d'Ambrine"
-func apres() -> String: return "Trouve ce que cachent les pages de pierre : Seuil, sous-bois, lac (%d sur 3)" % nombre() if nombre() < 3 else "Explore Aurelune. L'Encre s'agite, quelque part à l'est"
+func apres() -> String: return "Cherche près des pages de pierre (%d sur 3)" % nombre() if nombre() < 3 else "Explore Aurelune. L'Encre s'agite, quelque part à l'est"
 func but() -> Vector3:
 	if monde == 1:
 		if ici == "p_four": return jeu.pnj.ambrine.global_position if not Etat.fait("a_ambrine") else Fourneau.MAMIE
 		if ici == "p_val": return jeu.pnj.elowen_avant.global_position if not Etat.fait("a_elowen") else TERRE
+		if ici == "p_sylve" and Etat.fait("coffre17"): return PAGES.p_sylve.page
 		return Vector3(-80, 1.5, -28) if ici == "p_sylve" else (C.caisse.position if not Etat.fait("a_caisse") else Vector3(CAISSE.x, 0, CAISSE.y))
 	if not Etat.fait("mamie_libre"): return Fourneau.MAMIE
 	var p: Vector3 = jeu.heros.global_position; var b := p; var d := 1e9

@@ -58,6 +58,7 @@ func _allume(c: Chose) -> void:
 	jeu.hud.toast("Le froid recule, et le givre du wagonnet fond." if c.id == "m_feu1" else "Le froid recule autour du lac.")
 	jeu.garder()
 func remettre() -> void:
+	if Etat.fait("m_fin"): Etat.faire("m_torvald")
 	gele = 0.0; dit = 0.0; for e: String in NAINS: jeu.pnj[e].jouer("repos")
 func mecanismes(dt: float) -> void:
 	var h: Vector3 = jeu.heros.global_position; dit -= dt; if not ici(h): gele = 0.0; return
@@ -65,7 +66,7 @@ func mecanismes(dt: float) -> void:
 	var f: Node3D = R.foyer.find_child("flamme", true, false); f.scale = Vector3(0.45, 0.32 + 0.04 * sin(jeu.t * 7.0), 0.45)
 	if R.lum2: R.lum2.visible = Etat.fait("m_feu2")
 	if R.lum1: R.lum1.visible = Etat.fait("m_feu1"); R.lum1.light_energy = 1.4 + 0.18 * sin(jeu.t * 9.0); R.lum.light_energy = 1.7 + 0.2 * sin(jeu.t * 6.0)
-	var froid := false; for q: Array in FROIDS: if not Etat.fait(q[0]) and Vector2(h.x, h.z).distance_to(q[1]) < q[2]: froid = true
+	var froid := false; for q: Array in FROIDS: if jeu.avant.monde == 0 and not Etat.fait(q[0]) and Vector2(h.x, h.z).distance_to(q[1]) < q[2]: froid = true
 	gele = clampf(gele + (dt * 0.25 if froid else -dt * 0.8), 0.0, 1.0)
 	if gele >= 1.0 and jeu.joue and not jeu.heros.bloque and jeu.arene.is_empty() and jeu.hud.lignes.is_empty() and Etat.vie > Etat.vie_max() * 0.35: # il affaiblit, il ne tue pas
 		Etat.vie = maxf(Etat.vie_max() * 0.35, Etat.vie - Etat.vie_max() * 0.02 * dt); if dit <= 0.0: dit = 14.0; jeu.hud.toast("Le froid te mord. Il faudrait du feu, et vite.")

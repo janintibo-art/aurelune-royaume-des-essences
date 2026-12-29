@@ -39,7 +39,7 @@ func renaitre() -> void: # selon ce qui est deja fait
 func _presence(la: bool) -> void: actif = la and not (genre in ["brasero", "lampe"] and Etat.fait(id)); visible = la; boite.set_deferred("disabled", not la)
 func _refus(s: String) -> void: Sons.jouer("non", global_position); jeu.hud.toast(s); secoue = 0.3
 func _consumer() -> void: # la glace fond pour de bon ; la caisse brule, puis revient a sa place
-	actif = false; Fx.gerbe(jeu, global_position + Vector3.UP * demi.y, COULEURS.brulant, 24, 4.5); create_tween().tween_property(self, "fonte", 1.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); get_tree().create_timer(1.1, false).timeout.connect(func() -> void: if fonte >= 0.99: _presence(false))
+	actif = false; Fx.gerbe(jeu, global_position + Vector3.UP * demi.y, COULEURS.brulant, 24, 4.5); var w := create_tween(); w.tween_property(self, "fonte", 1.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(func() -> void: if not actif: _presence(false))
 	if genre == "caisse": Sons.jouer("flamme", global_position); get_tree().create_timer(5.0, false).timeout.connect(func() -> void: if not actif: sceller_doux(); jeu.posees.erase(self); position = depart; vy = 0.0; fonte = 0.0; _presence(true); Fx.gerbe(jeu, depart, Color("#efe6cf"), 14, 3))
 func sceller(e: String) -> void:
 	if genre == "vieille" and e != "": # elle n'obeit qu'au vent de l'Avant

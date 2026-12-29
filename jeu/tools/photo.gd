@@ -128,3 +128,15 @@ func s_x_pousse() -> void: await av(Vector3(-92.6, 0, -18.0), -0.95, -0.12, "p_s
 func s_x_lac() -> void: await av(Vector3(-630.6, 0, -11.4), -1.9, -0.12, "p_lac")
 func s_x_lac2() -> void: await av(Vector3(-621.5, 0, -8.4), PI + 0.1, -0.12, "", ["a_caisse", "mamie_libre", "m_fin", "a_ambrine"])
 func s_x_fin() -> void: await av(Vector3(-564.8, 0, -15.2), 0.75, -0.10, "", ["mamie_libre", "a_ambrine"], 10); j.avant._fin(); j.hud.suite(); j.hud.suite(); j.hud.ecrit = 999; await im(80)
+const TOUT := ["m_fin", "mamie_libre", "a_ambrine", "s_fin"]
+func s_x_m1() -> void:
+	await av(Vector3(-746, 0, 4), 0.4, -0.1, "", TOUT, 10); Quetes.L.keys().map(func(q: String) -> void: Etat.quetes[q] = {"e": 1, "n": 1})
+	j.hud.ouvrir("carnet:quetes"); await im(30)
+func s_x_m2() -> void:
+	await av(Vector3(-746, 0, 4), 0.4, -0.1, "", TOUT, 10); Butin.ORDRE.map(func(q: String) -> void: Etat.sac[q] = 1)
+	j.hud.ouvrir("carnet:equip"); j.hud.choix += 14; await im(30)
+func s_x_m3() -> void:
+	await av(Vector3(-746, 0, 4), 0.4, -0.1, "", TOUT, 10); j.hud.ouvrir("fin3"); await im(30)
+func s_x_m4() -> void:
+	await av(Vector3(-746, 0, 4), 0.4, -0.1, "", TOUT, 10); range(Butin.REGIONS.size()).map(func(i: int) -> void: Etat.faits["vu_%d" % i] = true)
+	j.hud.ouvrir("carnet:carte"); await im(60)

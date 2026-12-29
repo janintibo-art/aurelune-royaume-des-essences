@@ -203,7 +203,7 @@ func continuer() -> void:
 	_remettre(); hud.fermer(); joue = true; heros.relever(); heros.bloque = false; _aller_region(Etat.pos.x); heros.global_position = Etat.pos + Vector3.UP * 0.2; pivot = heros.global_position; if Etat.fait("nilwen"): nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.8), false)
 	Sons.musique(_air())
 func garder() -> void: if joue and not intro: Etat.pos = heros.sur if avant.monde == 0 else avant.retour; Etat.sauver()
-func pause() -> void: if joue and hud.ecran == "": get_tree().paused = true; hud.ouvrir("pause")
+func pause() -> void: if joue and hud.ecran == "" and not voyage: get_tree().paused = true; hud.ouvrir("pause")
 func fermer() -> void: hud.fermer(); get_tree().paused = false
 func _aller_region(x: float) -> void: monde.attendre(Regions.de(x)); ambiance.profil(Regions.de(x), true)
 func quitter_titre() -> void: garder(); fermer(); _remettre(); titre()

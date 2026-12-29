@@ -47,12 +47,12 @@ func cases() -> Array: # [nom, action, place, genre, id]
 				var n := 0
 				for id: String in Butin.ORDRE:
 					if Etat.a(id) < 1 or Butin.OBJETS[id].genre != Butin.PRISES[g]: continue
-					c.append([Butin.OBJETS[id].nom, _porter.bind(id), Rect2(p + Vector2(180 + n * 122, 90 + g * 152), Vector2(116, 116)), "objet", id]); n += 1
+					c.append([Butin.OBJETS[id].nom, _porter.bind(id), Rect2(p + Vector2(180 + n * (87 if g == 2 else 122), 90 + g * 152), Vector2.ONE * (82 if g == 2 else 116)), "objet", id]); n += 1
 		"arbre":
 			for id: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[id]; c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + q.l * 112), Vector2(88, 88)), "page", id])
 			c.append(["Tout redistribuer" if not sur else "Vraiment tout effacer ?", _oublier, Rect2(p + Vector2(910, H - 82), Vector2(400, 50)), "bouton", ""])
 		"quetes":
-			for id: String in liste(): c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + c.size() * 78 - N * 78), Vector2(700, 68)), "quete", id])
+			for id: String in liste(): c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + (c.size() - N) * 57), Vector2(700, 51)), "quete", id])
 		"carte":
 			for id: String in Butin.PIERRES: var q: Vector3 = Butin.PIERRES[id].p; if Etat.fait("vu_%d" % Butin.region(q)): c.append([Butin.PIERRES[id].nom, _partir.bind(id), Rect2(lieu(q) - Vector2(27, 27), Vector2(54, 54)), "pierre", id])
 	return c
@@ -206,8 +206,8 @@ func _quetes(p: Vector2, c: Array, s: Array) -> void:
 	if c.size() == N: texte(p + Vector2(60, 110), "Pas encore de quête. Les habitants qui ont besoin d'aide ont un « ! » au-dessus de la tête.", 660, 27, Hud.ENCRE)
 	for i in range(N, c.size()):
 		var z: Rect2 = c[i][2]; var id: String = c[i][4]; var q: Dictionary = Quetes.L[id]; var fini: bool = jeu.quetes.etat(id) == 2; var ch := i == h.choix; h.cadre(z, Color("#fff") if ch else Color("#ffe9b8"), Color("#ff5b3e") if ch else (Color("#ff8a3a") if jeu.quetes.suivie == id else Color("#d9c08a")), 20, 5 if ch else (4 if jeu.quetes.suivie == id else 2))
-		var m := z.position + Vector2(38, 34); h.draw_circle(m, 20, Hud.ENCRE); h.draw_circle(m, 16, Color("#4fc98a") if fini else (Color("#8ff6ff") if jeu.quetes.prete(id) else Color("#ffd23a"))); h.ecris(m + Vector2(-20, 10), "✓" if fini else ("?" if jeu.quetes.prete(id) else "!"), 27, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
-		h.ecris(z.position + Vector2(74, 43), q.titre, 27, Color(Hud.ENCRE, 0.5 if fini else 1.0)); h.ecris(z.position + Vector2(0, 43), "Terminée" if fini else "%d / %d" % [jeu.quetes.nombre(id), q.n], 23, Color("#2f8a5a") if fini or jeu.quetes.prete(id) else Color("#b8703c"), HORIZONTAL_ALIGNMENT_RIGHT, z.size.x - 24, 0, true)
+		var m := z.position + Vector2(38, 25); h.draw_circle(m, 20, Hud.ENCRE); h.draw_circle(m, 16, Color("#4fc98a") if fini else (Color("#8ff6ff") if jeu.quetes.prete(id) else Color("#ffd23a"))); h.ecris(m + Vector2(-20, 10), "✓" if fini else ("?" if jeu.quetes.prete(id) else "!"), 27, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
+		h.ecris(z.position + Vector2(74, 35), q.titre, 27, Color(Hud.ENCRE, 0.5 if fini else 1.0)); h.ecris(z.position + Vector2(0, 35), "Terminée" if fini else "%d / %d" % [jeu.quetes.nombre(id), q.n], 23, Color("#2f8a5a") if fini or jeu.quetes.prete(id) else Color("#b8703c"), HORIZONTAL_ALIGNMENT_RIGHT, z.size.x - 24, 0, true)
 	var r := Rect2(p + Vector2(780, 80), Vector2(530, 620)); h.cadre(r, Color("#fdeecb"), Color("#d9c08a"), 26, 2)
 	if s[3] != "quete": h.ecris(r.position + Vector2(0, 56), "L'histoire", 32, Color("#c8582e"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 0, true); texte(r.position + Vector2(34, 84), jeu.histoire_principale(), r.size.x - 68, 27, Hud.ENCRE); return
 	var id: String = s[4]; var q: Dictionary = Quetes.L[id]; var et: int = jeu.quetes.etat(id)
