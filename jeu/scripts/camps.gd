@@ -12,7 +12,11 @@ const L := {
 	"falaise": {"c": Vector3(-92, 1.5, -53), "r": 6.5, "qui": [["souchard", 8], ["noctuelle", 8], ["archer", 8], ["bogue", 8]], "si": ""},
 	"allee": {"c": Vector3(-140, 4, -45), "r": 6.5, "qui": [["garde", 7], ["chaman", 7], ["archer", 7]], "si": ""},
 	"galerie": {"c": Vector3(-546, 0, 29), "r": 5.5, "qui": [["givrelin", 8], ["grelon", 8]], "si": "m_braseval"},
-	"lac": {"c": Vector3(-622, 0, -14), "r": 8.0, "qui": [["grelon", 9], ["givrelin", 9], ["noctuelle", 10], ["colosse", 10]], "si": "m_lac"}}
+	"lac": {"c": Vector3(-622, 0, -14), "r": 8.0, "qui": [["grelon", 9], ["givrelin", 9], ["noctuelle", 10], ["colosse", 10]], "si": "m_lac"},
+	"halte": {"c": Vector3(90, 1, -9.5), "r": 5.5, "qui": [["gobelin", 11], ["garde", 11], ["archer", 11]], "si": "b_porte"},
+	"mare": {"c": Vector3(93, 0, 15.5), "r": 4.5, "qui": [["gluau", 12], ["gluau", 12], ["chapardeur", 12]], "si": "b_porte"},
+	"chariots": {"c": Vector3(161, 2, -41), "r": 7.0, "qui": [["faux_coffre", 13], ["chaman", 13], ["faux_coffre", 14], ["archer", 14]], "si": "b_aveu"},
+	"parvis": {"c": Vector3(166, 5, -72), "r": 6.0, "qui": [["brute", 15], ["garde", 14], ["chaman", 14]], "si": "b_aveu"}}
 var jeu; var etat := {}; var t := 0.0
 func _ready() -> void: for id: String in L: etat[id] = {"la": [], "repos": 0.0, "morts": 0}
 func vider(oublier := false) -> void:

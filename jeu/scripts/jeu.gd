@@ -84,7 +84,7 @@ func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, 
 			for w in Modele.maillages(m): w.visibility_range_end = 55.0
 			inter.append({"p": m.position, "r": 1.6 if k == 0 else 1.9, "txt": "Cueillir la fleur de lune" if k == 0 else "Casser la roche étoilée", "si": func() -> bool: return r.t <= 0.0 and (k == 0 or Etat.fait("epee")), "f": _recolter.bind(r)})
 	phare = Node3D.new(); add_child(phare); var lan := Modele.creer("lanterne"); lan.scale = Vector3.ONE * 1.25; phare.add_child(lan); phare.visible = false
-	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"]]:
+	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"]]:
 		var m := monde.poser("faille", q[1].x, q[1].z, 0.0); var f := {"id": q[0], "n": m, "c": q[2].c, "r": q[2].r, "si": q[3], "t": 0.0}; failles.append(f)
 		inter.append({"p": m.position, "r": 2.4, "txt": "", "faille": f, "si": func() -> bool: return m.visible, "f": _ouvrir_faille.bind(f)})
 func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce qu'une region offre a cueillir
@@ -94,7 +94,8 @@ func _recolter(r: Dictionary) -> void:
 	r.t = 240.0 if r.k == 0 else 360.0; r.n.visible = false; var p: Vector3 = r.n.global_position + Vector3.UP * 0.4; Fx.gerbe(self, p, Color("#cfe0ff") if r.k == 0 else Color("#ffe27a"), 16, 4.0); Sons.jouer("eclat" if r.k == 0 else "clang", p, 0.7); Etat.ajouter(r.id, 1 + (randi() % 2 if r.id == "fleur" else 0)); garder()
 const FAILLES := { # par region : niveau, creatures ordinaires, renforts
 	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
-	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]]}
+	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]],
+	"halte": [12, ["gluau", "chapardeur", "gluau"], ["faux_coffre", "chaman", "archer"]]}
 func _ouvrir_faille(f: Dictionary) -> void: # chaque rang change la regle du combat
 	var g := int(Etat.rangs.get(f.id, 0)); var q: Array = FAILLES[f.id]; var c := {"id": "faille_" + f.id, "c": f.c, "r": f.r, "rang": g, "niv": q[0], "faille": f}; var regle := ""
 	match g % 5:

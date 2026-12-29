@@ -575,3 +575,22 @@ func e_glu() -> void: # les pieds colles, et deux reactions sur quatre
 		j.tirs.vider(); j.jetons = 0; Etat.vie = Etat.vie_max(); await im(30)
 func e_grappe() -> void: await _reactions(["collant+leger", "collant+lourd"])
 func e_caramel() -> void: await _reactions(["collant+rebond", "brulant+collant"])
+func e_caravane() -> void: # les trois nouvelles creatures, une par une, puis deux camps
+	await partie(T, TOUT + ["collant"], Vector3(3, 0.2, 38)); Etat.niveau = 11; Etat.xp = Etat.PAR_NIVEAU[10]; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); var h := j.heros; j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED
+	var e: Ennemi = await bete("gluau", 2.6); e.pv = 9999.0; e.sceller("collant"); ok(e.essence == "", "COLLANT ne prend pas sur un gluau"); await im(500); ok(Flaque.nombre(j) > 0, "il laisse des flaques (%d)" % Flaque.nombre(j)); var f: Node3D = j.get_tree().get_first_node_in_group("flaques"); e.partir(); f.duree = 99.0; f.global_position = Vector3(4, j.monde.sol(4, 38) + 0.05, 38); h.global_position = f.global_position; await im(12); var z := h.global_position.z; h.e.dir = Vector2(0, 1); await im(18); h.e.dir = Vector2.ZERO; var lent := h.global_position.z - z; f.queue_free(); await im(30); z = h.global_position.z; h.e.dir = Vector2(0, 1); await im(18); h.e.dir = Vector2.ZERO; ok(lent < (h.global_position.z - z) * 0.7, "la flaque ralentit Haru (%.2f contre %.2f)" % [lent, h.global_position.z - z])
+	await net(); e = await bete("gluau", 3.0); e.pv = 9999.0; e.sceller("brulant"); await im(20); ok(e.mode == "sonne" and e.fendu > 3.0, "BRULANT le cuit"); e.partir()
+	await net(); Etat.eclats = 10; e = await bete("chapardeur", 1.6); e.pv = 9999.0; for i in 900: await im(1); if e.vole > 0: break
+	ok(e.vole == 3 and Etat.eclats == 7 and e.mode == "fuite", "il vole trois eclats"); await im(30); e.sceller("collant"); await im(5); ok(e.vole == 0 and e.mode == "sonne", "COLLANT lui fait tout rendre"); h.global_position = e.global_position + Vector3(0.6, 0.1, 0); await im(260); ok(Etat.eclats == 12, "avec deux de plus (%d)" % Etat.eclats); e.partir()
+	await net(); Etat.eclats = 10; e = await bete("chapardeur", 1.6); e.pv = 9999.0; for i in 900: await im(1); if e.vole > 0: break
+	for i in 800: await im(1); if e.vole == 0: break
+	ok(e.vole == 0 and j.eclats.size() + Etat.eclats >= 10, "s'il s'echappe, il lache son sac (%d + %d)" % [Etat.eclats, j.eclats.size()]); e.partir()
+	await net(); e = await bete("faux_coffre", 2.2); e.pv = 9999.0; var vu := {}; for i in 700: await im(1); vu[e.mode] = true
+	ok(vu.has("coup") and vu.has("sonne"), "le faux-coffre mord, puis s'essouffle"); e.partir()
+func e_camps() -> void: # les quatre camps de l'est
+	await colle([], Vector3(104, 1.4, -11.6)); j.camps.process_mode = Node.PROCESS_MODE_PAUSABLE; Etat.ajouter("rosee", 12); await im(60); await route([Vector2(96, -11)]); ok(j.camps.etat.halte.la.size() == 3, "la Halte est gardee"); await chasser(50.0, 18.0); ok(j.camps.etat.halte.morts == 3, "Halte gagnee, vie %d" % Etat.vie)
+	Etat.vie = Etat.vie_max(); await route([Vector2(91, -2), Vector2(92, 9)]); await chasser(50.0, 16.0); ok(j.camps.etat.mare.morts == 3, "Mare gagnee, vie %d" % Etat.vie); Etat.vie = Etat.vie_max()
+	await partir(Vector3(146, 3.0, -26.6)); await im(60); var n := 0; for q: Vector2 in [Vector2(151, -31), Vector2(156, -38)]: await aller(Vector3(q.x, 0, q.y), 1.0, 8); n = maxi(n, j.vivants().size())
+	ok(n == 4, "les Chariots sont gardes (%d)" % n); ok(j.vivants().any(func(e: Ennemi) -> bool: return e.cache) or j.camps.etat.chariots.morts > 0, "les coffres font semblant"); await chasser(60.0, 18.0); for k: Vector2 in [Vector2(161, -47), Vector2(166, -40), Vector2(158, -36)]: await aller(Vector3(k.x, 0, k.y), 1.2, 6); await chasser(30.0, 9.0)
+	ok(j.camps.etat.chariots.morts == 4, "Chariots gagnes (%d), vie %d" % [j.camps.etat.chariots.morts, Etat.vie]); Etat.vie = Etat.vie_max(); await aller(Vector3(168.4, 0, -41.0), 0.4, 10); await agir(); await im(30); ok(Etat.fait("coffre20"), "le vrai coffre s'ouvre")
+	await route([Vector2(162, -54), Vector2(164, -62)]); await chasser(70.0, 18.0); ok(j.camps.etat.parvis.morts == 3, "Parvis gagne, vie %d" % Etat.vie)
