@@ -119,7 +119,7 @@ const AV := FO + ["f_souf1", "f_souf2", "f_souf3", "sceau3", "mondes", "a_page",
 func av(p: Vector3, lac: float, tan: float, id: String, plus := [], t := 60) -> void: await mine(p, lac, tan, AV + plus, 20); (j.avant.mettre(1, id) if id != "" else null); await im(t)
 func s_x_page() -> void: await av(Vector3(-748, 0, 9.5), -0.9, -0.10, "", ["m_fin", "mamie_libre", "a_ambrine"])
 func s_x_salle() -> void: await av(Vector3(-752.4, 0, 5.4), -0.5, -0.10, "p_four")
-func s_x_ambrine() -> void: await av(Vector3(-746.6, 0, -2.4), -0.75, -0.08, "p_four"); j.hud.dire([["ambrine", "Ambrine tout court. Première de la forge, à dix-neuf ans, et la plus modeste aussi."]]); j.hud.ecrit = 999; await im(80)
+func s_x_ambrine() -> void: await av(Vector3(-746.0, 0, -4.2), -1.15, -0.08, "p_four"); j.hud.dire([["ambrine", "Ambrine tout court. Première de la forge, à dix-neuf ans, et la plus modeste aussi."]]); j.hud.ecrit = 999; await im(80)
 func s_x_seuil() -> void: await av(Vector3(5.5, 0, 57.5), 0.35, 0.06, "p_val")
 func s_x_jardin() -> void: await av(Vector3(-0.6, 0, 64.0), -1.75, -0.10, "p_val")
 func s_x_arbre() -> void: await av(Vector3(0.2, 0, 63.4), -2.0, 0.06, "", ["a_graine", "a_elowen", "a_arbre", "mamie_libre", "m_fin", "a_ambrine"])
