@@ -46,6 +46,7 @@ const OBJETS := {
 	"lune": {"nom": "Lame de lune", "genre": "arme", "desc": "Dagna l'a trempée dans une nuit sans fêlure.", "effet": "Le troisième coup fait tomber une étoile sur l'ennemi le plus proche.", "force": 38},
 	"lunin": {"nom": "Habit de recopieur", "genre": "tenue", "desc": "Tic a cousu le devant, Toc le derrière.", "effet": "Tu reçois 20 % de dégâts en moins.", "vie": 80, "garde": 0.20},
 	"lunettes": {"nom": "Lunettes de Virgule", "genre": "charme", "desc": "On y voit surtout ce qu'on avait oublié.", "effet": "Un mot sur toi dure dix secondes de plus."},
+	"perle": {"nom": "Éclat de nacre", "genre": "matiere", "desc": "Un petit morceau de mer qui a oublié d'être mouillé.", "effet": "Nacre l'échange, Dagna la forge."},
 	"graine_craie": {"nom": "Graine de Brume", "genre": "charme", "desc": "Elle parle. Très bas.", "effet": "Hors des combats, ta vie revient doucement."},
 	"aiguille": {"nom": "Aiguille du grand-père", "genre": "charme", "desc": "Le fil rouge n'a jamais cassé.", "effet": "Chaque combat commence avec l'unisson à moitié plein."},
 	"miche": {"nom": "Miche pour Tilia", "genre": "cle", "desc": "Emballée dans une berceuse.", "effet": "À porter à Tilia, à Sylverine."},

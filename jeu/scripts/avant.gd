@@ -86,6 +86,7 @@ func mettre(w: int, id: String) -> void:
 	monde = w; ici = id if w != 0 else ""; jeu._lune(); jeu.ambiance.profil(profil(jeu.heros.global_position.x), true); montrer()
 func profil(x: float) -> String:
 	if monde == 0 and x < -985.0 and jeu.combat.get("id", "") == "sorel" and jeu.lune.felure.chef.phase > 1: return "encre_dedans" if jeu.lune.felure.chef.phase == 2 else "avant_mines"
+	if monde == 0 and x > 460.0: return jeu.cote.meteo()
 	return Regions.de(x) if monde == 0 else ("encre" if x > -300.0 else "encre_dedans") if monde == 2 else ("avant" if x > -300.0 else "avant_mines")
 func montrer() -> void: # chaque chose a sa place, selon le monde
 	for q in L: var v: bool = q.w == monde and (not q.si.is_valid() or q.si.call()); if is_instance_valid(q.n): q.n.visible = v; for f: CollisionShape3D in q.f: f.set_deferred("disabled", not v)

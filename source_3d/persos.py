@@ -381,6 +381,35 @@ def virgule(): return lunin('#4a63b8', '#2f3f80', '#4a4470', '#ffd76a', .58, 'ba
 def tic(): return lunin('#4f8fe0', '#2f5fa8', '#3a3f70', '#fff3dc', .46, 'bonnet', le=.110, rt=.225, bras_l=.32, plis=(0, .9), gros=.85)
 def toc(): return lunin('#e8894a', '#b0552c', '#5a3f60', '#fff3dc', .46, 'bonnet', le=.110, rt=.225, bras_l=.32, plis=(.9, 0), gros=.85)
 def brume(): return lunin('#6fb8a8', '#3f7f80', '#5a5296', '#e9d0ff', .68, 'paille', long=True, le=.115, bras_l=.46, plis=(.7, .7))
+def loutrin(habit, hab2, pant, bord, E, coiffe, PE='#a4714c', P2='#6b4636', le=.140, rt=.245, long=False, mach=1.7, bras_l=.40, gros=1.05): # petit peuple de la cote : loutres trapues, museau creme, grosse queue plate
+    CR = '#fbe9cf'
+    def extra(p, C, T, J, z, w):
+        r = C.rt; z0 = C.tete
+        for k in (-1, 1): # petites oreilles rondes, joues en museau, moustaches
+            p.boule((k * r * .80, r * .10, z0 + r * .62), (r * .22, r * .13, r * .22), PE, bas=P2, os='tete', sub=3); p.boule((k * r * .82, r * .04, z0 + r * .62), (r * .13, r * .11, r * .13), '#f0a890', os='tete', sub=2)
+            p.boule((k * r * .20, -r * .97, z0 - r * .36), (r * .26, r * .17, r * .19), CR, bas='#e3c6a2', os='tete', sub=3); [p.tube([(k * r * .34, -r * 1.08, z0 - r * (.33 + .08 * j)), (k * r * .70, -r * 1.14, z0 - r * (.27 + .15 * j)), (k * r * .98, -r * 1.02, z0 - r * (.25 + .22 * j))], [.0045, .004, .0015], '#fffaf0', os='tete', n=4, sub=2) for j in range(3)]
+        p.boule((0, -r * 1.15, z0 - r * .20), (r * .115, r * .075, r * .080), '#4a2c30', os='tete', sub=2); p.boule((-r * .03, -r * 1.21, z0 - r * .17), (r * .03, r * .015, r * .02), '#ffffff', os='tete', sub=1)
+        p.tube([(0, .10 * w, z(.36)), (0, .26 * w, z(.27)), (0, .42 * w, z(.20)), (0, .60 * w, z(.26)), (0, .70 * w, z(.36))], [(.070, .060), (.085, .050), (.088, .038), (.066, .026), (.018, .012)], PE, bas=P2, haut=(0, .3, 1), os='hanches', n=12, sub=4)
+        for k in (-1, 0, 1): petale(p, C, (k * .16, -.50, .92), (k * .34, -.98, .52), PE, .070, .030, P2, (k * .03, -.22, .12))
+        if coiffe == 'capitaine': # Bouee : casquette, barbe d'ecume, pipe a bulles
+            p.tour((0, r * .02, z0 + r * .62), [(r * .84, 0), (r * .88, .02), (r * .84, .07), (r * 1.06, .12), (r * 1.02, .17), (r * .40, .19), (.01, .195)], '#fff8ea', bas='#d8ccb8', os='tete', n=24); p.tour((0, r * .02, z0 + r * .62), [(r * .87, .004), (r * .92, .02), (r * .87, .075)], hab2, os='tete', n=24); p.tube([(-r * .55, -r * .72, z0 + r * .66), (0, -r * 1.20, z0 + r * .58), (r * .55, -r * .72, z0 + r * .66)], [(.03, .010), (.075, .012), (.03, .010)], '#2f2a40', haut=(0, 0, 1), os='tete', n=8, sub=4)
+            p.boule((0, -r * .98, z0 + r * .90), (.040, .016, .040), '#ffd76a', os='tete', sub=2); [petale(p, C, (x, -.72, -.62), (x * 1.55, -.96, -1.50 + abs(x) * .75), '#fbf7f0', .066, .036, '#cfc6bc', (0, -.18, 0)) for x in (-.52, -.27, 0, .27, .52)]
+            p.tube([(r * .20, -r * 1.10, z0 - r * .52), (r * .50, -r * 1.42, z0 - r * .60)], [.011, .013], '#5f3a2c', os='tete', n=6, sub=1); p.tour((r * .52, -r * 1.45, z0 - r * .64), [(.018, 0), (.032, .02), (.030, .055), (.020, .05)], '#8a4a30', os='tete', n=10)
+        elif coiffe == 'plongeuse': # Nacre : lunettes de plongee, perle, filet
+            p.tube([(math.cos(a) * r * 1.02, math.sin(a) * r * .98, z0 + r * .60 - .02 * math.sin(a)) for a in (i * math.pi / 10 for i in range(21))], [(.014, .008)] * 21, '#2f3f58', os='tete', n=6, sub=1)
+            for k in (-1, 1): p.tour((k * r * .36, -r * .78, z0 + r * .66), [(r * .30, -.02), (r * .33, .03), (r * .26, .045)], '#ffbe4a', bas='#c97a2a', os='tete', n=16, rot=(math.pi / 2 - .5, 0, 0)); p.tour((k * r * .36, -r * .78, z0 + r * .66), [(r * .26, .01), (r * .25, .035), (.004, .042)], '#a9f0f4', os='tete', n=14, rot=(math.pi / 2 - .5, 0, 0), m='lueur')
+            [petale(p, C, (x, -.40, .98), (x * 1.8 + .10, -.62, 1.42), PE, .060, .030, P2, (0, -.05, .10)) for x in (-.22, .05, .30)]; p.boule((r * .92, -r * .02, z0 + r * .40), .026, '#fff6ff', os='tete', m='lueur', sub=2)
+            p.boule((-.15 * w, .13 * w, z(.36)), (.095, .075, .11), '#d9c79a', bas='#8f7a4c', os='hanches', sub=2, bruit=.012, freq=9); p.boule((-.17 * w, .10 * w, z(.46)), .036, '#ffd2c2', os='hanches', sub=2)
+        elif coiffe == 'cire': # Clapot : grand suroit jaune
+            p.tour((0, r * .06, z0 + r * .50), [(r * 1.44, -.045), (r * 1.48, -.02), (r * 1.02, .03), (r * .98, .10), (r * .70, .17), (.01, .19)], habit, bas=hab2, os='tete', n=26, rot=(-.16, 0, 0)); p.tour((0, r * .06, z0 + r * .50), [(r * 1.03, .035), (r * 1.06, .05), (r * 1.00, .075)], bord, os='tete', n=24, rot=(-.16, 0, 0))
+        elif coiffe == 'gardien': # Sel : bonnet tricote et longue echarpe
+            p.tour((0, r * .02, z0 + r * .44), [(r * .97, 0), (r * 1.03, .015), (r * 1.00, .06), (r * .82, .14), (r * .48, .21), (.01, .23)], habit, bas=hab2, os='tete', n=24); p.tour((0, r * .02, z0 + r * .44), [(r * 1.00, -.006), (r * 1.09, .012), (r * 1.06, .050), (r * .98, .056)], bord, os='tete', n=24); p.boule((0, 0, z0 + r * 1.44), .046, bord, os='tete', sub=2)
+        if coiffe in ('gardien', 'cire'): p.tube([(math.cos(a) * .135 * w, math.sin(a) * .115 * w, C.cou - .02) for a in (i * math.pi / 8 for i in range(17))], [(.030, .040)] * 17, bord, bas=hab2, os='poitrine', n=8, sub=1); p.tube([(.07, -.12 * w, C.cou - .03), (.10, -.17 * w, z(.46)), (.09, -.19 * w, z(.34))], [(.038, .014), (.042, .014), (.040, .012)], bord, bas=hab2, haut=(0, -1, 0), os=T, n=8, sub=3)
+    return gobv(PE, P2, habit, hab2, pant, bord, E=E, le=le, rt=rt, bras_l=bras_l, gros=gros, oreille=0, mach=mach, nez=.35, long=long, extra=extra)
+def bouee(): return loutrin('#35507f', '#22335a', '#4a4450', '#ffd76a', .70, 'capitaine', PE='#8d6a58', P2='#5a4240', le=.165, rt=.255, long=True, mach=2.0, gros=1.25)
+def nacre(): return loutrin('#2fa39a', '#1d6a70', '#22506a', '#ffbe4a', .66, 'plongeuse', PE='#a9744c', le=.128, bras_l=.44)
+def clapot(): return loutrin('#ffc83a', '#e08a24', '#4f7fa8', '#e8574a', .44, 'cire', PE='#bd8558', P2='#80543c', le=.112, rt=.232, bras_l=.30, gros=.9)
+def sel(): return loutrin('#c9d6e4', '#8296b4', '#4a5878', '#e2583f', .72, 'gardien', PE='#77646a', P2='#4c4250', le=.122, rt=.232, long=True, bras_l=.46, mach=1.4)
 def sorel(): # seize ans, bibliothecaire de la lune
     return elfe('#f6dcd2', '#eeecff', '#a49ddc', '#35407f', '#1f2654', '#f7f4ff', '#565a90', '#4a3f6a', '#ffd76a', H=.68, E=1.06, le=.132, rt=.232, bras_l=.45, coiffe='court', cap=('#5a63b8', '#2f3674'), oreille=.12, mach=.40, ceint='#ffd76a')
 def papi(): # le grand-pere : une page arrachee, cinquante ans de colle
@@ -439,6 +468,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, haru_d, haru_e, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel):
+for f in (haru, haru_b, haru_c, haru_d, haru_e, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)
