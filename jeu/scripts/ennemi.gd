@@ -22,7 +22,8 @@ const G := { # vie, vitesse, portee, temps d'elan, force, elan du coup, carrure,
 	"rature": {"nom": "Rature", "pv": 84.0, "vit": 2.9, "portee": 8.0, "elan": 0.85, "force": 18.0, "bond": 15.0, "large": 0.1, "xp": 38, "butin": "encre", "haut": 2.1},
 	"astre": {"nom": "Astre", "pv": 92.0, "vit": 3.1, "portee": 7.0, "elan": 1.05, "force": 20.0, "bond": 0.0, "large": 0.3, "xp": 42, "butin": "minerai", "haut": 2.9},
 	"reflet": {"nom": "Reflet", "pv": 150.0, "vit": 3.9, "portee": 1.9, "elan": 0.55, "force": 17.0, "bond": 6.5, "large": 0.0, "xp": 60, "butin": "encre", "haut": 1.85, "comme": "gobelin", "acteur": "haru", "eclats": 3}}
-const REACTIONS := {"leger+lourd": "Météore", "brulant+leger": "Feu d'artifice", "leger+rebond": "Toupie", "brulant+lourd": "Fusion", "lourd+rebond": "Boulet", "brulant+rebond": "Gerbe d'étincelles", "collant+leger": "Grappe", "collant+lourd": "Ancre", "collant+rebond": "Élastique", "brulant+collant": "Caramel"}
+const REACTIONS := {"leger+lourd": "Météore", "brulant+leger": "Feu d'artifice", "leger+rebond": "Toupie", "brulant+lourd": "Fusion", "lourd+rebond": "Boulet", "brulant+rebond": "Gerbe d'étincelles", "collant+leger": "Grappe", "collant+lourd": "Ancre", "collant+rebond": "Élastique", "brulant+collant": "Caramel",
+	"brulant+froid": "Choc thermique", "froid+lourd": "Bris", "froid+leger": "Grêle", "froid+rebond": "Palet", "collant+froid": "Banquise"}
 var vu: Array = []   # le Reflet se souvient des trois derniers gestes
 var vole := 0; var cache := false   # ce que le chapardeur a pris ; le faux-coffre fait semblant
 var sonne_r := 1.6; var englue := 0.0   # combien de temps il reste sonne ; le caramel et la glu ralentissent
@@ -73,6 +74,7 @@ func _blesser(x: float, c: Color) -> void: # degats d'une reaction
 func _reaction(av: String, e: String) -> void: # deux Essences qui se rencontrent sur la meme creature
 	var L := [av, e]; L.sort(); var k: String = "+".join(L); var c: Color = (Chose.COULEURS[av] as Color).lerp(Chose.COULEURS[e], 0.5); var f := Etat.force(); var p := centre(); var pose_ := genre == "pilier"; var autres: Array = jeu.vivants().filter(func(o: Node3D) -> bool: return o != self and o is Ennemi)
 	essence = ""; ess_t = 0.0; voile = 0; apres_r = 2.2; param("teinte", _teinte()); Fx.chiffre(jeu, p + Vector3.UP * 1.0, REACTIONS[k] + " !", c.lightened(0.4), 1.3); jeu.heros.gagner_unisson(16.0); Etat.faire("re_" + k); jeu.choc(0.06, 0.22); jeu.astuce("reaction", "Deux Essences différentes sur un même ennemi se répondent. Essaie toutes les paires !")
+	if k.contains("froid"): englue = 0.0
 	if armure and k.contains("brulant"): armure = false; M.armure.visible = false
 	match k:
 		"leger+lourd": # il retombe comme une pierre du ciel
@@ -87,6 +89,20 @@ func _reaction(av: String, e: String) -> void: # deux Essences qui se rencontren
 		"leger+rebond": _lancer(13.0, 1.2, 2.4)
 		"lourd+rebond": _lancer(20.0, 2.0, 1.4)
 		"brulant+lourd": fendu = 7.0; param("teinte", _teinte()); Fx.gerbe(jeu, p, Color("#ff7a2a"), 24, 3.0, 0.12, 0.9, -12.0); Sons.jouer("fonte", p); _briser(); _blesser(f * 0.8, c)
+		"brulant+froid": # la carapace eclate
+			Fx.gerbe(jeu, p, Color("#f2fbff"), 34, 6.0, 0.22, 0.9, 1.0); Fx.onde(jeu, global_position, 3.0, c, 0.35); Sons.jouer("fonte", p); _briser(); fendu = 7.0; param("teinte", _teinte()); _blesser(f * 2.0, c)
+		"froid+lourd": # il part en morceaux
+			_briser(); Fx.gerbe(jeu, p, Color("#e6fbff"), 34, 6.0, 0.13, 0.9, -12.0); Sons.jouer("masque", p); jeu.secouer(0.2); if not pose_ and genre != "brute": _jeton(); aller("sonne"); sonne_r = 2.2
+			_blesser(f * 2.8, c)
+		"froid+leger": # il pleut des grelons sur tout le monde
+			Fx.gerbe(jeu, p + Vector3.UP * 3.0, Color("#e6fbff"), 40, 5.0, 0.12, 1.0, -16.0); Sons.jouer("gel", p)
+			for o in autres: if o.global_position.distance_to(global_position) < 5.0 + o.large: o.recevoir(f * 0.9, global_position, false)
+			_blesser(f * 1.5, c)
+		"froid+rebond": _lancer(24.0, 1.7, 2.0)
+		"collant+froid": # le gel gagne les voisins
+			Fx.onde(jeu, global_position, 5.0, c, 0.45); Sons.jouer("gel", p); var n := 0
+			for o in autres: if n < 4 and o.vivant and o.essence == "" and o.genre != "pilier" and o.global_position.distance_to(global_position) < 5.0 + o.large: n += 1; o.sceller("froid")
+			_blesser(f * (1.2 if n > 0 else 1.8), c)
 		"collant+leger": # tout ce qui est pres vient se coller a lui
 			Fx.onde(jeu, global_position, 5.0, c, 0.4); Sons.jouer("colle", p); var n := 0; if not pose_ and genre != "brute": _jeton(); aller("sonne"); sonne_r = 2.6
 			for o in autres: if n < 3 and o.global_position.distance_to(global_position) < 5.0 + o.large and o.genre != "pilier": n += 1; o._happer(global_position); o._blesser(f, c)
@@ -105,6 +121,11 @@ func _reaction(av: String, e: String) -> void: # deux Essences qui se rencontren
 			Fx.gerbe(jeu, p, Color("#ffd36b"), 26, 7.0, 0.08); Sons.jouer("croissant", p); var n := 0
 			for o in autres: if n < 5 and o.global_position.distance_to(global_position) < 11.0: n += 1; jeu.fleche(p, o, f * 1.1, "etincelle")
 			_blesser(f * (1.1 if n > 0 else 2.0), c)
+func _figer() -> void: # FROID : une statue de glace. Le premier coup lourd la brise
+	Fx.gerbe(jeu, centre(), Color("#e6fbff"), 22, 3.5, 0.10); Sons.jouer("gel", global_position)
+	if genre == "brute" or sorte == "souchard" or mode in ["vole", "ricoche"]: Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Ralenti", Chose.COULEURS.froid, 0.9); englue = 3.6; return # trop gros pour geler d'un coup
+	_jeton(); aller("sonne"); sonne_r = 3.4; if a: a.jouer("garde", 0.01)
+	jeu.astuce("froid", "Gelé ! Un coup lourd le brisera net. Les plus gros sont seulement ralentis.")
 func _happer(p: Vector3) -> void: # attire vers un point, et sonne
 	if not vivant: return
 	fache = true; if genre == "brute" or mode in ["naitre", "vole"]: return
@@ -131,11 +152,12 @@ func sceller(e: String) -> void:
 	if apres_r > 0.0 and e != "": Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "...", Color("#cfc6e8"), 0.8); return
 	if essence != "" and e != "" and essence != e: _reaction(essence, e); return
 	fache = true; if e == "brulant": voile = 0
-	essence = e; ess_t = {"leger": 4.2, "lourd": 7.0, "rebond": 7.0, "brulant": 6.0, "collant": 8.0 if Etat.equip.charme == "caillou_zita" else 5.0}.get(e, 0.0) * (1.4 if Etat.rang("e2") > 0 else 1.0); param("teinte", _teinte()); Sons.jouer("sceau", global_position)
+	essence = e; ess_t = {"leger": 4.2, "lourd": 7.0, "rebond": 7.0, "brulant": 6.0, "collant": 8.0 if Etat.equip.charme == "caillou_zita" else 5.0, "froid": 3.6}.get(e, 0.0) * (1.4 if Etat.rang("e2") > 0 else 1.0); param("teinte", _teinte()); Sons.jouer("sceau", global_position)
 	if e == "brulant":
 		brule = 0.5; Fx.gerbe(jeu, centre(), Chose.COULEURS.brulant, 14, 3.5, 0.08); if armure: armure = false; M.armure.visible = false; Fx.gerbe(jeu, centre(), Color("#d8f7ff"), 26, 5.0, 0.11); Sons.jouer("fonte", global_position); _jeton(); aller("sonne")
 	if genre == "gluau" and e == "brulant": _jeton(); aller("sonne"); sonne_r = 4.5; fendu = 4.5; Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Cuit !", Color("#ffb84a"), 1.1)
 	if genre == "pilier": return
+	if e == "froid": _figer()
 	if e == "collant": Fx.gerbe(jeu, global_position + Vector3.UP * 0.2, Chose.COULEURS.collant, 16, 3.0, 0.10); Sons.jouer("colle", global_position); if genre in ["archer", "chaman"] or a: jeu.astuce("collant", "COLLANT cloue ses pieds : il frappe encore, mais ne bouge plus et ne se retourne plus. Passe derrière lui.")
 	if e == "leger":
 		_briser(); _jeton(); aller("vole"); if a: a.jouer("chute", 1.4)
@@ -324,6 +346,7 @@ func recevoir(f: float, de: Vector3, gros: bool) -> void:
 		if vu.has(jeu.nature): Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Déjà vu !", Color("#b9b4ff"), 0.9); Fx.eclair(jeu, centre(), Color("#b9b4ff"), 0.6); Sons.jouer("clang", global_position, 0.7); jeu.astuce("reflet", "Un Reflet retient tes trois derniers gestes. Varie : envol, plongeon, estoc, coup lourd !"); if mode == "approche": _armer(0.6); jeu.jetons += 1
 		if vu.has(jeu.nature): fache = true; return
 		vu.append(jeu.nature); if vu.size() > 3: vu.pop_front()
+	if essence == "froid" and gros and mode == "sonne": essence = ""; ess_t = 0.0; f *= 2.2; param("teinte", _teinte()); Fx.gerbe(jeu, centre(), Color("#e6fbff"), 30, 6.0, 0.12, 0.8, -10.0); Fx.chiffre(jeu, centre() + Vector3.UP * 0.9, "Brisé !", Color("#dff2ff"), 1.1); Sons.jouer("masque", global_position)
 	var na: String = jeu.nature; var face: bool = ((de - global_position) * Vector3(1, 0, 1)).normalized().dot(devant()) > 0.15; var reste := false; fache = true
 	if na != "" and not na in ["unisson", "plonge"] and parable() and t > prep - 0.30: _contrer(); gros = true; reste = true
 	elif bouclier and face and not mode in ["sonne", "touche", "vole", "ricoche", "tombe"]:

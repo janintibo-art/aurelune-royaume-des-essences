@@ -875,3 +875,17 @@ func e_charmes() -> void: # les memes raccourcis, avec le trefle (saut) et la pl
 			await partir(Vector3(x, 3.3, -47.0)); h.e.dir = Vector2(0, -1); await im(20); h.e.coup("esquive"); await im(8); h.e.coup("saut"); h.e.tenir_saut = true
 			for i in 260: h.e.dir = Vector2(0, -1); await im(1); if i % 40 == 5: h.e.coup("esquive")
 			h.e.tenir_saut = false; h.e.dir = Vector2.ZERO; await im(200); ok(h.global_position.z > -66.0 and h.global_position.y > 2.0, "%s : la Felure ne se saute pas (%.1f)" % [ch, h.global_position.z])
+# ---------------------------------------------------------------- chapitre 6 : la Cote des Brumes
+const SIX := ["leger", "lourd", "rebond", "brulant", "collant", "froid"]
+func remous(id: String, p: Vector3) -> Chose: var c := j._chose("remous", id, Vector3(p.x, Monde.EAU, p.z)); return c
+func e_froid() -> void: # l'eau qui porte, puis les six Essences sur les creatures
+	await partie(T, SIX, Vector3(16.5, 0.2, -59)); var h := j.heros; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); await partir(Vector3(16.5, 0.3, -61.2)); var a := remous("ra", Vector3(16.5, 0, -64.3)); var b := remous("rb", Vector3(16.5, 0, -67.8)); await im(6); ok(a.prend("froid") and not a.prend("leger"), "un remous ne prend que FROID"); a.sceller("leger"); ok(a.essence == "", "LEGER coule")
+	await viser(a, "froid"); await im(40); ok(a.gele() and a.glacon.visible, "le glacon pousse"); await bondir(Vector3(16.5, 0, -64.3)); await im(30); ok(h.is_on_floor() and h.global_position.y > Monde.EAU + 0.1 and absf(h.global_position.z + 64.3) < 1.5, "Haru tient dessus (%.2f)" % h.global_position.y)
+	await viser(b, "froid"); await im(40); await bondir(Vector3(16.5, 0, -67.8)); await im(30); ok(b.porte_heros(), "sur le deuxieme"); a.sceller(""); await im(20); ok(not a.glacon.visible or a.boite.disabled, "le premier fond"); await bondir(Vector3(16.5, 0, -72.0)); await im(20); ok(h.global_position.z < -70.2 and h.global_position.y > -0.3, "l'autre rive (%.1f)" % h.global_position.z)
+	b.sceller("brulant"); ok(not b.gele(), "BRULANT fait fondre"); b.suivre([Vector3(16.5, Monde.EAU, -67.8), Vector3(7.5, Monde.EAU, -67.8)], 1.8); poser_mot(b, "froid"); await im(20); await bondir(Vector3(b.position.x, 0, -67.8)); await im(20); var x0 := h.global_position.x; await im(180); ok(h.global_position.x < x0 - 2.0 and b.porte_heros(), "le courant emmene Haru (%.1f)" % (h.global_position.x - x0))
+	b.sceller(""); await im(150); ok(h.global_position.y > -0.5 and not h.bloque and Etat.vie > 0, "le glacon fond sous ses pieds : a l'eau, puis au sec"); for c: Chose in [a, b]: j.choses.erase(c); j.posees.erase(c); c.queue_free()
+	await partie(T, SIX, Vector3(3, 0.2, 38)); Etat.niveau = 5; j.camps.vider(); await net(); var e := await bete("gobelin", 2.0); fige(e); e.sceller("froid"); await im(20); ok(e.mode == "sonne" and e.essence == "froid", "gobelin gele"); var p0 := e.pv; j.nature = "x"; e.recevoir(10.0, h.global_position, true); ok(p0 - e.pv > 15.0 and e.essence == "", "un coup lourd le brise (%.0f)" % (p0 - e.pv)); j.nature = ""; await net()
+	for g: String in Ennemi.G: e = await bete(g, 2.5); fige(e); e.sceller("froid"); await im(400); ok(e.vivant and e.essence == "" and e.mode != "sonne" or e.genre == "pilier" or e.cache, "%s degele (%s)" % [g, e.mode]); await net()
+func e_givres() -> void: await _reactions(["brulant+froid", "froid+lourd", "froid+leger"])
+func e_banquise() -> void: await _reactions(["froid+rebond", "collant+froid"])

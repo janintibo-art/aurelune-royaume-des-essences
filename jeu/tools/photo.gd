@@ -253,3 +253,15 @@ func s_mur1() -> void: await fel(); await mur(Vector3(-1040, 0.2, -31), 0.0)
 func s_mur2() -> void: await fel(); await mur(Vector3(-1033, 0.2, -31), 1.4)
 func s_mur3() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), 1.57)
 func s_mur4() -> void: await fel(); await mur(Vector3(-1070, 0.2, 20), -1.57)
+func gla(p: Vector3, g: bool) -> void:
+	var c := j._chose("remous", "ph%d" % j.choses.size(), Vector3(p.x, Monde.EAU, p.z)); await im(3)
+	if g: c.sceller("froid")
+func s_g_eau() -> void:
+	await partie(["epee", "aubeclaire", "porte"], ["leger", "lourd", "rebond", "brulant", "collant", "froid"]); j.camps.vider(); await gla(Vector3(16.5, 0, -64.2), true); await gla(Vector3(15.0, 0, -67.9), false); await gla(Vector3(9.5, 0, -66.0), true); Etat.choisi = 5; ici(Vector3(16.5, 0.6, -64.2), 0.25, -0.35); await im(60)
+func s_g_coups() -> void:
+	await s_g_eau()
+	for k: String in Ennemi.REACTIONS: Etat.faits["re_" + k] = true
+	j.hud.ouvrir("coups"); await im(20)
+func s_g_gele() -> void:
+	await partie(["epee", "aubeclaire", "porte"], ["leger", "lourd", "rebond", "brulant", "collant", "froid"]); j.camps.vider(); Etat.choisi = 5; ici(Vector3(4, 0.2, 38), 0.0, -0.2); for k in 3: j.naitre(["gobelin", "encrier", "astre"][k], Vector3(2 + 2 * k, 0.2, 34.5)); await im(50); j.ennemis[-1].sceller("froid")
+	await im(20)
