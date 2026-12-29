@@ -7,6 +7,7 @@ func _ready() -> void:
 	corps_col = StaticBody3D.new(); corps_col.collision_layer = 1; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 1.25; s.height = 4.0; c.shape = s; c.position.y = 2; corps_col.add_child(c); add_child(corps_col); _poses(1.0)
 func centre() -> Vector3: return global_position + Vector3.UP * 1.6 + devant() * 0.6
 func devant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
+func _exit_tree() -> void: if is_instance_valid(cercle): cercle.queue_free()
 func aller(m: String) -> void: mode = m; t = 0.0; tape = false; if cercle: cercle.queue_free(); cercle = null
 func reveil() -> void: aller("reveil"); Sons.jouer("golem", global_position)
 func sceller(e: String) -> void:

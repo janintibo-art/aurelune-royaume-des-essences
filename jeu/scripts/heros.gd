@@ -12,7 +12,7 @@ const COUPS := {
 const GESTES := {"coup1": "coup1", "coup2": "coup2", "coup3": "coup3", "coup4": "lourd", "lourd": "lourd", "envol": "coup2", "tour": "lourd", "estoc": "coup3"}
 const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c"}
 var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
-var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0; var unisson := 0.0; var derniers := ["", ""]; var salve := 0; var haut_t := 0.0   # unisson : monte quand on varie les coups
+var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0; var unisson := 0.0; var derniers := ["", ""]; var salve := 0; var haut_t := 0.0; var cap_coup := 0.0   # unisson : monte quand on varie les coups
 func _ready() -> void:
 	collision_layer = 2; collision_mask = 1; floor_max_angle = deg_to_rad(48); floor_snap_length = 0.35; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_ADD_VELOCITY; var c := CollisionShape3D.new(); var s := CapsuleShape3D.new(); s.radius = 0.30; s.height = 1.5; c.shape = s; c.position.y = 0.76; add_child(c)
 	habiller(); epee.visible = Etat.fait("epee"); sur = global_position
@@ -111,7 +111,7 @@ func _frapper(n: String) -> void:
 	else:
 		if e.dir.length() > 0.2: corps.rotation.y = atan2(e.dir.x, e.dir.y)
 		elan = devant() * c.avance
-	corps.jouer(GESTES[n], {"coup4": 1.9, "tour": 1.9, "envol": 0.9, "estoc": 1.7}.get(n, 1.0), 0.05, true); Sons.jouer("epee3" if c.has("gros") else ("epee1" if n == "coup1" else "epee2"), global_position, 0.7)
+	cap_coup = corps.rotation.y; corps.jouer(GESTES[n], {"coup4": 1.9, "tour": 1.9, "envol": 0.9, "estoc": 1.7}.get(n, 1.0), 0.05, true); Sons.jouer("epee3" if c.has("gros") else ("epee1" if n == "coup1" else "epee2"), global_position, 0.7)
 func _coup(dt: float, _d: Vector2) -> void:
 	var c: Dictionary = COUPS[coup]
 	if t > c.impact + 0.06: elan = elan * exp(-14 * dt)
@@ -123,7 +123,9 @@ func _coup(dt: float, _d: Vector2) -> void:
 		jeu.nature = coup; var n: int = jeu.frapper(global_position, devant(), c.loin + (1.2 if coup == "lourd" and Etat.equip.arme == "sentinelle" else 0.0), c.angle, Etat.force() * c.force * _plus(), c.has("gros")); jeu.nature = ""; style(coup, n); _signature()
 		if n > 0 and riposte > 0.0: riposte = 0.0; Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Riposte !", Color("#ffb0a0"), 0.9)
 		if n > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + (1.6 if Etat.equip.arme != "seve" else 3.2) * n); jeu.choc(0.07 if c.has("gros") else 0.045, 0.16 if c.has("gros") else 0.08)
-	if e.prendre("esquive") and t > c.impact + 0.05: _esquiver(e.dir); return
+	if e.prendre("esquive") and t > c.impact + 0.05:
+		if coup == "tour" and not doux: corps.rotation.y = cap_coup
+		_esquiver(e.dir); return
 	if e.prendre("coup"): suivant = {"coup1": "coup2", "coup2": "coup3", "coup3": "coup4" if Etat.rang("l2") > 0 else "coup1"}.get(coup, "coup1")
 	elif e.prendre("lourd"): suivant = {"coup1": "envol", "coup2": "tour"}.get(coup, "lourd")
 	if t > c.suite and suivant != "": _frapper(suivant)
@@ -145,8 +147,9 @@ func _plonger() -> void: mode = "plonge"; t = 0.0; haut_t = 0.0; elan = Vector3.
 func _impact() -> void: # le plongeon : tout ce qui est autour vacille
 	var r := 3.1 + (1.2 if Etat.equip.arme == "sentinelle" else 0.0); var f := Etat.force() * (1.6 + minf(1.0, haut_t * 2.0)) * _plus(); mode = "lancer"; t = -0.10; corps.jouer("coup3", 1.7, 0.03, true); Fx.onde(jeu, global_position, r, Color("#ffe0a0"), 0.35); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 18, 5.0, 0.11); Sons.jouer("boum", global_position, 0.7); jeu.secouer(0.16)
 	jeu.nature = "plonge"; var n: int = jeu.frapper(global_position, devant(), r, 3.2, f, true); jeu.nature = ""; style("plonge", n); if n > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + 1.6 * n); jeu.choc(0.07, 0.2)
+	if n > 0 and riposte > 0.0: riposte = 0.0; Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Riposte !", Color("#ffb0a0"), 0.9)
 func _unisson() -> void: # l'attaque a deux : Haru appelle, Nilwen repond
-	unisson = 0.0; mode = "unisson"; t = 0.0; salve = 0; elan = Vector3.ZERO; invincible = 2.0; combat = 4.0; corps.jouer("joie", 1.6, 0.06, true); Sons.jouer("ronde", global_position); Fx.onde(jeu, global_position, 5.0, Color("#ffe08a"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 2.0, "UNISSON !", Color("#ffe08a"), 1.5); jeu.ralenti(); if jeu.nilwen.visible: jeu.nilwen.a.jouer("arc", 1.4, 0.05, true)
+	unisson = 0.0; mode = "unisson"; t = 0.0; salve = 0; elan = Vector3.ZERO; invincible = 2.0; combat = 4.0; corps.jouer("joie", 1.6, 0.06, true); Sons.jouer("ronde", global_position); Fx.onde(jeu, global_position, 5.0, Color("#ffe08a"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 2.0, "UNISSON !", Color("#ffe08a"), 1.5); jeu.ralenti(); if jeu.nilwen.visible: jeu.nilwen.mode = "tir"; jeu.nilwen.t = 0.0; jeu.nilwen.lache = true; jeu.nilwen.visee = jeu.plus_proche(global_position, 13.0, Vector3.ZERO); jeu.nilwen.a.jouer("arc", 1.4, 0.05, true)
 func _unir() -> void:
 	if salve < 3 and t > 0.35 + salve * 0.22:
 		salve += 1; Sons.jouer("arc", global_position, 0.7); var n := 0
@@ -159,7 +162,7 @@ func _unir() -> void:
 	elif t > 1.6: _libre()
 func _plus() -> float: return (2.0 if riposte > 0.0 else 1.0) * ((1.0 + 0.2 * Etat.rang("l4")) * (1.3 if Etat.equip.arme == "sentinelle" else 1.0) if coup == "lourd" else 1.0)
 func _croissant() -> void:
-	if unisson >= 100.0 and not jeu.vivants().is_empty(): _unisson(); return
+	if unisson >= 100.0 and jeu.vivants().any(func(x: Node3D) -> bool: return x.mode != "reveil" and x.global_position.distance_to(global_position) < 12.0): _unisson(); return
 	if Etat.magie < Etat.cout_croissant(): Sons.jouer("non", global_position); Etat.message.emit("Pas assez de magie : touche des ennemis pour en regagner."); return
 	Etat.magie -= Etat.cout_croissant(); combat = 4.0; var c: Node3D = jeu.plus_proche(global_position, 13.0, devant())
 	if c: tourner_vers(c.centre())

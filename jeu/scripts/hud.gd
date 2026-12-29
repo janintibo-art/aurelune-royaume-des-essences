@@ -152,7 +152,7 @@ func _film(W: float, H: float) -> void: # bandes noires et sous-titres
 func _aide(W: float, H: float) -> void:
 	var L: Array = {"bouger": [["bouger", "avancer"], ["saut", "sauter"], ["agir", "parler, ouvrir"]], "combat": [["coup", "frapper"], ["lourd", "coup lourd"], ["esquive", "esquiver"]], "sceller": [["sceller", "poser l'Essence sur la cible marquée, ou la reprendre"]], "lumignons": [["lumignons", "Ronde des Lumignons : te soigne"]], "carnet": [["carnet", "ouvrir le carnet"]], "carte": [["carte", "carte et voyage"]], "monde": [["monde", "changer de monde"]], "potion": [["potion", "boire une Rosée de lune"]], "envol": [["coup", "puis"], ["lourd", "l'ennemi s'envole"]], "tour": [["coup", "deux fois, puis"], ["lourd", "tourbillon"]], "plonge": [["saut", "puis en l'air"], ["lourd", "plongeon"]], "contre": [["coup", "quand le cercle devient doré : contre"]]}.get(aid, []); var l := 40.0
 	for q in L: l += maxf(38, f.get_string_size(nom_touche(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 20) + f.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 40
-	var x := W / 2 - l / 2 + 20; var y := H - (205.0 if not vr else 52.0); cadre(Rect2(W / 2 - l / 2, y - 9, l, 56), Color(ENCRE, 0.80), Color(0, 0, 0, 0), 28)
+	var x := W / 2 - l / 2 + 20; var y := H - (205.0 if not vr else (170.0 if jeu.combat.has("piliers") or jeu.combat.has("lanterne") or jeu.combat.has("duel") else 52.0)); cadre(Rect2(W / 2 - l / 2, y - 9, l, 56), Color(ENCRE, 0.80), Color(0, 0, 0, 0), 28)
 	for q in L: x += touche(Vector2(x, y), nom_touche(q[0])) + 10; ecris(Vector2(x, y + 28), q[1], 24, PAPIER); x += f.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30
 func _dialogue(W: float, H: float) -> void:
 	var q: Array = lignes[0]; var s: String = q[1].left(int(ecrit)); var l := minf(1120, W - 300); var r := Rect2(W / 2 - l / 2, H - 250, l, 176)
@@ -168,7 +168,7 @@ func _menu(W: float, H: float) -> void:
 		ecris(Vector2(W * 0.085, H * 0.29), "AURELUNE", 124, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, true); var ll := fg.get_string_size("AURELUNE", HORIZONTAL_ALIGNMENT_LEFT, -1, 124).x; draw_line(Vector2(W * 0.09, H * 0.32), Vector2(W * 0.09 + ll, H * 0.32), OR, 4); ecris(Vector2(W * 0.09, H * 0.375), "Le Royaume des Essences", 40, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12); ecris(Vector2(W * 0.09, H - 30), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
 	else:
 		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3"}[e]; var hp := 150.0 + o.size() * 66
-		if e == "commandes": hp = 834 if not vr else 874
+		if e == "commandes": hp = 830
 		elif e == "coups": hp = 760
 		elif e == "batir": hp = 400
 		elif e in ["fin", "fin2", "fin3"]: hp = 430 if e != "fin3" else 500
@@ -176,8 +176,8 @@ func _menu(W: float, H: float) -> void:
 		var r := Rect2(W / 2 - pl / 2, H / 2 - hp / 2, pl, hp); cadre(r, Color(PAPIER, 0.97), OR, 36, 5); ruban(r.position.y - 34, ti, 42, 1.0); y = r.end.y - 30 - o.size() * 66
 		if e == "commandes":
 			var K := ["bouger", "saut", "coup", "lourd", "esquive", "sceller", "changer", "croissant", "lumignons", "agir", "carnet", "carte", "monde", "potion"]; var D := ["Se déplacer", "Sauter", "Frapper : trois coups qui s'enchaînent", "Coup lourd : lent, repousse", "Esquiver : au dernier moment, elle est parfaite", "Poser l'Essence sur la cible marquée", "Changer d'Essence", "Croissant d'aube (magie)", "Ronde des Lumignons (soin)", "Parler, ouvrir, lire une Essence", "Carnet : sac, équipement, évolution", "Carte et voyage", "Changer de monde, près d'une page de pierre", "Boire une Rosée de lune"]
-			for i in K.size(): touche(Vector2(r.position.x + 60, r.position.y + 40 + i * 45), nom_touche(K[i])); ecris(Vector2(r.position.x + 270, r.position.y + 68 + i * 45), D[i], 25, ENCRE)
-			if vr: ecris(Vector2(r.position.x + 60, r.position.y + 684), "Tu peux aussi donner de vrais coups d'épée avec la main droite.", 22, Color("#c8582e"))
+			for i in K.size(): touche(Vector2(r.position.x + 60, r.position.y + 40 + i * (45 if not vr else 42)), nom_touche(K[i])); ecris(Vector2(r.position.x + 270, r.position.y + 68 + i * (45 if not vr else 42)), D[i], 25, ENCRE)
+			if vr: ecris(Vector2(r.position.x + 60, r.position.y + 646), "Tu peux aussi donner de vrais coups d'épée avec la main droite.", 22, Color("#c8582e"))
 		elif e == "coups":
 			var A: String = nom_touche("coup"); var B: String = nom_touche("lourd"); var K := [["Envol", A + ", " + B, "soulève un ennemi léger"], ["Tourbillon", A + ", " + A + ", " + B, "frappe tout autour de Haru"], ["Plongeon", nom_touche("saut") + ", " + B, "retombe en onde de choc"], ["Estoc", nom_touche("esquive") + ", " + A, "transperce en sortie d'esquive"], ["Contre", "cercle doré : " + A, "arrête le coup et sonne l'ennemi"], ["Unisson", "jauge pleine : " + nom_touche("croissant"), "attaque à deux avec Nilwen"]]
 			for i in K.size(): var p := r.position + Vector2(46, 76 + i * 92); ecris(p, K[i][0], 29, Color("#c8582e"), HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); ecris(p + Vector2(170, 0), K[i][1], 23, ENCRE); ecris(p + Vector2(0, 34), K[i][2], 23, Color(ENCRE, 0.8))

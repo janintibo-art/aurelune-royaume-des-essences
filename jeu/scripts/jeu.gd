@@ -188,7 +188,7 @@ func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle part
 	for l in esprits: l.visible = Etat.fait("lumignons")
 	for r in recoltes: r.t = 0.0; r.n.visible = true
 	for f in failles: f.t = 0.0; f.n.visible = false
-	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; _lune(); sylve.remettre(); mines.remettre(); fourneau.remettre(); avant.remettre(); quetes.remettre()
+	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; heros.unisson = 0.0; heros.derniers = ["", ""]; heros.riposte = 0.0; _lune(); sylve.remettre(); mines.remettre(); fourneau.remettre(); avant.remettre(); quetes.remettre()
 func _lune() -> void:
 	for n in ambiance.get_children():
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
@@ -225,7 +225,7 @@ func _air() -> String:
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
 # ------------------------------------------------------------------ combats
 var nature := ""; var touches: Array = []; var phare: Node3D   # le geste de Haru en cours, ce qu'il vient de toucher, la lanterne a proteger
-func astuce(id: String, s: String) -> void: if not Etat.fait("astuce_" + id): Etat.faire("astuce_" + id); hud.toast(s)
+func astuce(id: String, s: String) -> void: if hud.toast_t <= 0.0 and not Etat.fait("astuce_" + id): Etat.faire("astuce_" + id); hud.toast(s)
 func blesser_lanterne(f: float) -> void:
 	if not combat.has("lanterne"): return
 	combat.lum -= f; Fx.eclair(self, phare.global_position + Vector3.UP * 1.2, Color("#ffb84a"), 0.8); Sons.jouer("clang", phare.global_position, 0.6); secouer(0.1); if combat.lum <= 0.0: _rater()
@@ -295,8 +295,8 @@ func _lancer_combat(c: Dictionary) -> void:
 	for k: String in ["piliers", "duel"]: if c.has(k): combat[k] = true
 	if c.has("lanterne"): combat.lum0 = 190.0 * (1.24 + 0.12 * c.get("rang", 0)) * (0.9 + 0.1 * combat.niv); combat.lum = combat.lum0; combat.lanterne = Vector3(c.c.x, monde.sol(c.c.x, c.c.z), c.c.z); phare.position = combat.lanterne
 	_clore(c.c, c.r); Sons.musique("combat"); _vague()
-	if Etat.fait("c_prairie") and not combat.id in ["gardien", "ronce", "roi"]: # une lecon par combat, tant qu'il en reste
-		for l: String in ["envol", "contre", "plonge", "tour"]: if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
+	if Etat.fait("c_prairie") and not combat.id in ["gardien", "ronce", "roi"] and not combat.has("piliers") and not combat.has("lanterne"): # une lecon par combat, tant qu'il en reste
+		for l: String in (["contre"] if combat.has("duel") else ["envol", "contre", "plonge", "tour"]): if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
 func _clore(c: Vector3, r: float) -> void: arene = [c, r]; rideau.visible = true; rideau.position = c + Vector3.UP * 1.2; rideau.scale = Vector3(r, 3.4, r); rideau.set_instance_shader_parameter("force", 0.0); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 0.0, 1.0, 0.6)
 func _vague() -> void:
 	if combat.is_empty() or combat.id in ["gardien", "ronce", "roi"]: return

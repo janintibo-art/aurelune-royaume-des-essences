@@ -13,6 +13,8 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![Le cœur de l'arbre](docs/captures/y_coeur.jpg) | ![La Reine-Ronce](docs/captures/y_ronce.jpg) |
 | ![Le Grand Fourneau](docs/captures/x_salle.jpg) | ![Le Seuil, dans l'Avant](docs/captures/x_seuil.jpg) |
 | ![Le lac de cristal, dans l'Avant](docs/captures/x_lac.jpg) | ![Le Roi-Givre](docs/captures/y_roi.jpg) |
+| ![L'unisson, l'attaque à deux](docs/captures/z_unisson.jpg) | ![Les gobelins au bouclier](docs/captures/z_garde.jpg) |
+| ![Les piliers d'encre](docs/captures/z_piliers.jpg) | ![Le duel contre le capitaine](docs/captures/z_duel.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
