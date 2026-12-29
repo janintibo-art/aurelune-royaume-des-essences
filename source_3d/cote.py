@@ -153,3 +153,81 @@ def epee_maree(): # Lame des marees : une dent de nacre et un filet d'ecume
     p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#23606c', n=10); p.boule((0, .155, 0), .036, '#fff0f6', m='lueur', sub=2)
     for i in range(5): a = (i - 2) * .55; p.tube([(0, -.05, 0), (sin(a) * .10, -.05 - cos(a) * .05, 0), (sin(a) * .17, -.05 - cos(a) * .09 + .02, 0)], [(.018, .018), (.034, .020), (.022, .010)], '#ffd2c2', bas='#c9707a', haut=(0, 0, 1), n=7, sub=2)
     p.tube([(0, -.09, 0), (.03, -.34, 0), (-.03, -.68, 0), (.05, -1.02, .02)], [(.058, .017), (.070, .017), (.066, .015), (.004, .003)], '#e6fbff', bas='#7fc4e0', haut=(1, 0, 0), n=8, sub=4); p.tube([(0, -.13, .012), (.03, -.34, .012), (-.03, -.66, .012), (.03, -.90, .015)], [(.012, .016), (.020, .017), (.018, .015), (.003, .010)], '#8fb8ff', m='lueur', haut=(1, 0, 0), n=8, sub=4); return [p]
+# --- le Temple des Marees
+AB_W, AB_W2, AB_N, AB_N2, AB_C, AB_C2, AB_O = '#e4eef4', '#86a6c4', '#2f5f7c', '#173449', '#ffb6a8', '#b4566e', '#e8c06a'
+@modele
+def paroi_nacre(gr=3): # un pan de mur de 2,6 m x 8,6 m : piliers en coquille, nacre et vagues sculptees
+    p = Piece(); g = random.Random(gr); p.bloc((0, .20, 4.2), (2.72, .55, 8.9), AB_N, bas=AB_N2, biseau=.04, cuts=1)
+    for k in (-1, 1): p.tour((k * 1.30, -.06, -.1), [(.34, 0), (.36, .35), (.24, .55), (.21, 6.6), (.34, 7.0), (.38, 7.4)], AB_W, bas=AB_W2, n=9, carre=1)
+    for i, z in enumerate((1.0, 2.5, 4.0, 5.5)):
+        s = 1 if (i + gr) % 2 else -1; p.tube([(-1.02, -.12, z), (-.5, -.16, z + s * .30), (0, -.16, z), (.5, -.16, z - s * .30), (1.02, -.12, z)], [(.09, .07)] * 5, '#4f93ac', bas=AB_N, haut=(0, -1, 0), n=6, sub=3)
+    for i in range(7): a = (i - 3) * .36; p.tube([(0, -.16, 6.55), (sin(a) * .55, -.26, 6.55 + cos(a) * .55), (sin(a) * .98, -.20, 6.55 + cos(a) * .98)], [(.05, .04), (.14, .07), (.13, .03)], AB_C, bas=AB_C2, haut=(0, -1, 0), n=6, sub=2)
+    if gr == 3: p.boule((0, -.18, 3.25), (.17, .08, .17), '#bff6ff', m='lueur', sub=2)
+    return [p]
+@modele
+def paroi_nacre2(): return paroi_nacre(8)
+@modele
+def corail(): # un bouquet de corail, 1,3 m
+    p = Piece(); g = random.Random(4)
+    for i in range(6): a = i * pi / 3 + g.uniform(-.3, .3); h = g.uniform(.7, 1.25); r = g.uniform(.18, .42); c = ('#ff8a7a', '#ffb08a', '#f06a92')[i % 3]; q = (cos(a) * r, sin(a) * r, h); p.tube([(cos(a) * .06, sin(a) * .06, -.05), (cos(a) * r * .5, sin(a) * r * .5, h * .5), q], [.085, .065, .05], c, bas='#8a3560', n=7, sub=2); p.boule(q, .07, '#fff0e4', sub=1); b = a + 1.0; p.tube([(cos(a) * r * .5, sin(a) * r * .5, h * .5), (cos(b) * r, sin(b) * r, h * .78)], [.055, .035], c, n=6, sub=1); p.boule((cos(b) * r, sin(b) * r, h * .78), .05, '#fff0e4', sub=1)
+    return [p]
+@modele
+def cloche_mer(): # la cloche des marees : un arceau de nacre et une cloche d'or vert, 3 m
+    p = Piece(); [p.tour((k * 1.05, 0, -.05), [(.42, 0), (.40, .22), (.24, .34), (.17, 1.9)], AB_W, bas=AB_W2, n=9, carre=1) for k in (-1, 1)]; p.tube([(cos(a) * 1.05, 0, 1.75 + sin(a) * 1.15) for a in (pi * i / 10 for i in range(11))], [(.17, .20)] * 11, AB_W, bas=AB_W2, haut=(0, 1, 0), n=9, sub=1); [p.tube([(sin(a) * .1, -.1, 2.9), (sin(a) * .34, -.16, 2.9 + cos(a) * .34), (sin(a) * .52, -.12, 2.9 + cos(a) * .5)], [(.03, .03), (.10, .05), (.08, .02)], AB_C, bas=AB_C2, haut=(0, -1, 0), n=6, sub=2) for a in ((i - 2) * .5 for i in range(5))]
+    c = Piece('cloche', (0, 0, 2.62)); c.tour((0, 0, 1.45), [(.60, 0), (.62, .06), (.50, .22), (.40, .55), (.33, .82), (.18, 1.0), (.05, 1.08), (.05, 1.2)], AB_O, bas='#5f8f7a', n=22); c.tour((0, 0, 1.45), [(.52, .02), (.40, .30), (.02, .7)], '#4a5a50', n=16); c.boule((0, 0, 1.42), .13, '#8a6238', sub=2); c.tube([(cos(a) * .47, sin(a) * .47, 1.80 + .04 * sin(a * 5)) for a in (i * pi / 10 for i in range(21))], [.03] * 21, '#bff6ff', n=5, sub=1, m='lueur'); return [p, c]
+@modele
+def grille_mer(): # la grille du fond : 13 m x 6 m, trois coquilles qui s'allument
+    p = Piece(); [p.bloc((0, 0, z), (13.0, .34, .34), AB_W, bas=AB_W2, biseau=.08) for z in (.3, 5.7)]
+    for i in range(12): x = -5.9 + i * 11.8 / 11; s = .22 * (1 if i % 2 else -1); p.tube([(x, 0, .3), (x + s, 0, 1.9), (x - s, 0, 3.7), (x, 0, 5.7)], [(.12, .10)] * 4, '#5fa0b4', bas=AB_N, haut=(0, 1, 0), n=7, sub=4)
+    p.boule((0, -.05, 3.0), (3.5, .16, .85), AB_W, bas=AB_W2, sub=3); L = [p]
+    for k in range(3):
+        x = (k - 1) * 2.0; [p.tube([(x, -.20, 2.62), (x + sin(a) * .34, -.27, 2.62 + cos(a) * .40), (x + sin(a) * .60, -.22, 2.62 + cos(a) * .72)], [(.04, .03), (.11, .05), (.09, .02)], AB_N, bas=AB_N2, haut=(0, -1, 0), n=6, sub=2) for a in ((i - 2) * .42 for i in range(5))]
+        f = Piece('tag%d' % k, (x, 0, 3.0)); [f.tube([(x, -.25, 2.62), (x + sin(a) * .34, -.33, 2.62 + cos(a) * .40), (x + sin(a) * .60, -.28, 2.62 + cos(a) * .72)], [(.045, .03), (.12, .05), (.10, .02)], ('#8ff6ff', '#ffd27a', '#ffb0d0')[k], haut=(0, -1, 0), n=6, sub=2, m='lueur') for a in ((i - 2) * .42 for i in range(5))]; L.append(f)
+    return L
+@modele
+def arche_maree(): # le mur qui coupe la salle des Marees : 26 m, une arche au ras de l'eau basse
+    p = Piece(); [p.bloc((k * 7.4, 0, 3.2), (11.2, 1.0, 12.4), AB_N, bas=AB_N2, biseau=.06, cuts=6) for k in (-1, 1)]; p.bloc((0, 0, 5.8), (3.7, 1.0, 7.2), AB_N, bas='#285470', biseau=.06, cuts=3)
+    p.tube([(k * 1.85, 0, z) for k, z in ((-1, -3), (-1, .9))] + [(cos(a) * 1.85, 0, .9 + sin(a) * 1.3) for a in (pi - pi * i / 8 for i in range(1, 8))] + [(1.85, 0, .9), (1.85, 0, -3)], [(.34, .66)] * 11, AB_W, bas=AB_W2, haut=(0, 1, 0), n=9, sub=1)
+    for s in (-1, 1):
+        for i in range(7): a = (i - 3) * .36; p.tube([(0, s * .5, 3.0), (sin(a) * .7, s * .62, 3.0 + cos(a) * .7), (sin(a) * 1.25, s * .55, 3.0 + cos(a) * 1.25)], [(.06, .05), (.18, .09), (.16, .04)], AB_C, bas=AB_C2, haut=(0, 1, 0), n=6, sub=2)
+        for k in (-1, 1):
+            for z in (2.4, 4.4, 6.4): p.tube([(k * (2.6 + t * 1.9), s * .55, z + .28 * sin(t * 3.0)) for t in (i / 2 for i in range(9))], [(.13, .10)] * 9, '#4f93ac', bas=AB_N, haut=(0, 1, 0), n=6, sub=1)
+    return [p]
+@modele
+def ile_cloche(): # l'ilot du courant : un socle et sa cage de corail, ouverte d'un seul cote (devant)
+    p = Piece(); p.tour((0, 0, -2.8), [(2.1, 0), (1.9, 1.2), (1.95, 2.6), (2.0, 2.8), (.01, 2.82)], AB_W, bas=AB_N, n=18, carre=1)
+    for i in range(15):
+        a = -pi / 2 + (i - 7) * 2 * pi / 18 + pi
+        p.tube([(cos(a) * 1.86, sin(a) * 1.86, -.1), (cos(a + .06) * 1.98, sin(a + .06) * 1.98, 1.3), (cos(a - .05) * 1.80, sin(a - .05) * 1.80, 2.5), (cos(a) * 1.35, sin(a) * 1.35, 3.5)], [.13, .11, .09, .04], '#ff8a7a', bas='#8a3560', n=7, sub=2); p.boule((cos(a) * 1.35, sin(a) * 1.35, 3.5), .08, '#fff0e4', sub=1)
+    return [p]
+@modele
+def event_chaud(): # une cheminee qui fume dans l'eau
+    p = Piece(); g = random.Random(2); [p.tour((g.uniform(-.35, .35), g.uniform(-.35, .35), -2.6), [(.62 - i * .06, 0), (.45 - i * .04, 1.4), (.30, 2.3 + i * .25), (.34, 2.5 + i * .25), (.18, 2.5 + i * .25)], '#6a4a5a', bas='#2a1a34', n=9, carre=1) for i in range(4)]; p.tube([(cos(a) * .30, sin(a) * .30, .35) for a in (i * pi / 6 for i in range(13))], [.07] * 13, '#ff7a3a', n=5, sub=1, m='lueur'); return [p]
+@modele
+def geyser(): # la bouche d'un geyser
+    p = Piece(); p.tour((0, 0, -.10), [(1.45, 0), (1.35, .16), (1.02, .24), (.90, .18), (.86, .02), (.01, 0)], AB_W, bas=AB_W2, n=20); [p.tube([(cos(a) * .92, sin(a) * .92, .10), (cos(a) * 1.18, sin(a) * 1.18, .20), (cos(a) * 1.46, sin(a) * 1.46, .06)], [(.06, .04), (.14, .06), (.10, .03)], AB_C, bas=AB_C2, n=6, sub=2) for a in (i * pi / 6 for i in range(12))]; return [p]
+@modele
+def colonne_glace(): # un geyser fige, 1 m de haut : on l'etire a la bonne hauteur
+    p = Piece(); p.tour((0, 0, 0), [(.86, 0), (.80, .25), (.90, .55), (.86, .84), (1.02, .95), (.98, 1.0), (.01, 1.0)], CO_G, bas=CO_G3, n=11, carre=1); [p.tour((cos(a) * .86, sin(a) * .86, 0), [(.14, 0), (.12, .5), (.02, .80 + .1 * sin(i * 2))], CO_G2, bas=CO_G3, n=5, carre=1) for i, a in enumerate(k * pi / 4 for k in range(8))]; return [p]
+@modele
+def epine_encre(): # ce que l'encre a plante dans son dos, 1,3 m
+    p = Piece(); [p.tube([(cos(a) * .10, sin(a) * .10, -.15), (cos(a) * .26, sin(a) * .26, .40), (cos(a) * r, sin(a) * r, h)], [.13, .09, .006], '#5a3aa8', bas='#140a28', n=7, sub=3) for a, r, h in ((0, .5, .9), (1.3, .42, 1.05), (2.5, .5, .8), (3.8, .45, .95), (5.0, .5, .85))]; p.tube([(0, 0, -.2), (0, .03, .6), (.05, 0, 1.35)], [.16, .11, .006], '#7a5ad0', bas='#140a28', n=8, sub=3); p.boule((0, 0, .12), (.30, .30, .16), '#241040', sub=2); return [p]
+@modele
+def vieille_maree(): # la Vieille Maree : une tortue de mer grande comme une maison, 6 m, un jardin sur le dos
+    PE, PE2 = '#6fae9e', '#2b5f6c'; E1, E2 = '#7a8f6a', '#3a4a4c'; p = Piece(); p.tour((0, 0, .25), [(1.6, 0), (2.25, .22), (2.45, .60), (2.2, .85)], '#f2dfb0', bas='#a88a62', n=24, ech=(1, 1.12)); L = [p]
+    c = Piece('coquille', (0, 0, .9)); c.tour((0, 0, .85), [(2.45, .02), (2.86, 0), (2.80, .22), (2.45, .85), (1.85, 1.42), (1.05, 1.80), (.4, 1.95), (.01, 1.98)], E1, bas=E2, n=30, ech=(1, 1.12))
+    for r, n, z, t in ((0, 1, 2.76, .70), (1.28, 6, 2.42, .60), (2.22, 11, 1.62, .52)):
+        for i in range(n): a = 2 * pi * i / n + .3; q = -.9 * r / 2.86; c.tour((cos(a) * r, sin(a) * r * 1.12, z), [(t, -.10), (t * .96, .02), (t * .74, .10), (t * .70, .07), (t * .3, .14), (.01, .16)], '#a9b27a' if i % 2 else '#94a872', bas='#4a5a48', rot=(-sin(a) * -q if r else 0, cos(a) * -q if r else 0, 0), n=6, carre=1)
+    for i in range(17): a = 2 * pi * i / 17; c.boule((cos(a) * 2.80, sin(a) * 2.80 * 1.12, .98), (.26, .26, .14), '#d8cf9a', bas='#6a6a4a', sub=2)
+    g = random.Random(5)
+    for i in range(13): a = g.uniform(0, 2 * pi); r = g.uniform(1.5, 2.3); z = .85 + 1.98 * (1 - (r / 2.95) ** 2) ** .62; c.tour((cos(a) * r, sin(a) * r * 1.12, z), [(.20, -.05), (.17, .10), (.07, .20), (.03, .16)], '#e8dcc4', bas='#8a7a72', rot=(-sin(a) * .5, cos(a) * .5, 0), n=8, carre=1)
+    for i in range(9): a = g.uniform(0, 2 * pi); r = g.uniform(.9, 2.0); z = .85 + 1.98 * (1 - (r / 2.95) ** 2) ** .62; [c.tube([(cos(a) * r, sin(a) * r * 1.12, z - .1), (cos(a) * r + cos(b) * .16, sin(a) * r * 1.12 + sin(b) * .16, z + .28), (cos(a) * r + cos(b) * .34, sin(a) * r * 1.12 + sin(b) * .34, z + .38)], [(.05, .02), (.07, .02), (.01, .01)], '#4fae7c', bas='#1f5f58', n=5, sub=2) for b in (0, 1.6, 3.1, 4.7)]
+    L.append(c); t = Piece('tete', (0, -2.35, 1.05)); t.tube([(0, -2.1, .95), (0, -2.8, 1.15), (0, -3.35, 1.55)], [.66, .56, .58], PE, bas=PE2, n=14, sub=3); t.boule((0, -3.75, 1.75), (.74, .82, .66), PE, bas=PE2, sub=3); t.boule((0, -4.28, 1.58), (.52, .44, .38), '#9fd0b8', bas=PE2, sub=3)
+    t.tube([(-.40, -4.40, 1.52), (-.2, -4.66, 1.46), (0, -4.72, 1.44), (.2, -4.66, 1.46), (.40, -4.40, 1.52)], [.020, .028, .028, .028, .012], '#173449', n=5, sub=2); [t.boule((k * .13, -4.70, 1.70), (.035, .02, .025), '#173449', sub=1) for k in (-1, 1)]
+    for k in (-1, 1): t.boule((k * .55, -4.10, 1.92), (.17, .20, .22), '#fffaf0', sub=2); t.boule((k * .63, -4.24, 1.91), (.085, .08, .14), '#20405a', sub=2); t.boule((k * .665, -4.30, 1.97), (.03, .02, .035), '#ffffff', sub=1, m='lueur'); t.tube([(k * .36, -4.26, 2.12), (k * .56, -4.22, 2.20), (k * .72, -4.02, 2.08)], [(.05, .05), (.08, .07), (.05, .04)], '#e8efe4', bas='#a8bcb4', n=6, sub=2); t.tube([(k * .30, -4.62, 1.40), (k * .55, -4.55, 1.10), (k * .50, -4.35, .75)], [.07, .06, .01], '#e8efe4', bas='#a8bcb4', n=7, sub=3)
+    t.tube([(0, -4.45, 1.28), (0, -4.42, .98), (0, -4.30, .62)], [(.20, .10), (.15, .08), (.01, .01)], '#e8efe4', bas='#a8bcb4', n=8, sub=3); [t.boule((g.uniform(-.4, .4), -3.7 + g.uniform(-.3, .4), 2.36), (.14, .16, .06), '#4f8f86', sub=2) for i in range(4)]; L.append(t)
+    for n, k, y, l in (('patteG', 1, -1.35, 2.5), ('patteD', -1, -1.35, 2.5), ('piedG', 1, 1.75, 1.25), ('piedD', -1, 1.75, 1.25)):
+        s = -1 if y < 0 else 1; b = Piece(n, (k * 1.9, y, .75)); b.tube([(k * 1.7, y, .75), (k * (1.9 + l * .45), y + s * l * .22, .58), (k * (1.9 + l * .85), y - s * l * .02 if y < 0 else y + l * .5, .24), (k * (1.9 + l * 1.05), y + (l * .34 if y < 0 else l * .8), .10)], [(.50, .30), (.62, .20), (.46, .13), (.06, .05)], PE, bas=PE2, haut=(0, 0, 1), n=12, sub=4)
+        for i in range(6): f = .2 + i * .14; b.boule((k * (1.9 + l * f), y + s * l * .16 * (1 - abs(f - .45)), .80 - f * .52), (.16, .15, .05), '#a9d8b8', sub=1)
+        L.append(b)
+    return L

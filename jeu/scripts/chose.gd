@@ -9,6 +9,7 @@ func tenu() -> bool: return hote != null or ancre
 func touche_a(c: Chose) -> bool: var d := (c.position - position).abs() - demi - c.demi; return maxf(d.x, d.z) < 0.35 and d.y < 0.35
 func prend(e: String) -> bool: # ce mot-la lui fait-il quelque chose ?
 	if seul != "": return e == seul
+	if genre == "geyser": return e == "froid" or e == "brulant" and essence == "froid"
 	if genre == "remous": return e == "froid" or e == "brulant" and essence == "froid"
 	if e == "froid": return false
 	if genre in ["source", "chaudiere", "tuyere", "glace", "gel", "croute", "brasero", "lampe"]: return e == "brulant"
@@ -39,7 +40,7 @@ func _coller() -> void: # cherche ce qui la touche
 		s.hote = m; s.ecart = s.position - m.position; s.glu = self; _colle(s); return
 func _colle(s: Chose) -> void: s.vy = 0.0; s.process_physics_priority = 1; s.sync_to_physics = true; Sons.jouer("colle", global_position); Fx.gerbe(jeu, global_position, COULEURS.collant, 14, 2.5, 0.08); secoue = 0.2; if not Etat.fait("colle_dit"): Etat.faire("colle_dit"); jeu.hud.toast("COLLANT : la chose s'attache à ce qu'elle touche, et le suit.")
 func _ready() -> void:
-	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "manege": "manege", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle", "miroir": "miroir_lune", "remous": "remous"}.get(genre, forme)); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
+	sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]; collision_layer = 1 | 8; collision_mask = 0; corps = Modele.creer("rocher" if genre in ["rocher", "poids", "masse", "contrepoids"] else {"souche": "souche", "glace": "glacon", "croute": "croute", "enseigne": "enseigne", "manege": "manege", "brasero": "brasero", "wagonnet": "wagonnet", "gel": "bloc_glace", "lampe": "lampe_naine", "source": "source_vapeur", "chaudiere": "chaudiere", "tuyere": "tuyere", "pilon": "pilon", "nacelle": "nacelle", "miroir": "miroir_lune", "remous": "remous", "geyser": "geyser"}.get(genre, forme)); add_child(corps); var c := CollisionShape3D.new(); _forme.call_deferred()
 	if genre == "rocher": corps.scale = Vector3.ONE * 1.35; var s := BoxShape3D.new(); s.size = Vector3(5.2, 3.0, 2.4); c.shape = s; demi = Vector3.ONE * 1.5; rayon = 2.6
 	elif genre == "souche": corps.position.y = -0.5; var s := CylinderShape3D.new(); s.radius = 0.86; s.height = 1.0; c.shape = s; demi = Vector3(0.86, 0.5, 0.86); rayon = 1.5
 	elif genre in ["glace", "croute"]: corps.position.y = -1.7; var s := BoxShape3D.new(); s.size = Vector3(5.0, 5.0, 1.5); c.shape = s; demi = Vector3(1.6, 1.6, 1.6); rayon = 2.4
@@ -54,6 +55,7 @@ func _ready() -> void:
 	elif genre == "wagonnet": var s := BoxShape3D.new(); s.size = Vector3(1.5, 1.2, 1.95); c.shape = s; c.position.y = -0.05; demi = Vector3(0.85, 0.55, 0.85); rayon = 1.7
 	elif genre == "manege": corps.position.y = 0.02; var s := CylinderShape3D.new(); s.radius = 0.35; s.height = 4.0; c.shape = s; demi = Vector3(0.4, 1.6, 0.4); rayon = 1.8
 	elif genre == "remous": var s := CylinderShape3D.new(); s.radius = 1.5; s.height = 0.6; c.shape = s; c.position.y = GLACE_H - 0.3; c.disabled = true; demi = Vector3(1.3, GLACE_H, 1.3); rayon = 1.7; glacon = Modele.creer("glacon_mer"); glacon.position.y = GLACE_H; glacon.visible = false; add_child(glacon)
+	elif genre == "geyser": var s := CylinderShape3D.new(); s.radius = 0.92; s.height = 1.0; c.shape = s; c.disabled = true; demi = Vector3(0.9, 0.8, 0.9); rayon = 1.6; _colonne()
 	elif genre == "miroir": corps.position.y = -1.4; var s := BoxShape3D.new(); s.size = Vector3(2.2, 2.8, 0.5); c.shape = s; demi = Vector3(1.1, 1.4, 0.3); rayon = 1.6
 	elif genre == "enseigne": var s := BoxShape3D.new(); s.size = Vector3(3.2, 0.9, 0.3); c.shape = s; demi = Vector3(1.6, 0.6, 0.4); rayon = 1.9
 	elif genre in ["poids", "masse", "contrepoids"]: corps.scale = Vector3.ONE * 0.62; var s := SphereShape3D.new(); s.radius = 0.8; c.shape = s; demi = Vector3.ONE * 0.75; rayon = 1.3
@@ -86,6 +88,7 @@ func revenir() -> void: # la cloche : retour au depart, meme pour ce qui roule
 	Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); sync_to_physics = false; position = depart; Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); await get_tree().physics_frame; await get_tree().physics_frame; if not tenu(): sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]
 func sceller(e: String) -> void:
 	if genre == "remous": _geler(e); return
+	if genre == "geyser": _figer(e); return
 	if e == "froid": _refus("La glace du miroir se couvre de buée. Ce mot-là ne tient pas sur toi." if genre == "miroir" else "Un peu de givre, et rien de plus. FROID ne parle qu'à l'eau."); return
 	if genre == "miroir": # le mot revient sur celui qui se regarde ; le meme mot s'efface
 		if e != "": ecrase = 0.4; jeu.heros.porter_mot("" if jeu.heros.mot == e else e)
@@ -126,11 +129,33 @@ func _geler(e: String) -> void:
 	if e != "": glacon.scale = Vector3(0.1, 0.4, 0.1); w.tween_property(glacon, "scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Sons.jouer("gel", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * 0.3, Color("#e6fbff"), 24, 4.5, 0.10, 0.8); Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.4, COULEURS.froid, 0.4)
 	else: w.tween_property(glacon, "scale", Vector3(0.6, 0.05, 0.6), 0.18); w.tween_callback(func() -> void: if not gele(): glacon.visible = false); Sons.jouer("fonte", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#d9f8ff"), 14, 3.0)
 func _derive(dt: float) -> void:
-	t += dt; corps.rotation.y = t * 0.9
+	t += dt; corps.rotation.y = t * 0.9; if niveau.is_valid(): position.y = float(niveau.call())
+	if arrete.is_valid() and arrete.call(self): return
 	if route.size() > 1:
-		var c: Vector3 = route[etape]; position = position.move_toward(c, allure * dt)
+		var c: Vector3 = route[etape]; c.y = position.y; position = position.move_toward(c, allure * dt)
 		if position.distance_to(c) < 0.02: etape = (etape + 1) % route.size()
 	secoue = maxf(0, secoue - dt)
+var niveau: Callable; var arrete: Callable   # l'eau qui monte et qui descend ; un obstacle sur la route
+# un geyser monte et retombe. FROID le fige a la hauteur ou il se trouve : une marche de glace
+var pic := 3.6; var rythme := 1.0; var haute := 0.3; var eau: MeshInstance3D; var glacee: Node3D; var brule := 0.0
+func _colonne() -> void:
+	eau = MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.92; y.bottom_radius = 0.66; y.height = 1.0; y.radial_segments = 18; y.rings = 1; eau.mesh = y; eau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var ma := StandardMaterial3D.new(); ma.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; ma.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ma.albedo_color = Color(0.72, 0.95, 1.0, 0.62); eau.material_override = ma; add_child(eau)
+	glacee = Modele.creer("colonne_glace"); glacee.visible = false; add_child(glacee)
+func _figer(e: String) -> void:
+	if not e in ["", "froid"]:
+		if e == "brulant" and essence == "froid": jeu.posees.erase(self); _figer(""); return
+		_refus("Le mot part avec la vapeur. Il faudrait que l'eau s'arrête."); return
+	if e == essence: return
+	essence = e; var f := e == "froid"; boite.set_deferred("disabled", not f); glacee.visible = f; eau.visible = not f
+	if f: haute = maxf(0.5, haute); (boite.shape as CylinderShape3D).height = haute; boite.position.y = haute * 0.5; glacee.scale = Vector3(1, haute, 1); Sons.jouer("gel", global_position); Fx.gerbe(jeu, global_position + Vector3.UP * haute, Color("#e6fbff"), 24, 4.5, 0.10, 0.8); Fx.onde(jeu, global_position + Vector3.UP * 0.1, 2.2, COULEURS.froid, 0.4)
+	else: Sons.jouer("fonte", global_position, 0.7); Fx.gerbe(jeu, global_position + Vector3.UP * haute * 0.6, Color("#d9f8ff"), 20, 4.0); attend = haute
+func _jaillir(dt: float) -> void:
+	secoue = maxf(0, secoue - dt); if essence == "froid": return
+	t += dt * rythme; brule = maxf(0.0, brule - dt); var h := lerpf(0.35, pic, 0.5 - 0.5 * cos(t)); attend = move_toward(attend, 0.0, dt * 5.0); haute = maxf(h, attend) if attend > 0.0 else h
+	eau.scale = Vector3(1.0 + 0.05 * sin(t * 17.0), haute, 1.0 + 0.05 * cos(t * 15.0)); eau.position.y = haute * 0.5; souffle -= dt
+	if souffle <= 0.0: souffle = 0.16; Fx.gerbe(jeu, global_position + Vector3.UP * haute, Color("#f2fbff"), 4, 2.4, 0.16, 0.6, -6.0)
+	var he: Heros = jeu.heros; var d := he.global_position - global_position
+	if brule <= 0.0 and Vector2(d.x, d.z).length() < 1.1 and d.y > -0.4 and d.y < haute - 0.15 and he.mode != "ko" and not he.bloque: brule = 1.2; he.recevoir(9.0, global_position, true)
 func dessous() -> bool: # quelqu'un sous la chose : elle attend pour retomber
 	var h: Vector3 = jeu.heros.global_position; return Vector2(h.x - global_position.x, h.z - global_position.z).length() < rayon + 0.3 and h.y < global_position.y - demi.y * 0.5
 func porte_heros() -> bool: var h: Vector3 = jeu.heros.global_position; return absf(h.x - global_position.x) < demi.x + 0.3 and absf(h.z - global_position.z) < demi.z + 0.3 and h.y > global_position.y + demi.y - 0.25 and h.y < global_position.y + demi.y + 0.5
@@ -149,6 +174,7 @@ func _physics_process(dt: float) -> void:
 		var g := glu; _decoller(); if g != null and g.essence == "collant" and g.actif: jeu.posees.erase(g); g.sceller("")
 	if essence == "collant" and actif and not tenu(): _coller()
 	if genre == "remous": _derive(dt); return
+	if genre == "geyser": _jaillir(dt); return
 	if genre == "miroir": t += dt; ecrase = move_toward(ecrase, 0.0, dt * 1.6); corps.scale = Vector3.ONE * (1.0 + 0.05 * ecrase * sin(ecrase * 30.0)); return
 	t += dt; var flotte := 0.10 * sin(t * 1.7) if essence == "leger" else 0.0; corps.rotation.z = lerpf(corps.rotation.z, 0.06 * sin(t * 1.1) if essence == "leger" else 0.0, dt * 4); var p := position
 	if ressort() and porte_heros() and jeu.heros.is_on_floor() and jeu.heros.velocity.y <= 0.1: ecrase = 1.0; jeu.heros.rebondir(REBOND)
@@ -236,5 +262,6 @@ func matiere(s: bool, net: bool) -> void: # dans l'Encre : un corps, ou rien que
 	for x in Modele.maillages(corps): x.material_override = null if s else Encre.trait_
 	if not net: Sons.jouer("bati" if s else "effacer", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efeaff"), 14, 3.0)
 func sceller_doux() -> void:
+	if genre == "geyser": essence = ""; boite.set_deferred("disabled", true); glacee.visible = false; eau.visible = true; return
 	if genre == "remous": essence = ""; boite.set_deferred("disabled", true); glacon.visible = false; corps.visible = true; return
 	hote = null; ancre = false; glu = null; process_physics_priority = 0; perdu = 0.0; essence = ""; Modele.param(corps, "teinte", Color(0, 0, 0, 0))

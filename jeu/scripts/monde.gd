@@ -2,6 +2,8 @@ class_name Monde extends Node3D
 # Le royaume : relief calcule a partir des regions, chemins, eaux, plantes et decor fixe.
 # La vallee se fabrique tout de suite ; les autres regions se calculent en arriere-plan puis se posent morceau par morceau.
 const EAU := -0.75
+var maree := EAU   # le niveau de l'eau dans la salle des Marees
+func eau(p: Vector3) -> float: return maree if p.x > -1220.6 and p.x < -1206.4 and p.z > -12.0 and p.z < 16.0 else EAU
 var bruit := FastNoiseLite.new(); var murs := {}; var noeuds := {}; var cases := {}; var pretes := {}; var fils := {}; var file: Array[Callable] = []; var matiere: ShaderMaterial; var mat_eau: ShaderMaterial; var mats_eau := {}
 static func seg(p: Vector2, a: Vector2, b: Vector2) -> float: var d := b - a; return p.distance_to(a + d * clampf((p - a).dot(d) / d.length_squared(), 0, 1))
 # ------------------------------------------------------------------ relief
@@ -41,7 +43,7 @@ func fond(x: float, z: float) -> Vector2: # (0 a 1 : creuse par l'eau, distance 
 		if e[0] == "rond":
 			var d := Vector2(x - e[1], z - e[2]).length(); if d < e[3] + 0.7: return Vector2(smoothstep(e[3] + 0.7, e[3] - 0.9, d) * 0.62, 0)
 			continue
-		var u := absf((x if e[0] == "x" else z) - e[1]); var v := z if e[0] == "x" else x; var h: float = (e[4] - e[3]) * 0.5; var l := absf(v - (e[3] + e[4]) * 0.5)
+		var ex: bool = e[0] != "z"; var u := absf((x if ex else z) - e[1]); var v := z if ex else x; var h: float = (e[4] - e[3]) * 0.5; var l := absf(v - (e[3] + e[4]) * 0.5)
 		if u < e[2] + 0.7: return Vector2(smoothstep(e[2] + 0.7, e[2], u) * smoothstep(h + 6.0, h, l), maxf(0.0, l - h))
 	return Vector2.ZERO
 func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du bord
@@ -49,7 +51,7 @@ func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du
 	for e: Array in Regions.L[Regions.de(x)].eaux:
 		if e[0] == "rond":
 			if Vector2(x - e[1], z - e[2]).length() < e[3] + m: return true
-		elif absf((x if e[0] == "x" else z) - e[1]) < e[2] + m and (x > e[3] - m and x < e[4] + m if e[0] == "z" and x < -830.0 else (e[0] == "z" or (z > e[3] - 7.0 and z < e[4] + 7.0))): return true
+		elif absf((x if e[0] != "z" else z) - e[1]) < e[2] + m and (x > e[3] - m and x < e[4] + m if e[0] == "z" and x < -830.0 else (e[0] == "z" or (z > e[3] - 7.0 and z < e[4] + 7.0))): return true
 	return false
 func hauteur(x: float, z: float) -> float:
 	if x > 460.0: return _rivage(x, z)
@@ -84,7 +86,7 @@ func dallage(x: float, z: float) -> float:
 func _init() -> void: bruit.seed = 7; bruit.frequency = 0.07; bruit.fractal_octaves = 3; _ranger()
 func _ready() -> void:
 	matiere = ShaderMaterial.new(); matiere.shader = load("res://shaders/sol.gdshader"); matiere.set_shader_parameter("bruits", load("res://images/bruits.png")); mat_eau = ShaderMaterial.new(); mat_eau.shader = load("res://shaders/eau.gdshader"); mat_eau.set_shader_parameter("bruits", load("res://images/bruits.png"))
-	for q: Array in [["bazar", "#8a4308", "#d98518", "#ffe08a", 0.95], ["reserve", "#0b0616", "#241240", "#7a5ad0", 0.97], ["lune", "#0b0616", "#2a1450", "#9a7af0", 0.97], ["cote", "#0f5f86", "#2aa3b4", "#e9fbff", 0.90]]: # la glu, et l'encre des fosses
+	for q: Array in [["bazar", "#8a4308", "#d98518", "#ffe08a", 0.95], ["reserve", "#0b0616", "#241240", "#7a5ad0", 0.97], ["lune", "#0b0616", "#2a1450", "#9a7af0", 0.97], ["cote", "#0f5f86", "#2aa3b4", "#e9fbff", 0.90], ["abysse", "#0c4a78", "#2192b8", "#dff8ff", 0.86]]: # la glu, et l'encre des fosses
 		var e: ShaderMaterial = mat_eau.duplicate(); e.set_shader_parameter("plein", q[4]); mats_eau[q[0]] = e
 		for i in 3: var l := Color(q[i + 1]).srgb_to_linear(); e.set_shader_parameter(["sombre", "clair", "ecume"][i], Vector3(l.r, l.g, l.b))
 	for id: String in Regions.L: var n := Node3D.new(); n.name = id; add_child(n); noeuds[id] = n; var s := StaticBody3D.new(); s.collision_layer = 1; n.add_child(s); murs[id] = s
@@ -152,19 +154,20 @@ func _mer(R: Dictionary) -> Array: # une nappe fine pres des cotes, puis de gran
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; return A
 func _eaux(id: String) -> Array:
 	var L := []; if Regions.L[id].has("mer"): L.append(_mer(Regions.L[id]))
-	for e: Array in Regions.L[id].eaux:
-		var V := PackedVector3Array(); var C := PackedColorArray(); var I := PackedInt32Array(); var rond: bool = e[0] == "rond"; var n := 60 if not rond else 18; var m := 11 if not rond else 18
-		for j in m + 1:
-			for i in n + 1:
-				var u := float(i) / n; var v := float(j) / m; var x: float; var z: float
-				if rond: x = e[1] + (u * 2 - 1) * (e[3] + 1.2); z = e[2] + (v * 2 - 1) * (e[3] + 1.2)
-				elif e[0] == "z": x = lerpf(e[3] - 2.0, e[4] + 2.0, u); z = e[1] + (1 - v * 2) * (e[2] + 0.8)
-				else: z = lerpf(e[3] - 2.0, e[4] + 2.0, u); x = e[1] + (v * 2 - 1) * (e[2] + 0.8)
-				V.append(Vector3(x, EAU, z)); C.append(Color(clampf(1.0 - (hauteur(x, z) - EAU) / -1.3, 0, 1), 0, 0))
-		for j in m:
-			for i in n: var k := j * (n + 1) + i; I.append_array([k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2] if e[0] == "z" else [k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
-		var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; L.append(A)
+	for e: Array in Regions.L[id].eaux: if e[0] != "maree": L.append(_nappe(e))
 	return L
+func _nappe(e: Array) -> Array:
+	var V := PackedVector3Array(); var C := PackedColorArray(); var I := PackedInt32Array(); var rond: bool = e[0] == "rond"; var n := 60 if not rond else 18; var m := 11 if not rond else 18
+	for j in m + 1:
+		for i in n + 1:
+			var u := float(i) / n; var v := float(j) / m; var x: float; var z: float
+			if rond: x = e[1] + (u * 2 - 1) * (e[3] + 1.2); z = e[2] + (v * 2 - 1) * (e[3] + 1.2)
+			elif e[0] == "z": x = lerpf(e[3] - 2.0, e[4] + 2.0, u); z = e[1] + (1 - v * 2) * (e[2] + 0.8)
+			else: z = lerpf(e[3] - 2.0, e[4] + 2.0, u); x = e[1] + (v * 2 - 1) * (e[2] + 0.8)
+			V.append(Vector3(x, EAU, z)); C.append(Color(clampf(1.0 - (hauteur(x, z) - EAU) / -1.3, 0, 1), 0, 0))
+	for j in m:
+		for i in n: var k := j * (n + 1) + i; I.append_array([k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2] if e[0] == "z" else [k, k + 1, k + n + 1, k + 1, k + n + 2, k + n + 1])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; return A
 func plante(x: float, z: float, e: float, a: float, y := 0.0) -> Transform3D: return Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * e), Vector3(x, hauteur(x, z) + y, z))
 # ------------------------------------------------------------------ poser des choses
 func au_sol(p: Vector3) -> Vector3: return Vector3(p.x, sol(p.x, p.z), p.z)

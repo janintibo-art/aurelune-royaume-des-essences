@@ -5,7 +5,7 @@ const HALL := {"id": "f_hall", "c": Vector3(-1070, 0, 0), "r": 11.6, "niv": 18, 
 const FOSSE := Vector3(-1029.5, 6, 36); const FELEES := [1, 6, 8, 11, 13]; const COLONNE := Vector3(-1034.0, 0, -31.0); const CAISSE := Vector2(-1103.0, -7.2)
 const MARQUES := [Vector3(-1026.6, 0, 33.4), Vector3(-1028.4, 9, -31), Vector3(-1126.0, 11.2, -12.5)]
 var jeu; var m: Monde; var C := {}; var R := {}; var dalles: Array[Dictionary] = []; var salle := ""; var dit := {}; var chef: SansNom; var brise := 0.0; var attend := false; var glaces: Array[Chose] = []
-static func ici(p: Vector3) -> bool: return p.x < -985.0
+static func ici(p: Vector3) -> bool: return p.x < -985.0 and p.x > -1150.0
 func ou(p: Vector3) -> String:
 	if p.x > -1058.0: return "dalles" if p.z > 20.0 else "vent"
 	if p.x < -1083.0: return "lunes"

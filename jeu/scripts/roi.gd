@@ -103,7 +103,7 @@ func _physics_process(dt: float) -> void:
 			if not tape and haut <= 0.01: tape = true; Sons.jouer("boum", global_position); jeu.secouer(0.35); Fx.gerbe(jeu, global_position, Color("#d8f7ff"), 30, 7.0, 0.16); _dire("Il est au sol ! BRÛLANT, maintenant !")
 			if t > 7.0: aller("suit")
 		"nu": if ouvert <= 0.0: aller("suit")
-var suite_tirs := 0
+var suite_tirs := 0; var mal_onde := 12.0
 func _avance(dt: float) -> void:
 	global_position += v * dt; var q := (global_position - centre_salle) * Vector3(1, 0, 1); if q.length() > 11.6: q = q.normalized() * 11.6; global_position.x = centre_salle.x + q.x; global_position.z = centre_salle.z + q.z
 func _pic(p: Vector3, d: float) -> void: var n := Modele.creer("pic_glace"); jeu.add_child(n); n.global_position = p + Vector3.UP * 9.0; n.visible = false; var c := Fx.cercle(jeu, p + Vector3.UP * 0.06, 1.25, Color(1, 0.3, 0.4, 0.9)); pics.append({"n": n, "c": c, "p": p, "t": d})
@@ -118,7 +118,7 @@ func _onde(dt: float) -> void:
 	if onde_r < 0.0: if mode != "nova": anneau.visible = false
 	if onde_r < 0.0: return
 	var a := onde_r; onde_r += 8.5 * dt; anneau.visible = true; anneau.global_transform = Transform3D(Basis.from_scale(Vector3(onde_r, 2.2, onde_r)), global_position * Vector3(1, 0, 1) + Vector3.UP * (centre_salle.y + 0.18)); anneau.material_override.albedo_color.a = 0.85 * (1.0 - onde_r / 10.0)
-	var h: Vector3 = jeu.heros.global_position; var l := Vector2(h.x - global_position.x, h.z - global_position.z).length(); if l > a - 0.35 and l < onde_r + 0.35 and h.y < centre_salle.y + 0.55: jeu.heros.recevoir(12.0, global_position, true)
+	var h: Vector3 = jeu.heros.global_position; var l := Vector2(h.x - global_position.x, h.z - global_position.z).length(); if l > a - 0.35 and l < onde_r + 0.35 and h.y < centre_salle.y + 0.55: jeu.heros.recevoir(mal_onde, global_position, true)
 	if onde_r > 10.0: onde_r = -1.0; anneau.visible = false
 func _poses(dt: float) -> void:
 	var k := 1 - exp(-7.0 * dt); modele.rotation.y = lacet; modele.position.y = 0.12 * sin(temps * 1.7) if vivant else 0.0; var nu := ouvert > 0.0 or not vivant

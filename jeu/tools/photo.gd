@@ -282,3 +282,17 @@ func s_g_coups() -> void:
 func s_g_gele() -> void:
 	await partie(["epee", "aubeclaire", "porte"], ["leger", "lourd", "rebond", "brulant", "collant", "froid"]); j.camps.vider(); Etat.choisi = 5; ici(Vector3(4, 0.2, 38), 0.0, -0.2); for k in 3: j.naitre(["gobelin", "encrier", "astre"][k], Vector3(2 + 2 * k, 0.2, 34.5)); await im(50); j.ennemis[-1].sceller("froid")
 	await im(20)
+const AB := ["w_phare", "w_parvis0", "w_parvis_c", "w_parvis", "w_dedans", "w_hall", "w_d1", "w_d2", "w_d3"]
+func aby(f: Array, p: Vector3, l: float, h := -0.15) -> void: await cot(AB + f, p, l, h)
+func s_a_entree() -> void: await aby([], Vector3(-1250, 0.2, 33), 0.0, -0.06)
+func s_a_hall() -> void: await aby(["w_cl1"], Vector3(-1250, 0.2, 9), 0.0, -0.08)
+func s_a_maree() -> void: await aby([], Vector3(-1223.8, 3.2, 2), -1.57, -0.2)
+func s_a_maree2() -> void: await aby([], Vector3(-1223.8, 3.2, 2), -1.57, -0.2); j.cote.abysse.maree_t = 9.0; j.cote.abysse.C.barque.position.x = -1217.6; j.cote.abysse.C.barque.sceller("froid"); await im(60)
+func s_a_courant() -> void: await aby([], Vector3(-1276.4, 0.2, 5), 1.57, -0.22); j.cote.abysse.C.pres.sceller("froid"); await im(40)
+func s_a_vapeurs() -> void: await aby([], Vector3(-1278, 0.2, -30), 0.4, -0.08); j.cote.abysse.C.gey0.sceller("froid"); await im(50)
+func s_a_chef() -> void: await aby(["w_cl1", "w_cl2", "w_cl3", "w_cloches", "w_fond", "w_chef"], Vector3(-1250, 0.2, -64), 0.0, -0.1); await im(200)
+func s_a_chef2() -> void:
+	await s_a_chef(); var K: Maree = j.cote.abysse.chef; K.phase = 2; K.pv = K.pv0 * 0.66; K.aller("suit"); K.sceller("froid"); await im(40)
+func s_a_chef3() -> void:
+	await s_a_chef2(); j.cote.abysse.chef._chanter(); await im(20); j.hud.lignes.clear(); j.cote.abysse.chef._melodie(); await im(70)
+func s_a_papi() -> void: await cot(["w_phare", "w_maree", "w_fin"], Vector3(1.4, 0.2, 60.6), 2.6, -0.15); await im(20)

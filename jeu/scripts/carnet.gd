@@ -68,7 +68,7 @@ func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()
 # la carte : nord en haut. ECH points par metre. Le donjon a la sienne.
-const ECH := 5.0; const MONDE := Rect2(-176, -142, 376, 226); const DONJON := Rect2(-468, -66, 96, 108); const MINES := Rect2(-660, -50, 164, 106); const FOURNEAU := Rect2(-802, -66, 96, 108); const RESERVE := Rect2(-960, -104, 98, 160); const LUNE := Rect2(300, -110, 140, 170); const FELURE := Rect2(-1132, -104, 124, 160); const COTE := Rect2(480, -110, 160, 174); const ABYSSE := Rect2(-1330, -104, 164, 164)
+const ECH := 5.0; const MONDE := Rect2(-176, -142, 376, 226); const DONJON := Rect2(-468, -66, 96, 108); const MINES := Rect2(-660, -50, 164, 106); const FOURNEAU := Rect2(-802, -66, 96, 108); const RESERVE := Rect2(-960, -104, 98, 160); const LUNE := Rect2(300, -110, 140, 170); const FELURE := Rect2(-1132, -104, 124, 160); const COTE := Rect2(480, -110, 160, 174); const ABYSSE := Rect2(-1310, -104, 120, 160)
 static func feuille(x: float) -> int: return 7 if x > 460.0 else 5 if x > 250.0 else 0 if x > -300.0 else (1 if x > -484.0 else (2 if x > -684.0 else (3 if x > -830.0 else (4 if x > -985.0 else (6 if x > -1150.0 else 8)))))
 func plan_r() -> Rect2: return Rect2(o() + Vector2(40, 48), Vector2(1280, 500))
 func lieu(p: Vector3) -> Vector2: return plan_r().get_center() + (Vector2(p.x, p.z) - centre) * ECH
