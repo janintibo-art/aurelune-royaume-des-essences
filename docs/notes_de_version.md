@@ -1,4 +1,4 @@
-**Version 0.3.1**, le monde s'ouvre : la forêt de Sylve.
+**Version 0.4.0**, les mines des nains et le premier monde parallèle.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,17 +9,21 @@
 
 **Dans cette version**
 
-- Une cinématique d'ouverture en sept plans. Appuyer deux fois pour la passer.
-- La forêt de Sylve : le village elfe de Sylverine, ses quatre habitants et leurs secrets.
-- Le donjon de l'Arbre-Mère, l'Essence REBOND et la Reine-Ronce.
-- Des monstres en liberté, avec leur niveau affiché, qui donnent de l'expérience.
-- Six quêtes secondaires, une page Quêtes dans le carnet, dix coffres et des Lumignons perdus.
-- Une grande carte du monde.
+- Chapitre 3, les mines des nains : le tunnel gelé, la galerie des wagonnets, le lac de cristal et Braseval, le village de Dagna, avec ses quatre habitants.
+- BRÛLANT, la quatrième Essence : elle fait fondre la glace, rallume les feux et fait monter la vapeur.
+- Un nouveau donjon, le Grand Fourneau : trois soufflets à rallumer, trois énigmes, et le Roi-Givre sur son trône.
+- Un premier monde parallèle, l'Avant : le même royaume, des années plus tôt, quand la lune était entière. On y passe près des pages de pierre. Des choses apparaissent, d'autres disparaissent, LÉGER y appelle le vent, et ce qu'on y fait se retrouve dans le présent.
+- Cinq quêtes de plus, dont une lettre à porter cinquante ans en arrière.
+- De nouveaux monstres, armes, tenues et charmes, huit coffres, et trois musiques.
+
+**Corrigé**
+
+- Poser REBOND sur le contrepoids du Temple des Poids ne provoque plus d'erreur.
 
 **Déjà là**
 
-- La vallée d'Aubeclaire, son village à rebâtir, le Temple des Poids et la Sentinelle.
-- Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique et les pierres de lune.
+- La cinématique d'ouverture, la vallée d'Aubeclaire et le Temple des Poids, la forêt de Sylve et l'Arbre-Mère.
+- Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique, la carte et les pierres de lune.
 
 **Si Windows bloque le jeu** : sur la fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ». Le jeu n'a pas de signature payante.
 

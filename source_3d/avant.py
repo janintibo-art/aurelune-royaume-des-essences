@@ -6,8 +6,8 @@ def page_pierre(): # le passage : socle, stele creuse, page qui flotte au milieu
     p.tour((0, -.20, 2.44), [(.005, 0), (.17, .02), (.17, .07), (.005, .09)], '#ffcb52', bas='#b8792e', rot=(pi / 2, 0, 0), n=20)
     for i in range(6): a = pi * (.12 + i * .152); p.boule((cos(a) * .86, -.17, .85 + sin(a) * 1.18), (.055, .03, .055), '#ffe08a', m='lueur', sub=1)
     [p.boule((g.uniform(-1.0, 1.0), g.uniform(-.9, -.4), .10), (.20, .15, .07), MO, sub=2, bruit=.05) for _ in range(5)]
-    f = Piece('page', (0, 0, 1.25)); f.bloc((0, 0, 1.25), (.86, .035, 1.18), '#fff3cf', bas='#ffd98a', biseau=.012, m='lueur')
-    for i in range(5): f.bloc((-.04 if i % 2 else 0, -.026, 1.62 - i * .17), (.58 - .10 * (i == 4), .012, .035), '#e0913a', biseau=.004)
+    f = Piece('page', (0, 0, 1.25)); f.bloc((0, 0, 1.25), (.86, .035, 1.18), '#ffe9b4', bas='#f0b860', biseau=.012)
+    for i in range(5): f.bloc((-.04 if i % 2 else 0, -.026, 1.62 - i * .17), (.58 - .10 * (i == 4), .012, .035), '#ff9a3a', biseau=.004, m='lueur')
     return [p, f]
 @modele
 def terre(): # terre meuble, 1,8 m

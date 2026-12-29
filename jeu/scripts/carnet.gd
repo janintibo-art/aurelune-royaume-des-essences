@@ -237,6 +237,10 @@ func _carte(p: Vector2, c: Array, s: Array) -> void:
 		h.draw_circle(m, 9, Hud.ENCRE); h.draw_circle(m, 6.5, Color(Hud.QUI[q][1]).lightened(0.2)); var sg: String = jeu.quetes.marques[q].text if jeu.quetes.marques.has(q) else ""; if sg != "": h.ecris(m + Vector2(-20, -10), sg, 27, Color("#ffd23a") if sg == "!" else Color("#8ff6ff"), HORIZONTAL_ALIGNMENT_CENTER, 40, 8, true)
 	for f: Dictionary in jeu.failles: if f.n.visible: var m := lieu(f.n.global_position); if dedans(m): h.draw_colored_polygon(PackedVector2Array([m + Vector2(-7, 0), m + Vector2(2, -15), m + Vector2(7, 0), m + Vector2(-2, 15)]), Color("#ff4f9b"))
 	for i in range(N, c.size()): var m: Vector2 = c[i][2].get_center(); if dedans(m): var ev := Etat.fait("pierre_" + c[i][4]); h.draw_circle(m, 24 if i == h.choix else 18, Color("#ff5b3e") if i == h.choix else Hud.ENCRE); h.draw_circle(m, 15, Color("#8ff6ff") if ev else Color("#8d8398")); h.draw_circle(m + Vector2(5, -3), 11, Color("#2b6f9a") if ev else Color("#6a6076"))
+	if Etat.fait("mondes"): # les pages de pierre : une arche doree
+		for q: String in Avant.PAGES:
+			var w: Vector3 = Avant.PAGES[q].page; var m := lieu(w); if not dedans(m) or not Etat.fait("vu_%d" % Butin.region(w)): continue
+			h.draw_rect(Rect2(m + Vector2(-8, -12), Vector2(16, 24)), Hud.ENCRE); h.draw_circle(m + Vector2(0, -12), 8, Hud.ENCRE); h.draw_rect(Rect2(m + Vector2(-4, -10), Vector2(8, 19)), Color("#ffd98a"))
 	var ob: String = jeu.objectif(); var cap: Vector3 = jeu.but()
 	if ob != "": # hors du cadre, le drapeau se colle au bord
 		var g := r.grow(-34); var m := lieu(cap); var bord := not g.has_point(m); m = m.clamp(g.position, g.end) - Vector2(0, 6 + 4 * absf(sin(h.t * 3))); if not bord or feuille(cap.x) == feuille(centre.x): h.draw_line(m, m - Vector2(0, 30), Hud.ENCRE, 4); h.draw_colored_polygon(PackedVector2Array([m - Vector2(0, 32), m + Vector2(20, -24), m - Vector2(0, 15)]), Color("#ff5b3e"))

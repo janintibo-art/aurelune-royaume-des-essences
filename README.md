@@ -11,6 +11,8 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![Un combat dans la prairie](docs/captures/combat.jpg) | ![Orwen le guetteur](docs/captures/y_parle.jpg) |
 | ![L'Arbre-Mère](docs/captures/y_mere.jpg) | ![Les elfes de Sylverine](docs/captures/y_elfes.jpg) |
 | ![Le cœur de l'arbre](docs/captures/y_coeur.jpg) | ![La Reine-Ronce](docs/captures/y_ronce.jpg) |
+| ![Le Grand Fourneau](docs/captures/x_salle.jpg) | ![Le Seuil, dans l'Avant](docs/captures/x_seuil.jpg) |
+| ![Le lac de cristal, dans l'Avant](docs/captures/x_lac.jpg) | ![Le Roi-Givre](docs/captures/y_roi.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -25,10 +27,12 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Une cinématique d'ouverture : le passage de Haru d'un monde à l'autre.
 - Chapitre 1, la vallée d'Aubeclaire : un village à rebâtir, le Temple des Poids et son gardien, la Sentinelle.
 - Chapitre 2, la forêt de Sylve : le village elfe de Sylverine, le donjon de l'Arbre-Mère et la Reine-Ronce.
-- Trois Essences à lire et à poser sur les choses : LÉGER, LOURD et REBOND. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
+- Chapitre 3, les mines des nains : Braseval, le lac de cristal, le donjon du Grand Fourneau et le Roi-Givre.
+- Un monde parallèle, l'Avant : le même royaume avant que la lune se fêle. Ce qu'on y change se retrouve dans le présent.
+- Quatre Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND et BRÛLANT. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
 - Un combat de mêlée : trois coups enchaînés, coup lourd, esquive, magie et soin.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
-- Six quêtes secondaires, dix coffres, des Lumignons perdus, une forge, une auberge et une boutique.
+- Onze quêtes secondaires, dix-huit coffres, des Lumignons perdus, une forge, une auberge et une boutique.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
 - Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
 
@@ -52,6 +56,7 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. Il 
 | Ronde des Lumignons (soin) | V | LT | Y |
 | Carnet | I ou Tab | Back | clic du stick gauche |
 | Carte et voyage | M | croix droite | clic du stick droit |
+| Changer de monde, près d'une page de pierre | T | croix bas | stick droit vers le haut |
 | Boire une Rosée de lune | X | croix gauche | dans le carnet |
 | Pause | Échap | Start | Menu |
 

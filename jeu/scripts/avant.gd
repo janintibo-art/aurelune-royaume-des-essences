@@ -18,7 +18,7 @@ func monter() -> void:
 	# --- la grande salle du Fourneau, chaude et vivante
 	var a := _qui("ambrine", "ambrine", Vector3(-743.6, 0, -5.4), atan2(-6.4, 9.4)); _chose_de(a, 1)
 	inter.append({"qui": "ambrine", "m": 1, "r": 3.0, "txt": "Parler à la jeune forgeronne", "si": func() -> bool: return true, "f": _ambrine})
-	for q: Array in [[-758.6, 5.6], [-741.4, -9.0], [-758.0, -5.4]]: _chose_de(m.poser("brasero", q[0], q[1]), 1, [_rond(Vector3(q[0], 0, q[1]), 0.55, 1.1)])
+	for q: Array in [[-758.6, 5.6], [-739.6, -2.4], [-758.0, -5.4]]: _chose_de(m.poser("brasero", q[0], q[1]), 1, [_rond(Vector3(q[0], 0, q[1]), 0.55, 1.1)])
 	_chose_de(m.poser("enclume", -745.6, -7.6, 0.5), 1, [_rond(Vector3(-745.6, 0, -7.6), 0.6, 0.9)]); for q: Array in [[-754.4, -10.6, 0.3], [-745.6, -10.9, -0.3]]: _chose_de(m.poser("banniere", q[0], q[1], q[2]), 1, [_rond(Vector3(q[0], 0, q[1]), 0.12, 3.6)], Callable(), 0.4)
 	if Etat.finesse == 2: _chose_de(jeu.mines._lampe(Vector3(-750, 4.4, -2), 22.0, 2.0, "fourneau"), 1)
 	# --- le Seuil : les ruines sont entieres, et une graine attend
@@ -81,7 +81,7 @@ func montrer() -> void: # chaque chose a sa place, selon le monde
 	placer()
 func placer() -> void: # Mamie Ambrine : dans sa glace, ou pres du feu de Braseval
 	var l := Etat.fait("mamie_libre"); var a: Acteur = jeu.pnj.mamie; a.visible = l or monde == 0; jeu.fourneau.R.prison.visible = not l and monde == 0; jeu.fourneau.R.mur_mamie.set_deferred("disabled", l or monde == 1)
-	var p := Vector3(-573.4, 0, -18.0) if l else Fourneau.MAMIE; a.position = Vector3(p.x, m.sol(p.x, p.z), p.z); if l and not jeu.hud.lignes.size() > 0: a.rotation.y = atan2(Mines.FOYER.x - p.x, Mines.FOYER.z - p.z)
+	var p := Vector3(-569.0, 0, -19.4) if l else Fourneau.MAMIE; a.position = Vector3(p.x, m.sol(p.x, p.z), p.z); if l and not jeu.hud.lignes.size() > 0: a.rotation.y = atan2(Mines.FOYER.x - p.x, Mines.FOYER.z - p.z)
 func _cacher() -> void: # les choses d'aujourd'hui n'existent pas encore
 	for c: Chose in jeu.choses: if c != C.caisse and c.visible and _dedans(c.position): caches.append({"c": c, "actif": c.actif}); c.visible = false; c.actif = false; c.boite.set_deferred("disabled", true)
 	for id: String in Butin.COFFRES: var n: Node3D = jeu.batis[id]; if _dedans(n.position): caches.append({"n": n}); n.visible = false; n.get_meta("mur").set_deferred("disabled", true)
@@ -133,9 +133,9 @@ func _reveil() -> void: # la braise de sa poche fait fondre le temps
 	g.visible = false; jeu.fourneau.R.mur_mamie.set_deferred("disabled", true); a.jouer("joie"); await get_tree().create_timer(1.3, false).timeout; if not Etat.fait("mamie_libre"): return
 	jeu._xp(260); jeu.hud.dire([["mamie", "...et qu'est-ce que vous faites tous plantes là ? Il baisse, ce feu !"], ["haru", "Madame Ambrine ! Vous êtes..."], ["mamie", "Vieille. Oui, on me l'a dit. Attends voir. Toi. Le garçon sans barbe."], ["mamie", "Cinquante ans. Cinquante ans que je porte cette braise, à cause de toi. J'ai troué onze tabliers."], ["haru", "Et... ça a marché."], ["mamie", "Évidemment que ça a marché, c'est moi qui l'ai tassée. Et maintenant, tu vas me dire où est ma petite-fille."], ["nilwen", "On va la chercher. Tout de suite."]], func() -> void: _braseval())
 func _braseval() -> void: # tout le monde se retrouve autour du feu
-	await jeu.sylve._aller(Vector3(-566.6, 0, -6.6), 0.35); _fin()
+	await jeu.sylve._aller(Vector3(-564.8, 0, -15.2), 0.75); _fin()
 func _fin() -> void:
-	Etat.faire("m_fin"); placer(); var d: Acteur = jeu.pnj.dagna; var a: Acteur = jeu.pnj.mamie; d.position = Vector3(-571.0, m.sol(-571.0, -19.0), -19.0); d.rotation.y = -1.1; a.rotation.y = 1.9; d.jouer("repos"); jeu.heros.tourner_vers(d.position)
+	Etat.faire("m_fin"); placer(); var d: Acteur = jeu.pnj.dagna; var a: Acteur = jeu.pnj.mamie; d.position = Vector3(-567.3, m.sol(-567.3, -20.4), -20.4); d.rotation.y = -1.0; a.rotation.y = 1.9; d.jouer("repos"); jeu.heros.tourner_vers(d.position)
 	jeu.hud.dire([["dagna", "On m'a dit de venir. On ne m'a pas dit pourquoi. Haru, si c'est encore Pik qui..."], ["mamie", "Tu te tiens toujours aussi mal, ma fille."], ["dagna", "..."], ["dagna", "Mamie ?"], ["mamie", "Vingt ans, et pas une lettre. Et cette lame, à la ceinture du petit, c'est toi qui l'as affûtée ? Hm. Pas mal."], ["dagna", "Je n'ai pas su te sortir de là. J'ai essayé toute la nuit. Et après, je n'ai plus su rester."], ["mamie", "Je sais. Je t'entendais cogner. C'est ça qui m'a tenu chaud, idiote. Viens là."], ["torvald", "...C'est la fumée. Elle pique, cette fumée."], ["nilwen", "Haru, la lune. Elle se referme encore."], ["???", "Vous m'avez pris même l'Avant."], ["haru", "Non. On l'a visité. Tu peux venir, toi aussi."], ["???", "..."]], func() -> void: jeu._lune(); jeu.garder(); Sons.jouer("niveau", jeu.heros.global_position); jeu.hud.ouvrir("fin3"))
 func _mamie() -> void:
 	if jeu.quetes.parler("mamie"): return

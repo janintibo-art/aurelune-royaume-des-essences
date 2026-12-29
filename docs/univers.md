@@ -22,4 +22,8 @@ Univers, noms, personnages, musiques et modèles originaux.
 
 **Chapitre 2, la forêt de Sylve.** À l'ouest d'Aubeclaire, derrière un rocher (LÉGER) et un pont-levis (LOURD). Sylverine, village elfe : Orwen le guetteur, frère fâché de Nilwen ; Elowen l'ancienne ; Tilia l'apothicaire ; Fenn, enfant au cerf-volant. L'Arbre-Mère s'endort : la Reine-Ronce boit sa sève. Donjon : tambour (REBOND), salle des graines, levier, reine. REBOND : une souche devient un tremplin et renvoie les graines. À la fin, une voix demande : « Pourquoi ? » C'est le Sans-Nom, qui ne sait plus qui il est.
 
-**Suite prévue.** Mines de Dagna (nains, BRÛLANT), Bazar des gobelins (COLLANT), Lune fêlée.
+**Chapitre 3, les mines des nains.** Le gel a éteint le Grand Fourneau de Braseval, et Mamie Ambrine, qui a élevé Dagna, y est prise dans la glace. Haru apprend BRÛLANT, rallume trois soufflets et brise le Roi-Givre. La glace d'Ambrine ne fond pas pour autant : il faut aller chercher sa promesse là où elle l'a faite, dans l'Avant.
+
+**L'Avant.** Le royaume avant que la lune se fêle. On y passe par les pages de pierre, à la même place, sans pouvoir sortir de la page. Ce qui a poussé, bougé ou été promis là-bas se retrouve en Aurelune. LÉGER y appelle le vent.
+
+**Suite prévue.** Bazar des gobelins (COLLANT) et l'Encre, le monde où le Sans-Nom a gagné ; puis la Lune fêlée.
