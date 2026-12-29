@@ -57,6 +57,6 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. Il 
 
 ## Comment le jeu est fabriqué
 
-Le projet Godot 4.8 est dans `jeu/`. Les modèles 3D sont construits par les scripts Blender de `source_3d/`, les images par `outils/images.py`, les musiques et les bruitages par `outils/sons.py`.
+Le projet Godot 4.8 est dans `jeu/`. Les modèles 3D sont construits par les scripts Blender de `source_3d/`, les images par `outils/images.py` (les portraits et les cartes sont photographiés dans le jeu), les musiques et les bruitages par `outils/sons.py`.
 
 À chaque changement, GitHub Actions rejoue toutes les parties du robot, compile le `.exe` et l'APK, puis lance le `.exe` sous Windows. Quand le numéro de version change, la nouvelle version est publiée.

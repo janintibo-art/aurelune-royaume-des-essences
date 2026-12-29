@@ -6,5 +6,5 @@ timeout 60 "$G" --headless --xr-mode off --path . --quit-after 300 -s res://tool
 timeout ${LIMITE:-110} "$G" --headless --path . --export-release PC "$(cygpath -m "$E" 2>/dev/null || echo "$E")" > "$l" 2>&1; c=$?; grep -E "ERROR|WARN" "$l" | sort | uniq -c | head -5
 [ $c = 0 ] && [ "$(stat -c %s "$E" 2>/dev/null || echo 0)" -gt 90000000 ] || { echo "ECHEC de l'export, code $c"; tail -15 "$l"; exit 1; }; echo "VERSION $V"; ls -la "$E"
 command -v cygpath > /dev/null || exit 0   # sous Linux on ne peut pas lancer le .exe
-T=$(cygpath -m "$J"); rm -f "$J"/exe_*.jpg; rate=0
-for m in "off" "on"; do timeout 40 "$E" --xr-mode $m --audio-driver Dummy --windowed --resolution 1280x720 --log-file "$T/exe_$m.log" -- controle "$T" > /dev/null 2>&1; grep -E "CONTROLE|SCRIPT ERROR|SHADER ERROR" "$J/exe_$m.log"; grep -q "^CONTROLE BON" "$J/exe_$m.log" && ! grep -qE "SCRIPT ERROR|SHADER ERROR" "$J/exe_$m.log" || { echo "ECHEC du lancement $m"; rate=1; }; done; exit $rate
+T=$(cygpath -m "$J"); rm -f "$J"/exe_*.jpg "$J"/exe_*.log; rate=0
+for m in "off" "on"; do timeout 40 "$E" --xr-mode $m --audio-driver Dummy --windowed --resolution 1280x720 --log-file "$T/exe_$m.log" -- controle "$T" > /dev/null 2>&1; c=$?; grep -E "CONTROLE|SCRIPT ERROR|SHADER ERROR" "$J/exe_$m.log"; [ $c = 0 ] && grep -q "^CONTROLE BON" "$J/exe_$m.log" && ! grep -qE "SCRIPT ERROR|SHADER ERROR" "$J/exe_$m.log" || { echo "ECHEC du lancement $m, code $c"; rate=1; }; done; exit $rate
