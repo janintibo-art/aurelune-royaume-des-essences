@@ -4,7 +4,7 @@ const DEPART := Vector3(33, 0, 0); const ARRIVEE := Vector3(320, 0, 30); const T
 const GENS := {"pomme": [Vector3(351.0, 2, 13.6), -0.9], "virgule": [Vector3(356.4, 2, 7.6), 0.0], "tic": [Vector3(361.6, 2, 13.0), -1.2], "toc": [Vector3(362.8, 2, 11.6), -1.4], "brume": [Vector3(331.6, 1, -14.6), -0.6]}
 const MIROIRS := {"plaine": [Vector3(396, 4, -5.6), 0.0], "rive": [Vector3(365.6, 3, -43.6), 0.6], "parvis": [Vector3(364.4, 3, -79.0), 1.2], "jardin": [Vector3(320.6, 1, -27.4), 1.0], "crete": [Vector3(404.6, 4, 7.6), -1.9]}
 const MAISONS := [["maison_lune2", 346.8, 3.6], ["maison_lune", 353.0, -2.6], ["maison_lune3", 366.6, 0.4], ["maison_lune", 366.4, 18.0], ["maison_lune3", 357.4, 23.0], ["maison_lune2", 348.6, 21.8]]
-const LIVRES := [Vector3(-8.4, 0, 61.0), Vector3(-18.6, 0, 9.0), Vector3(-146.5, 0, 8.6), Vector3(-584.0, 0, -18.0), Vector3(134.6, 0, -23.6), Vector3(316.0, 0, -33.6)]; const TITRES := ["« Mille façons de tomber »", "« Le pain, une histoire creuse »", "« Parler aux arbres sans se fâcher »", "« Le feu expliqué aux glaçons »", "« Compter jusqu'à cent, et revenir »", "« Comment descendre d'ici »"]
+const LIVRES := [Vector3(-8.4, 0, 61.0), Vector3(-18.6, 0, 9.0), Vector3(-146.5, 0, 8.6), Vector3(-584.0, 0, -18.0), Vector3(134.6, 0, -23.6), Vector3(317.2, 0, -32.2)]; const TITRES := ["« Mille façons de tomber »", "« Le pain, une histoire creuse »", "« Parler aux arbres sans se fâcher »", "« Le feu expliqué aux glaçons »", "« Compter jusqu'à cent, et revenir »", "« Comment descendre d'ici »"]
 const PIECES := ["l_toile", "l_braise", "l_filin"]
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var felure: Felure; var fete := false
 static func ici(p: Vector3) -> bool: return p.x > 250.0 or Felure.ici(p)
