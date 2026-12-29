@@ -354,3 +354,53 @@ func e_colosse() -> void:
 	var v := Etat.vie; await combattre(25.0)
 	for e in j.vivants(): print("   ", e.genre, " ", e.mode, " pv ", e.pv, " ", e.global_position, " heros ", j.heros.global_position, " ", j.heros.mode, " proche ", j.plus_proche(j.heros.global_position, 40, Vector3.ZERO))
 	ok(j.arene.is_empty(), "colosse et grelon vaincus, vie %d sur %d" % [Etat.vie, v])
+const D := ["f_vu", "f_mamie", "f_forge", "f_haut", "f_dit1", "f_dit2", "f_dit3", "pierre_fourneau"]
+func forgeron(plus: Array, p: Vector3) -> void: await mineur(["m_torvald", "m_lac", "m_feu2", "pierre_lac"] + plus, p); j.camps.process_mode = Node.PROCESS_MODE_DISABLED; Etat.ajouter("sirop", 6)
+func sceaux_vides() -> void: while not j.posees.is_empty(): j.posees.pop_front().sceller("")
+func e_four() -> void: # l'entree, la premiere salle, le pilon
+	await forgeron([], Vector3(-638.4, 6, -18)); await im(30); await aller(Vector3(-640.6, 0, -18.4), 0.5, 5); await agir(); await im(170); await parler(); ok(Fourneau.ici(j.heros.global_position) and Etat.fait("f_vu"), "dans le Fourneau"); await aller(Vector3(-750, 0, 4), 1.0, 12); await parler(); ok(Etat.fait("f_mamie"), "Ambrine dans la glace"); ok(not await aller(Vector3(-750, 0, -20), 1.0, 5), "grande porte fermee")
+	await aller(Vector3(-745, 0, -4), 0.8, 8); await agir(); await parler(); await aller(Vector3(-738, 0, 1.1), 1.0, 9); await aller(Vector3(-724, 0, 2), 1.4, 9); await combattre(60.0); await parler(); ok(Etat.fait("f_forge"), "combat de la forge, vie %d" % Etat.vie); await im(60); await aller(Vector3(-725, 0, 2), 0.7, 6); await parler(); ok(Etat.fait("f_dit1"), "indice du pilon")
+	var c: Chose = j.fourneau.C.pilon; await aller(Vector3(-721.5, 0, 2), 0.6, 5); await viser(c, "lourd"); await im(90); ok(not Etat.fait("f_souf1"), "LOURD seul ne suffit pas"); await viser(c, "leger"); await im(60); sceaux_vides(); await viser(j.fourneau.C.ch1, "brulant"); await im(260); ok(c.position.y > 4.2, "le pilon monte (%.1f)" % c.position.y); await viser(c, "lourd"); await im(170)
+	ok(Etat.fait("f_souf1") and j.fourneau.nombre() == 1, "premier soufflet"); ok(j.objectif().contains("1 sur 3"), j.objectif())
+func e_nacelle() -> void: # la nacelle, puis la salle haute
+	await forgeron(["f_vu", "f_mamie", "f_forge", "f_souf1", "pierre_fourneau"], Vector3(-762, 0, 1)); await aller(Vector3(-774, 0, 2), 1.0, 9); await parler(); ok(Etat.fait("f_dit2"), "indice de la nacelle"); var n: Chose = j.fourneau.C.nacelle; await aller(Vector3(-777.5, 0, 0.5), 0.6, 6); await viser(j.fourneau.C.ch2, "brulant"); await im(90); ok(n.position.y < 0.8, "la vapeur seule ne la leve pas")
+	await aller(Vector3(-783.3, 0, 2), 0.5, 8); ok(j.heros.global_position.y > 0.3, "sur la nacelle (%.1f)" % j.heros.global_position.y); await viser(n, "leger"); await im(280); ok(j.heros.global_position.y > 5.8, "la nacelle monte (%.1f)" % j.heros.global_position.y); await aller(Vector3(-788.6, 6, 2), 0.7, 5); ok(j.heros.global_position.y > 5.8, "sur la corniche"); await aller(Vector3(-789.6, 6, 2.6), 0.6, 4); await agir(); await im(60); ok(Etat.fait("f_souf2"), "deuxieme soufflet")
+	sceaux_vides(); await aller(Vector3(-789, 6, -1), 0.8, 6); await aller(Vector3(-787.4, 6, -18), 1.0, 12); await aller(Vector3(-787, 6, -23), 1.0, 6); await combattre(60.0); await parler(); ok(Etat.fait("f_haut"), "combat de la salle haute, vie %d" % Etat.vie); await im(60); await aller(Vector3(-788, 6, -22), 0.6, 5); await parler(); ok(Etat.fait("f_dit3"), "indice du gong")
+	var c: Chose = j.fourneau.C.caisse; var t: Chose = j.fourneau.C.tuyere; await aller(Vector3(-786, 6, -18.2), 0.4, 6)
+	for i in 700:
+		if c.position.z < -24.6: break
+		j.heros.e.dir = Vector2(0, -1); await im(1)
+	j.heros.e.dir = Vector2.ZERO; ok(c.position.z < -24.3, "caisse poussee (%.1f)" % c.position.z); await aller(Vector3(-789.5, 6, -21.5), 0.6, 5); await viser(t, "brulant"); await im(330); ok(not c.visible, "sans REBOND, la caisse brule"); sceaux_vides(); await im(470); ok(c.visible and c.position.distance_to(c.depart) < 0.4, "une autre caisse")
+	await aller(Vector3(-786, 6, -18.2), 0.4, 6)
+	for i in 700:
+		if c.position.z < -24.6: break
+		j.heros.e.dir = Vector2(0, -1); await im(1)
+	j.heros.e.dir = Vector2.ZERO; await aller(Vector3(-789.5, 6, -21.5), 0.6, 5); await viser(c, "rebond"); await viser(t, "brulant"); await im(500); ok(Etat.fait("f_souf3") and j.fourneau.nombre() == 3, "le gong sonne, troisieme soufflet"); await im(120); ok(j.fourneau.R.porte_col.disabled, "la grande porte est ouverte"); ok(j.objectif().contains("grande porte"), j.objectif())
+	await aller(Vector3(-781.0, 6, -21.6), 0.5, 7); await agir(); await im(20); ok(Etat.fait("coffre14"), "coffre de la salle haute")
+func e_roi() -> void:
+	await forgeron(D + ["f_souf1", "f_souf2", "f_souf3"], Vector3(-750, 0, -8)); await im(200); await aller(Vector3(-750, 0, -31), 1.0, 12); await aller(Vector3(-750, 0, -36), 1.0, 4); ok(j.combat.get("id") == "roi", "le Roi-Givre s'eveille"); await im(230); j.heros.invincible = 0; j.heros.mode = "libre"; j.heros.recevoir(9999, j.heros.global_position + Vector3.RIGHT); await im(360); ok(j.arene.is_empty() and j.fourneau.roi.mode == "dort" and j.fourneau.roi.pv == j.fourneau.roi.pv0 and j.heros.global_position.z > -12.0, "defaite : ramene devant la porte"); await aller(Vector3(-750, 0, -31), 1.0, 12); await aller(Vector3(-750, 0, -36), 1.0, 4)
+	var h := j.heros; var t0 := j.t; var ouv := 0; var q := 0; var av := 0.0; var c := 0; Engine.time_scale = 1.0
+	for i in 90 * 170:
+		var r: RoiGivre = j.fourneau.roi; if Etat.fait("sceau3") or not r.vivant: break
+		if h.mode == "ko": q += 1; await im(420); await aller(Vector3(-750, 0, -36), 1.0, 14); continue
+		if not j.hud.lignes.is_empty(): await parler()
+		if Etat.vie < Etat.vie_max() * 0.4 and Etat.a("sirop") > 0: j.consommer("sirop")
+		if r.ouvert > 0.0 and av <= 0.0: ouv += 1
+		av = r.ouvert; c -= 1; var d := Vector2(r.global_position.x - h.global_position.x, r.global_position.z - h.global_position.z); h.e.dir = Vector2.ZERO
+		if (r.mode == "glisse" and d.length() < 6.0) or (r.mode == "vise" and r.t > 0.75) or r.pics.any(func(p: Dictionary) -> bool: return p.t < 0.45 and Vector2(p.p.x - h.global_position.x, p.p.z - h.global_position.z).length() < 1.6): h.e.dir = Vector2(-d.y, d.x).normalized(); h.e.coup("esquive"); await im(2); continue
+		if r.onde_r > 0.0 and absf(d.length() - r.onde_r) < 2.4 and r.onde_r < d.length() + 0.4 and h.is_on_floor(): h.e.coup("saut"); h.e.tenir_saut = true
+		if r.ouvert > 0.0:
+			if d.length() > 2.0: h.e.dir = d.normalized()
+			elif i % 9 == 0: h.corps.rotation.y = atan2(d.x, d.y); h.e.coup("coup")
+		elif r.phase == 1 and c <= 0 and r.mode == "suit": h.e.dir = Vector2.ZERO; await _mot(r, "brulant"); c = 60
+		elif r.phase == 2:
+			var s: Chose = j.fourneau.sources().reduce(func(a: Chose, b: Chose) -> Chose: return a if a.global_position.distance_to(r.global_position) < b.global_position.distance_to(r.global_position) else b); var ds := Vector2(s.position.x - r.global_position.x, s.position.z - r.global_position.z)
+			if ds.length() < 2.0 and c <= 0: await _mot(s, "brulant"); c = 40
+			else: var but := s.position + Vector3(ds.x, 0, ds.y).normalized() * 2.4; var v := Vector2(but.x - h.global_position.x, but.z - h.global_position.z); h.e.dir = v.limit_length(1.0) if v.length() > 0.4 else Vector2.ZERO
+		elif r.phase == 3 and c <= 0:
+			if r.mode == "tombe":
+				if r.haut < 0.5: await _mot(r, "brulant"); c = 50
+			elif r.haut > 1.5: await _mot(r, "lourd"); c = 20
+		await im(1)
+	h.e.dir = Vector2.ZERO; ok(Etat.fait("sceau3"), "Roi-Givre vaincu en %d s, %d ouvertures, %d defaites, vie %d, phase %d, pv %d" % [j.t - t0, ouv, q, Etat.vie, j.fourneau.roi.phase, j.fourneau.roi.pv]); await im(420); await parler(); await im(30); ok(j.arene.is_empty() and j.fourneau.R.four.find_child("flamme", true, false).visible, "le Fourneau brule"); ok(j.objectif().contains("Ambrine"), j.objectif())
+func _mot(c: Node3D, e: String) -> void: var d: Vector3 = c.global_position - j.heros.global_position; j.lacet = atan2(-d.x, -d.z); j.heros.corps.rotation.y = atan2(d.x, d.z); Etat.choisi = Etat.essences.find(e); await im(3); if j.visee == c: j.heros.e.coup("sceller"); await im(8)

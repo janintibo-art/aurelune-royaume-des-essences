@@ -9,7 +9,7 @@ const FOURNEAU := Vector3(-641.6, 6, -18.4)
 const FROIDS := [["m_feu1", Vector2(-546, 28), 13.0], ["m_feu2", Vector2(-620, -16), 17.0]]   # le froid mord tant que ce brasero est eteint
 const ENTREE := Vector3(-92, 5.7, -71.2); const FOYER := Vector3(-570, 2.6, -14)
 var jeu; var m: Monde; var C := {}; var R := {}; var gele := 0.0; var dit := 0.0
-static func ici(p: Vector3) -> bool: return Regions.de(p.x) == "mines"
+static func ici(p: Vector3) -> bool: return Regions.de(p.x) in ["mines", "fourneau"]
 func monter() -> void:
 	m = jeu.monde; var inter: Array = jeu.inter
 	_glace("m_glace1", Vector3(-92, 5.7, -70.9), 0.0); _glace("m_glace2", Vector3(-526, 0, 35), atan2(-18.0, -6.0)); _brasero("m_feu1", -538.4, 22.6)
@@ -35,7 +35,7 @@ func monter() -> void:
 	for q: Array in [["src1", -618.0, -29.8], ["src2", -633.0, -17.8]]: C[q[0]] = jeu._chose("source", q[0], Vector3(q[1], m.sol(q[1], q[2]) + 0.05, q[2]))
 	for q: Array in [[-592.0, -14.6, PI / 2 + 0.1], [-600.5, -15.4, PI / 2 + 0.1]]: m.poser("etai", q[0], q[1], q[2])
 	m.poser("porte_fourneau", -642.5, -18.4, PI / 2); m.boite(Vector3(-644.2, 8.5, -18.4), Vector3(1.4, 6, 7)); inter.append({"p": FOURNEAU, "r": 2.8, "txt": "Entrer dans le Grand Fourneau", "si": func() -> bool: return true, "f": _entrer})
-func _entrer() -> void: jeu.hud.toast("La porte du Grand Fourneau est encore scellée.")
+func _entrer() -> void: await jeu.sylve._aller(Vector3(-750, 0, 29.5), 0.0); jeu.hud.banniere("LE GRAND FOURNEAU")
 func _eclairer(c: Chose) -> void: Etat.faire(c.id); Sons.jouer("flamme", c.global_position, 0.7); Fx.gerbe(jeu, c.global_position + Vector3.UP * 0.7, Color("#ffd36b"), 16, 4, 0.08, 0.8); jeu.hud.toast("Une lampe de Pépin se rallume. (%d sur 5)" % jeu.quetes._compte("lampe_")); jeu._xp(10); jeu.garder()
 func _degeler(c: Chose) -> void: Etat.faire(c.id); Sons.jouer("fonte", c.global_position); Fx.gerbe(jeu, c.global_position, Color("#d8f7ff"), 24, 4.5, 0.11, 0.9, -3.0); jeu.hud.toast("%s est dégelé ! (%d sur 6)" % [["Mireille", "Tonton", "La Grosse", "Petit-Pois", "Gérard", "L'autre"][int(c.id.right(1))], jeu.quetes._compte("wag_")]); jeu._xp(15); jeu.garder()
 func _parler(e: String) -> void:
@@ -45,9 +45,9 @@ func _parler(e: String) -> void:
 	var L: Array = {"torvald": [["torvald", "Le lac est à l'ouest. Marche sur la glace claire, jamais sur la sombre. Je plaisante. Elles se valent."]], "mirza": [["mirza", "Asseyez-vous près de la marmite ! Tout est à échanger, sauf la marmite."]],
 		"pepin": [["pepin", "Ma prochaine lampe volera. Ou elle explosera. Ou les deux, dans cet ordre."]] if jeu.quetes.etat("lampes") != 1 else [["pepin", "Il y en a une dans l'entrée, une dans le tunnel, une près des rails, une dans la montée, et une vers le lac !"]]}[e]
 	jeu.hud.dire(L, func() -> void: if e == "mirza": jeu.hud.ouvrir("etabli:mirza"))
-func _lampe(p: Vector3, r: float, f: float) -> OmniLight3D:
+func _lampe(p: Vector3, r: float, f: float, ou := "mines") -> OmniLight3D:
 	if Etat.finesse < 2: return null
-	var l := OmniLight3D.new(); l.position = p; l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffb43c"); l.shadow_enabled = false; m.noeuds.mines.add_child(l); return l
+	var l := OmniLight3D.new(); l.position = p; l.omni_range = r; l.light_energy = f; l.light_color = Color("#ffb43c"); l.shadow_enabled = false; m.noeuds[ou].add_child(l); return l
 func _glace(id: String, p: Vector3, a: float) -> void: var c: Chose = jeu._chose("glace", id, p + Vector3.UP * 1.7); c.rotation.y = a; C[id] = c; c.pris.connect(_fondue.bind(c))
 func _brasero(id: String, x: float, z: float) -> void: var c: Chose = jeu._chose("brasero", id, Vector3(x, m.sol(x, z) + 0.55, z)); C[id] = c; c.pris.connect(_allume.bind(c))
 func _fondue(c: Chose) -> void:
@@ -61,6 +61,7 @@ func remettre() -> void:
 	gele = 0.0; dit = 0.0; for e: String in NAINS: jeu.pnj[e].jouer("repos")
 func mecanismes(dt: float) -> void:
 	var h: Vector3 = jeu.heros.global_position; dit -= dt; if not ici(h): gele = 0.0; return
+	if Fourneau.ici(h): gele = 0.0; jeu.fourneau.mecanismes(dt); return
 	var f: Node3D = R.foyer.find_child("flamme", true, false); f.scale = Vector3(0.45, 0.32 + 0.04 * sin(jeu.t * 7.0), 0.45)
 	if R.lum2: R.lum2.visible = Etat.fait("m_feu2")
 	if R.lum1: R.lum1.visible = Etat.fait("m_feu1"); R.lum1.light_energy = 1.4 + 0.18 * sin(jeu.t * 9.0); R.lum.light_energy = 1.7 + 0.2 * sin(jeu.t * 6.0)
@@ -69,11 +70,12 @@ func mecanismes(dt: float) -> void:
 	if gele >= 1.0 and jeu.joue and not jeu.heros.bloque and jeu.arene.is_empty() and jeu.hud.lignes.is_empty() and Etat.vie > Etat.vie_max() * 0.35: # il affaiblit, il ne tue pas
 		Etat.vie = maxf(Etat.vie_max() * 0.35, Etat.vie - Etat.vie_max() * 0.02 * dt); if dit <= 0.0: dit = 14.0; jeu.hud.toast("Le froid te mord. Il faudrait du feu, et vite.")
 func bouche(p: Vector3) -> bool: # Nilwen ne traverse pas la glace
+	if Fourneau.ici(p): return jeu.fourneau.bouche(p)
 	for id: String in ["m_glace1", "m_glace2"]: if not Etat.fait(id) and Vector2(p.x - C[id].position.x, p.z - C[id].position.z).length() < 1.7: return true
 	return false
-func air() -> String: var p: Vector3 = jeu.heros.global_position; return "braseval" if Vector2(p.x - FOYER.x, p.z - FOYER.z).length() < 19.0 else "mines"
+func air() -> String: var p: Vector3 = jeu.heros.global_position; return "fourneau" if Fourneau.ici(p) else "braseval" if Vector2(p.x - FOYER.x, p.z - FOYER.z).length() < 19.0 else "mines"
 func refuge() -> Vector3:
-	var p: Vector3 = jeu.heros.global_position; var b := Vector3(-512, 0, 40)
+	var p: Vector3 = jeu.heros.global_position; var b := Vector3(-512, 0, 40); if Fourneau.ici(p): return jeu.fourneau.refuge()
 	if Etat.fait("m_braseval") and p.distance_to(Vector3(-566, 2.6, -2)) < p.distance_to(b): b = Vector3(-566, 0, -2)
 	if Etat.fait("m_lac") and p.x < -603.0: b = Vector3(-608, 0, -17)
 	return Vector3(b.x, m.sol(b.x, b.z) + 0.3, b.z)
@@ -87,6 +89,7 @@ func histoire(p: Vector3) -> bool:
 	if not ici(p):
 		if Etat.fait("s_fin") and not Etat.fait("m_tunnel") and p.distance_to(ENTREE) < 7.0: return s._dire("m_tunnel", [["nilwen", "L'entrée des mines. Cette glace n'a pas fondu de tout l'été."], ["haru", "Elle a un mot, tout au fond : ENDORMI. " + ("Mais j'ai mieux que ça, maintenant." if Etat.essences.has("brulant") else "Il faudrait quelque chose de brûlant.")], ["nilwen", "Vise-la, et recule." if Etat.essences.has("brulant") else "Dagna est née ici. Elle saura, elle."]])
 		return false
+	if Fourneau.ici(p): return jeu.fourneau.histoire(p)
 	if not Etat.fait("m_vu"): return s._dire("m_vu", [["haru", "Mon souffle fait des nuages."], ["nilwen", "Les nains n'ont jamais eu froid de leur vie. Ce froid-là n'est pas naturel."]])
 	for c: Dictionary in COMBATS: if not Etat.fait(c.id) and p.distance_to(c.c) < c.r - 1.6: return s._dire(c.id + "_dit", [["nilwen", "Des encriers pris dans la glace ! Ton épée va glisser dessus."], ["haru", "Pas si je les réchauffe d'abord."]], func() -> void: jeu._lancer_combat(c)) if not Etat.fait(c.id + "_dit") else _lancer(c)
 	if not Etat.fait("m_wagon") and Etat.fait("m_galerie") and Vector2(p.x + 546, p.z - 28).length() < 12.0: return s._dire("m_wagon", [["haru", "Le passage est là-haut. Et ce wagonnet s'arrête juste dessous."], ["nilwen", "Il ferait une belle marche. Mais ses roues sont prises dans le givre."]])
@@ -95,6 +98,7 @@ func histoire(p: Vector3) -> bool:
 	return false
 func _lancer(c: Dictionary) -> bool: jeu._lancer_combat(c); return true
 func objectif() -> String:
+	if Fourneau.ici(jeu.heros.global_position): return jeu.fourneau.objectif()
 	if not Etat.essences.has("brulant"): return "Parle à Dagna, à Aubeclaire" if Etat.fait("bati_forge") else "Rebâtis la forge de Dagna, à Aubeclaire"
 	if not Etat.fait("m_glace1"): return "Fais fondre la glace, à la falaise des nains"
 	if not ici(jeu.heros.global_position): return "Entre dans les mines, à la falaise des nains"
@@ -102,6 +106,7 @@ func objectif() -> String:
 	if not Etat.fait("m_feu1"): return "Rallume le brasero de la galerie"
 	return "Rejoins Braseval, par la corniche" if not Etat.fait("m_braseval") else ("Parle à Torvald, près du feu de Braseval" if not Etat.fait("m_torvald") else "Rejoins le Grand Fourneau, au-dessus du lac de cristal")
 func but() -> Vector3:
+	if Fourneau.ici(jeu.heros.global_position): return jeu.fourneau.but()
 	if not Etat.essences.has("brulant"): return jeu.pnj.dagna.global_position
 	if not Etat.fait("m_glace1") or not ici(jeu.heros.global_position): return ENTREE
 	if not Etat.fait("m_glace2"): return C.m_glace2.position

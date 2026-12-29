@@ -1,9 +1,10 @@
 class_name Tirs extends Node3D
 # Graines et boules d'encre. Une chose qui porte REBOND les renvoie : vers une clochette, sinon vers celui qui a tire. Un coup d'epee aussi.
 var jeu; var L: Array[Dictionary] = []; var cloches: Array[Dictionary] = []
-func tirer(p: Vector3, v: Vector3, force: float, de: Node3D = null, encre := false) -> void:
+func tirer(p: Vector3, v: Vector3, force: float, de: Node3D = null, encre := false, braise := false) -> void:
 	var n := Modele.creer("noyau", false); add_child(n); n.global_position = p; if encre: n.scale = Vector3.ONE * 1.15; Modele.param(n, "teinte", Color(0.36, 0.16, 0.75, 0.85))
-	L.append({"n": n, "v": v, "f": force, "de": de.get_instance_id() if de else 0, "t": 0.0, "ami": false}); Sons.jouer("crache", p, 0.6)
+	if braise: n.scale = Vector3.ONE * 1.2; Modele.param(n, "teinte", Color(1.0, 0.42, 0.10, 0.9))
+	L.append({"n": n, "v": v, "f": force, "de": de.get_instance_id() if de else 0, "t": 0.0, "ami": false, "braise": braise}); Sons.jouer("crache", p, 0.6)
 func vider() -> void:
 	for q in L: if is_instance_valid(q.n): q.n.queue_free()
 	L.clear()
@@ -28,7 +29,7 @@ func _physics_process(dt: float) -> void:
 			if not c.visible: continue
 			var r := s - c.global_position; if absf(r.x) > c.demi.x + 0.28 or absf(r.z) > c.demi.z + 0.28 or absf(r.y) > c.demi.y + 0.35 or q.t < 0.05: continue
 			if c.ressort() and not q.ami: _renvoyer(q, p, c); s = q.n.global_position; c.ecrase = 0.6; break
-			elif not c.ressort(): fin = true
+			elif not c.ressort(): fin = true; if q.braise and c.genre == "caisse" and c.actif: jeu.posees.erase(c); c._consumer()
 		if q.ami:
 			for k in cloches: if s.distance_to(k.n.global_position + Vector3.UP * 1.7) < 0.95: k.f.call(); fin = true
 			for e: Node3D in jeu.vivants():

@@ -272,6 +272,7 @@ def torvald(): return nain('#e8b48c', '#8a8494', '#565064', '#aca6b4', '#b9563a'
 def mirza(): return nain('#f3bd94', '#6a3a2c', '#3f2220', '#8a5038', '#f7e6c8', '#c23f56', '#8a2a44', '#7a5a6a', '#6b4438', '#ffd36b', coiffe='macarons', tablier='#fff3dc', long=True, le=.186, mach=1.3, nez=1.4)
 def pepin(): return nain('#fbcfa8', '#f2a63a', '#b8691e', '#ffc460', '#dfe9f2', '#4a9a8a', '#2c6a66', '#8a6a4a', '#5f4a4a', '#ffe08a', lunettes=True, H=.34, E=.66, le=.150, rt=.232, bras_l=.34, gros=1.1, mach=1.0, nez=1.3)
 def ambrine(): return nain('#f8c39a', '#ff7d3a', '#c44420', '#ffa35a', '#fff3e0', '#7a3f8a', '#4f2a68', '#e0a878', '#6b3320', '#ffd76a', coiffe='natte', lunettes=False, mach=1.3, nez=1.4, cape_=('#e8663a', '#a83a2a'))
+def mamie(): return nain('#f0b890', '#e6e0ee', '#aaa2bc', '#ffffff', '#fff3e0', '#7a3f8a', '#4f2a68', '#a87a6a', '#6b3320', '#ffd76a', coiffe='natte', tablier='#c98a5a', mach=1.5, nez=1.6)
 def gob(peau, p2, habit, hab2, marchand): # tete ronde, grandes oreilles ouvertes, costumes cousus
     C = Corps(hanche=.33, epaule=.62, le=.135, lh=.088, rt=.25, bras=.44, gros=1.0, tete='dessinee'); p = Piece(); T = tronc(C); r = C.rt; z0 = C.tete; laine, laiton, cuir = '#f1e4c8', '#ffc53d', '#6b4030'
     f = lambda co: jupe(C)(co) if co.z < C.hanche + .02 else T(co); botte = peau if not marchand else '#8a4aa8'
@@ -364,6 +365,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine):
+for f in (haru, haru_b, haru_c, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

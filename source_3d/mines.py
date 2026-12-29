@@ -114,3 +114,61 @@ def porte_fourneau(): # la gueule du Grand Fourneau, 5 m
 def epee_braise(): # Lame de braise : acier noir et coeur rouge
     p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#3a2a34', n=10); p.boule((0, .155, 0), .036, LA, sub=2); p.bloc((0, -.065, 0), (.060, .060, .32), LA, bas=LA2, biseau=.02); [p.bloc((0, -.10, k * .15), (.05, .12, .05), LA, bas=LA2, biseau=.015) for k in (-1, 1)]; p.boule((0, -.066, 0), (.042, .040, .042), BR2, m='lueur', sub=2)
     p.tube([(0, -.09, 0), (0, -.34, 0), (0, -.76, .01), (0, -1.0, 0)], [(.062, .018), (.072, .018), (.078, .016), (.004, .003)], '#5a5478', bas='#3a3454', haut=(1, 0, 0), n=8); p.tube([(0, -.12, 0), (0, -.45, .01), (0, -.86, .006)], [(.018, .021), (.022, .021), (.004, .012)], BR, bas=BR2, m='lueur', haut=(1, 0, 0), n=8); return [p]
+# ---------------- le Grand Fourneau
+@modele
+def chaudiere(): # 1,5 m ; BRULANT l'allume ; la flamme est a part
+    p = Piece(); p.tour((0, 0, 0), [(.86, 0), (.86, .16), (.74, .20)], RO2, bas=RO3, n=8, carre=1); p.tour((0, 0, .18), [(.62, 0), (.72, .30), (.72, .85), (.55, 1.20), (.20, 1.38), (.02, 1.40)], LA, bas=LA2, n=24); [p.tour((0, 0, z), [(.74, 0), (.77, .03), (.77, .09), (.74, .12)], LA2, bas='#7a4a35', n=24) for z in (.42, .96)]
+    p.tube([(0, .1, 1.45), (0, .1, 1.95), (0, .55, 2.05)], [.13, .13, .16], LA2, n=10); p.tour((.45, -.42, 1.22), [(.16, 0), (.17, .03), (.02, .05)], '#fff3dc', rot=(1.1, 0, .8), n=14); [p.boule((cos(a) * .76, sin(a) * .76, .74), .045, '#ffe9a8', sub=1) for a in (i * pi / 5 for i in range(10))]
+    p.bloc((0, -.66, .66), (.62, .20, .44), '#2c2036', biseau=.05); [p.bloc((x, -.78, .66), (.05, .05, .42), LA2, biseau=.01, cuts=1) for x in (-.2, 0, .2)]
+    f = Piece('flamme', (0, -.74, .48)); [f.tour((x, -.74, .48), [(.03, 0), (r, h * .3), (r * .6, h * .6), (.01, h)], c, bas=BR2, n=8, m='lueur') for x, r, h, c in ((0, .15, .50, '#ffd36b'), (.17, .10, .36, BR), (-.17, .10, .38, BR))]; f.tour((0, .55, 2.12), [(.10, 0), (.24, .2), (.14, .5), (.01, .8)], '#ffe9c0', bas=BR, n=9, m='lueur'); return [p, f]
+@modele
+def pilon(): # marteau de vapeur, centre au milieu
+    p = Piece(); p.bloc((0, 0, .1), (1.7, 1.5, 1.1), '#8a90ac', bas=RO3, biseau=.14, bruit=.02); [p.bloc((0, 0, z), (1.78, 1.58, .18), LA, bas=LA2, biseau=.04) for z in (-.25, .5)]; p.bloc((0, 0, -.55), (1.35, 1.15, .30), '#c4cbe0', bas=RO2, biseau=.08); p.tour((0, 0, .6), [(.26, 0), (.26, 3.2)], '#b9c0d8', bas=RO2, n=14); p.tour((0, -.78, .12), [(.30, 0), (.30, .04), (.02, .06)], BR, rot=(pi / 2, 0, 0), m='lueur', n=6, carre=1); return [p]
+@modele
+def portique(): # ce qui tient le pilon, 7 m
+    p = Piece(); [p.bloc((k * 1.35, 0, 3.4), (.46, .62, 6.9), RO2, bas=RO3, biseau=.10, bruit=.03) for k in (-1, 1)]; p.bloc((0, 0, 6.7), (3.6, 1.0, .8), LA2, bas='#7a4a35', biseau=.12); [p.bloc((k * 1.35, 0, z), (.58, .74, .2), LA, bas=LA2, biseau=.04) for k in (-1, 1) for z in (.5, 2.6, 4.7)]; p.bloc((0, 0, .16), (3.4, 2.0, .34), RO2, bas=RO3, biseau=.10); p.bloc((0, 0, .36), (1.5, 1.3, .16), LA2, biseau=.04); p.tube([(1.5, .2, 6.6), (2.4, .4, 6.2), (2.6, .5, 3.0), (2.4, .4, .3)], [.14] * 4, LA2, n=9); return [p]
+@modele
+def nacelle(): # monte-charge, 2,6 m, centre au milieu du plancher
+    p = Piece(); [p.bloc((-1.05 + i * .42, 0, 0), (.40, 2.6, .20), [BO, '#b8794a'][i % 2], bas=BO2, biseau=.03, bruit=.01) for i in range(6)]; [p.bloc((0, y, 0), (2.7, .16, .30), LA2, bas='#7a4a35', biseau=.03) for y in (-1.25, 1.25)]; [p.bloc((x, 0, 0), (.16, 2.6, .30), LA2, bas='#7a4a35', biseau=.03) for x in (-1.28, 1.28)]
+    [(p.tour((x, y, .1), [(.09, 0), (.09, .55)], LA, bas=LA2, n=8), p.boule((x, y, .72), .13, '#ffd98a', m='lueur', sub=2)) for x in (-1.22, 1.22) for y in (-1.18, 1.18)]; p.tour((0, 0, -.35), [(.55, 0), (.75, .22), (.75, .28)], LA, bas=LA2, n=16); return [p]
+@modele
+def soufflet(): # le haut est a part : il bat quand il respire
+    p = Piece(); p.bloc((0, .3, .25), (1.7, 2.2, .24), BO, bas=BO2, biseau=.07); [p.bloc((k * .7, y, .08), (.22, .22, .3), RO2, bas=RO3, biseau=.05) for k in (-1, 1) for y in (-.5, 1.1)]; p.tube([(0, -.8, .55), (0, -1.5, .5), (0, -2.1, .42)], [.30, .20, .24], LA, bas=LA2, n=14)
+    h = Piece('haut', (0, -.75, .4)); [h.tour((0, .35 + i * .02, .38 + i * .15), [(.74, 0), (.84, .07), (.74, .15)], '#a8503a' if i % 2 else '#8a3a34', bas='#5a2430', ech=(1, 1.22), n=20) for i in range(5)]; h.bloc((0, .3, 1.24), (1.7, 2.2, .20), BO, bas=BO2, rot=(.10, 0, 0), biseau=.07); h.tube([(0, 1.3, 1.34), (0, 1.9, 1.62)], [.08, .07], BO2, n=8); h.tour((0, .3, 1.34), [(.34, 0), (.34, .05), (.05, .08)], LA, bas=LA2, n=6, carre=1)
+    f = Piece('feu', (0, -2.1, .42)); f.tour((0, -2.12, .42), [(.10, 0), (.26, .25), (.14, .65), (.01, 1.0)], '#ffd36b', bas=BR2, rot=(pi / 2, 0, 0), n=10, m='lueur'); return [p, h, f]
+@modele
+def gong(): # sur son portique ; le disque et le givre sont a part
+    p = Piece(); [p.bloc((k * 1.05, 0, 1.4), (.26, .30, 2.8), BO, bas=BO2, biseau=.06) for k in (-1, 1)]; p.bloc((0, 0, 2.75), (2.7, .34, .26), BO, bas=BO2, biseau=.06); [p.bloc((k * 1.05, 0, .1), (.55, .7, .24), RO2, bas=RO3, biseau=.06) for k in (-1, 1)]
+    c = Piece('fleur', (0, 0, 2.6)); c.tour((0, .06, 1.7), [(.78, 0), (.80, .05), (.62, .10), (.30, .12), (.26, .18), (.02, .20)], LA, bas=LA2, rot=(pi / 2, 0, 0), n=28); [c.tube([(k * .45, 0, 2.62), (k * .42, 0, 2.3)], [.025, .025], BO2, n=5, sub=1) for k in (-1, 1)]
+    g = Piece('givre', (0, 0, 1.7)); [eclat_glace(g, cos(a) * .55, -.12, 1.7 + sin(a) * .55, .22, .62, (.9 * sin(a), 0, a - pi / 2)) for a in (i * pi / 4 for i in range(8))]; g.boule((0, -.1, 1.7), (.55, .2, .55), GL2, bas=GL3, sub=2, bruit=.06); return [p, c, g]
+@modele
+def tuyere(): # crache des braises quand elle est BRULANT ; vers l'avant
+    p = Piece(); p.bloc((0, .3, .45), (1.5, 1.5, .9), RO2, bas=RO3, biseau=.14, bruit=.04); p.tour((0, .75, 1.05), [(.62, 0), (.66, .3), (.50, .9), (.42, 1.3), (.56, 1.42), (.56, 1.56), (.40, 1.56), (.30, 1.2), (.02, 1.15)], LA, bas=LA2, rot=(pi / 2, 0, 0), n=22); [p.tour((0, .75 - z, 1.05), [(r, 0), (r + .05, .04), (r, .12)], LA2, rot=(pi / 2, 0, 0), n=22) for z, r in ((.12, .66), (.62, .56))]
+    f = Piece('flamme', (0, -.72, 1.05)); f.boule((0, -.62, 1.05), (.34, .16, .34), '#ffb84a', bas=BR2, m='lueur', sub=2); return [p, f]
+@modele
+def porte_soufflets(): # trois feux, un par soufflet
+    p = Piece(); [p.bloc((k * 1.65, 0, 2.6), (3.2, .5, 5.2), RO2, bas=RO3, biseau=.12, bruit=.03) for k in (-1, 1)]; [p.bloc((k * 1.65, -.26, z), (3.1, .12, .30), LA, bas=LA2, biseau=.04) for k in (-1, 1) for z in (.6, 2.6, 4.6)]; [p.bloc((k * .22, -.28, 2.6), (.24, .14, 4.9), LA2, bas='#7a4a35', biseau=.04) for k in (-1, 1)]; L = [p]
+    for i, (x, z) in enumerate(((-1.3, 1.65), (1.3, 1.65), (0, 3.65))): p.tour((x, -.30, z), [(.62, 0), (.62, .10), (.46, .12), (.44, .04), (.02, .04)], LA, bas=LA2, rot=(pi / 2, 0, 0), n=26); f = Piece(f'feu{i}', (x, -.36, z)); f.tour((x, -.36, z - .34), [(.04, 0), (.26, .22), (.16, .5), (.01, .80)], '#ffd36b', bas=BR2, n=10, m='lueur'); L.append(f)
+    return L
+@modele
+def grand_fourneau(): # 11 m de large, 9 m de haut
+    p = Piece(); p.tour((0, 1.5, 0), [(5.4, 0), (5.2, 1.0), (4.6, 3.6), (3.3, 6.2), (2.0, 8.2), (1.7, 10.5)], RO2, bas=RO3, ech=(1, .62), n=14, carre=1, bruit=.10); [p.tour((0, 1.5, z), [(r, 0), (r + .22, .08), (r + .22, .42), (r, .5)], LA, bas=LA2, ech=(1, .62), n=28) for z, r in ((.9, 5.1), (4.4, 4.05), (7.4, 2.42))]
+    p.tour((0, -1.55, 2.5), [(2.0, 0), (2.35, .1), (2.35, .7), (1.85, .8), (1.75, .2), (.02, .15)], LA, bas=LA2, rot=(pi / 2, 0, 0), n=32); p.tour((0, -1.62, 2.5), [(1.8, 0), (.02, .05)], '#2c1c30', rot=(pi / 2, 0, 0), n=28); [p.boule((cos(a) * 2.12, -2.32, 2.5 + sin(a) * 2.12), .13, '#ffe9a8', sub=1) for a in (i * pi / 6 for i in range(12))]
+    [p.tube([(k * 3.6, -.6, 2.0), (k * 4.8, -1.2, 2.6), (k * 5.6, -.8, 1.0), (k * 5.8, -.6, 0)], [.34, .34, .34, .4], LA2, bas='#7a4a35', n=12) for k in (-1, 1)]
+    f = Piece('flamme', (0, -1.75, 1.0)); [f.tour((x, -1.85, .95), [(.05, 0), (r, h * .28), (r * .62, h * .6), (.02, h)], c, bas=BR2, n=11, m='lueur') for x, r, h, c in ((0, .85, 3.0, '#ffd36b'), (.95, .50, 2.0, BR), (-.95, .52, 2.2, BR), (.45, .4, 1.7, '#ffb84a'))]
+    g = Piece('givre', (0, -2, 0)); r2 = random.Random(8); [eclat_glace(g, x, -2.2 - abs(x) * .05 * -1, -.1, r2.uniform(.3, .6), r2.uniform(1.0, 2.6), (.15, x * .06, 0)) for x in (-3.6, -2.6, -1.7, -.7, .2, 1.1, 2.0, 2.9, 3.8)]; [eclat_glace(g, x, -2.45, 4.5, .24, r2.uniform(.8, 1.9), (pi, 0, 0)) for x in (-1.6, -.8, 0, .8, 1.6)]; return [p, f, g]
+@modele
+def pic_glace(): # tombe du plafond, pointe en bas, 2 m
+    p = Piece(); eclat_glace(p, 0, 0, 2.0, .42, 2.0, (pi, 0, 0)); eclat_glace(p, .3, .1, 2.0, .24, 1.2, (pi, .1, 0)); eclat_glace(p, -.26, -.1, 2.0, .22, 1.3, (pi, -.1, 0)); return [p]
+@modele
+def prison(): # un cristal ferme, 2,7 m
+    p = Piece(); p.tour((0, 0, -.1), [(.95, 0), (1.12, .6), (.98, 1.9), (.10, 2.8)], GL, bas=GL2, n=7, carre=1); return [p]
+@modele
+def roi_givre(): # il flotte ; 3,6 m. corps, tete, couronne, bras, six plaques de glace
+    p = Piece('corps'); p.tour((0, 0, .15), [(.05, 0), (.55, .5), (1.05, 1.05), (.92, 1.5), (.62, 2.0), (.74, 2.45), (.30, 2.75)], '#5a6cc0', bas='#1f2458', n=20, bruit=.03); [p.tube([(cos(a) * .85, sin(a) * .85, 1.2), (cos(a) * 1.05, sin(a) * 1.05, .55), (cos(a) * .75, sin(a) * .75, -.05)], [(.26, .06), (.20, .05), (.01, .01)], ['#7fa6ee', '#4a58ac'][i % 2], bas='#1f2458', haut=(cos(a), sin(a), 0), n=8) for i, a in enumerate(i * pi / 6 for i in range(12))]
+    p.tour((0, 0, 2.05), [(.66, 0), (.72, .06), (.72, .18), (.64, .22)], LA, bas=LA2, n=20); p.boule((0, -.60, 2.18), (.20, .12, .20), '#ff5f8f', m='lueur', sub=2)
+    t = Piece('tete', (0, 0, 2.75)); t.boule((0, 0, 3.12), (.44, .42, .48), '#1b1c46', sub=3); t.tour((0, -.02, 2.72), [(.10, 0), (.40, .18), (.46, .45), (.30, .52)], '#cfe6ff', bas='#7fa6ee', n=16); [t.boule((k * .17, -.38, 3.16), (.085, .05, .06), '#8ff6ff', m='lueur', sub=2) for k in (-1, 1)]; [t.tube([(x, -.34, 2.96), (x * 1.2, -.44, 2.66), (x * .8, -.40, 2.66 - h)], [(.09, .06), (.07, .05), (.005, .005)], '#e9f6ff', bas='#8fc4f0', n=7) for x, h in ((-.24, .25), (-.08, .55), (.08, .60), (.24, .28))]
+    c = Piece('couronne', (0, 0, 3.4)); c.tour((0, 0, 3.36), [(.42, 0), (.46, .04), (.46, .18), (.42, .22)], LA, bas=LA2, n=20); [eclat_glace(c, cos(a) * .42, sin(a) * .42, 3.5, .11, .75 if i % 2 == 0 else .48, (-sin(a) * .25, cos(a) * .25, 0)) for i, a in enumerate(i * pi / 4 - pi / 2 for i in range(8))]; L = [p, t, c]
+    for n, k in (('brasG', 1), ('brasD', -1)): b = Piece(n, (k * .78, 0, 2.35)); b.boule((k * .86, 0, 2.38), (.34, .32, .32), GL2, bas=GL3, sub=2, bruit=.05); [eclat_glace(b, k * (.8 + i * .14), .02, 2.5, .10, .5, (0, k * (.2 + i * .3), 0)) for i in range(3)]; b.tube([(k * .95, 0, 2.25), (k * 1.15, -.10, 1.75), (k * 1.10, -.35, 1.35)], [.17, .14, .19], '#5a6cc0', bas='#1f2458', n=10); [b.tube([(k * 1.10 + x, -.38, 1.32), (k * 1.10 + x * 1.7, -.52, 1.08), (k * 1.10 + x * 1.3, -.56, .84)], [.07, .06, .01], '#cfe6ff', bas='#7fa6ee', n=6, sub=2) for x in (-.13, 0, .13)]; L.append(b)
+    for i in range(6): a = i * pi / 3 + pi / 6; u = V((cos(a), sin(a), 0)); q = Piece(f'plaque{i}', u * 1.15 + V((0, 0, 1.5))); q.tour(u * 1.18 + V((0, 0, .55)), [(.12, 0), (.52, .55), (.46, 1.35), (.04, 2.1)], GL, bas=GL3, ech=(.9, .9), n=5, carre=1); L.append(q)
+    return L

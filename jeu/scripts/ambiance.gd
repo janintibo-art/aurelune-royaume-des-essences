@@ -12,12 +12,12 @@ func _init() -> void:
 	if not quest: env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.04; env.glow_hdr_threshold = 1.05; env.adjustment_enabled = true; env.adjustment_saturation = 1.10; env.adjustment_contrast = 1.03
 	soleil = DirectionalLight3D.new(); soleil.basis = Basis.looking_at(-Vector3(0.45, 0.72, 0.60)); soleil.light_color = Color("#fff0d2"); soleil.light_energy = 1.12; soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 26.0 if quest else 60.0; soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if quest else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; soleil.shadow_blur = 0.6; soleil.shadow_normal_bias = 1.2; add_child(soleil); _quest = quest
 # ---------------- une lumiere par region : ambiante, brume, debut, fin, soleil, force
-const P := {"val": ["#a9b9f2", 0.74, "#a8d8f6", 30.0, 170.0, "#fff0d2", 1.12, 0.55], "sylve": ["#9fc4e0", 0.72, "#8fd8cc", 16.0, 120.0, "#fff2c4", 1.05, 0.72], "atelier": ["#6f6ab0", 0.62, "#2a2350", 12.0, 60.0, "#8fa0ff", 0.0, 0.3], "racines": ["#8f9ad8", 0.95, "#1d3f4a", 14.0, 62.0, "#bfe8ff", 0.55, 0.85], "mines": ["#93a2e4", 0.92, "#1b2350", 13.0, 60.0, "#cfe0ff", 0.50, 0.85]}
+const P := {"val": ["#a9b9f2", 0.74, "#a8d8f6", 30.0, 170.0, "#fff0d2", 1.12, 0.55], "sylve": ["#9fc4e0", 0.72, "#8fd8cc", 16.0, 120.0, "#fff2c4", 1.05, 0.72], "atelier": ["#6f6ab0", 0.62, "#2a2350", 12.0, 60.0, "#8fa0ff", 0.0, 0.3], "racines": ["#8f9ad8", 0.95, "#1d3f4a", 14.0, 62.0, "#bfe8ff", 0.55, 0.85], "mines": ["#93a2e4", 0.92, "#1b2350", 13.0, 60.0, "#cfe0ff", 0.50, 0.85], "fourneau": ["#a69ad8", 0.92, "#2a2044", 14.0, 66.0, "#ffe0c8", 0.55, 0.85]}
 var _quest := false; var ici := "val"; var vu: Array = []
 func profil(id: String, vite := false) -> void:
 	if id == ici and vu.is_empty(): return
 	var q: Array = P[id]; var k := 1.0 if vite else 0.03; ici = id; env.ambient_light_color = env.ambient_light_color.lerp(Color(q[0]), k); env.ambient_light_energy = lerpf(env.ambient_light_energy, q[1], k); env.fog_light_color = env.fog_light_color.lerp(Color(q[2]), k); env.fog_depth_begin = lerpf(env.fog_depth_begin, q[3], k); env.fog_depth_end = lerpf(env.fog_depth_end, q[4], k); env.fog_density = lerpf(env.fog_density, q[7], k); soleil.light_color = soleil.light_color.lerp(Color(q[5]), k); soleil.light_energy = lerpf(soleil.light_energy, q[6], k); vu = [] if absf(soleil.light_energy - q[6]) < 0.005 and absf(env.fog_depth_end - q[4]) < 0.5 else [id]
-	var ferme := id in ["racines", "atelier", "mines"]; if ferme != dedans or ferme: dedans = ferme; _ferme()
+	var ferme := id in ["racines", "atelier", "mines", "fourneau"]; if ferme != dedans or ferme: dedans = ferme; _ferme()
 var dedans := false
 func _ferme() -> void: # sous l'ecorce, plus de ciel
 	for n in get_children(): if n is MeshInstance3D: n.visible = not dedans

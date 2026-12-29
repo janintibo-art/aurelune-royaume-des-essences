@@ -3,11 +3,11 @@ class_name Flore extends RefCounted
 const PLEINS := {"arbre1": [0.38, 3.0], "arbre2": [0.38, 3.0], "arbre3": [0.38, 3.0], "sapin": [0.38, 3.0], "roche": [0.8, 1.0], "geant1": [0.85, 5.0], "geant2": [1.0, 5.0], "geant3": [0.75, 5.0], "champi_geant": [0.34, 2.0], "stalagmite": [0.55, 2.0]}   # tronc : rayon, hauteur
 const VUE := {"herbe": [false, false, 1], "fleurs": [false, false, 1], "fleurs2": [false, false, 1], "champignon": [false, false, 1], "buisson": [true, false, 1], "fougere": [false, false, 1], "roche": [true, true, 0], "falaise": [true, true, 0], "geant1": [true, false, 2], "geant2": [true, false, 2], "geant3": [true, false, 2], "champi_geant": [true, true, 1], "arbre1": [true, false, 0], "arbre2": [true, false, 0], "arbre3": [true, false, 0], "sapin": [true, false, 0]}   # ombre, contour meme sur Quest 2, distance
 const NUS := {"val": [[1, 25, 3], [5.6, 29, 2], [-14, 10, 4.5], [-17, -1, 4.5], [-6, -7, 4.5], [2, 9, 2.5], [0, 60, 4], [-25, 5, 3], [-34.5, 9, 2.5]],
-	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": [], "mines": []}   # places a laisser libres [x, z, r]
+	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": [], "mines": [], "fourneau": []}   # places a laisser libres [x, z, r]
 static func libre(id: String, x: float, z: float) -> bool:
 	for c: Array in NUS[id]: if Vector2(x - c[0], z - c[1]).length() < c[2]: return false
 	return true
-static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines}[id].call(m)
+static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines, "fourneau": _mines.bind("fourneau")}[id].call(m)
 static func _arbres(m: Monde, r: RandomNumberGenerator, R: Dictionary, essais: int, d0: float, e1: float, e2: float, choix: Callable, L: Dictionary, id: String) -> void:
 	var G := {} # cases de 6 m : on ne compare qu'aux voisins
 	for i in essais:
@@ -76,8 +76,8 @@ static func _racines(m: Monde) -> Dictionary: # pans d'ecorce le long des murs, 
 		elif t < 0.52: L.champignon.append(m.plante(p.x, p.y, r.randf_range(0.9, 1.7), r.randf() * TAU))
 		elif t < 0.60: L.champi_geant.append(m.plante(p.x, p.y, r.randf_range(0.35, 0.6), r.randf() * TAU))
 	return L
-static func _mines(m: Monde) -> Dictionary: # pans de roche taillee, stalagmites et cristaux de glace au pied
-	var R: Dictionary = Regions.L.mines; var r := RandomNumberGenerator.new(); r.seed = 9; var L := {"paroi_mine": [], "paroi_mine2": [], "stalactites": [], "stalagmite": [], "cristaux_glace": []}
+static func _mines(m: Monde, id := "mines") -> Dictionary: # pans de roche taillee, stalagmites et cristaux de glace au pied
+	var R: Dictionary = Regions.L[id]; var r := RandomNumberGenerator.new(); r.seed = 9 if id == "mines" else 14; var L := {"paroi_mine": [], "paroi_mine2": [], "stalactites": [], "stalagmite": [], "cristaux_glace": []}
 	for q: Array in _bords(R):
 		if m.zone(q[0], q[1]).x < 0.55: continue
 		var e := r.randf_range(0.95, 1.2); L["paroi_mine2" if r.randf() < 0.18 else "paroi_mine"].append(Transform3D(Basis(Vector3.UP, q[2] + r.randf_range(-0.12, 0.12)).scaled(Vector3(e, r.randf_range(0.95, 1.3), e)), Vector3(q[0], q[3], q[1])))

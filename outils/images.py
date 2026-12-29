@@ -86,6 +86,7 @@ visage2('torvald', '#1a2038', '#3a4a78', '#6a86c0', '#c0d8f8', '#2a1a20', '#d870
 visage2('mirza', '#3a1c08', '#7a4214', '#c47a30', '#ffd89a', '#3a141c', '#ff7a80', '#9a3444', '#bf7a56', dx=92, y=300, w=47, h=48, fille=True, sourcil='#5a2e24')
 visage2('pepin', '#0c3a34', '#1a7a68', '#4ac8a4', '#c8ffe4', '#3a1c18', '#ff9078', '#a04a3a', '#c98a60', dx=92, y=298, w=50, h=54, sourcil='#c07424')
 visage2('ambrine', '#4a1808', '#b04a10', '#ff9a2a', '#ffe89a', '#3a1018', '#ff7460', '#94302c', '#c0704c', dx=92, y=300, w=49, h=51, fille=True, sourcil='#b8421e')
+visage2('mamie', '#4a1808', '#a84a18', '#e8923a', '#ffe8b0', '#5a4a54', '#f48a78', '#94483c', '#c07a5c', dx=92, y=302, w=46, h=42, fille=True, sourcil='#d8d2e0')
 visage2('elowen', '#2a3a78', '#5a7ac0', '#a0c4f0', '#ffffff', '#5a5478', '#f4a0a0', '#a05a6a', '#c49a94', w=46, h=44, fille=True, sourcil='#a8a2cc')
 visage2('fenn', '#3a2408', '#8a5a14', '#d89a2c', '#fff0a0', '#4a3018', '#ff8f74', '#94442c', '#c0784c', dx=90, y=302, w=48, h=55, sourcil='#a8762c')
 # objets du sac : planche de 6 x 3 cases de 128

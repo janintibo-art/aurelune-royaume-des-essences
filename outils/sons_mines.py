@@ -24,3 +24,22 @@ def braseval(L, Q, b): # le village nain : une chanson de forge, en re, sur le m
         if m >= 2: chant(L, Q, mel[m % 4], o, b, flutiau if m < 10 else voix, .28 if m < 10 else .26, 0 if m < 10 else -12)
 morceau('m_braseval', 100, 16, braseval)
 ecrire('souffle', souffle(.5, 1600, 5) * .7, gain=.4)
+def fourneau(L, Q, b): # le donjon : un soufflet qui respire, des enclumes, un chant grave ; mi mineur, puis la chaleur revient
+    acc = [(28, 52, 55, 59), (36, 52, 55, 60), (33, 52, 57, 60), (35, 51, 54, 59)]; mel = [[(0, 71, 1.5), (1.5, 72, .5), (2, 71, 1), (3, 67, 1)], [(0, 64, 3), (3, 67, 1)], [(0, 69, 1.5), (1.5, 71, .5), (2, 72, 1), (3, 69, 1)], [(0, 66, 2), (2, 63, 1), (3, 59, 1)]]
+    for m in range(16):
+        a = acc[m % 4]; o = m * 4; nappe(L, Q, a[1:], o * b, 4 * b, .13); poser(L, basse(F(a[0] + 12), 1.9 * b, .34), o * b); poser(L, basse(F(a[0] + 12), .9 * b, .22), (o + 2.5) * b)
+        poser(L if m % 2 else Q, souffle(1.6 * b, 700, 2) * .10, o * b); poser(Q if m % 2 else L, souffle(1.4 * b, 1100, 3) * .07, (o + 2) * b)
+        for q in (1, 2.5, 3): poser(Q, acier(.13 if q != 3 else .20, .5), (o + q) * b)
+        for q, n in ((.5, 1), (1.25, 2), (2, 3), (3.25, 2)): poser(L if n % 2 else Q, marimba(F(a[n]), .24), (o + q) * b)
+        if m >= 2: chant(L, Q, mel[m % 4], o, b, voix if m < 10 else flutiau, .24, -12 if m < 10 else 0)
+morceau('m_fourneau', 84, 16, fourneau)
+def avant(L, Q, b): # l'Avant : une boite a musique, sol lydien, a trois temps
+    acc = [(43, 59, 62, 66), (45, 57, 61, 64), (40, 59, 64, 67), (38, 57, 62, 66)]; mel = [[(0, 86, 1), (1, 85, .5), (1.5, 83, .5), (2, 78, 1)], [(0, 81, 2), (2, 76, 1)], [(0, 79, 1), (1, 83, 1), (2, 86, 1)], [(0, 85, 1.5), (1.5, 83, .5), (2, 81, 1)], [(0, 83, 1), (1, 86, 1), (2, 90, 1)], [(0, 88, 1.5), (1.5, 85, .5), (2, 81, 1)], [(0, 83, 1), (1, 79, .5), (1.5, 78, .5), (2, 76, 1)], [(0, 78, 3)]]
+    for m in range(16):
+        a = acc[m % 4]; o = m * 3; nappe(L, Q, a[1:], o * b, 3 * b, .11); poser(L, basse(F(a[0]), 1.4 * b, .24), o * b)
+        for q in (1, 2): [poser(Q if i % 2 else L, pizz(F(n), .20), (o + q) * b) for i, n in enumerate(a[1:])]
+        chant(L, Q, mel[m % 8], o, b, celesta, .30, 0 if m < 8 else -12)
+        if m >= 8: chant(L, Q, mel[m % 8], o, b, flutiau, .17, -12)
+        if m % 4 == 3: poser(Q, celesta(F(102), .8, .12), (o + 2.5) * b)
+morceau('m_avant', 96, 12, avant)
+ecrire('monde', suite([(0, souffle(1.2, 2600, 1.6) * .5)] + [(.06 * i, celesta(F(n), .9, .34)) for i, n in enumerate((67, 74, 78, 81, 86, 90))] + [(.55, voix(F(62), 1.2, .3)), (.55, voix(F(69), 1.2, .25))], 2.0), gain=.6)

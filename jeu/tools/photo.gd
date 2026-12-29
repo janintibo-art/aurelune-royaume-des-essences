@@ -105,3 +105,13 @@ func s_z_lac() -> void: await mine(Vector3(-606.5, 0, -16.5), 1.35, -0.10, Z, 60
 func s_z_vapeur() -> void: await mine(Vector3(-616.8, 0, -23.0), 0.12, -0.02, Z, 10); j.mines.C.src1.sceller("brulant"); await im(90)
 func s_z_colosse() -> void: await mine(Vector3(-614, 0, -14), 1.3, -0.16, Z, 40); j._lancer_combat({"id": "essai", "niv": 10, "c": Vector3(-620, 0, -16), "r": 9.0, "vagues": [["grelon", "colosse", "givrelin"]]}); await im(95)
 func s_z_fourneau() -> void: await mine(Vector3(-636.6, 6, -18.0), 1.5, 0.05, Z)
+const FO := Z + ["f_vu", "f_mamie", "f_forge", "f_haut", "f_dit1", "f_dit2", "f_dit3", "pierre_fourneau"]
+func s_y_salle() -> void: await mine(Vector3(-752, 0, 5.5), -0.35, -0.10, FO + ["f_souf1"])
+func s_y_mamie() -> void: await mine(Vector3(-745.0, 0, -3.6), -0.75, -0.10, FO)
+func s_y_pilon() -> void: await mine(Vector3(-724.5, 0, 4.0), -1.2, -0.04, FO, 10); j.fourneau.C.ch1.sceller("brulant"); await im(170)
+func s_y_nacelle() -> void: await mine(Vector3(-777.0, 0, 3.0), 1.3, 0.0, FO, 10); j.fourneau.C.ch2.sceller("brulant"); j.fourneau.C.nacelle.sceller("leger"); await im(130)
+func s_y_gong() -> void: await mine(Vector3(-786.5, 6, -20.0), 0.0, -0.18, FO, 10); var c: Chose = j.fourneau.C.caisse; c.position = Vector3(-786, 6.67, -25); c.sceller("rebond"); j.fourneau.C.tuyere.sceller("brulant"); await im(140)
+func s_y_trone() -> void: await mine(Vector3(-750, 0, -33), 0.0, -0.04, FO, 40)
+func s_y_roi() -> void: await mine(Vector3(-750, 0, -37), 0.0, -0.12, FO + ["f_souf1", "f_souf2", "f_souf3"], 210); j.fourneau.roi.aller("lances"); await im(70)
+func s_y_roi2() -> void: await mine(Vector3(-750, 0, -37), 0.0, -0.12, FO + ["f_souf1", "f_souf2", "f_souf3"], 210); j.fourneau.roi.fendre(); await im(25)
+func s_y_feu() -> void: await mine(Vector3(-748, 0, -42), 0.15, -0.02, FO + ["f_souf1", "f_souf2", "f_souf3", "sceau3"], 60)
