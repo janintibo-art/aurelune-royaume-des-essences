@@ -855,3 +855,23 @@ func e_corniches() -> void: # les coffres perches, avec le mot d'un miroir
 			if d.length() < 1.3 and h.global_position.y < y + 1.0 and h.global_position.y > y - 0.5: break
 			await im(1)
 		h.e.dir = Vector2.ZERO; h.e.tenir_saut = false; h.porter_mot(""); await im(60); await agir(); await im(30); ok(Etat.fait(q[0]), "%s, y %.1f" % [q[0], h.global_position.y])
+func e_charmes() -> void: # les memes raccourcis, avec le trefle (saut) et la plume (esquive)
+	for ch: String in ["trefle", "plume"]:
+		await lunaire(LU1 + LU2 + FE, Vector3(-1103, 0.3, -7)); var h := j.heros; Etat.sac[ch] = 1; Etat.equiper(ch); ok(Etat.equip.charme == ch, "charme %s" % ch); var haut := 0.0
+		for k in 6: # la corniche, sans la caisse, avec le coup d'envol en l'air
+			await partir(Vector3(-1106 + k, 0.3, -7.2)); h.e.coup("saut"); h.e.tenir_saut = true
+			for i in 170:
+				h.e.dir = Vector2(0, -1); await im(1); if k % 3 == 1 and i % 24 == 12: h.e.coup("coup")
+				if k % 3 == 2 and i == 40: h.e.coup("esquive")
+				haut = maxf(haut, h.global_position.y)
+			h.e.tenir_saut = false; h.e.dir = Vector2.ZERO; await im(40); ok(h.global_position.y < 4.0, "%s, essai %d : pas sur la corniche sans la caisse (%.1f, sommet %.1f)" % [ch, k, h.global_position.y, haut])
+		await partir(Vector3(-1038, 0.3, -5.5)); for i in 700:
+			h.e.dir = Vector2(0, -1); await im(1); if i % 45 == 3: h.e.coup("esquive")
+			if i % 45 == 30: h.e.coup("saut")
+		h.e.dir = Vector2.ZERO; ok(h.global_position.z > -30.0, "%s : le vent repousse (%.1f)" % [ch, h.global_position.z])
+		await partir(Vector3(-1043, 6.3, 36)); await im(20); ok(j.lune.felure.salle == "dalles", "salle des Dalles")
+		await lunaire(LU1 + ["miroir", "l_rive"], Vector3(367, 3.3, -46)); Etat.sac[ch] = 1; Etat.equiper(ch)
+		for x: float in [369.0, 372.0, 375.0]:
+			await partir(Vector3(x, 3.3, -47.0)); h.e.dir = Vector2(0, -1); await im(20); h.e.coup("esquive"); await im(8); h.e.coup("saut"); h.e.tenir_saut = true
+			for i in 260: h.e.dir = Vector2(0, -1); await im(1); if i % 40 == 5: h.e.coup("esquive")
+			h.e.tenir_saut = false; h.e.dir = Vector2.ZERO; await im(200); ok(h.global_position.z > -66.0 and h.global_position.y > 2.0, "%s : la Felure ne se saute pas (%.1f)" % [ch, h.global_position.z])
