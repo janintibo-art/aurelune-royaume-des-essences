@@ -1,0 +1,24 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_disabled;
+#include "res://shaders/sol.gdshaderinc"
+uniform float seuil = 0.46; uniform float doux = 0.05; uniform float bord = 0.0;
+varying vec3 pw; varying vec3 nw;
+void vertex() { pw = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; nw = NORMAL; }
+void fragment() {
+	vec4 b = texture(bruits, pw.xz * 0.11); vec4 f = texture(bruits, pw.xz * 0.45); vec3 n = normalize(nw);
+	vec3 c = couleur_herbe(pw) * (0.94 + 0.16 * f.b);
+	// chemin de terre blonde, bord dechiquete, cailloux clairs
+	float ch = smoothstep(0.46, 0.54, COLOR.r + (b.g - 0.5) * 0.45 + (f.b - 0.5) * 0.25); vec3 t = mix(vec3(0.46, 0.27, 0.12), vec3(0.62, 0.41, 0.20), b.r); vec4 g = texture(bruits, pw.xz * 0.20); t = mix(t, vec3(0.70, 0.55, 0.36), smoothstep(0.15, 0.11, g.a) * 0.55); t *= 1.0 - 0.18 * smoothstep(0.5, 0.75, ch) * (1.0 - smoothstep(0.75, 1.0, ch));
+	c = mix(c, t, ch);
+	// dallage du temple
+	vec2 q = pw.xz / vec2(1.6, 1.2); q.x += 0.5 * mod(floor(q.y), 2.0); vec2 fq = abs(fract(q) - 0.5); float h = fract(sin(dot(floor(q), vec2(12.9, 78.2))) * 43758.5); float j = smoothstep(0.455, 0.475, max(fq.x, fq.y) + (f.b - 0.5) * 0.03);
+	vec3 d = mix(vec3(0.40, 0.36, 0.33), vec3(0.58, 0.51, 0.42), h) * (0.92 + 0.16 * f.g); d = mix(d, vec3(0.17, 0.14, 0.20), j); d = mix(d, couleur_herbe(pw), smoothstep(0.62, 0.70, b.r + (f.b - 0.5) * 0.3)); c = mix(c, d, smoothstep(0.45, 0.55, COLOR.g + (f.b - 0.5) * 0.2));
+	// falaise en strates douces
+	vec2 v = vec2(pw.x + pw.z, pw.y); float s = texture(bruits, v * vec2(0.02, 0.17)).g; float s2 = texture(bruits, v * vec2(0.07, 0.10)).r; vec3 r = mix(vec3(0.27, 0.19, 0.18), vec3(0.50, 0.37, 0.27), smoothstep(0.36, 0.60, s)); r = mix(r, vec3(0.22, 0.17, 0.25), smoothstep(0.55, 0.62, s2) * 0.6); r = mix(r, vec3(0.62, 0.48, 0.34), smoothstep(0.62, 0.70, s) * 0.6);
+	c = mix(c, r, smoothstep(0.80, 0.70, n.y + (b.g - 0.5) * 0.22 + (f.b - 0.5) * 0.10)); c = mix(c, vec3(0.42, 0.36, 0.28), smoothstep(-0.55, -1.0, pw.y));
+	if (COLOR.b > 0.5) { // l'interieur de l'Arbre-Mere : bois file, cernes, mousse
+		float w = texture(bruits, pw.xz * vec2(0.05, 0.32)).g; vec3 pl = mix(vec3(0.26, 0.14, 0.10), vec3(0.46, 0.28, 0.17), smoothstep(0.34, 0.62, w + (f.b - 0.5) * 0.2)); pl = mix(pl, vec3(0.16, 0.08, 0.08), smoothstep(0.62, 0.68, texture(bruits, pw.xz * vec2(0.03, 0.22) + 0.4).r) * 0.7);
+		pl = mix(pl, mix(vec3(0.08, 0.34, 0.24), vec3(0.18, 0.52, 0.30), f.g), smoothstep(0.54, 0.62, b.r + (f.b - 0.5) * 0.25)); vec3 mu = mix(vec3(0.13, 0.07, 0.09), vec3(0.34, 0.20, 0.15), smoothstep(0.35, 0.62, texture(bruits, vec2(pw.x + pw.z, pw.y * 0.18) * 0.16).g)); c = mix(pl, mu, smoothstep(0.80, 0.70, n.y)); }
+	ALBEDO = c; ROUGHNESS = 1.0;
+}
+#include "res://shaders/lumiere.gdshaderinc"

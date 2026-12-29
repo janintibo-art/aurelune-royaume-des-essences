@@ -1,0 +1,62 @@
+# Aurelune, le Royaume des Essences
+
+Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3. Haru, 16 ans, répare de vieux livres avec son grand-père. Un soir de pluie, l'encre se met à couler vers le haut, et le livre l'avale. Il se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins, sous une lune fêlée.
+
+![Sylverine, le village des elfes](docs/captures/y_sylverine.jpg)
+
+| | |
+|---|---|
+| ![L'atelier de reliure](docs/captures/c1.jpg) | ![Et le livre l'avale](docs/captures/c5.jpg) |
+| ![La chute vers Aurelune](docs/captures/c6.jpg) | ![Aubeclaire, le village à rebâtir](docs/captures/village.jpg) |
+| ![Un combat dans la prairie](docs/captures/combat.jpg) | ![Orwen le guetteur](docs/captures/y_parle.jpg) |
+| ![L'Arbre-Mère](docs/captures/y_mere.jpg) | ![Les elfes de Sylverine](docs/captures/y_elfes.jpg) |
+| ![Le cœur de l'arbre](docs/captures/y_coeur.jpg) | ![La Reine-Ronce](docs/captures/y_ronce.jpg) |
+| ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
+
+## Télécharger
+
+- [Aurelune.exe](https://github.com/janintibo-art/aurelune-royaume-des-essences/releases/latest/download/Aurelune.exe) : pour PC Windows. Le même fichier sert à l'écran et avec un casque relié au PC : choisir « Jouer en VR » dans le menu.
+- [Aurelune-Quest.apk](https://github.com/janintibo-art/aurelune-royaume-des-essences/releases/latest/download/Aurelune-Quest.apk) : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest.
+
+Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si Windows affiche une fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ».
+
+## Contenu actuel
+
+- Une cinématique d'ouverture : le passage de Haru d'un monde à l'autre.
+- Chapitre 1, la vallée d'Aubeclaire : un village à rebâtir, le Temple des Poids et son gardien, la Sentinelle.
+- Chapitre 2, la forêt de Sylve : le village elfe de Sylverine, le donjon de l'Arbre-Mère et la Reine-Ronce.
+- Trois Essences à lire et à poser sur les choses : LÉGER, LOURD et REBOND. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages.
+- Un combat de mêlée : trois coups enchaînés, coup lourd, esquive, magie et soin.
+- Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
+- Six quêtes secondaires, dix coffres, des Lumignons perdus, une forge, une auberge et une boutique.
+- Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
+- Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
+
+La suite prévue est dans [la description de l'univers](docs/univers.md).
+
+Le jeu est essayé à chaque version par un robot et avec un casque simulé. Il reste à l'essayer sur de vrais casques.
+
+## Commandes
+
+| Action | Clavier et souris | Manette | VR |
+|---|---|---|---|
+| Se déplacer | ZQSD ou flèches | stick gauche | stick gauche |
+| Sauter | Espace | A | A |
+| Parler, ouvrir, lire une Essence | E | croix haut | A |
+| Frapper | clic gauche | X | gâchette droite, ou un vrai coup d'épée |
+| Coup lourd | clic droit | Y | gâchette gauche |
+| Esquiver | Maj | B | B |
+| Poser l'Essence | F | RB | poignée droite |
+| Changer d'Essence | R | LB | X |
+| Croissant d'aube (magie) | C | RT | poignée gauche |
+| Ronde des Lumignons (soin) | V | LT | Y |
+| Carnet | I ou Tab | Back | clic du stick gauche |
+| Carte et voyage | M | croix droite | clic du stick droit |
+| Boire une Rosée de lune | X | croix gauche | dans le carnet |
+| Pause | Échap | Start | Menu |
+
+## Comment le jeu est fabriqué
+
+Le projet Godot 4.8 est dans `jeu/`. Les modèles 3D sont construits par les scripts Blender de `source_3d/`, les images par `outils/images.py`, les musiques et les bruitages par `outils/sons.py`.
+
+À chaque changement, GitHub Actions rejoue toutes les parties du robot, compile le `.exe` et l'APK, puis lance le `.exe` sous Windows. Quand le numéro de version change, la nouvelle version est publiée.

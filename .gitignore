@@ -1,0 +1,14 @@
+jeu/.godot/
+outils/journaux/
+outils_quest/
+livraison/
+__pycache__/
+*.tmp
+*.log
+*.p12
+*.keystore
+*.jks
+# restent sur le PC
+docs/anciens/
+docs/references/
+captures/

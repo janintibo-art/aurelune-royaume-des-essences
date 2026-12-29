@@ -1,0 +1,94 @@
+extends Node
+# Joue avec un faux casque et de fausses manettes : -- faux_casque
+var j: Jeu; var v; var tr := {}; var rates := 0; var tete := Vector3(0.2, 1.62, 0.3); var regard := 0.5; var incl := -0.50; var photos := false; var mainD := Vector3(0.25, -0.35, -0.35); var dirD := Vector3(0, -0.3, -1)
+const T := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik"]
+func _ready() -> void:
+	Etat.fichier = "user://essai_vr.json"; Etat.reglages.vr_peau = false; Etat.reglages.vr_tourne = false; photos = DisplayServer.get_name() != "headless"
+	if FileAccess.file_exists(Etat.fichier): DirAccess.remove_absolute(ProjectSettings.globalize_path(Etat.fichier))
+	for n in [["head", XRServer.TRACKER_HEAD], ["left_hand", XRServer.TRACKER_CONTROLLER], ["right_hand", XRServer.TRACKER_CONTROLLER]]:
+		var t: XRPositionalTracker = XRPositionalTracker.new() if n[0] == "head" else XRControllerTracker.new(); t.name = n[0]; t.type = n[1]; XRServer.add_tracker(t); tr[n[0]] = t
+	_poser(); j = load("res://jeu.tscn").instantiate(); add_child(j); v = j.vr; await im(30); verif("casque pris en compte, titre", v != null and j.hud.ecran == "titre"); await photo("vr_titre")
+	if "foret" in OS.get_cmdline_user_args(): await foret(); return
+	await cliquer("Nouvelle partie"); await im(10); verif("Nouvelle partie au laser", j.joue and j.hud.ecran == ""); await lire(); await im(100); await lire(); var h := j.heros; verif("reveil lu avec A", Etat.fait("epee") and not h.bloque)
+	await im(90); var d: Vector3 = v.cam.global_position - h.global_position; verif("tete au-dessus de la maquette (%.1f m derriere, %.1f plus haut)" % [Vector2(d.x, d.z).length(), d.y], absf(Vector2(d.x, d.z).length() - 5.6) < 0.8 and d.y > 3.6); verif("Haru en face", (-v.cam.global_basis.z * Vector3(1, 0, 1)).angle_to(-d * Vector3(1, 0, 1)) < 0.2); await photo("vr_maquette")
+	await marcher(Vector3(4, 0, 39.5)); await im(20); await lire(); await im(60); verif("combat commence", not j.arene.is_empty() and j.ennemis.size() == 3); var pv := 0.0
+	for e in j.ennemis: pv += e.pv
+	for k in 14:
+		var c: Node3D = j.plus_proche(h.global_position, 30, Vector3.ZERO)
+		if c == null: break
+		await marcher(c.global_position, 1.9, 2.0); await fendre(); if k == 3: await photo("vr_combat")
+	var pv2 := 0.0
+	for e in j.ennemis: if is_instance_valid(e): pv2 += e.pv
+	verif("vrais coups d'epee : %d puis %d points de vie" % [pv, pv2], pv2 < pv - 30); await im(20); var m0: String = h.mode; verif("main immobile : pas de coup", m0 != "coup"); await im(130); await lire()
+	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); await viser(j.choses[0]); await im(10); verif("laser sur le rocher", j.visee == j.choses[0]); await photo("vr_laser"); await gach("right_hand", "grip"); await im(70); verif("Essence posee a la poignee", j.choses[0].essence == "leger"); await viser(j.choses[0]); await gach("right_hand", "grip"); await im(30); verif("et reprise", j.choses[0].essence == "")
+	var c0: float = v.cap
+	for x: float in [1.0, 1.0, 1.0, -1.0]: entree("right_hand", "primary", Vector2(x, 0)); await im(8); entree("right_hand", "primary", Vector2.ZERO); await im(8)
+	verif("trois crans a droite, un a gauche (%.2f)" % (c0 - v.cap), absf(c0 - v.cap - PI / 3) < 0.02); Etat.reglages.vr_tourne = true; c0 = v.cap; entree("right_hand", "primary", Vector2(0.9, 0.1)); await im(60); entree("right_hand", "primary", Vector2.ZERO); await im(5); verif("rotation continue (%.2f)" % (c0 - v.cap), c0 - v.cap > 0.6); Etat.reglages.vr_tourne = false
+	await bouton("left_hand", "menu_button"); await im(20); verif("pause", get_tree().paused and j.hud.ecran == "pause"); await photo("vr_pause"); await cliquer("Vue"); await bouton("right_hand", "by_button"); await im(20); verif("vue par les yeux de Haru", v.peau and not get_tree().paused); incl = -0.1; _poser(); await im(40); d = v.cam.global_position - h.global_position; print("  ", h.global_position, v.ancre, v.cam.global_position, v.haut); verif("yeux a %.2f m" % d.y, absf(d.y - 1.3) < 0.1 and Vector2(d.x, d.z).length() < 0.15 and not h.corps.visible)
+	var p0 := h.global_position; var a: float = v.regard(); entree("left_hand", "primary", Vector2(0, 1)); await im(40); entree("left_hand", "primary", Vector2.ZERO); await im(20); var dp := h.global_position - p0; verif("on avance ou l'on regarde", dp.length() > 1.0 and dp.normalized().dot(Vector3(-sin(a), 0, -cos(a))) > 0.95); await photo("vr_yeux")
+	p0 = h.global_position; await bouton("right_hand", "by_button"); await im(60); verif("esquive (%.1f m)" % p0.distance_to(h.global_position), p0.distance_to(h.global_position) > 1.5)
+	await partie(T.slice(0, 6), ["leger", "lourd"], Vector3(12, 0.1, -20)); await im(60); await photo("vr_yeux2"); verif("combat vu de l'interieur", not j.arene.is_empty()); var tot := 0.0
+	for e in j.ennemis: tot += e.pv
+	for k in 16:
+		var c: Node3D = j.plus_proche(h.global_position, 30, Vector3.ZERO)
+		if c == null: break
+		Etat.vie = 60; await marcher(c.global_position, 1.9, 1.5); await fendre()
+		if k == 2: await photo("vr_yeux_combat")
+	pv2 = 0.0
+	for e in j.ennemis: if is_instance_valid(e): pv2 += e.pv
+	verif("coups portes : %d puis %d" % [tot, pv2], pv2 < tot - 30); await partie(T + ["porte", "c_canal"], ["leger", "lourd"], Vector3(12, 0.1, -80)); await im(40); await photo("vr_yeux_balance")
+	v.changer_vue(); incl = -0.5; _poser(); await partie(T + ["porte", "c_canal"], ["leger", "lourd"], Vector3(12, 4.1, -103)); await im(170); await photo("vr_gardien"); verif("gardien vu de haut", j.combat.get("id") == "gardien" and h.corps.visible); await partie(T + ["bati_auberge", "bati_forge", "bati_arbre"], ["leger"], Vector3(-3, 0.1, 11)); await im(60); await photo("vr_village")
+	# le carnet et le voyage, avec les manettes
+	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
+	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	Etat.faits["carnet_dit"] = true; await lire(); Etat.gagner(700); Etat.ajouter("rosee", 2, false); Etat.vie = 20; await bouton("left_hand", "primary_click"); await im(40); verif("stick gauche : le sac", j.hud.ecran == "carnet:sac" and get_tree().paused); await photo("vr_sac"); await cliquer("Rosée"); verif("boire au laser", Etat.vie > 20 and Etat.a("rosee") == 1)
+	await gach("right_hand", "grip"); verif("poignee : page suivante", j.hud.ecran == "carnet:equip"); await bouton("left_hand", "ax_button"); verif("X : page precedente", j.hud.ecran == "carnet:sac"); await cliquer("Évolution"); verif("onglet au laser", j.hud.ecran == "carnet:arbre"); await cliquer("Tranchant"); verif("page ecrite au laser", Etat.rang("l1") == 1); await photo("vr_evolution")
+	await bouton("right_hand", "by_button"); await im(20); verif("B ferme le carnet", j.hud.ecran == "" and not get_tree().paused); await bouton("right_hand", "primary_click"); await im(40); verif("stick droit : la carte", j.hud.ecran == "carnet:carte"); await photo("vr_carte"); var pr: Rect2 = j.hud.carnet.plan_r(); var c1 := Vector2(pr.get_center().x, pr.position.y + 12); await pointer(v.ecran.global_transform * Vector3((c1.x / 1600 - 0.5) * 1.6, (0.5 - c1.y / 900) * 0.9, 0)); await im(50); await cliquer("Temple"); await im(200); d = v.cam.global_position - h.global_position; verif("voyage au temple, tete recentree (%.1f m)" % Vector2(d.x, d.z).length(), h.global_position.z < -40 and not h.bloque and absf(Vector2(d.x, d.z).length() - 5.6) < 1.2); await photo("vr_voyage")
+	await partie(T + ["porte", "c_canal", "sceau", "carnet_dit", "faille_dit"], ["leger", "lourd"], Vector3(-3, 0.1, 11)); await im(30)
+	for id: String in Butin.PIERRES: j.voyager(id); await im(170); await lire(); await photo("vrp_" + id); var q := PhysicsRayQueryParameters3D.create(v.cam.global_position, h.global_position + Vector3.UP, 1); verif("Haru visible a l'arrivee : %s (cap %.1f)" % [id, v.cap], j.get_world_3d().direct_space_state.intersect_ray(q).is_empty())
+	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
+func verif(s: String, b: bool) -> void: print("ok  " if b else "ECHEC  ", s); rates += 0 if b else 1
+func im(n: int) -> void:
+	for i in n: _poser(); await get_tree().process_frame
+func partie(L: Array, ess: Array, p: Vector3) -> void:
+	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
+	for f in L: Etat.faits[f] = true
+	Etat.essences = ess.duplicate(); j._remettre(); j.heros.relever(); j.heros.bloque = false; j.heros.global_position = p; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1.4, 0, 0.3), false); v.recentrer(); await im(30)
+func _poser() -> void:
+	var b := Basis(Vector3.UP, regard) * Basis(Vector3.RIGHT, incl); tr.head.set_pose("default", Transform3D(b, tete), Vector3.ZERO, Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH); var y := Basis(Vector3.UP, regard)
+	tr.right_hand.set_pose("aim", Transform3D(Basis.looking_at(dirD, Vector3.UP if absf(dirD.normalized().y) < 0.95 else Vector3.RIGHT), tete + y * mainD), Vector3.ZERO, Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH); tr.left_hand.set_pose("aim", Transform3D(y, tete + y * Vector3(-0.28, -0.42, -0.35)), Vector3.ZERO, Vector3.ZERO, XRPose.XR_TRACKING_CONFIDENCE_HIGH)
+func entree(m: String, n: String, x: Variant) -> void: tr[m].set_input(n, x)
+func bouton(m: String, n: String) -> void: entree(m, n, true); await im(3); entree(m, n, false); await im(3)
+func gach(m: String, n: String) -> void: entree(m, n, 1.0); await im(4); entree(m, n, 0.0); await im(4)
+func lire() -> void:
+	for i in 60:
+		if j.hud.lignes.is_empty(): break
+		await bouton("right_hand", "ax_button")
+func pointer(p: Vector3) -> void: # tourne la main droite vers un point du monde
+	for i in 4: dirD = (v.global_basis.orthonormalized().inverse() * (p - v.D.global_position)).normalized(); _poser(); await im(1)
+func viser(c: Node3D) -> void: await pointer(c.centre())
+func cliquer(debut: String) -> void:
+	await im(30); var o: Array = j.hud.options()
+	for i in o.size(): if o[i][0].begins_with(debut): var z: Rect2 = j.hud.zones[i]; var c := z.get_center(); await pointer(v.ecran.global_transform * Vector3((c.x / 1600 - 0.5) * 1.6, (0.5 - c.y / 900) * 0.9, 0)); await im(4); print("   vise ", v._ecran_vise(), " veut ", c, " choix ", j.hud.choix, " zones ", j.hud.zones.size(), " taille ", j.hud.size, " cap ", v.cap); await gach("right_hand", "trigger"); return
+	verif("bouton " + debut, false)
+func fendre() -> void: # un vrai mouvement : 60 cm en un dixieme de seconde
+	for i in 10: mainD = Vector3(0.45 - 0.07 * i, 0.0 - 0.03 * i, -0.45); _poser(); await im(1)
+	for i in 26: mainD = mainD.lerp(Vector3(0.45, 0, -0.45), 0.05); _poser(); await im(1)
+func marcher(p: Vector3, tol := 0.6, s := 12.0) -> void:
+	for i in int(s * 90):
+		var w := Vector2(p.x - j.heros.global_position.x, p.z - j.heros.global_position.z)
+		if w.length() < tol or not j.hud.lignes.is_empty(): break
+		var q := w.normalized().rotated(v.regard()); entree("left_hand", "primary", Vector2(q.x, -q.y)); await im(1)
+	entree("left_hand", "primary", Vector2.ZERO); await im(2)
+func photo(n: String) -> void:
+	if not photos: return
+	await im(4); RenderingServer.force_draw(); get_viewport().get_texture().get_image().save_jpg(ProjectSettings.globalize_path("res://") + "../captures/" + n + ".jpg", 0.92)
+
+const S := ["porte", "c_canal", "sceau", "carnet_dit", "faille_dit", "pik_vu", "pont", "s_rive", "s_oree", "s_orwen", "s_elowen", "d_vu", "d_hall", "d_tambour", "d_hub", "d_graines", "d_levier", "d_cloche", "d_seveG", "d_seveD"]
+func foret() -> void: # l'ouverture, la foret et l'arbre, dans le casque
+	j.auto = false; j.hud.ecran = ""; j.ouverture(); j.auto = true; regard = 0.0; incl = -0.12; await im(150); var c: Cinema = j.cine; var s := c.siege(); verif("assis dans l'atelier (%.2f)" % v.cam.global_position.distance_to(Vector3(s.x, s.y, s.z)), v.cam.global_position.distance_to(Vector3(s.x, s.y, s.z)) < 0.3); verif("taille reelle", absf(v.world_scale - 1.0) < 0.6); verif("image claire (%.2f)" % v.noir, v.noir < 0.01); await photo("vr_film1"); var p0: Vector3 = v.cam.global_position
+	await im(900); verif("rien ne bouge la tete", v.cam.global_position.distance_to(p0) < 0.05); await im(1000); await photo("vr_film2"); await im(700); verif("la chute", c.ciel); await photo("vr_film3"); await bouton("right_hand", "ax_button"); verif("un appui ne coupe pas", j.cine != null); await bouton("right_hand", "ax_button"); await im(10); verif("deux appuis passent", j.cine == null and j.joue); await lire(); await im(100); await lire(); await im(60); incl = -0.5; verif("le jeu reprend a sa taille", v.world_scale > 2.0 and v.cam.global_position.distance_to(j.heros.global_position) < 12.0); await photo("vr_apres")
+	for q: Array in [["vr_sylverine", Vector3(-124, 3.1, -4), PI / 2], ["vr_pont", Vector3(-34, 0.1, 6), PI / 2], ["vr_hub", Vector3(-420, 0.1, 5), 0.0], ["vr_graines", Vector3(-441, 4.1, -1), PI / 2], ["vr_levier", Vector3(-396, 0.1, -20), 0.0]]:
+		await partie(T + S, ["leger", "lourd", "rebond"], q[1]); j._aller_region(q[1].x); v.cap = q[2]; v.recentrer(); await im(90); await lire(); await photo(q[0]); var h := j.heros; var r := PhysicsRayQueryParameters3D.create(v.cam.global_position, h.global_position + Vector3.UP, 1); verif("Haru visible : %s" % q[0], j.get_world_3d().direct_space_state.intersect_ray(r).is_empty())
+	await partie(T + S, ["leger", "lourd", "rebond"], Vector3(-420, 0.1, -33)); j._aller_region(-420); v.cap = 0.0; v.recentrer(); await im(240); verif("la Reine-Ronce dans le casque", j.combat.get("id") == "ronce"); await photo("vr_ronce"); v.changer_vue(); incl = -0.05; await im(60); verif("image claire par les yeux", v.noir < 0.01); await photo("vr_ronce_yeux"); v.changer_vue()
+	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()

@@ -1,0 +1,10 @@
+extends Node3D
+# photographie les visages pour les dialogues : images/p_nom.png
+func _ready() -> void:
+	var v := SubViewport.new(); v.size = Vector2i(384, 384); v.transparent_bg = true; v.msaa_3d = Viewport.MSAA_8X; v.own_world_3d = true; v.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(v)
+	var l := DirectionalLight3D.new(); l.basis = Basis.looking_at(-Vector3(-0.5, 0.7, 0.8)); l.light_energy = 1.0; v.add_child(l); var w := WorldEnvironment.new(); w.environment = Environment.new(); w.environment.background_mode = Environment.BG_CLEAR_COLOR; w.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; w.environment.ambient_light_color = Color("#a9b9f2"); w.environment.ambient_light_energy = 0.8; v.add_child(w); var c := Camera3D.new(); c.fov = 22; v.add_child(c)
+	for q: Array in [["haru", 1.35, 1.9], ["nilwen", 1.44, 1.85], ["dagna", 1.10, 1.95], ["pik", 1.00, 2.5], ["orwen", 1.60, 1.9], ["tilia", 1.44, 1.9], ["elowen", 1.44, 1.95], ["fenn", 1.02, 1.8]]:
+		var m := Modele.creer(q[0]); v.add_child(m); m.rotation.y = 0.30; c.look_at_from_position(Vector3(0, q[1] + 0.03, q[2]), Vector3(0, q[1], 0))
+		for i in 8: await get_tree().process_frame
+		v.get_texture().get_image().save_png("res://images/p_%s.png" % q[0]); m.free()
+	print("PHOTO"); get_tree().quit()

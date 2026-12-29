@@ -1,0 +1,25 @@
+# AURELUNE, le Royaume des Essences
+
+Univers, noms, personnages, musiques et modèles originaux.
+
+**Le monde.** Aurelune vit sous une lune fêlée. Chaque chose y porte une *Essence*, un mot vrai qui la rend légère, lourde, brûlante. Depuis que la lune s'est fêlée, l'Encre coule de la fissure et efface les Essences. Les elfes accusent les nains, les nains accusent les gobelins, et le royaume s'est défait.
+
+**Haru, 16 ans.** Dans notre monde, il répare de vieux livres avec son grand-père. En recollant une page arrachée, il tombe dans le livre. Il est le seul à savoir *lire* les Essences et à les poser ailleurs.
+
+**Ses compagnons.** Nilwen, archère elfe, dernière gardienne d'Aubeclaire. Dagna, forgeronne naine, grande gueule et grand cœur. Pik, marchand gobelin que tout le monde croit voleur.
+
+**L'adversaire.** Le Sans-Nom, celui dont la page a été arrachée.
+
+**Règles.**
+- Haru apprend une Essence en touchant une chose qui la porte fort, puis la pose à distance. Deux poses à la fois : la troisième efface la plus ancienne.
+- LÉGER : une chose monte et flotte ; un ennemi décolle. LOURD : une chose pèse ; un ennemi est ralenti.
+- Combat : trois coups enchaînés, coup lourd, esquive, Croissant d'aube (magie), Ronde des Lumignons (soin). Les gobelins possédés ne meurent pas : leur masque d'encre se brise.
+- Évolution : niveaux, éclats de lune, et Aubeclaire, village à rebâtir (forge, auberge, arbre-lanterne) dont chaque bâtiment renforce Haru.
+
+**Chapitre 1 (tranche jouable).** Ruines du Seuil, prairie, rocher, Aubeclaire, clairière des gobelins, Temple des Poids (caisse, canal, balance), Sentinelle.
+
+**Ouverture.** Un soir de pluie, dans l'atelier de reliure de son grand-père, Haru recolle la dernière page d'un livre sans titre. L'encre coule vers le haut, le livre l'avale, il tombe vers Aurelune.
+
+**Chapitre 2, la forêt de Sylve.** À l'ouest d'Aubeclaire, derrière un rocher (LÉGER) et un pont-levis (LOURD). Sylverine, village elfe : Orwen le guetteur, frère fâché de Nilwen ; Elowen l'ancienne ; Tilia l'apothicaire ; Fenn, enfant au cerf-volant. L'Arbre-Mère s'endort : la Reine-Ronce boit sa sève. Donjon : tambour (REBOND), salle des graines, levier, reine. REBOND : une souche devient un tremplin et renvoie les graines. À la fin, une voix demande : « Pourquoi ? » C'est le Sans-Nom, qui ne sait plus qui il est.
+
+**Suite prévue.** Mines de Dagna (nains, BRÛLANT), Bazar des gobelins (COLLANT), Lune fêlée.

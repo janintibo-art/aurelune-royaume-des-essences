@@ -1,0 +1,92 @@
+extends Node
+# captures : -- nom nom... ; chaque nom est une scene preparee ci-dessous
+var j: Jeu; var ou := ""
+func im(n: int) -> void: for i in n: await get_tree().process_frame
+func ici(p: Vector3, lac: float, tan := -0.25, tourne := PI) -> void: j.heros.global_position = p; j.heros.velocity = Vector3.ZERO; j.heros.sur = p; j.pivot = p; j.lacet = lac; j.tangage = tan; j.heros.corps.rotation.y = tourne + lac; if j.nilwen.visible: j.nilwen.rejoindre(p + Vector3(1.4, 0, -0.6).rotated(Vector3.UP, lac), false)
+func partie(L: Array, ess := []) -> void:
+	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.noir = 0.0; j.hud.parle = ""
+	for f in L: Etat.faits[f] = true
+	Etat.essences = ess.duplicate(); j._remettre(); j.heros.relever(); j.heros.bloque = false; j.nilwen.rejoindre(j.heros.global_position, false)
+func _ready() -> void:
+	Etat.fichier = "user://photo.json"; j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); ou = ProjectSettings.globalize_path("res://") + "../captures/"
+	for n in OS.get_cmdline_user_args():
+		if j.cine: j.cine.queue_free(); j.cine = null; j.auto = true; j.cam.fov = 55; await im(3)
+		Etat.neuf(); if n == "titre": await im(30)
+		else: await call("s_" + n)
+		RenderingServer.force_draw(); get_viewport().get_texture().get_image().save_jpg(ou + n + ".jpg", 0.93); print("PHOTO ", n, " ", Engine.get_frames_per_second(), " i/s ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, "k tri ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " dessins")
+	get_tree().quit()
+const B := ["nilwen", "epee", "c_prairie"]; const V := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire"]; const T := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik"]
+func s_reveil() -> void: partie(["nilwen", "epee"]); ici(Vector3(0.6, 0.1, 57), 0.45, -0.16); j.hud.dire([["nilwen", "Tu LIS les Essences ? Alors la légende dit vrai. Prends cette épée, Relieur. On a un royaume à recoudre."]]); j.hud.ecrit = 999; j.nilwen.global_position = Vector3(-0.4, 0, 54.6); await im(70)
+func s_prairie() -> void: partie(B); ici(Vector3(3, 0.1, 47), 0.05, -0.2); await im(60)
+func s_combat() -> void: partie(["nilwen", "epee"]); ici(Vector3(4, 0.1, 39), 0.1, -0.35); j._lancer_combat(Jeu.COMBATS[0]); await im(50); j.heros.global_position = j.ennemis[1].global_position + Vector3(0.2, 0, 1.7); j.heros.e.coup("coup"); await im(9)
+func s_rocher() -> void: partie(B, ["leger"]); ici(Vector3(3.6, 0.1, 31), 0.35, -0.12); j.choses[0].sceller("leger"); await im(110)
+func s_village() -> void: partie(V + ["bati_auberge", "bati_forge", "bati_arbre", "pik", "c_gobelins"], ["leger"]); ici(Vector3(-2, 0.1, 13), 0.35, -0.16); await im(60)
+func s_chantier() -> void: partie(V, ["leger"]); ici(Vector3(-4, 0.1, 9), 0.7, -0.2); await im(60)
+func s_gobelins() -> void: partie(V, ["leger"]); ici(Vector3(12, 0.1, -23), 0.1, -0.3); j._lancer_combat({"id": "c_gobelins", "c": Vector3(12, 0, -26), "r": 11.0, "vagues": [["gobelin", "gobelin", "gobelin"]]}); await im(60); j.ennemis[0].sceller("leger"); await im(40)
+func s_temple() -> void: partie(T, ["leger", "lourd"]); ici(Vector3(11, 0.1, -46), -0.35, -0.3); j.choses[1].position = Vector3(15, 0.8, -53.5); j.choses[1].sceller("lourd"); await im(40)
+func s_canal() -> void: partie(T + ["porte"], ["leger", "lourd"]); ici(Vector3(12, 0.5, -62.7), 0.25, -0.3); await im(30); j.choses[2].sceller("leger"); await im(110)
+func s_balance() -> void: partie(T + ["porte", "c_canal"], ["leger", "lourd"]); ici(Vector3(13, 0.1, -80), 0.0, -0.12); await im(60)
+func s_gardien() -> void: partie(T + ["porte", "c_canal"], ["leger", "lourd"]); ici(Vector3(12, 4.1, -105), 0.12, -0.12); await im(40); j.gardien.mode = "marche"; await im(20); j.gardien.sceller("leger"); await im(50)
+func s_carte() -> void: partie(V + ["bati_auberge", "bati_forge", "bati_arbre"], []); j.joue = false; j.hud.visible = false; j.set_process(false); var c := j.cam; c.look_at_from_position(Vector3(50, 62, 66), Vector3(3, 0, -14)); j.ambiance.env.fog_density = 0.25; await im(50); j.set_process(true); j.hud.visible = true; j.ambiance.env.fog_density = 0.55
+func s_debut() -> void: j.nouvelle(); j.hud.lignes.clear(); j._reveil(); await im(170); j.hud.suite(); j.hud.suite(); j.hud.ecrit = 999; await im(20)
+func s_dagna() -> void: partie(["nilwen", "epee", "c_prairie", "rocher_dit"], ["leger"]); ici(Vector3(-7.4, 0.1, 9.5), 0.5, -0.16, PI); j._arrivee(); j.hud.suite(); j.hud.suite(); j.hud.ecrit = 999; await im(70)
+func s_visages() -> void: # Haru et Nilwen de pres, dans la prairie
+	partie(["nilwen", "epee"]); ici(Vector3(2.6, 0.1, 44), 0.0, -0.1); await im(30); j.joue = false; j.hud.visible = false; j.set_process(false); j.nilwen.set_physics_process(false); j.heros.set_physics_process(false); j.nilwen.global_position = Vector3(3.55, 0, 43.9); j.nilwen.a.rotation.y = -0.45; j.nilwen.a.jouer("repos"); j.heros.corps.rotation.y = 0.45; j.heros.corps.jouer("repos"); j.heros.corps.set_process(false); j.cam.look_at_from_position(Vector3(3.05, 1.25, 46.6), Vector3(3.05, 1.12, 43.9)); j.cam.fov = 40; await im(40)
+func plein() -> void: # une partie avancee, pour montrer les menus
+	partie(T + ["porte", "c_canal", "sceau", "bati_auberge", "bati_forge", "bati_arbre", "carnet_dit", "faille_dit", "pik_vu"], ["leger", "lourd"]); Etat.niveau = 8; Etat.xp = 980; Etat.eclats = 27; Etat.sac = {"relieur": 1, "aube": 1, "sentinelle": 1, "veste": 1, "manteau": 1, "plastron": 1, "grelot": 1, "anneau": 1, "plume": 1, "rosee": 3, "encre_claire": 2, "tourte": 1, "encre": 9, "masque": 4, "fleur": 6, "minerai": 5, "coeur": 1, "page": 2}; Etat.equip = {"arme": "aube", "tenue": "veste", "charme": "plume"}; Etat.affut = {"aube": 2}; Etat.arbre = {"l1": 2, "l2": 1, "e1": 1, "c1": 1, "n1": 1}
+	for i in 6: Etat.faits["vu_%d" % i] = true
+	for p in Butin.PIERRES: Etat.faits["pierre_" + p] = p != "terrasse"
+	Etat.faits.erase("pierre_terrasse"); Etat.vie = 70; j.heros.habiller(); j.heros.epee.visible = true; ici(Vector3(-4.5, 0.1, 7), 0.3, -0.2); await im(40)
+func menu(e: String, n: int) -> void: await plein(); j.hud.ouvrir(e); if n >= 0: j.hud.choix = n; await im(5)
+func s_sac() -> void: await menu("carnet:sac", 5)
+func s_equip() -> void: await menu("carnet:equip", 5)
+func s_arbre() -> void: await menu("carnet:arbre", 7)
+func s_plan() -> void: await menu("carnet:carte", 8)
+func s_forge() -> void: await menu("etabli:forge", 2)
+func s_cuisine() -> void: await menu("etabli:auberge", 2)
+func s_pik() -> void: await menu("etabli:pik", 3)
+func s_commandes() -> void: await menu("commandes", 0)
+func s_pierre() -> void: await plein(); ici(Vector3(8.6, 0.1, 37.4), -0.75, -0.12); await im(80)
+func s_faille() -> void: await plein(); ici(Vector3(0.4, 0.1, 36.6), 0.45, -0.12); await im(80)
+func s_tenue() -> void: await plein(); Etat.equip.tenue = "plastron"; Etat.equip.arme = "sentinelle"; j.heros.habiller(); ici(Vector3(-3, 0.1, 10), 0.4, -0.12, 0.6); await im(60)
+func s_copains() -> void: await plein(); ici(Vector3(-4, 0.1, 9.4), 0.3, -0.1, 0.4); j.pnj.dagna.position = Vector3(-5.4, 0, 8.8); j.pnj.dagna.rotation.y = 0.3; j.pnj.pik.position = Vector3(-2.8, 0, 8.4); j.pnj.pik.rotation.y = 0.2; j.pnj.pik.jouer("joie"); j.nilwen.global_position = Vector3(-6.6, 0, 8.2); j.hud.visible = false; j.set_process(false); j.cam.look_at_from_position(Vector3(-3.6, 1.7, 13.6), Vector3(-4.3, 0.85, 8.8)); await im(50); j.set_process(true); await im(0)
+# ---------------------------------------------------------------- 0.3 : la foret, l'arbre, l'ouverture
+const S := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik", "porte", "c_canal", "sceau", "bati_auberge", "bati_forge", "bati_arbre", "carnet_dit", "faille_dit", "pik_vu", "pont", "s_rive", "s_oree", "s_orwen", "s_elowen"]
+const D := ["d_vu", "d_hall", "d_tambour", "d_hub", "d_graines", "d_levier"]
+func foret(p: Vector3, lac: float, tan := -0.15, plus := [], t := 60, tourne := PI) -> void:
+	partie(S + plus, ["leger", "lourd", "rebond"] if not plus.is_empty() else ["leger", "lourd"]); for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	for q: String in Butin.PIERRES: Etat.faits["pierre_" + q] = true
+	Etat.niveau = 6; Etat.xp = 1; Etat.vie = Etat.vie_max(); p.y = j.monde.sol(p.x, p.z) + 0.1; j._aller_region(p.x); ici(p, lac, tan, tourne); await im(t)
+func s_y_pont() -> void: await foret(Vector3(-30, 0, 8.4), 1.45); Etat.faits.erase("pont"); await im(140)
+func s_y_oree() -> void: await foret(Vector3(-62, 0, 5), 1.35, -0.08)
+func s_y_sousbois() -> void: await foret(Vector3(-91, 0, -9), 1.15, -0.08, [], 100)
+func s_y_porte() -> void: await foret(Vector3(-113.5, 0, -10), 1.35, -0.06)
+func s_y_sylverine() -> void: await foret(Vector3(-124, 0, -3), 1.55, -0.10)
+func s_y_etang() -> void: await foret(Vector3(-82, 0, 27), 2.4, -0.16, [], 100)
+func s_y_champ() -> void: await foret(Vector3(-119, 0, 38), 1.75, -0.1, [], 100)
+func s_y_allee() -> void: await foret(Vector3(-139, 0, -38), 0.05, -0.02)
+func s_y_mere() -> void: await foret(Vector3(-138, 0, -66), 0.0, 0.12)
+func s_y_falaise() -> void: await foret(Vector3(-93, 0, -46), 0.0, 0.02, [], 100)
+func s_y_hall() -> void: await foret(Vector3(-420, 0, 31), 0.0, -0.1, D)
+func s_y_hub() -> void: await foret(Vector3(-416, 0, 9), 0.25, -0.05, D)
+func s_y_tambour() -> void: await foret(Vector3(-399.5, 0, 5.4), -1.3, -0.12, D)
+func s_y_graines() -> void: await foret(Vector3(-439, 0, 0.5), 1.35, -0.2, D, 200)
+func s_y_levier() -> void: await foret(Vector3(-394.5, 0, -19), -0.1, -0.02, D)
+func s_y_ronce() -> void: await foret(Vector3(-420, 0, -30.5), 0.0, -0.06, D + ["d_seveG", "d_seveD", "d_cloche"], 260)
+func s_y_coeur() -> void: await foret(Vector3(-420, 0, -30.5), 0.0, -0.06, D + ["d_seveG", "d_seveD", "d_cloche"], 200); j.heros.invincible = 99; ici(Vector3(-419, 0.1, -42), 0.0, -0.05); j.sylve.ronce.graine(); await im(80)
+func s_y_elfes() -> void:
+	await foret(Vector3(-136, 0, -3), 0.2, -0.1); j.hud.visible = false; j.set_process(false); var i := 0
+	for e: String in ["orwen", "elowen", "tilia", "fenn"]: var a: Node3D = j.pnj[e]; a.position = Vector3(-138.2 + i * 1.35, j.monde.sol(-138 + i * 1.35, -7), -7); a.rotation.y = 0.25 - i * 0.16; i += 1
+	j.heros.visible = false; j.nilwen.visible = false; var y: float = j.monde.sol(-136.2, -7); j.cam.look_at_from_position(Vector3(-136.2, y + 1.7, -1.6), Vector3(-136.2, y + 0.95, -7)); j.cam.fov = 48; await im(40); j.set_process(true)
+func s_quetes() -> void: await foret(Vector3(-136, 0, 0), 0.4); j.quetes.suivre("ambre"); Etat.quetes = {"colis": {"e": 2, "n": 0}, "ambre": {"e": 1, "n": 0}, "patrouille": {"e": 1, "n": 3}, "lumignons": {"e": 1, "n": 0}}; Etat.sac["resine"] = 2; j.quetes.suivie = "ambre"; j.hud.ouvrir("carnet:quetes"); j.hud.choix = 5; await im(5)
+func s_monde() -> void: await foret(Vector3(-99, 0, -13), 0.4); j.hud.ouvrir("carnet:carte"); await im(60)
+func film(s: float) -> void: j.auto = false; j.hud.ecran = ""; j.ouverture(); await im(int(s * 60))
+func s_c1() -> void: await film(5.0)
+func s_c2() -> void: await film(11.5)
+func s_c3() -> void: await film(16.0)
+func s_c4() -> void: await film(22.0)
+func s_c5() -> void: await film(27.0)
+func s_c6() -> void: await film(33.5)
+func s_c7() -> void: await film(38.5)
+func s_y_parle() -> void: await foret(Vector3(-136, 0, 0), 0.4); j.hud.dire([["orwen", "Halte. Encore toi, Nilwen ? Et tu ramènes un Relieur."], ["nilwen", "Bonjour à toi aussi, petit frère."]]); j.hud.ecrit = 999.0; await im(5)
+func s_y_patrouille() -> void: await s_quetes(); j.hud.choix = 6; await im(5)

@@ -1,0 +1,304 @@
+extends Node
+# Essais automatiques : un robot joue avec les memes entrees qu'un joueur. -- nom
+var j: Jeu; var fautes := 0; var n_ok := 0; var debut := 0
+const T := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik"]
+func ok(c: bool, s: String) -> void:
+	if c: n_ok += 1; print("  ok ", s)
+	else: fautes += 1; print("  FAUTE ", s, "  @", j.heros.global_position.snapped(Vector3.ONE * 0.1), " vie ", roundi(Etat.vie))
+func im(n: int) -> void: for i in n: await get_tree().physics_frame
+func _ready() -> void:
+	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); if FileAccess.file_exists(Etat.fichier): DirAccess.remove_absolute(ProjectSettings.globalize_path(Etat.fichier))
+	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
+func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
+	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
+	for f in L: Etat.faits[f] = true
+	Etat.essences = ess.duplicate(); if reste: j._remettre()
+	j.heros.relever(); j.heros.bloque = false; j.heros.global_position = p; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(10)
+func parler(max_s := 12.0) -> void: # lit tous les dialogues en cours
+	for i in int(max_s * 90):
+		if j.hud.lignes.is_empty() and i > 30: break
+		if i % 6 == 0: j.hud.suite()
+		await im(1)
+	await im(20)
+func aller(p: Vector3, tol := 0.5, s := 25.0, saute := true) -> bool:
+	var h := j.heros; var vu := h.global_position; var fixe := 0
+	for i in int(s * 90):
+		var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z)
+		if d.length() < tol: h.e.dir = Vector2.ZERO; return true
+		if not j.arene.is_empty() and j.combat.has("i"): await combattre()
+		if not j.hud.lignes.is_empty(): await parler()
+		var v := d.normalized() * minf(1.0, 0.35 + d.length())
+		if i % 20 == 0:
+			fixe = fixe + 1 if vu.distance_to(h.global_position) < 0.25 else 0; vu = h.global_position
+		if fixe > 1 and saute: h.e.coup("saut"); h.e.tenir_saut = true; v = v.rotated(0.9 if (i / 200) % 2 == 0 else -0.9)
+		h.e.dir = v; await im(1)
+	h.e.dir = Vector2.ZERO; return false
+func combattre(s := 120.0) -> void:
+	var h := j.heros; var c := 0
+	for i in int(s * 90):
+		if j.arene.is_empty() or h.mode == "ko" or h.global_position.distance_to(j.arene[0]) > 30: break
+		if not j.hud.lignes.is_empty(): await parler()
+		var m: Node3D = j.plus_proche(h.global_position, 40, Vector3.ZERO); h.e.dir = Vector2.ZERO; c -= 1
+		if m == null: await im(1); continue
+		var d := Vector2(m.global_position.x - h.global_position.x, m.global_position.z - h.global_position.z); var danger := false
+		for e in j.vivants(): if e is Ennemi and e.mode == "elan" and e.t > 0.45 and e.global_position.distance_to(h.global_position) < 3.2: danger = true
+		if m is Sentinelle:
+			if m.mode in ["leve", "leve2"]:
+				h.e.dir = -d.normalized()
+				if m.t > 0.75 and d.length() < 7: h.e.coup("esquive")
+				await im(1); continue
+			if m.ouvert <= 0.0 and Etat.essences.has("leger") and m.mode != "reveil" and c <= 0:
+				h.corps.rotation.y = atan2(d.x, d.y); j.lacet = atan2(-d.x, -d.y); await im(3); Etat.choisi = Etat.essences.find("leger"); if j.visee == m: h.e.coup("sceller"); c = 90
+		if danger and h.mode != "esquive": h.e.dir = Vector2(-d.y, d.x).normalized(); h.e.coup("esquive"); await im(2); continue
+		if Etat.vie < Etat.vie_max() * 0.5 and Etat.fait("lumignons") and h.ronde <= 0.0: h.e.coup("lumignons")
+		if d.length() > 2.0 + m.large: h.e.dir = d.normalized()
+		elif i % 12 == 0: h.e.coup("coup")
+		await im(1)
+	h.e.dir = Vector2.ZERO; await im(60)
+func sauter(p: Vector3) -> void: # un saut tenu, droit vers le point
+	var h := j.heros; h.e.coup("saut"); h.e.tenir_saut = true
+	for i in 110:
+		var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.2 else Vector2.ZERO; await im(1)
+	h.e.dir = Vector2.ZERO; h.e.tenir_saut = false; await im(10)
+func agir() -> void: j.heros.e.coup("agir"); await im(8)
+func viser(c: Node3D, e: String) -> void:
+	var d: Vector3 = c.global_position - j.heros.global_position; j.lacet = atan2(-d.x, -d.z); j.heros.corps.rotation.y = atan2(d.x, d.z); Etat.choisi = Etat.essences.find(e); await im(6); ok(j.visee == c, "la bonne cible est visee (%s)" % (c.get("genre") if c.get("genre") else c.name)); j.heros.e.coup("sceller"); await im(70)
+# ---------------------------------------------------------------- l'histoire, du titre a la fin
+func e_histoire() -> void:
+	ok(j.hud.size.x > 1000 and j.hud.size.y > 600, "interface a la taille de l ecran %s" % j.hud.size)
+	j.hud.choix = 0; j.hud.valider(); await parler(); await im(120); await parler(); ok(Etat.fait("epee") and j.heros.epee.visible, "reveil, epee recue"); ok(not j.heros.bloque, "le heros est libre")
+	await aller(Vector3(4, 0, 38)); await combattre(); await parler(); ok(Etat.fait("c_prairie"), "combat de la prairie gagne, vie %d" % Etat.vie)
+	ok(not await aller(Vector3(1, 0, 20), 0.6, 5, false), "le rocher barre le chemin"); await aller(Vector3(4, 0, 30)); await agir(); await parler(); ok(Etat.essences.has("leger"), "essence LEGER apprise"); await aller(Vector3(2.4, 0, 30)); await viser(j.choses[0], "leger"); await im(90); await aller(Vector3(1, 0, 20), 0.6, 10); ok(j.heros.global_position.z < 21, "passe sous le rocher")
+	await aller(Vector3(-9, 0, 1)); await parler(); await im(30); ok(Etat.fait("lumignons"), "Dagna rencontree, Lumignons recus")
+	await aller(Vector3(5, 0, -11), 0.8); await aller(Vector3(12, 0, -24), 1.0); await combattre(); await parler(); await im(150); ok(Etat.fait("c_gobelins") and Etat.fait("pik"), "gobelins liberes, vie %d, niveau %d, eclats %d" % [Etat.vie, Etat.niveau, Etat.eclats])
+	var a := Etat.eclats; await aller(Vector3(5, 0, -11), 0.8); await aller(Vector3(-6, 0, -4.2), 0.5); await agir()
+	if a >= 10: ok(j.hud.ecran == "batir:arbre", "menu de chantier"); j.hud.choix = 0; j.hud.valider(); await im(60); ok(Etat.fait("bati_arbre") and Etat.eclats == a - 10, "arbre-lanterne bati")
+	else: j.fermer()
+	await suite_temple()
+func e_temple() -> void: await partie(T, ["leger"], Vector3(12, 0.2, -36)); await suite_temple()
+func suite_temple() -> void:
+	await aller(Vector3(5, 0, -11), 1.0) if j.heros.global_position.z > -11 else null; await aller(Vector3(12, 0, -36), 1.0); await aller(Vector3(12, 0, -45)); await aller(Vector3(15.6, 0, -46.6)); await agir(); await parler(); ok(Etat.essences.has("lourd"), "essence LOURD apprise")
+	var c := j.choses[1]; var y0 := c.position; await aller(Vector3(5.6, 0, -51)); for i in 900:
+		if c.position.x > 14.9: break
+		j.heros.e.dir = Vector2(1, clampf(-51 - j.heros.global_position.z, -1, 1) * 0.3); await im(1)
+	ok(c.position.x > 14.5, "caisse poussee vers la droite (%.1f)" % c.position.x); await aller(Vector3(c.position.x, 0, -48.6)); for i in 900:
+		if c.position.z < -53.4: break
+		j.heros.e.dir = Vector2(clampf(c.position.x - j.heros.global_position.x, -1, 1) * 0.3, -1); await im(1)
+	j.heros.e.dir = Vector2.ZERO; await im(60); ok(Vector2(c.position.x - 15, c.position.z + 53.5).length() < 1.1, "caisse sur la dalle"); ok(not Etat.fait("porte"), "la caisse seule n'ouvre pas"); await aller(Vector3(12, 0, -50)); await viser(c, "lourd"); await im(150); ok(Etat.fait("porte"), "LOURD ouvre la porte")
+	await aller(Vector3(12, 0, -57)); await aller(Vector3(12, 0, -60.9), 0.5, 10); var r := j.choses[2]; await aller(Vector3(12, 0, -62.6), 0.5, 10); await im(70); ok(j.heros.global_position.y > -0.4 and r.porte_heros(), "debout sur la caisse du canal"); await viser(r, "leger"); await im(420); ok(r.position.z < -68.5 and r.porte_heros(), "la caisse a traverse (%.1f)" % r.position.z)
+	await aller(Vector3(12, 0, -73.5), 0.6, 10); ok(j.heros.global_position.z < -71, "autre rive"); await aller(Vector3(12, 0, -77), 0.8); await combattre(); await parler(); ok(Etat.fait("c_canal"), "combat du canal gagne, vie %d niveau %d" % [Etat.vie, Etat.niveau])
+	await aller(Vector3(9.5, 0, -82)); await viser(j.poids, "leger"); await im(260); ok(absf(j.plateaux[1].position.y - 2.05) < 0.1, "la balance se met a niveau (%.2f)" % j.plateaux[1].position.y); await aller(Vector3(19.6, 0, -83.6), 0.3); await sauter(Vector3(19.6, 0, -86.2)); ok(j.heros.global_position.y > 0.7, "monte sur la pierre (%.2f)" % j.heros.global_position.y); await sauter(Vector3(16.6, 0, -88.1)); ok(j.heros.global_position.y > 1.2, "saute sur le plateau"); await im(260); ok(absf(j.heros.global_position.y - j.plateaux[1].position.y) < 0.3, "monte sur le plateau"); await viser(j.poids, "lourd"); await im(420); ok(j.heros.global_position.y > 3.6, "souleve a %.2f" % j.heros.global_position.y)
+	await aller(Vector3(14, 4, -92.5), 0.6, 8); ok(j.heros.global_position.z < -91 and j.heros.global_position.y > 3.7, "sur la terrasse"); await aller(Vector3(12, 4, -102), 0.8); ok(not j.arene.is_empty() and j.combat.get("id") == "gardien", "la Sentinelle s'eveille")
+	for k in 4:
+		if Etat.fait("sceau"): break
+		await combattre(150); print("   essai ", k, " gardien pv ", roundi(j.gardien.pv), " vie ", roundi(Etat.vie)); if not Etat.fait("sceau"): await im(400); await aller(Vector3(12, 4, -102), 0.8)
+	ok(Etat.fait("sceau"), "Sentinelle vaincue"); await im(300); await parler(); await im(200); ok(j.hud.ecran == "fin", "ecran de fin"); j.hud.valider(); await im(20); ok(j.heros.global_position.distance_to(Vector3(-4, 0, 8)) < 2, "retour au village"); ok(j.objectif() != "", "objectif : " + j.objectif())
+# ---------------------------------------------------------------- les accidents
+func e_accidents() -> void:
+	await partie(["nilwen", "epee"], [], Vector3(4, 0.2, 40)); await parler(); await im(100); ok(not j.arene.is_empty(), "arene fermee"); await aller2(Vector3(4, 0, 60), 4); j.heros.e.dir = Vector2.ZERO; ok(j.heros.global_position.distance_to(Vector3(4, 0, 36)) < 10.2, "on ne sort pas de l'arene"); j.heros.invincible = 0; j.heros.mode = "libre"; j.heros.recevoir(999, j.heros.global_position + Vector3.RIGHT); await im(330); ok(j.heros.mode == "libre" and j.arene.is_empty() and Etat.vie > 50, "defaite puis reprise"); ok(j.heros.global_position.distance_to(Vector3(1, 0, 50)) < 2, "ramene avant la prairie")
+	await aller(Vector3(4, 0, 39), 1.0, 10); ok(true, "retour"); await parler(); await im(60); ok(not j.arene.is_empty() or Etat.fait("c_prairie"), "le combat recommence"); j.pause(); ok(get_tree().paused, "pause"); j.quitter_titre(); await im(30); ok(j.hud.ecran == "titre" and j.ennemis.is_empty() and j.heros.global_position.distance_to(Vector3(-1.5, 0, 12)) < 1.5, "retour au titre en plein combat"); ok(Etat.existe(), "partie gardee")
+	var L: Array = j.hud.options(); ok(L[0][0] == "Continuer", "Continuer propose"); j.hud.choix = 0; j.hud.valider(); await im(30); ok(j.joue and not j.heros.bloque and j.hud.ecran == "", "partie reprise"); 
+	# canal
+	await partie(T + ["porte"], ["leger", "lourd"], Vector3(9, 0.2, -59)); var v := Etat.vie; j.heros.global_position = Vector3(17, 1, -66); await im(200); ok(Etat.vie < v and j.heros.global_position.y > -0.3 and not j.heros.bloque, "noyade : ramene sur la rive"); await aller(Vector3(12, 0, -60.9), 0.6, 8); await aller(Vector3(12, 0, -62.6), 0.5, 8); await viser(j.choses[2], "leger"); await im(180); j.choses[2].sceller(""); await im(300); ok(j.choses[2].porte_heros() or j.heros.is_on_floor(), "efface en route : on flotte"); ok(j.heros.global_position.y > -0.9, "pas de noyade sur la caisse")
+	# troisieme essence efface la premiere
+	await partie(T + ["porte", "c_canal"], ["leger", "lourd"], Vector3(12, 0.2, -82)); j.choses[0].sceller("leger"); j.posees = [j.choses[0], j.choses[1]]; j.choses[1].sceller("lourd"); await viser(j.poids, "leger"); ok(j.choses[0].essence == "" and j.choses[1].essence == "lourd" and j.posees.size() == 2, "la troisieme efface la plus ancienne")
+	# mort devant le gardien
+	await im(10); await partie(T + ["porte", "c_canal"], ["leger", "lourd"], Vector3(12, 4.2, -96)); await aller(Vector3(12, 4, -101.5), 0.8, 8); await im(150); ok(j.combat.get("id") == "gardien", "gardien eveille"); j.heros.invincible = 0; j.heros.mode = "libre"; j.heros.recevoir(999, j.heros.global_position + Vector3.RIGHT); await im(340); ok(j.heros.global_position.distance_to(Vector3(12, 4, -92.6)) < 2.5 and j.gardien.mode == "dort" and j.gardien.pv == 520, "defaite au gardien : ramene, gardien remis"); await aller(Vector3(12, 4, -101.5), 0.8, 8); await im(20); ok(j.combat.get("id") == "gardien", "gardien se reveille a nouveau")
+	# sauvegarde de tout
+	j.quitter_titre(); await im(20); await partie(T, ["leger", "lourd"], Vector3(-2, 0.2, 8)); Etat.eclats = 30; for b in ["auberge", "forge", "arbre"]: j.batir(b); await im(40)
+	ok(Etat.eclats == 6 and Etat.vie_max() == 90 and Etat.force() == 15 and Etat.magie_max() == 32, "trois batiments, effets"); j.garder(); var avant := JSON.stringify(Etat.faits); Etat.neuf(); ok(Etat.charger(), "relecture"); ok(JSON.stringify(Etat.faits) == avant and Etat.essences.size() == 2 and Etat.eclats == 6, "sauvegarde fidele"); j.continuer(); await im(20); ok(j.heros.global_position.distance_to(Vector3(-2, 0, 8)) < 1.5, "repris au bon endroit"); await aller(Vector3(1.8, 0, 6.3), 0.6, 6); await agir(); ok(not j.hud.lignes.is_empty(), "Pik repond"); await parler()
+	await partie(T + ["c_canal"], ["leger"], Vector3(8.2, 0.2, 58)); for q in [["coffre1", Vector3(6.5, 0, 61)], ["coffre2", Vector3(19, 0, -27)], ["coffre3", Vector3(6.8, 0, -79)]]: j.heros.global_position = q[1] + Vector3.UP * 0.2; await im(20); await agir(); ok(Etat.fait(q[0]), q[0] + " ouvert"); await im(200)
+	ok(Etat.eclats == 12, "les 12 eclats des coffres ramasses (%d)" % Etat.eclats)
+func aller2(p: Vector3, s: float) -> void:
+	for i in int(s * 90):
+		var d := Vector2(p.x - j.heros.global_position.x, p.z - j.heros.global_position.z); j.heros.e.dir = d.normalized()
+		if i % 50 == 0: j.heros.e.coup("esquive")
+		await im(1)
+# ---------------------------------------------------------------- les raccourcis interdits
+func e_triche() -> void:
+	for q: Array in [[["nilwen", "epee", "c_prairie"], Vector3(4, 0.2, 31), Vector3(1, 0, 18), "z<21", "contourner le rocher"], [T, Vector3(12, 0.2, -56), Vector3(12, 0, -68), "z<-61.5", "passer la porte fermee"], [T + ["porte", "c_canal"], Vector3(12, 0.2, -84), Vector3(12, 4, -96), "y>3", "grimper la terrasse"], [T + ["porte"], Vector3(12, 0.2, -61), Vector3(12, 0, -76), "z<-71", "sauter le canal"]]:
+		await partie(q[0], [], q[1]); var pire := false; var vie := false
+		for i in 90 * 22:
+			var h := j.heros; var d := Vector2(q[2].x - h.global_position.x, q[2].z - h.global_position.z).normalized().rotated(1.5 * sin(i * 0.013)); h.e.dir = d; h.e.tenir_saut = true; if i % 40 == 0: h.e.coup("saut")
+			if i % 130 == 60: h.e.coup("esquive")
+			if i % 90 == 30: h.e.coup("coup")
+			var p := h.global_position; if (q[3] == "z<21" and p.z < 21) or (q[3] == "z<-61.5" and p.z < -61.5) or (q[3] == "y>3" and p.y > 3) or (q[3] == "z<-71" and p.z < -71): pire = true; print("   par ", p); break
+			if p.y < -4: vie = true
+			await im(1)
+		ok(not pire, "impossible de " + q[4]); ok(not vie, "pas de chute hors du monde"); await im(80)
+	await partie(T, ["leger"], Vector3(0, 0.2, 40)); j.arene = []; var dehors := false
+	for k in 14: # on pousse contre les bords de toute la vallee
+		var z := 58.0 - k * 6.5; j.heros.global_position = Vector3(j.monde.milieu(z) if j.monde.has_method("milieu") else (1.0 if z > -8 else 12.0), 0.5, z); if z < -38: break
+		for s in [-1, 1]:
+			for i in 240:
+				j.heros.e.dir = Vector2(s, 0.2 * sin(i * 0.05)); await im(1)
+				if i % 40 == 0: j.heros.e.coup("saut")
+			if j.monde.zone(j.heros.global_position.x, j.heros.global_position.z).x > 0.8 or j.heros.global_position.y < -1: dehors = true; print("   dehors a ", j.heros.global_position)
+	ok(not dehors, "les bords de la vallee tiennent")
+# ---------------------------------------------------------------- le carnet, la forge, le voyage, les failles
+func clic(debut: String) -> void:
+	var L: Array = j.hud.options()
+	for i in L.size(): if str(L[i][0]).begins_with(debut): j.hud.choix = i; j.hud.valider(); await get_tree().process_frame; return
+	ok(false, "case absente : " + debut)
+func fermer() -> void: j.fermer(); await im(5)
+func e_carnet() -> void:
+	await partie(T + ["porte", "c_canal", "bati_auberge", "bati_forge", "bati_arbre", "carnet_dit", "faille_dit", "pik_vu"], ["leger", "lourd"], Vector3(-6, 0.2, 5.4)); await im(60); await parler(); ok(Etat.fait("pierre_village"), "la pierre du village s'eveille")
+	# cueillir et miner
+	for q: Array in [["fleur", Butin.FLEURS[5]], ["minerai", Butin.MINERAIS[2]]]:
+		var c: Vector2 = q[1]; j.heros.global_position = Vector3(c.x + 0.7, j.monde.sol(c.x + 0.7, c.y) + 0.2, c.y); await im(30); await parler(3); await agir(); ok(Etat.a(q[0]) > 0, q[0] + " recolte"); var n := Etat.a(q[0]); await agir(); ok(Etat.a(q[0]) == n, "pas deux fois le meme")
+	# sac
+	j.heros.global_position = Vector3(-6, 0.2, 5.4); await im(20); Etat.ajouter("rosee", 2); Etat.vie = 20; j.carnet("sac"); ok(get_tree().paused and j.hud.ecran == "carnet:sac", "le carnet s'ouvre et arrete le temps"); await clic("Rosée"); ok(Etat.vie > 20 and Etat.a("rosee") == 1, "boire dans le sac"); Etat.vie = Etat.vie_max(); await clic("Rosée"); ok(Etat.a("rosee") == 1, "pas de gaspillage")
+	for k in 5: j.hud.carnet.tourner(1); await get_tree().process_frame
+	ok(j.hud.ecran == "carnet:sac", "tour des cinq pages"); await fermer(); ok(not get_tree().paused, "le jeu reprend")
+	# evolution
+	Etat.gagner(Etat.PAR_NIVEAU[6]); ok(Etat.points() == Etat.niveau - 1, "%d pages au niveau %d" % [Etat.points(), Etat.niveau]); j.carnet("arbre"); var f0 := Etat.force(); await clic("Riposte"); ok(Etat.rang("l3") == 0, "page fermee refusee"); await clic("Tranchant"); ok(Etat.rang("l1") == 1 and Etat.force() > f0, "Tranchant : force %.1f puis %.1f" % [f0, Etat.force()]); await clic("Quatrième"); await clic("Quatrième"); ok(Etat.rang("l2") == 1, "rang maximum respecte")
+	var reste := Etat.points(); await clic("Tout redis"); ok(Etat.rang("l1") == 1, "demande confirmation"); await clic("Vraiment"); ok(Etat.depense() == 0 and Etat.points() == reste + 2, "pages rendues"); await clic("Tranchant"); await clic("Quatrième"); await clic("Riposte"); await fermer()
+	# forge, cuisine, Pik
+	Etat.eclats = 40; Etat.sac.merge({"minerai": 12, "encre": 20, "masque": 5, "coeur": 2, "fleur": 6}, true); j.hud.ouvrir("etabli:forge"); await clic("Lame d'aube"); ok(Etat.equip.arme == "aube" and Etat.eclats == 35 and Etat.a("minerai") == 9, "Lame d'aube forgee et portee"); await clic("Lame d'aube"); ok(Etat.eclats == 35, "pas deux fois"); var f1 := Etat.force()
+	for k in 5: await clic("Affûter")
+	ok(Etat.affut.aube == 3 and Etat.force() > f1, "affutee trois fois, pas plus"); await fermer(); Etat.sac.minerai = 12; Etat.sac.masque = 7; j.hud.ouvrir("etabli:forge"); await clic("Lame de la S"); await clic("Plastron"); ok(Etat.equip.arme == "sentinelle" and Etat.equip.tenue == "plastron" and Etat.garde() > 0, "coeurs de pierre changes en lame et plastron"); await fermer()
+	j.hud.ouvrir("etabli:auberge"); await clic("Tourte"); ok(Etat.a("tourte") == 1, "tourte cuisinee"); await fermer(); Etat.eclats = 12; j.hud.ouvrir("etabli:pik"); await clic("Manteau"); ok(Etat.equip.tenue == "manteau" and Etat.eclats == 0, "manteau achete"); await clic("Grelot"); ok(Etat.a("grelot") == 0, "sans eclats, pas de grelot"); await fermer()
+	for id in ["relieur", "aube", "sentinelle"]:
+		for te in ["veste", "manteau", "plastron"]: Etat.equip.arme = id; Etat.equip.tenue = te; j.heros.habiller(); await im(4)
+	ok(j.heros.corps.is_visible_in_tree(), "neuf tenues enfilees"); Etat.vie = 10; Etat.festin = 0; j.consommer("tourte"); ok(Etat.vie == Etat.vie_max() and Etat.festin > 80, "la tourte agit")
+	# voyage
+	j.carnet("carte"); await fermer(); Etat.faits["vu_1"] = true; j.carnet("carte"); await clic("Prairie"); await im(120); ok(j.heros.global_position.z < 10, "pierre endormie : pas de voyage"); await fermer()
+	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
+	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	for id: String in Butin.PIERRES:
+		j.camps.vider(); await im(5); j.carnet("carte"); await clic(Butin.PIERRES[id].nom); await im(130); await parler(3); var a: Vector3 = Butin.PIERRES[id].a; var h := j.heros; ok(Vector2(h.global_position.x - a.x, h.global_position.z - a.z).length() < 1.6 and absf(h.global_position.y - j.monde.sol(a.x, a.z)) < 0.6 and not h.bloque and j.hud.ecran == "", "voyage : " + id)
+	# failles
+	Etat.faits["sceau"] = true
+	for r in [0, 1, 4]:
+		for i in j.failles.size():
+			if r == 4 and i > 0 or r == 1 and i == 0: continue
+			j.camps.vider(); await im(5); var f: Dictionary = j.failles[i]; Etat.rangs[f.id] = r; f.t = 0; Etat.vie = Etat.vie_max(); var p: Vector3 = f.n.position; j.heros.global_position = p + Vector3(0.9, 0.5, 0.9); j.heros.velocity = Vector3.ZERO; await im(30); await parler(3); await agir(); ok(not j.arene.is_empty(), "faille %s rang %d ouverte" % [f.id, r + 1]); if j.arene.is_empty(): continue
+			if i == 0 and r == 0: j.carnet("carte"); await clic("Aubeclaire"); ok(not j.voyage and j.hud.ecran == "carnet:carte", "pas de voyage en plein combat"); await fermer()
+			var t0 := j.t; await combattre(80); await parler(3); ok(int(Etat.rangs[f.id]) == r + 1 and j.arene.is_empty(), "faille refermee en %d s, vie %d/%d" % [j.t - t0, Etat.vie, Etat.vie_max()]); ok(not f.n.visible and f.t > 100, "elle se repose")
+	# sauvegarde
+	j.garder(); var av := JSON.stringify([Etat.sac, Etat.equip, Etat.affut, Etat.arbre, Etat.rangs]); Etat.neuf(); ok(Etat.charger() and JSON.stringify([Etat.sac, Etat.equip, Etat.affut, Etat.arbre, Etat.rangs]).length() == av.length() and Etat.equip.tenue == "plastron" and Etat.affut.aube == 3, "sac et evolution gardes")
+	j.quitter_titre(); await im(20); var F := FileAccess.open(Etat.fichier, FileAccess.WRITE); F.store_string(JSON.stringify({"essences": ["leger", "lourd"], "choisi": 0, "niveau": 6, "xp": 500, "eclats": 9, "faits": {"nilwen": true, "epee": true, "c_prairie": true, "rocher_dit": true, "lumignons": true, "aubeclaire": true, "c_gobelins": true, "pik": true, "coffre2": true, "bati_forge": true}, "pos": [-2, 0.2, 8]})); F.close(); ok(Etat.charger(), "partie de la version 0.1 relue"); j.continuer(); await im(60); ok(j.joue and Etat.niveau == 6 and Etat.eclats == 9 and Etat.points() == 5 and Etat.a("plume") == 1 and Etat.fait("pierre_clairiere") and Etat.fait("bati_forge"), "elle garde tout et recoit ses 5 pages")
+	F = FileAccess.open(Etat.fichier, FileAccess.WRITE); F.store_string('{"v":2,"essences":[],"choisi":0,"niveau":99,"xp":1,"eclats":1,"faits":{},"pos":[0,0,40],"sac":{"rien":4,"aube":-1},"equip":{"arme":"plume"},"arbre":{"l5":9,"zz":1},"affut":{"aube":40}}'); F.close(); ok(Etat.charger() and Etat.equip.arme == "relieur" and not Etat.sac.has("rien") and Etat.points() >= 0, "sauvegarde abimee : rien de casse")
+
+# ---------------------------------------------------------------- 0.3 : la foret, le donjon, les quetes, l'ouverture
+const F := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik", "porte", "c_canal", "sceau", "carnet_dit", "faille_dit", "pik_vu", "bati_forge", "bati_auberge", "bati_arbre"]
+const G := ["pont", "s_rive", "s_oree", "s_orwen", "s_elowen", "pierre_sylverine", "pierre_oree"]
+func poser(p: Vector3) -> void: j._aller_region(p.x); p.y = j.monde.sol(p.x, p.z) + 0.2; j.heros.global_position = p; j.heros.velocity = Vector3.ZERO; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(12); await parler(6)
+func chasser(s := 40.0, r := 15.0) -> void: # contre les creatures en liberte
+	var h := j.heros
+	for i in int(s * 90):
+		if not j.hud.lignes.is_empty(): await parler()
+		var m: Node3D = null; var b := r
+		for e in j.vivants(): if e is Ennemi and h.global_position.distance_to(e.global_position) < b: b = h.global_position.distance_to(e.global_position); m = e
+		if m == null: break
+		var d := Vector2(m.global_position.x - h.global_position.x, m.global_position.z - h.global_position.z)
+		if m.mode == "elan" and m.t > 0.3 and d.length() < 4.0 and h.mode != "esquive" or m.mode == "coup" and m.genre == "bogue" and d.length() < 3.5 and h.mode != "esquive": h.e.dir = Vector2(-d.y, d.x).normalized(); h.e.coup("esquive"); await im(3); continue
+		if Etat.vie < Etat.vie_max() * 0.5 and h.ronde <= 0.0: h.e.coup("lumignons")
+		if Etat.vie < Etat.vie_max() * 0.3 and Etat.a("rosee") > 0: j.consommer("rosee")
+		if h.mode == "ko": break
+		h.e.dir = d.normalized() if d.length() > 1.7 else Vector2.ZERO
+		if d.length() < 2.1 and i % 12 == 0: h.e.coup("coup")
+		await im(1)
+	h.e.dir = Vector2.ZERO; await im(20)
+func route(L: Array, tol := 1.2) -> void: # marche de point en point en se battant quand on l'attaque
+	for q: Vector2 in L:
+		for k in 6:
+			if await aller(Vector3(q.x, 0, q.y), tol, 5): break
+			await chasser(25)
+			if j.heros.mode == "ko": await im(400)
+func e_foret() -> void:
+	await partie(F, ["leger", "lourd"], Vector3(-19, 0.2, 5)); Etat.niveau = 5; Etat.xp = Etat.PAR_NIVEAU[4]; Etat.vie = Etat.vie_max(); Etat.ajouter("rosee", 6)
+	ok(not await aller(Vector3(-31, 0, 5.5), 0.8, 6), "le rocher ferme la route de l'ouest"); await aller(Vector3(-22.6, 0, 5.2), 0.5, 6); await viser(j.sylve.C.rocher, "leger"); await im(90); await aller(Vector3(-32, 0, 6), 0.8, 10); ok(j.heros.global_position.x < -30, "passe sous le rocher"); await im(30); await parler(); ok(Etat.fait("s_rive"), "Nilwen parle du pont")
+	var x0 := j.heros.global_position.x; await aller(Vector3(-50, 0, 6), 1.0, 5); ok(j.heros.global_position.x > -44, "pont leve : on ne passe pas (%.1f)" % j.heros.global_position.x); await im(150); await aller(Vector3(-32.4, 0, 4.6), 0.5, 8); await viser(j.sylve.C.poids, "lourd"); await im(200); ok(Etat.fait("pont") and not j.sylve.R.pont_col.disabled, "LOURD baisse le pont"); await aller(Vector3(-36, 0, 6), 0.5, 6); await aller(Vector3(-50, 0, 6), 0.8, 10); ok(j.heros.global_position.x < -48 and j.heros.global_position.y > -0.6, "pont traverse (%s)" % j.heros.global_position.snapped(Vector3.ONE * 0.1)); await im(20)
+	ok(j.nilwen.global_position.distance_to(j.heros.global_position) < 9, "Nilwen suit (%.1f m)" % j.nilwen.global_position.distance_to(j.heros.global_position))
+	var xp := Etat.xp; await route([Vector2(-61, 4)]); await parler(); ok(Etat.fait("s_oree"), "chapitre 2"); await im(60); await route([Vector2(-70, 4)]); await chasser(); ok(Etat.xp > xp, "les betes de l'oree donnent %d exp., vie %d" % [Etat.xp - xp, Etat.vie]); await im(40); ok(Etat.a("encre") > 0, "et du butin")
+	await route([Vector2(-80, -1), Vector2(-90, -8), Vector2(-99, -13)]); await chasser(); ok(j.heros.global_position.y > 1.0, "sous-bois atteint"); await route([Vector2(-109, -12), Vector2(-118, -8.6)]); await im(30); await parler(); ok(Etat.fait("s_orwen"), "Orwen nous laisse entrer")
+	ok(not await aller(Vector3(-138, 0, -30), 1.0, 9), "la porte de racines est fermee"); await aller(Vector3(-140, 0, -9.4), 0.7, 14); await agir(); await parler(); ok(Etat.fait("s_elowen"), "Elowen parle"); await im(160); await route([Vector2(-137.4, -20), Vector2(-138, -30), Vector2(-140, -44)]); await chasser(); await route([Vector2(-140, -54), Vector2(-138.5, -67), Vector2(-138, -79.6)]); ok(j.heros.global_position.z < -76, "parvis de l'Arbre-Mere"); await im(40); await agir(); await im(160); await parler(); ok(j.heros.global_position.x < -300 and Etat.fait("d_vu"), "entree dans l'arbre, niveau %d, vie %d" % [Etat.niveau, Etat.vie])
+	await aller(Vector3(-420, 0, 31.6), 0.7, 5); await agir(); await im(160); ok(j.heros.global_position.x > -300, "on peut ressortir")
+func e_arbre() -> void:
+	await partie(F + G + ["d_vu", "vu_15"], ["leger", "lourd"], Vector3(-420, 0.2, 29)); await poser(Vector3(-420, 0, 29)); Etat.niveau = 6; Etat.xp = Etat.PAR_NIVEAU[5]; Etat.vie = Etat.vie_max(); Etat.ajouter("rosee", 6)
+	await aller(Vector3(-420, 0, 25), 1.0, 6); await combattre(); await parler(); ok(Etat.fait("d_hall"), "premiere salle, vie %d" % Etat.vie); await aller(Vector3(-420, 0, 6), 1.0, 12); await parler(); ok(Etat.fait("d_hub"), "carrefour"); ok(not await aller(Vector3(-420, 0, -20), 1.0, 7), "porte aux deux seves fermee")
+	await aller(Vector3(-411, 0, 2), 1.0, 9); await aller(Vector3(-396, 0, 4), 1.2, 9); await combattre(); await parler(); ok(Etat.fait("d_tambour"), "salle du tambour, vie %d" % Etat.vie); await im(60); await aller(Vector3(-392.2, 0, 4), 0.6, 8); await agir(); await parler(); ok(Etat.essences.has("rebond"), "essence REBOND apprise"); Etat.vie = Etat.vie_max()
+	# le rebond vers la salle des graines
+	await aller(Vector3(-411, 0, 2), 1.0, 9); await aller(Vector3(-425, 0, 0.3), 0.6, 9); await viser(j.sylve.C.d_hub, "rebond"); await rebondir(Vector3(-428.6, 0, 0), Vector3(-436, 4, -0.4)); ok(j.heros.global_position.y > 3.5, "REBOND monte a l'etage (%.1f)" % j.heros.global_position.y); await aller(Vector3(-441, 4, -1), 0.8, 6); await parler(); ok(Etat.fait("d_graines"), "la plante crache")
+	var c: Chose = j.sylve.C.caisse; Etat.magie = Etat.magie_max(); await aller(Vector3(-449, 4, 5.6), 0.5, 8)
+	for i in 900:
+		if c.position.z < -2.4: break
+		j.heros.e.dir = Vector2(clampf(c.position.x - j.heros.global_position.x, -1, 1) * 0.4, -1); await im(1)
+	j.heros.e.dir = Vector2.ZERO; ok(absf(c.position.z + 2.6) < 0.6, "caisse poussee devant la plante (%.1f)" % c.position.z); await aller(Vector3(-446, 4, 2.5), 0.8, 6); Etat.vie = Etat.vie_max(); await viser(c, "rebond"); await im(420); ok(Etat.fait("d_cloche"), "la graine renvoyee sonne la clochette"); await aller(Vector3(-441.4, 4, -5.6), 0.7, 8); await agir(); ok(Etat.fait("d_seveG"), "premiere seve")
+	# le levier
+	await aller(Vector3(-441, 4, -1), 0.8, 8); await aller(Vector3(-434.6, 4, 0), 0.6, 8); await aller(Vector3(-428, 0, 3), 1.0, 8); await aller(Vector3(-411, 0, 2), 1.0, 12); await aller(Vector3(-395, 0, 2), 1.2, 9); await aller(Vector3(-396, 0, -17), 1.0, 12); await aller(Vector3(-396, 0, -23.5), 0.8, 8); await parler(); ok(Etat.fait("d_levier"), "salle du levier"); var m: Chose = j.sylve.C.masse; Etat.magie = Etat.magie_max(); await viser(m, "leger"); await im(180); ok(m.position.y > 3.5, "la pierre monte (%.1f)" % m.position.y)
+	await aller(Vector3(-392, 0, -26), 0.8, 8); await aller(Vector3(-392, 0, -34.5), 0.8, 8); await aller(Vector3(-396, 0, -34.6), 0.4, 6); await sauter(Vector3(-396, 0, -32.6)); print("   sur le levier ", j.heros.global_position); await viser(m, "leger"); await im(130); ok(j.heros.global_position.y > 6.5, "catapulte sur la corniche (%.1f)" % j.heros.global_position.y); await aller(Vector3(-396, 7, -39.8), 0.6, 5); await agir(); ok(Etat.fait("d_seveD"), "deuxieme seve"); await im(200); ok(j.sylve.R.porte2_col.disabled, "la grande porte s'ouvre")
+	ok(Etat.fait("d_seveD"), "donjon resolu")
+func rebondir(s: Vector3, p: Vector3) -> void: # un saut sur la souche, puis on file vers le point
+	var h := j.heros; await aller(Vector3(s.x, 0, s.z) + (h.global_position - s).normalized() * 1.9 * Vector3(1, 0, 1), 0.4, 6, false); await sauter_sur(s)
+	for i in 200:
+		var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z); h.e.dir = d.limit_length(1) if h.velocity.y < 9.0 or h.global_position.y > p.y - 0.4 else Vector2.ZERO
+		if i > 60 and h.is_on_floor() and h.global_position.y > p.y - 0.6: break
+		await im(1)
+	h.e.dir = Vector2.ZERO; await im(20)
+func sauter_sur(s: Vector3) -> void:
+	var h := j.heros; h.e.coup("saut"); h.e.tenir_saut = true
+	for i in 130:
+		if h.velocity.y > 12.0: break
+		var d := Vector2(s.x - h.global_position.x, s.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.15 else Vector2.ZERO; await im(1)
+	h.e.tenir_saut = false
+func e_levier() -> void:
+	await partie(F + G + ["d_vu", "vu_15", "d_hall", "d_hub", "d_tambour", "d_graines", "d_levier", "d_cloche", "d_seveG"], ["leger", "lourd", "rebond"], Vector3(-420, 0.2, 0)); await poser(Vector3(-396, 0, -23.5)); var m: Chose = j.sylve.C.masse; await viser(m, "leger"); await im(180); await aller(Vector3(-392, 0, -26), 0.8, 8); await aller(Vector3(-392, 0, -34.5), 0.8, 8); await aller(Vector3(-396, 0, -34.6), 0.4, 6); await sauter(Vector3(-396, 0, -32.6)); print("   avant ", j.heros.global_position, m.position, m.essence, Etat.courante(), j.visee); await viser(m, "leger")
+	for k in 12: print("   ", j.heros.global_position.snapped(Vector3.ONE * 0.1), " pierre ", m.position.y, " ", m.essence, " levier ", j.sylve.levier); await im(15)
+	ok(j.heros.global_position.y > 6.5, "catapulte")
+func e_ronce() -> void: await partie(F + G + ["d_vu", "vu_15", "d_hall", "d_hub", "d_tambour", "d_graines", "d_levier", "d_cloche", "d_seveG", "d_seveD"], ["leger", "lourd", "rebond"], Vector3(-420, 0.2, -12)); Etat.niveau = 7; Etat.xp = Etat.PAR_NIVEAU[6]; Etat.vie = Etat.vie_max(); await poser(Vector3(-420, 0, -12)); await im(200); await suite_ronce()
+func suite_ronce() -> void:
+	Etat.ajouter("rosee", 10); await aller(Vector3(-420, 0, -20), 1.0, 8); var q := 0
+	# d'abord une defaite, puis on recommence
+	await aller(Vector3(-420, 0, -33), 1.0, 8); await im(30); ok(j.combat.get("id") == "ronce", "la Reine-Ronce s'eveille"); await im(200); j.heros.invincible = 0; j.heros.mode = "libre"; j.heros.recevoir(9999, j.heros.global_position + Vector3.RIGHT); await im(360); ok(j.arene.is_empty() and j.heros.mode == "libre" and j.heros.global_position.x < -300 and j.sylve.ronce.mode == "dort" and j.sylve.ronce.pv == j.sylve.ronce.pv0, "defaite : ramene devant la porte, la Reine reprend sa place"); await aller(Vector3(-420, 0, -33), 1.0, 14); await im(30); ok(j.combat.get("id") == "ronce", "le combat recommence")
+	var h := j.heros; var s: Chose = j.sylve.C.b2; var pire := 0; var t0 := j.t; var ouvertures := 0; var av := 0.0
+	for i in 90 * 200:
+		var r: Ronce = j.sylve.ronce; if Etat.fait("sceau2") or not r.vivant: break
+		if h.mode == "ko": q += 1; await im(420); await aller(Vector3(-420, 0, -33), 1.0, 14); continue
+		if not j.hud.lignes.is_empty(): await parler()
+		if Etat.vie < Etat.vie_max() * 0.4 and Etat.a("rosee") > 0: j.consommer("rosee")
+		if Etat.vie < Etat.vie_max() * 0.6 and h.ronde <= 0.0: h.e.coup("lumignons")
+		if r.ouvert > 0.0 and av <= 0.0: ouvertures += 1
+		av = r.ouvert; var but := Vector3(-420, 0, -32.6)
+		if r.ouvert > 0.9: but = r.global_position + Vector3(2.6, 0, 1.6) if h.global_position.x > -420 else r.global_position + Vector3(-2.6, 0, 1.6)
+		elif r.mode in ["trace", "fouet"]: but = h.global_position + Vector3(3.0 if h.global_position.x < -420 else -3.0, 0, 0)
+		elif s.essence != "rebond" and Etat.magie > 12: # on prepare la souche
+			var d3 := s.global_position - h.global_position; j.lacet = atan2(-d3.x, -d3.z); h.corps.rotation.y = atan2(d3.x, d3.z); Etat.choisi = Etat.essences.find("rebond"); await im(3)
+			if j.visee == s: h.e.coup("sceller"); await im(40)
+		var d := Vector2(but.x - h.global_position.x, but.z - h.global_position.z); h.e.dir = d.limit_length(1) if d.length() > 0.4 else Vector2.ZERO
+		if r.ouvert > 0.0 and d.length() < 1.2 and i % 12 == 0: h.corps.rotation.y = atan2(r.global_position.x - h.global_position.x, r.global_position.z - h.global_position.z); h.e.coup("coup")
+		var g := j.plus_proche(h.global_position, 3.0, Vector3.ZERO); if g is Ennemi and i % 12 == 0: h.e.coup("coup")
+		await im(1)
+	h.e.dir = Vector2.ZERO; ok(Etat.fait("sceau2"), "Reine-Ronce vaincue en %d s, %d ouvertures, %d defaites, vie %d" % [j.t - t0, ouvertures, q, Etat.vie]); await im(400); await parler(); await im(260); await parler(); await im(60); await parler(); await im(120); ok(Etat.fait("s_fin") and j.hud.ecran == "fin2", "fin du chapitre 2 (%s)" % j.hud.ecran); j.hud.valider(); await im(20); ok(j.objectif() != "" and not get_tree().paused, "objectif : " + j.objectif())
+func demander(p: String) -> void: var a: Vector3 = j.pnj[p].global_position; await poser(a + Vector3(1.3, 0, 0.6)); await agir(); await parler()
+func e_quetes() -> void:
+	await partie(F + G, ["leger", "lourd", "rebond"], Vector3(-6, 0.2, 5.4)); Etat.niveau = 6; Etat.xp = Etat.PAR_NIVEAU[5]; Etat.vie = Etat.vie_max(); await im(60); await parler()
+	await demander("pik"); ok(j.quetes.etat("colis") == 1 and Etat.a("colis") == 1, "Pik confie son colis"); j.fermer(); await demander("dagna"); ok(j.quetes.etat("ambre") == 1, "Dagna veut de l'ambre"); j.fermer(); var e0 := Etat.eclats; await demander("orwen"); ok(j.quetes.etat("colis") == 2 and Etat.a("colis") == 0 and Etat.eclats == e0 + 8, "colis livre"); await im(30)
+	await demander("orwen"); ok(j.quetes.etat("patrouille") == 1, "ronde du guetteur"); await demander("fenn"); await demander("tilia"); await demander("elowen"); ok(j.quetes.etat("cerf_volant") == 1 and j.quetes.etat("soupe") == 1 and j.quetes.etat("lumignons") == 1, "les trois autres quetes"); j.fermer()
+	var n := 0
+	for q: Vector2 in Sylve.RESINES + Sylve.BOLETS: await poser(Vector3(q.x + 0.8, 0, q.y)); await agir(); await im(20); n += 1; if j.vivants().size() > 0 and n % 3 == 0: await chasser(30)
+	ok(Etat.a("resine") >= Sylve.RESINES.size() and Etat.a("bolet") >= Sylve.BOLETS.size(), "ambres %d et bolets %d ramasses" % [Etat.a("resine"), Etat.a("bolet")]); await demander("tilia"); ok(j.quetes.etat("soupe") == 2 and Etat.a("sirop") == 2, "soupe finie"); j.fermer(); await demander("dagna"); ok(j.quetes.etat("ambre") == 2 and Etat.fait("recette_seve"), "Dagna sait forger la Lame de seve"); j.fermer()
+	Etat.sac.merge({"minerai": 9, "coeur": 2, "resine": 9}, true); j.hud.ouvrir("etabli:forge"); await clic("Lame de sève"); ok(Etat.equip.arme == "seve", "Lame de seve forgee"); await fermer(); await im(30)
+	# les bogues
+	for k in 9:
+		if j.quetes.prete("patrouille"): break
+		j.camps.vider(true); await poser(Vector3(-60, 0, 4)); await im(80); await route([Vector2(-68, 5)]); await chasser(60, 20)
+	ok(j.quetes.prete("patrouille"), "six bogues vaincues (vie %d, niveau %d)" % [Etat.vie, Etat.niveau]); await demander("orwen"); ok(j.quetes.etat("patrouille") == 2 and Etat.a("broche") == 1, "broche du guetteur")
+	# en hauteur, avec les souches
+	Etat.vie = Etat.vie_max()
+	for q: Array in [["s_champ", Vector3(-139.3, 6, 46.8), "", 1], ["s_prairie", Vector3(-8.0, 4, 39.5), "lum_0", 1], ["s_clairiere", Vector3(24.6, 4, -32), "lum_1", 1], ["s_oree", Vector3(-70, 4, -10.2), "lum_3", 1], ["s_etang", Vector3(-83, 4, 51.4), "lum_4", 1], ["s_falaise", Vector3(-92, 5.7, -68), "lum_5", 1]]:
+		var s: Chose = j.sylve.C[q[0]]; var v: Vector3 = (s.global_position - q[1]) * Vector3(1, 0, 1); j.camps.vider(); await poser(s.global_position + v.normalized() * 3.0); Etat.magie = Etat.magie_max(); await chasser(30, 9); await viser(s, "rebond"); await rebondir(s.global_position, q[1]); ok(j.heros.global_position.y > q[1].y - 0.7, "%s : monte a %.1f m" % [q[0], j.heros.global_position.y]); await chasser(10, 4)
+		if q[2] == "": await aller(Vector3(-139.8, 6, 47.6), 0.9, 4, false); await agir(); ok(Etat.a("cerf_volant") == 1, "cerf-volant repris")
+		else: var l: Vector3 = Sylve.LUMIGNONS[int(q[2].right(1))]; await aller(l, 1.0, 4, false); await agir(); ok(Etat.fait(q[2]), "Lumignon " + q[2])
+	await poser(Sylve.LUMIGNONS[2] + Vector3(1, 0, 0)); await agir(); ok(Etat.fait("lum_2"), "Lumignon des ruines"); await demander("elowen"); ok(j.quetes.etat("lumignons") == 2 and Etat.a("page") >= 1, "les six Lumignons"); await demander("fenn"); ok(j.quetes.etat("cerf_volant") == 2 and Etat.a("trefle") == 1, "Fenn a son cerf-volant")
+	for id: String in Butin.COFFRES:
+		var q: Array = Butin.COFFRES[id]; await poser(Vector3(q[0] + 1.0, 0, q[1])); await agir(); await im(40); ok(Etat.fait(id), "%s ouvert" % id)
+	j.garder(); Etat.quetes.suivie = "ambre"; j.garder(); var av := JSON.stringify([Etat.quetes, Etat.sac], "", true); Etat.neuf(); Etat.charger(); if JSON.stringify([Etat.quetes, Etat.sac], "", true) != av: print("   ", av, "\n   ", JSON.stringify([Etat.quetes, Etat.sac], "", true))
+	ok(JSON.stringify([Etat.quetes, Etat.sac], "", true) == av, "quetes gardees dans la sauvegarde"); j.hud.ouvrir("carnet:quetes"); await im(3); ok(j.hud.options().size() == 5 + 6, "six quetes dans le carnet"); j.fermer()
+func e_film() -> void:
+	j.auto = false; j.hud.ecran = ""; j.ouverture(); j.auto = true; await get_tree().create_timer(2.0).timeout; ok(j.cine != null and j.cine.k == 0, "la cinematique commence"); await get_tree().create_timer(42.0).timeout; ok(j.cine == null and j.joue, "elle finit seule"); await parler(); await im(120); await parler(); ok(Etat.fait("epee") and not j.heros.bloque, "et le jeu commence")
+	j.quitter_titre(); await im(20); j.auto = false; j.ouverture(); j.auto = true; await get_tree().create_timer(3.0).timeout; j.cine.passer(); await im(3); ok(j.cine != null, "une seule touche ne coupe pas"); j.cine.passer(); await im(5); ok(j.cine == null and j.joue, "deux touches passent la cinematique")
+func e_ancienne() -> void: # une partie gardee par la 0.2
+	var f := FileAccess.open(Etat.fichier, FileAccess.WRITE); f.store_string(JSON.stringify({"v": 2, "faits": {"nilwen": true, "epee": true, "c_prairie": true, "rocher_dit": true, "lumignons": true, "aubeclaire": true, "c_gobelins": true, "pik": true, "porte": true, "c_canal": true, "sceau": true, "vu_0": true, "vu_1": true, "vu_2": true, "pierre_village": true}, "essences": ["leger", "lourd"], "choisi": 1, "niveau": 5, "xp": 700, "eclats": 9, "pos": [-4, 0, 8], "sac": {"rosee": 2, "relieur": 1, "veste": 1}, "equip": {"arme": "relieur", "tenue": "veste", "charme": ""}})); f.close()
+	ok(Etat.existe() and Etat.charger(), "ancienne partie lue"); j.continuer(); await im(60); await parler(); ok(j.joue and Etat.fait("sceau") and Etat.essences.size() == 2 and j.quetes.etat("colis") == 0, "ancienne partie reprise"); ok(j.objectif().contains("Sylve"), "objectif : " + j.objectif())

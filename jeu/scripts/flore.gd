@@ -1,0 +1,75 @@
+class_name Flore extends RefCounted
+# Ce qui pousse dans chaque region. Tout est tire au sort, toujours pareil.
+const PLEINS := {"arbre1": [0.38, 3.0], "arbre2": [0.38, 3.0], "arbre3": [0.38, 3.0], "sapin": [0.38, 3.0], "roche": [0.8, 1.0], "geant1": [0.85, 5.0], "geant2": [1.0, 5.0], "geant3": [0.75, 5.0], "champi_geant": [0.34, 2.0]}   # tronc : rayon, hauteur
+const VUE := {"herbe": [false, false, 1], "fleurs": [false, false, 1], "fleurs2": [false, false, 1], "champignon": [false, false, 1], "buisson": [true, false, 1], "fougere": [false, false, 1], "roche": [true, true, 0], "falaise": [true, true, 0], "geant1": [true, false, 2], "geant2": [true, false, 2], "geant3": [true, false, 2], "champi_geant": [true, true, 1], "arbre1": [true, false, 0], "arbre2": [true, false, 0], "arbre3": [true, false, 0], "sapin": [true, false, 0]}   # ombre, contour meme sur Quest 2, distance
+const NUS := {"val": [[1, 25, 3], [5.6, 29, 2], [-14, 10, 4.5], [-17, -1, 4.5], [-6, -7, 4.5], [2, 9, 2.5], [0, 60, 4], [-25, 5, 3], [-34.5, 9, 2.5]],
+	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": []}   # places a laisser libres [x, z, r]
+static func libre(id: String, x: float, z: float) -> bool:
+	for c: Array in NUS[id]: if Vector2(x - c[0], z - c[1]).length() < c[2]: return false
+	return true
+static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines}[id].call(m)
+static func _arbres(m: Monde, r: RandomNumberGenerator, R: Dictionary, essais: int, d0: float, e1: float, e2: float, choix: Callable, L: Dictionary, id: String) -> void:
+	var G := {} # cases de 6 m : on ne compare qu'aux voisins
+	for i in essais:
+		var x := r.randf_range(R.x0 + 3, R.x1 - 3); var z := r.randf_range(R.z0 + 3, R.z1 - 3); var d := m.zone(x, z).x
+		if d < d0 or d > 26.0 or m.pres_eau(x, z, 2.3) or not libre(id, x, z): continue
+		var p := Vector2(x, z); var ec := e1 if d < 9.0 else e2; var ok := true; var k := Vector2i(floori(x / 6.0), floori(z / 6.0))
+		for a in range(-1, 2):
+			for b in range(-1, 2):
+				for q: Vector2 in G.get(k + Vector2i(a, b), []): if q.distance_squared_to(p) < ec * ec: ok = false
+		if not ok: continue
+		if not G.has(k): G[k] = []
+		G[k].append(p); var n: String = choix.call(r.randf(), d, x, z); if not L.has(n): L[n] = []
+		L[n].append(m.plante(x, z, r.randf_range(0.8, 1.25), r.randf() * TAU, -0.3 if n == "falaise" else -0.05))
+static func _herbe(m: Monde, r: RandomNumberGenerator, R: Dictionary, n: int, bord: float, L: Dictionary, z0: float) -> void:
+	for i in n:
+		var x := r.randf_range(R.x0 + 1, R.x1 - 1); var z := r.randf_range(z0, R.z1 - 8); var d := m.zone(x, z).x
+		if d > bord or m.pres_eau(x, z, 0.2): continue
+		if m.chemin(x, z) > 0.30 or m.dallage(x, z) > 0.05 or r.randf() < smoothstep(0.05, -0.25, m.bruit.get_noise_2d(x * 1.7, z * 1.7 - 77)) * 0.75: continue
+		L.herbe.append(m.plante(x, z, r.randf_range(0.75, 1.35), r.randf() * TAU))
+static func _val(m: Monde) -> Dictionary:
+	var R: Dictionary = Regions.L.val; var r := RandomNumberGenerator.new(); r.seed = 11; var L := {"arbre1": [], "arbre2": [], "arbre3": [], "sapin": [], "buisson": [], "fleurs": [], "fleurs2": [], "champignon": [], "roche": [], "falaise": [], "herbe": []}
+	_arbres(m, r, R, 5200, 2.6, 3.4, 4.4, func(t: float, d: float, _x: float, z: float) -> String:
+		var n := "arbre1" if t < 0.40 else ("arbre2" if t < 0.66 else ("arbre3" if t < 0.80 else ("sapin" if t < 0.88 else "falaise")))
+		if z < -14.0: n = "sapin" if t < 0.42 else ("arbre1" if t < 0.62 else ("arbre2" if t < 0.72 else "falaise"))
+		return "roche" if n == "falaise" and d < 4.0 else n, L, "val")
+	for i in 5000:
+		var x := r.randf_range(R.x0 + 3, R.x1 - 3); var z := r.randf_range(R.z0 + 3, R.z1 - 3); var d := m.zone(x, z).x
+		if d > 7.0 or m.pres_eau(x, z, 1.8) or m.chemin(x, z) > 0.2 or not libre("val", x, z) or m.dallage(x, z) > 0.1: continue
+		var t := r.randf()
+		if d > -1.4 and t < 0.30: L.buisson.append(m.plante(x, z, r.randf_range(0.7, 1.3), r.randf() * TAU))
+		elif t < 0.36 and d > -1.0: L.roche.append(m.plante(x, z, r.randf_range(0.35, 0.8), r.randf() * TAU))
+		elif t < 0.46 and d > -3.0: L.champignon.append(m.plante(x, z, r.randf_range(0.7, 1.4), r.randf() * TAU))
+		elif m.bruit.get_noise_2d(x * 1.4, z * 1.4 + 300) > 0.02: L["fleurs" if m.bruit.get_noise_2d(x, z - 200) > 0.0 else "fleurs2"].append(m.plante(x, z, r.randf_range(0.8, 1.3), r.randf() * TAU))
+	_herbe(m, r, R, [30000, 60000, 210000][Etat.finesse], [1.5, 2.5, 7.0][Etat.finesse], L, -44.0); return L
+static func _sylve(m: Monde) -> Dictionary:
+	var R: Dictionary = Regions.L.sylve; var r := RandomNumberGenerator.new(); r.seed = 23; var L := {"geant1": [], "geant2": [], "geant3": [], "fougere": [], "champi_geant": [], "buisson": [], "fleurs2": [], "champignon": [], "roche": [], "falaise": [], "herbe": []}; var f := Etat.finesse
+	_arbres(m, r, R, 5200, 1.7, [5.6, 5.2, 4.8][f], [7.5, 6.8, 6.2][f], func(t: float, d: float, x: float, z: float) -> String:
+		var dore := Vector2(x + 136, z + 4).length() < 34.0 or Vector2(x + 138, z + 78).length() < 30.0 # les arbres d'or autour de Sylverine et du parvis
+		if t > 0.93 and d > 6.0: return "falaise"
+		return ("geant3" if t < 0.45 else ("geant1" if t < 0.75 else "geant2")) if dore else ("geant1" if t < 0.50 else ("geant2" if t < 0.88 else "geant3")), L, "sylve")
+	for i in 7000:
+		var x := r.randf_range(R.x0 + 3, R.x1 - 1); var z := r.randf_range(R.z0 + 3, R.z1 - 3); var d := m.zone(x, z).x
+		if d > 8.0 or m.pres_eau(x, z, 1.4) or m.chemin(x, z) > 0.15 or not libre("sylve", x, z) or m.dallage(x, z) > 0.1: continue
+		var t := r.randf()
+		if d > -2.2 and t < 0.34: L.fougere.append(m.plante(x, z, r.randf_range(0.9, 1.7), r.randf() * TAU))
+		elif d > -1.2 and t < 0.40: L.buisson.append(m.plante(x, z, r.randf_range(0.7, 1.2), r.randf() * TAU))
+		elif d > 0.4 and d < 6.0 and t < 0.44: L.champi_geant.append(m.plante(x, z, r.randf_range(0.7, 1.5), r.randf() * TAU))
+		elif d > -1.0 and t < 0.48: L.roche.append(m.plante(x, z, r.randf_range(0.35, 0.8), r.randf() * TAU))
+		elif t < 0.56: L.champignon.append(m.plante(x, z, r.randf_range(0.7, 1.5), r.randf() * TAU))
+		elif m.bruit.get_noise_2d(x * 1.4, z * 1.4 + 300) > 0.10: L.fleurs2.append(m.plante(x, z, r.randf_range(0.8, 1.3), r.randf() * TAU))
+	_herbe(m, r, R, [26000, 52000, 180000][f], [1.0, 2.0, 5.0][f], L, R.z0 + 8.0); return L
+static func _racines(m: Monde) -> Dictionary: # pans d'ecorce le long des murs, fougeres et champignons-lanternes au pied
+	var R: Dictionary = Regions.L.racines; var r := RandomNumberGenerator.new(); r.seed = 5; var L := {"paroi": [], "fougere": [], "champi_geant": [], "champignon": []}; var B: Array = []
+	for c: Array in R.cercles: var n := ceili(TAU * c[2] / 2.3); for i in n: var a := TAU * i / n; B.append([c[0] + cos(a) * (c[2] + 0.75), c[1] + sin(a) * (c[2] + 0.75), atan2(-cos(a), -sin(a)), c[3]])
+	for c: Array in R.couloirs:
+		var a := Vector2(c[0], c[1]); var d := Vector2(c[2], c[3]) - a; var n := ceili(d.length() / 2.3); var o := d.normalized().orthogonal()
+		for i in n + 1: for k: float in [-1.0, 1.0]: var p: Vector2 = a + d * (float(i) / n) + o * k * (c[4] + 0.75); B.append([p.x, p.y, atan2(-o.x * k, -o.y * k), c[5]])
+	for q: Array in B:
+		if m.zone(q[0], q[1]).x < 0.55: continue
+		var e := r.randf_range(0.95, 1.2); L.paroi.append(Transform3D(Basis(Vector3.UP, q[2] + r.randf_range(-0.12, 0.12)).scaled(Vector3(e, r.randf_range(0.95, 1.35), e)), Vector3(q[0], q[3], q[1])))
+		var p := Vector2(q[0], q[1]) + Vector2(sin(q[2]), cos(q[2])) * r.randf_range(1.1, 1.7); var t := r.randf()
+		if t < 0.30: L.fougere.append(m.plante(p.x, p.y, r.randf_range(0.8, 1.4), r.randf() * TAU))
+		elif t < 0.52: L.champignon.append(m.plante(p.x, p.y, r.randf_range(0.9, 1.7), r.randf() * TAU))
+		elif t < 0.60: L.champi_geant.append(m.plante(p.x, p.y, r.randf_range(0.35, 0.6), r.randf() * TAU))
+	return L

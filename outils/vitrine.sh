@@ -1,0 +1,3 @@
+#!/bin/bash
+# vitrine.sh nom_photo personnage[:pose:temps[:mine]]...
+. "$(dirname "$0")/env.sh"; n=$1; shift; timeout 50 "$G" --path . --xr-mode off --audio-driver Dummy --windowed --resolution ${TAILLE:-1400x700} --position 40,40 --quit-after 400 res://tools/vitrine.tscn -- "$(cygpath -m "$R")/captures/$n.jpg" "$@" > "$J/vitrine_$n.log" 2>&1; grep -E -A2 "ERROR|PHOTO" "$J/vitrine_$n.log" | head -20

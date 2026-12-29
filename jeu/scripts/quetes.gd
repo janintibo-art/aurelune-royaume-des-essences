@@ -1,0 +1,70 @@
+class_name Quetes extends Node
+# Les demandes des habitants. Une quete se prend en parlant a quelqu'un, se suit dans le carnet, et se rend a la bonne personne.
+const L := {
+	"colis": {"titre": "Le colis de Pik", "de": "pik", "a": "orwen", "si": "sceau", "type": "livrer", "quoi": "colis", "n": 1, "xp": 50, "prix": [["eclats", 8]], "ou": Vector3(-121.5, 3, -4.5),
+		"texte": "Pik veut envoyer un colis à Orwen, le guetteur de Sylverine. Un gobelin qui offre un cadeau à un elfe : ça ne s'est jamais vu.", "but": "Porter le colis à Orwen, à l'entrée de Sylverine",
+		"dire": [["pik", "Dis, tu vas chez les elfes ? J'ai un colis pour leur guetteur, Orwen. Un cadeau."], ["haru", "Il t'aime bien ?"], ["pik", "Il m'a couru après avec un arc. Deux fois. Justement. Il faut bien que quelqu'un commence."]],
+		"fin": [["orwen", "Un colis... d'un gobelin ? Reculez, ça va exploser."], ["orwen", "Une écharpe. Il a tricoté une écharpe. Avec mon nom, mal écrit."], ["haru", "Il dit que quelqu'un doit bien commencer."], ["orwen", "...Dis-lui que j'ai eu froid tout l'hiver. Il comprendra."]]},
+	"ambre": {"titre": "L'ambre qui chante", "de": "dagna", "a": "dagna", "si": "sceau", "type": "apporter", "quoi": "resine", "n": 3, "xp": 60, "prix": [["minerai", 3]], "ou": Vector3(-99, 1.5, -13), "fait": "recette_seve",
+		"texte": "Dagna rêve de forger une lame qui plie sans casser. Il lui faut de l'ambre de Sylve, qui pousse au pied des grands arbres. Les souchards en laissent aussi.", "but": "Rapporter 3 ambres de Sylve à Dagna",
+		"dire": [["dagna", "Ma grand-mère parlait d'une lame qui plie et ne casse jamais. Elle disait : il y faut de l'ambre d'elfe."], ["dagna", "Trois ambres de Sylve, petit. Et si la forêt demande, tu ne me connais pas."]],
+		"fin": [["dagna", "Écoute ça... Il chante quand on le chauffe ! Mamie, tu avais raison."], ["dagna", "Je peux te forger la Lame de sève, maintenant. Reviens avec de quoi faire."]]},
+	"cerf_volant": {"titre": "Le cerf-volant de Fenn", "de": "fenn", "a": "fenn", "si": "s_elowen", "type": "apporter", "quoi": "cerf_volant", "n": 1, "xp": 80, "prix": [["trefle", 1]], "ou": Vector3(-139.5, 6, 47),
+		"texte": "Le cerf-volant de Fenn s'est posé sur un rocher trop haut, au champ des Échos. Il y a une vieille souche juste à côté...", "but": "Retrouver le cerf-volant, au champ des Échos",
+		"dire": [["fenn", "Tu viens de l'autre côté de la lune ? C'est VRAI ? Tu as déjà vu un train ?"], ["fenn", "Moi j'ai un cerf-volant. Enfin, j'avais. Il s'est posé tout en haut d'un rocher, au champ des Échos, au sud."], ["haru", "Je vais voir ce que je peux faire."], ["fenn", "Promis ? Les grands disent toujours ça."]],
+		"fin": [["fenn", "MON CERF-VOLANT ! Tu l'as eu ! Tu as VOLÉ ?"], ["haru", "Rebondi, plutôt."], ["fenn", "Tiens. C'est mon trèfle porte-bonheur. Il fait sauter plus haut, je te jure. Toi, tu tiens tes promesses."]]},
+	"soupe": {"titre": "La soupe aux lucioles", "de": "tilia", "a": "tilia", "si": "s_elowen", "type": "apporter", "quoi": "bolet", "n": 4, "xp": 60, "prix": [["sirop", 2], ["eclats", 6]], "ou": Vector3(-88, 0, 34),
+		"texte": "Tilia prépare la soupe qui aide les enfants de Sylverine à dormir sans lumière. Il lui manque des bolets-lucioles : il en pousse près de l'étang et dans les sous-bois.", "but": "Rapporter 4 bolets-lucioles à Tilia",
+		"dire": [["tilia", "Depuis que l'Arbre-Mère s'endort, les petits ont peur du noir. Alors je fais une soupe qui brille dans le ventre."], ["tilia", "Il m'en faut quatre, des bolets-lucioles. Près de l'étang, ça pousse comme des ragots."]],
+		"fin": [["tilia", "Oh, les beaux ! Attends... goûte."], ["haru", "...Mes doigts brillent."], ["tilia", "Ça passe en une heure. Ou deux. Tiens, prends mon sirop de sève, tu l'as mérité."]]},
+	"patrouille": {"titre": "La ronde du guetteur", "de": "orwen", "a": "orwen", "si": "s_elowen", "type": "tuer", "quoi": "bogue", "n": 6, "xp": 90, "prix": [["broche", 1]], "ou": Vector3(-99, 1.5, -13),
+		"texte": "Orwen garde l'entrée de Sylverine seul, jour et nuit. S'il y avait moins de bogues sur la route, il pourrait dormir. Un peu.", "but": "Vaincre 6 bogues dans la forêt",
+		"dire": [["orwen", "Tu te bats, paraît-il. Bien. Les bogues d'encre roulent jusqu'à la porte, la nuit."], ["orwen", "Six de moins, et je dormirai peut-être. Évite leur charge : après, elles restent sur le dos."]],
+		"fin": [["orwen", "Six. J'ai compté depuis la branche."], ["haru", "Tu nous regardais ? Tu aurais pu aider !"], ["orwen", "Je regardais ma sœur. Elle rit, avec toi. Elle ne riait plus. Prends cette broche, elle a gardé notre père."]]},
+	"lumignons": {"titre": "Les Lumignons perdus", "de": "elowen", "a": "elowen", "si": "s_elowen", "type": "compter", "quoi": "lum_", "n": 6, "xp": 150, "prix": [["page", 1], ["eclats", 15]], "ou": Vector3(-136, 3, -4),
+		"texte": "Six Lumignons se sont perdus quand la lune s'est fêlée. On les entend tinter, dans la forêt comme dans la vallée d'Aubeclaire. Certains se sont réfugiés très haut.", "but": "Retrouver les 6 Lumignons perdus, en Sylve et à Aubeclaire",
+		"dire": [["elowen", "Tes trois Lumignons sont inquiets. Ils avaient six frères."], ["elowen", "La nuit de la fêlure, ils se sont enfuis. Trois ici, trois dans ta vallée. Tends l'oreille : ils tintent."]],
+		"fin": [["elowen", "Tous les neuf... Je n'espérais plus entendre ce bruit."], ["elowen", "Une page blanche, Relieur. Elle attendait que quelqu'un prenne le temps."]]}}
+static func finie_ou(id: String) -> int: return int(Etat.quetes.get(id, {}).get("e", 0))
+var jeu; var suivie := ""; var marques := {}
+func etat(id: String) -> int: return int(Etat.quetes.get(id, {}).get("e", 0))   # 0 : pas prise, 1 : en cours, 2 : finie
+func nombre(id: String) -> int:
+	var q: Dictionary = L[id]; if q.type == "tuer": return mini(q.n, int(Etat.quetes.get(id, {}).get("n", 0)))
+	return mini(q.n, Etat.a(q.quoi)) if q.type != "compter" else mini(q.n, _compte(q.quoi))
+func _compte(d: String) -> int:
+	var n := 0
+	for k: String in Etat.faits: if k.begins_with(d): n += 1
+	return n
+func prete(id: String) -> bool: return etat(id) == 1 and nombre(id) >= int(L[id].n)
+func offerte(id: String) -> bool: return etat(id) == 0 and Etat.fait(L[id].si) and (L[id].de != "pik" or Etat.fait("pik_vu"))
+func remettre() -> void: suivie = str(Etat.quetes.get("suivie", "")); if suivie != "" and etat(suivie) != 1: suivie = ""
+func suivre(id: String) -> void: suivie = "" if suivie == id else id; Etat.quetes["suivie"] = suivie
+func ou() -> String: var q: Dictionary = L[suivie]; return ("%s : reviens voir %s" % [q.titre, Hud.QUI[q.a][0]]) if prete(suivie) and q.type != "livrer" else ("%s (%d sur %d)" % [q.but, nombre(suivie), q.n] if q.n > 1 else q.but)
+func but() -> Vector3: var q: Dictionary = L[suivie]; return jeu.pnj[q.a].global_position if prete(suivie) or q.type == "livrer" else q.ou
+func tue(genre: String) -> void:
+	for id: String in L:
+		if etat(id) == 1 and L[id].type == "tuer" and L[id].quoi == genre and nombre(id) < int(L[id].n): Etat.quetes[id].n = nombre(id) + 1; if prete(id): jeu.hud.toast("%s : c'est fait ! Retourne voir %s." % [L[id].titre, Hud.QUI[L[id].a][0]])
+func parler(p: String) -> bool: # vrai si une quete a pris la parole
+	for id: String in L:
+		if L[id].a == p and prete(id): jeu.hud.dire(L[id].fin, _finir.bind(id)); return true
+	for id: String in L:
+		if L[id].de == p and offerte(id): jeu.hud.dire(L[id].dire, _prendre.bind(id)); return true
+	return false
+func _prendre(id: String) -> void:
+	Etat.quetes[id] = {"e": 1, "n": 0}; if L[id].type == "livrer": Etat.ajouter(L[id].quoi, 1)
+	suivie = id; Etat.quetes["suivie"] = id; Sons.jouer("quete", jeu.heros.global_position); jeu.hud.banniere("NOUVELLE QUÊTE"); jeu.hud.toast(L[id].titre + ". À retrouver dans ton carnet, page Quêtes."); jeu.garder()
+func _finir(id: String) -> void:
+	var q: Dictionary = L[id]; Etat.quetes[id].e = 2; if q.type in ["livrer", "apporter"]: Etat.ajouter(q.quoi, -int(q.n), false)
+	if q.has("fait"): Etat.faire(q.fait)
+	if suivie == id: suivie = ""; Etat.quetes["suivie"] = ""
+	Sons.jouer("niveau", jeu.heros.global_position); Fx.onde(jeu, jeu.heros.global_position, 3.0, Color("#ffe08a"), 0.8); jeu.hud.banniere("QUÊTE ACCOMPLIE"); jeu.hud.toast(q.titre); for b: Array in q.prix: Etat.ajouter(b[0], b[1])
+	jeu._xp(q.xp); jeu.pnj[q.a].jouer("joie"); get_tree().create_timer(2.2, false).timeout.connect(func() -> void: if is_instance_valid(jeu.pnj[q.a]): jeu.pnj[q.a].jouer("repos")); jeu.garder()
+func marquer() -> void: # « ! » : on a quelque chose a te demander ; « ? » : on t'attend
+	for p: String in jeu.pnj:
+		var s := ""
+		for id: String in L:
+			if L[id].a == p and prete(id): s = "?"; break
+			if L[id].de == p and offerte(id): s = "!"
+		if s == "" and not marques.has(p): continue
+		if not marques.has(p): var l := Label3D.new(); l.font_size = 150; l.pixel_size = 0.005; l.outline_size = 40; l.outline_modulate = Color(0.12, 0.07, 0.24); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; jeu.pnj[p].add_child(l); marques[p] = l
+		marques[p].text = s; marques[p].modulate = Color("#ffd23a") if s == "!" else Color("#8ff6ff"); marques[p].position.y = (1.95 if not p in ["pik", "dagna", "fenn"] else 1.65) + 0.07 * sin(jeu.t * 3.0)

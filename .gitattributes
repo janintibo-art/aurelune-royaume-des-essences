@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.gd text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.glb binary
+*.wav binary
+*.res binary
+*.jpg binary
+*.png binary

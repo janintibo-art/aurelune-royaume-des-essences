@@ -1,0 +1,140 @@
+class_name Heros extends CharacterBody3D
+# Haru : deplacement, combat a l'epee, esquive, Essences, magie
+const COUPS := {
+	"coup1": {"dur": 0.40, "impact": 0.10, "suite": 0.24, "force": 1.0, "loin": 2.3, "angle": 1.25, "avance": 3.2, "arc": [-1.5, 1.3, 1.0, 0.75]},
+	"coup2": {"dur": 0.40, "impact": 0.10, "suite": 0.24, "force": 1.1, "loin": 2.3, "angle": 1.25, "avance": 3.2, "arc": [1.5, -1.3, 0.75, 1.15]},
+	"coup3": {"dur": 0.60, "impact": 0.17, "suite": 0.50, "force": 1.7, "loin": 2.5, "angle": 0.9, "avance": 5.0, "arc": [-0.35, 0.30, 1.9, 0.25], "gros": true},
+	"lourd": {"dur": 0.82, "impact": 0.43, "suite": 0.75, "force": 2.4, "loin": 2.9, "angle": 1.9, "avance": 4.0, "arc": [-2.3, 1.8, 0.95, 0.85], "gros": true},
+	"coup4": {"dur": 0.62, "impact": 0.20, "suite": 0.52, "force": 2.1, "loin": 2.8, "angle": 3.2, "avance": 2.5, "arc": [-3.0, 3.0, 0.9, 0.95], "gros": true}}
+const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c"}
+var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
+var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0
+func _ready() -> void:
+	collision_layer = 2; collision_mask = 1; floor_max_angle = deg_to_rad(48); floor_snap_length = 0.35; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_ADD_VELOCITY; var c := CollisionShape3D.new(); var s := CapsuleShape3D.new(); s.radius = 0.30; s.height = 1.5; c.shape = s; c.position.y = 0.76; add_child(c)
+	habiller(); epee.visible = Etat.fait("epee"); sur = global_position
+func habiller() -> void: # met la tenue et la lame choisies dans le carnet
+	var n: String = TENUES[Etat.equip.tenue]; var l: String = LAMES[Etat.equip.arme]; if porte == [n, l]: return
+	var vue := epee != null and epee.visible; var a := Acteur.new(n) if porte[0] != n else null
+	if a:
+		if corps: a.rotation = corps.rotation; a.visible = corps.visible; corps.queue_free()
+		corps = a; add_child(a)
+	else: epee.get_parent().queue_free()
+	epee = corps.tenir(l, "main_D", Vector3(-0.012, -0.055, 0.0)); epee.visible = vue; porte = [n, l]; if jeu.vr: jeu.vr.forger(l)
+	if mode != "ko": _libre()
+func devant() -> Vector3: return Vector3(sin(corps.rotation.y), 0, cos(corps.rotation.y))
+func tourner_vers(p: Vector3, k := 1.0) -> void: var d := p - global_position; if Vector2(d.x, d.z).length() > 0.05: corps.rotation.y = lerp_angle(corps.rotation.y, atan2(d.x, d.z), k)
+func _physics_process(dt: float) -> void:
+	e.vieillir(dt); t += dt; invincible = maxf(0, invincible - dt); combat = maxf(0, combat - dt); parfait = maxf(0, parfait - dt); riposte = maxf(0, riposte - dt); lueur = maxf(0, lueur - dt); aide = maxf(0, aide - dt); Etat.festin = maxf(0, Etat.festin - dt); ronde = maxf(0, ronde - dt); RenderingServer.global_shader_parameter_set("heros", Vector4(global_position.x, global_position.y, global_position.z, 0))
+	var d := e.dir.limit_length(1.0)
+	if bloque or mode == "ko": d = Vector2.ZERO; e.coups.clear()
+	var vh := Vector3.ZERO; var sol := is_on_floor(); air = 0.0 if sol else air + dt
+	if ronde_t > 0.0: ronde_t -= dt; Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * (0.13 if Etat.rang("c2") == 0 else 0.195) * dt)
+	if combat <= 0.0 and Etat.magie < Etat.magie_max(): Etat.magie = minf(Etat.magie_max(), Etat.magie + Etat.souffle() * dt)
+	match mode:
+		"libre":
+			vh = Vector3(d.x, 0, d.y) * (5.6 if Etat.equip.charme != "plume" else 6.1)
+			if d.length() > 0.12: corps.rotation.y = lerp_angle(corps.rotation.y, atan2(d.x, d.y), 1 - exp(-14 * dt))
+			_actions(d, sol)
+			if mode == "libre": _pose(d, sol, dt)
+		"coup": _coup(dt, d); vh = elan * (0.4 if doux else 1.0) # par les yeux de Haru, pas de grand bond
+		"esquive":
+			vh = elan * (1.0 if t < 0.34 else 0.45)
+			if t > 0.52: _libre()
+			elif t > 0.36 and e.prendre("coup"): _frapper("coup1")
+		"touche":
+			vh = elan * exp(-6 * t)
+			if t > 0.34: _libre()
+		"lancer":
+			if t > 0.34: _libre()
+		"ko": vh = elan * exp(-5 * t)
+	if portee_t > 0.0: portee_t -= dt; vh += portee
+	var k := 1 - exp((-16.0 if sol else -5.0) * dt); velocity.x = lerpf(velocity.x, vh.x, k if mode == "libre" else 1.0); velocity.z = lerpf(velocity.z, vh.z, k if mode == "libre" else 1.0)
+	saute = maxf(0, saute - dt); velocity.y -= (17.0 if velocity.y > 0 and e.tenir_saut and saute > 0 else 27.0) * dt
+	if mode == "coup" and not sol: velocity.y = maxf(velocity.y, -1.5)
+	move_and_slide(); _pousser(d, dt); _limites()
+	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
+	if global_position.y < Monde.EAU - 0.65: jeu.noyade()
+var portee := Vector3.ZERO; var portee_t := 0.0   # une catapulte emmene aussi vers l'avant
+func rebondir(v: float) -> void: velocity.y = v; portee_t = 0.0; saute = 0.0; air = 0.2; platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING; Sons.jouer("rebond", global_position); Fx.onde(jeu, global_position, 1.6, Chose.COULEURS.rebond, 0.35); if mode in ["coup", "esquive"]: _libre()
+func _pousser(d: Vector2, dt: float) -> void: # mesure a la main : le moteur oublie parfois de signaler le contact
+	for c: Chose in jeu.choses:
+		if c.genre != "caisse": continue
+		var r := c.global_position - global_position; var x := absf(r.x) - c.demi.x; var z := absf(r.z) - c.demi.z
+		if absf(r.y - c.demi.y) > 0.8 or maxf(x, z) > 0.42 or minf(x, z) > 0.12: continue
+		var ax := Vector3(signf(r.x), 0, 0) if x > z else Vector3(0, 0, signf(r.z))
+		if Vector3(d.x, 0, d.y).dot(ax) > 0.5:
+			pousse_t += dt
+			if pousse_t > 0.12: c.poussee(ax)
+			return
+	pousse_t = 0.0
+func _limites() -> void: # on ne grimpe pas les pentes du bord, et on reste dans l'arene pendant un combat
+	var p := global_position; var q: Vector2 = jeu.monde.zone(p.x, p.z)
+	if q.x > 0.1:
+		var g := Vector2(jeu.monde.zone(p.x + 0.2, p.z).x - jeu.monde.zone(p.x - 0.2, p.z).x, jeu.monde.zone(p.x, p.z + 0.2).x - jeu.monde.zone(p.x, p.z - 0.2).x).normalized(); global_position -= Vector3(g.x, 0, g.y) * (q.x - 0.1)
+	if jeu.arene.size() > 0: var a := Vector2(p.x - jeu.arene[0].x, p.z - jeu.arene[0].z); if a.length() > jeu.arene[1] - 0.5: a = a.normalized() * (jeu.arene[1] - 0.5); global_position.x = jeu.arene[0].x + a.x; global_position.z = jeu.arene[0].z + a.y
+func _libre() -> void: mode = "libre"; t = 0.0; elan = Vector3.ZERO; coup = ""
+func _pose(d: Vector2, sol: bool, dt: float) -> void:
+	if not sol and air > 0.09:
+		if velocity.y > 1.0: corps.jouer("saut", 1.0, 0.06)
+		else: corps.jouer("chute", 1.0, 0.2)
+	elif d.length() > 0.12:
+		corps.jouer("course" if d.length() > 0.5 else "marche", clampf(d.length() * 1.15, 0.6, 1.25)); pas -= dt * d.length()
+		if pas < 0.0: pas = 0.27; Sons.jouer("pas", global_position, 0.35)
+	else: corps.jouer("garde" if combat > 0.0 and epee.visible else "repos")
+func _actions(d: Vector2, sol: bool) -> void:
+	if e.prendre("saut") and (sol or air < 0.12): velocity.y = 8.1 if Etat.equip.charme != "trefle" else 9.4; saute = 0.32; air = 0.2; Sons.jouer("saut", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 6, 2.0, 0.07, 0.35, -2.0)
+	if e.prendre("esquive") and sol: _esquiver(d); return
+	if epee.visible:
+		if e.prendre("coup"): _frapper("coup1"); return
+		if e.prendre("lourd") and sol: _frapper("lourd"); return
+		if e.prendre("croissant"): _croissant(); return
+	if e.prendre("changer"): Etat.tourner(1); Sons.jouer("nav", global_position, 0.6)
+	if e.prendre("sceller") and not Etat.essences.is_empty(): jeu.sceller()
+	if e.prendre("lumignons"): lumignons()
+func _esquiver(d: Vector2) -> void:
+	mode = "esquive"; t = 0.0; suivant = ""; var v := Vector3(d.x, 0, d.y).normalized() if d.length() > 0.2 else devant(); corps.rotation.y = atan2(v.x, v.z); elan = v * (9.2 if Etat.equip.charme != "plume" else 10.6); invincible = 0.40; corps.jouer("roule", 1.55, 0.05, true); Sons.jouer("esquive", global_position, 0.7); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 8, 2.5, 0.08, 0.4, -2.0)
+func _frapper(n: String) -> void:
+	mode = "coup"; t = 0.0; coup = n; frappe = false; suivant = ""; combat = 4.0; var c: Dictionary = COUPS[n]; var cible: Node3D = jeu.plus_proche(global_position, 4.2, devant() if e.dir.length() < 0.2 else Vector3(e.dir.x, 0, e.dir.y))
+	if cible: tourner_vers(cible.centre()); var l: Vector3 = (cible.centre() - global_position) * Vector3(1, 0, 1); elan = devant() * clampf((l.length() - 1.2 - float(cible.get("large"))) / 0.20, 0.0, c.avance * 1.8)
+	else:
+		if e.dir.length() > 0.2: corps.rotation.y = atan2(e.dir.x, e.dir.y)
+		elan = devant() * c.avance
+	corps.jouer(n if n != "coup4" else "lourd", 1.0 if n != "coup4" else 1.9, 0.05, true); Sons.jouer("epee3" if c.has("gros") else ("epee1" if n == "coup1" else "epee2"), global_position, 0.7)
+func _coup(dt: float, _d: Vector2) -> void:
+	var c: Dictionary = COUPS[coup]
+	if t > c.impact + 0.06: elan = elan * exp(-14 * dt)
+	elif coup == "lourd" and t < 0.30: elan = Vector3.ZERO
+	elif coup == "lourd" and elan == Vector3.ZERO: elan = devant() * c.avance
+	if not frappe and t >= c.impact:
+		frappe = true; Fx.arc_lame(corps, Color("#7fdcff") if coup != "lourd" else Color("#ffd27f"), c.arc[0], c.arc[1], c.arc[2], c.arc[3], c.loin * 0.86)
+		var n: int = jeu.frapper(global_position, devant(), c.loin, c.angle, Etat.force() * c.force * _plus(), c.has("gros"))
+		if n > 0 and riposte > 0.0: riposte = 0.0; Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Riposte !", Color("#ffb0a0"), 0.9)
+		if n > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + (1.6 if Etat.equip.arme != "seve" else 3.2) * n); jeu.choc(0.07 if c.has("gros") else 0.045, 0.16 if c.has("gros") else 0.08)
+	if e.prendre("esquive") and t > c.impact + 0.05: _esquiver(e.dir); return
+	if e.prendre("coup"): suivant = {"coup1": "coup2", "coup2": "coup3", "coup3": "coup4" if Etat.rang("l2") > 0 else "coup1"}.get(coup, "coup1")
+	elif e.prendre("lourd"): suivant = "lourd"
+	if t > c.suite and suivant != "": _frapper(suivant)
+	elif t > c.dur: _libre()
+func _plus() -> float: return (2.0 if riposte > 0.0 else 1.0) * ((1.0 + 0.2 * Etat.rang("l4")) * (1.3 if Etat.equip.arme == "sentinelle" else 1.0) if coup == "lourd" else 1.0)
+func _croissant() -> void:
+	if Etat.magie < Etat.cout_croissant(): Sons.jouer("non", global_position); Etat.message.emit("Pas assez de magie : touche des ennemis pour en regagner."); return
+	Etat.magie -= Etat.cout_croissant(); combat = 4.0; var c: Node3D = jeu.plus_proche(global_position, 13.0, devant())
+	if c: tourner_vers(c.centre())
+	mode = "lancer"; t = 0.0; elan = Vector3.ZERO; corps.jouer("coup2", 1.2, 0.05, true); Sons.jouer("croissant", global_position); jeu.croissant(global_position + Vector3.UP * 0.8, devant(), Etat.force() * 1.8)
+func lumignons() -> void:
+	if not Etat.fait("lumignons"): return
+	if ronde > 0.0: Sons.jouer("non", global_position); Etat.message.emit("Les Lumignons reprennent leur souffle : %d s" % ceili(ronde)); return
+	ronde = Etat.delai_ronde(); ronde_t = 3.0; Sons.jouer("ronde", global_position); Fx.onde(jeu, global_position, 2.6, Color("#ffe08a"), 0.7)
+func geste_sceller(p: Vector3) -> void: mode = "lancer"; t = 0.0; elan = Vector3.ZERO; tourner_vers(p); corps.jouer("lancer", 1.3, 0.05, true)
+func recevoir(d: float, de: Vector3, gros := false) -> bool:
+	if mode == "ko" or bloque: return false
+	if invincible > 0.0:
+		if mode == "esquive" and parfait <= 0.0: parfait = 1.0; Etat.magie = minf(Etat.magie_max(), Etat.magie + 5); Fx.chiffre(jeu, global_position + Vector3.UP * 1.7, "Esquive parfaite !", Color("#8ff6ff"), 0.8); Sons.jouer("parfait", global_position); jeu.ralenti(); riposte = 3.0 if Etat.rang("l3") > 0 else 0.0
+		return false
+	d *= 1.0 - Etat.garde(); Etat.vie -= d; combat = 4.0; invincible = 0.7; t = 0.0; elan = ((global_position - de) * Vector3(1, 0, 1)).normalized() * (9.0 if gros else 5.0); tourner_vers(de); corps.eclairer(Color(1, 0.25, 0.2, 0.9)); Fx.eclair(jeu, global_position + Vector3.UP * 0.9, Color("#ff6a4a"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 1.5, str(roundi(d)), Color("#ff8a7a"), 0.9); Sons.jouer("aie", global_position); jeu.choc(0.05, 0.22)
+	if Etat.vie <= 0.0 and Etat.rang("c5") > 0 and lueur <= 0.0: lueur = 120.0; Etat.vie = Etat.vie_max() * 0.3; invincible = 1.6; Fx.onde(jeu, global_position, 3.0, Color("#ffe08a"), 0.7); Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Dernière lueur !", Color("#ffe08a"), 1.0); Sons.jouer("ronde", global_position)
+	elif Etat.vie > 0.0 and Etat.vie < Etat.vie_max() * 0.25 and Etat.rang("n5") > 0 and aide <= 0.0 and jeu.nilwen.visible: aide = 45.0; Etat.vie += Etat.vie_max() * 0.3; Fx.onde(jeu, global_position, 2.4, Color("#8fe6a0"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Tiens bon, Haru !", Color("#a8f0b8"), 0.9); Sons.jouer("apprendre", global_position, 0.6)
+	if Etat.vie <= 0.0: Etat.vie = 0.0; mode = "ko"; corps.jouer("ko", 1.0, 0.05, true); corps.mine(1); jeu.defaite()
+	else: mode = "touche"; corps.jouer("touche", 1.2, 0.04, true)
+	return true
+func relever() -> void: _libre(); corps.mine(0); invincible = 1.5; corps.jouer("repos")

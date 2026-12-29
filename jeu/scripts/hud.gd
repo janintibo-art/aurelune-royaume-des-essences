@@ -1,0 +1,167 @@
+class_name Hud extends Control
+# Tout ce qui s'ecrit a l'ecran (ou sur le panneau du casque) : jauges, dialogues, menus
+const QUI := {"haru": ["Haru", "#3f7fe0"], "nilwen": ["Nilwen", "#2f9a74"], "dagna": ["Dagna", "#c8582e"], "pik": ["Pik", "#9a4fc0"], "orwen": ["Orwen", "#3d7f8f"], "tilia": ["Tilia", "#b8457a"], "elowen": ["Elowen", "#4a6ac0"], "fenn": ["Fenn", "#c98a2a"], "???": ["???", "#4a3270"]}
+const ENCRE := Color("#2b1f4a"); const PAPIER := Color("#fff8e6"); const OR := Color("#ffc94a")
+var jeu; var vr := false; var ecran := ""; var choix := 0; var zones: Array = []; var lignes: Array = []; var apres: Callable; var ecrit := 0.0; var parle := ""; var toasts := ""; var toast_t := 0.0; var ban := ""; var ban_t := 0.0; var aid := ""; var aid_t := 0.0; var noir := 0.0; var noir_but := 0.0; var t := 0.0; var vie_vue := 60.0; var portraits := {}; var f: FontVariation; var fg: FontVariation; var sur_neuf := false; var voile := 0.0; var carnet: Carnet; var gains: Array = []
+func _ready() -> void:
+	process_mode = PROCESS_MODE_ALWAYS; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+	if jeu.vr != null: set_anchors_preset(PRESET_TOP_LEFT); size = Vector2(1600, 900) # dans le casque : un panneau de taille fixe
+	f = FontVariation.new(); f.base_font = ThemeDB.fallback_font; f.variation_embolden = 0.35; fg = FontVariation.new(); fg.base_font = ThemeDB.fallback_font; fg.variation_embolden = 1.1
+	for n: String in QUI: if n != "???" and ResourceLoader.exists("res://images/p_%s.png" % n): portraits[n] = load("res://images/p_%s.png" % n)
+	Etat.message.connect(toast); carnet = Carnet.new(); carnet.h = self; carnet.jeu = jeu; Etat.gagne.connect(_gain)
+func _gain(id: String, n: int) -> void: # un petit avis a gauche ; deux fois le meme objet s'additionnent
+	for g: Dictionary in gains: if g.id == id and g.t > 0.6: g.n += n; g.t = 3.6; return
+	gains.append({"id": id, "n": n, "t": 3.6}); if gains.size() > 5: gains.pop_front()
+func toast(s: String) -> void: toasts = s; toast_t = 4.5
+func banniere(s: String) -> void: ban = s; ban_t = 3.4
+func aide(s: String) -> void: aid = s; aid_t = 14.0
+func fondu(b: float) -> void: noir_but = b
+func dire(L: Array, fin := Callable()) -> void: lignes = L.duplicate(); apres = fin; ecrit = 0.0; parle = lignes[0][0]; jeu.heros.bloque = true; Sons.jouer("mot", jeu.heros.global_position, 0.5)
+func suite() -> void:
+	if lignes.is_empty(): return
+	if ecrit < lignes[0][1].length(): ecrit = 9999.0; return
+	lignes.pop_front(); ecrit = 0.0; Sons.jouer("mot", jeu.heros.global_position, 0.5)
+	if lignes.is_empty():
+		parle = ""; jeu.heros.bloque = false; var a := apres; apres = Callable()
+		if a.is_valid(): a.call()
+	else: parle = lignes[0][0]
+func ouvrir(e: String) -> void: ecran = e; choix = 0; zones = []; sur_neuf = false; if Carnet.est(e): choix = carnet.debut(); carnet.dit_t = 0.0
+func fermer() -> void: ecran = ""
+func options() -> Array:
+	if Carnet.est(ecran): return carnet.cases()
+	match ecran.get_slice(":", 0):
+		"titre":
+			var L := []
+			if Etat.existe(): L.append(["Continuer", func() -> void: jeu.continuer()])
+			L.append(["Nouvelle partie" if not sur_neuf else "Effacer l'ancienne partie ?", _neuve])
+			if not vr: L.append(["Jouer en VR", func() -> void: jeu.jouer_vr()])
+			L.append(["Commandes", func() -> void: ouvrir("commandes")]); L.append(["Quitter", func() -> void: get_tree().quit()]); return L
+		"pause":
+			var L := [["Reprendre", func() -> void: jeu.fermer()], ["Carnet : sac, évolution, carte", func() -> void: ouvrir("carnet:sac")], ["Commandes", func() -> void: ouvrir("commandes")], ["Bruitages : %d" % roundi(Etat.reglages.son * 10), _regle.bind("son")], ["Musique : %d" % roundi(Etat.reglages.musique * 10), _regle.bind("musique")], ["Tourner : " + ("en continu" if Etat.reglages.vr_tourne else "par crans"), func() -> void: Etat.reglages.vr_tourne = not Etat.reglages.vr_tourne; Etat.garder_reglages()] if vr else ["Souris : %d" % roundi(Etat.reglages.souris * 10), _regle.bind("souris")], ["Vue : " + ("par les yeux de Haru" if vr and jeu.vr.peau else "au-dessus de Haru"), func() -> void: if vr: jeu.vr.changer_vue()], ["Sauver et revenir au titre", func() -> void: jeu.quitter_titre()]]
+			if not vr: L.remove_at(6)
+			return L
+		"commandes": return [["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
+		"batir": return [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
+		"fin", "fin2": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
+	return []
+func _neuve() -> void:
+	if Etat.existe() and not sur_neuf and not jeu.auto: sur_neuf = true
+	else: jeu.ouverture()
+func _regle(n: String) -> void: var v: float = Etat.reglages[n] + (0.1 if n != "souris" else 0.2); Etat.reglages[n] = v if v < (1.05 if n != "souris" else 2.05) else (0.0 if n != "souris" else 0.4); Sons.regler(); Etat.garder_reglages()
+func nav2(d: Vector2) -> void:
+	if Carnet.est(ecran): carnet.vers(d)
+	elif d.y != 0.0: nav(int(d.y))
+func nav(n: int) -> void: var k := options().size(); if k > 0: choix = posmod(choix + n, k); Sons.jouer("nav", jeu.heros.global_position, 0.5)
+func survol(p: Vector2) -> bool:
+	for i in zones.size():
+		if zones[i].has_point(p):
+			if choix != i: choix = i; Sons.jouer("nav", jeu.heros.global_position, 0.4)
+			return true
+	return false
+func valider() -> void: var o := options(); if choix < o.size(): Sons.jouer("valide", jeu.heros.global_position, 0.7); o[choix][1].call()
+func _process(dt: float) -> void:
+	var r := dt / maxf(Engine.time_scale, 0.01); t += r; ecrit += r * 55; toast_t -= r; for g: Dictionary in gains: g.t -= r
+	while not gains.is_empty() and gains[0].t <= 0.0: gains.pop_front()
+	ban_t -= r; aid_t -= r; vie_vue = lerpf(vie_vue, Etat.vie, 1 - exp(-6 * r)); voile = move_toward(voile, noir_but, r * 2.4)
+	if not jeu.intro: noir = move_toward(noir, 0.0, r * 0.8)
+	queue_redraw()
+# ---------------- dessin
+func cadre(r: Rect2, c: Color, bord := Color(0, 0, 0, 0), ray := 18, ep := 3) -> void: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(ray); s.border_color = bord; s.set_border_width_all(ep if bord.a > 0 else 0); s.anti_aliasing_size = 1.2; draw_style_box(s, r)
+func ecris(p: Vector2, s: String, g: int, c: Color, al := HORIZONTAL_ALIGNMENT_LEFT, l := -1.0, contour := 0, gras := false) -> void:
+	var q := fg if gras else f
+	if contour > 0: draw_string_outline(q, p, s, al, l, g, contour, Color(ENCRE, c.a))
+	draw_string(q, p, s, al, l, g, c)
+func ruban(y: float, s: String, g: int, a: float, sous := "") -> void:
+	var l := fg.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x + 220; var x := size.x / 2; var h := g * 1.5; var c := Color(ENCRE, 0.86 * a); draw_polygon(PackedVector2Array([Vector2(x - l / 2, y), Vector2(x + l / 2, y), Vector2(x + l / 2 - 34, y + h / 2), Vector2(x + l / 2, y + h), Vector2(x - l / 2, y + h), Vector2(x - l / 2 + 34, y + h / 2)]), PackedColorArray([c])); draw_line(Vector2(x - l / 2 + 26, y + 5), Vector2(x + l / 2 - 26, y + 5), Color(OR, a), 2); draw_line(Vector2(x - l / 2 + 26, y + h - 5), Vector2(x + l / 2 - 26, y + h - 5), Color(OR, a), 2); ecris(Vector2(0, y + h / 2 + g * 0.36), s, g, Color(PAPIER, a), HORIZONTAL_ALIGNMENT_CENTER, size.x, 0, true)
+	if sous != "": ecris(Vector2(0, y + h + 40), sous, 26, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, size.x, 8)
+func touche(p: Vector2, s: String) -> float: var l := maxf(38, f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 20); cadre(Rect2(p, Vector2(l, 38)), PAPIER, ENCRE, 9); ecris(p + Vector2(0, 27), s, 22, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, l); return l
+func nom_touche(n: String) -> String:
+	if vr: return {"saut": "A", "coup": "Gâchette D", "lourd": "Gâchette G", "esquive": "B", "sceller": "Poignée D", "changer": "X", "croissant": "Poignée G", "lumignons": "Y", "agir": "A", "valide": "A", "bouger": "Stick G", "carnet": "Clic stick G", "carte": "Clic stick D", "potion": "Carnet", "retour": "B"}.get(n, n)
+	if jeu.manette: return {"saut": "A", "coup": "X", "lourd": "Y", "esquive": "B", "sceller": "RB", "changer": "LB", "croissant": "RT", "lumignons": "LT", "agir": "A", "valide": "A", "bouger": "Stick gauche", "carnet": "Select", "carte": "Croix droite", "potion": "Croix gauche", "retour": "B"}.get(n, n)
+	return {"saut": "Espace", "coup": "Clic", "lourd": "Clic droit", "esquive": "Maj", "sceller": "F", "changer": "R", "croissant": "C", "lumignons": "V", "agir": "E", "valide": "E", "bouger": "ZQSD", "carnet": "I", "carte": "M", "potion": "X", "retour": "Échap"}.get(n, n)
+func losange(p: Vector2, r: float, a := 1.0) -> void: var v := PackedVector2Array([p + Vector2(0, -r), p + Vector2(r * 0.66, -r * 0.12), p + Vector2(0, r), p + Vector2(-r * 0.66, -r * 0.12)]); draw_colored_polygon(v, Color("#ffe27a", a)); v.append(v[0]); draw_polyline(v, Color(ENCRE, a), maxf(2.0, r * 0.2), true)
+func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe de chaque Essence
+	var c: Color = Chose.COULEURS[e]; draw_circle(p, r, Color(ENCRE, 0.9)); draw_arc(p, r - 2, 0, TAU, 40, c if plein else Color(c, 0.4), 4, true)
+	if e == "rebond": # deux rebonds, de plus en plus hauts
+		var z := PackedVector2Array()
+		for i in 25: var u := i / 24.0; z.append(p + Vector2(lerpf(-0.55, 0.55, u) * r, r * 0.36 - absf(sin(u * PI * 2.0)) * r * lerpf(0.5, 0.85, u)))
+		draw_polyline(z, Color(c, 1.0 if plein else 0.45), r * 0.15, true); return
+	var s := 1.0 if e == "leger" else -1.0; var k := Color(c, 1.0 if plein else 0.45); draw_polyline(PackedVector2Array([p + Vector2(-r * 0.42, r * 0.02 * s), p + Vector2(0, -r * 0.45 * s), p + Vector2(r * 0.42, r * 0.02 * s)]), k, r * 0.16, true); draw_line(p + Vector2(0, -r * 0.40 * s), p + Vector2(0, r * 0.45 * s), k, r * 0.16, true)
+func _draw() -> void:
+	var W := size.x; var H := size.y
+	if noir > 0.0: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.04, 0.13, noir))
+	if jeu.joue and not jeu.intro and not ecran in ["fin", "fin2"]: _jauges(W, H)
+	if not lignes.is_empty(): _dialogue(W, H)
+	if jeu.cine: _film(W, H)
+	if ban_t > 0.0 and ecran == "": ruban(H * (0.20 if not vr else 0.36), ban, 44, clampf(minf(ban_t * 2, (3.4 - ban_t) * 4), 0, 1))
+	if toast_t > 0.0 and ecran != "titre": var a := clampf(toast_t * 2, 0, 1); var l := f.get_string_size(toasts, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 60; cadre(Rect2(W / 2 - l / 2, H * (0.115 if not vr else 0.25) if lignes.is_empty() else 40, l, 52), Color(ENCRE, 0.85 * a), Color(OR, a), 26, 2); ecris(Vector2(0, (H * (0.115 if not vr else 0.25) if lignes.is_empty() else 40) + 35), toasts, 25, Color(PAPIER, a), HORIZONTAL_ALIGNMENT_CENTER, W)
+	if gains.size() > 0 and ecran == "":
+		for i in gains.size(): var g: Dictionary = gains[i]; var a := clampf(g.t * 2.0, 0, 1); var p := Vector2(34 if not vr else 110, H * 0.36 + i * 58); var s := "+%d  %s" % [g.n, Butin.nom(g.id, g.n)]; cadre(Rect2(p, Vector2(f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 92, 50)), Color(ENCRE, 0.80 * a), Color(OR, 0.7 * a), 25, 2); carnet.icone(p + Vector2(34, 25), g.id, 42, a); ecris(p + Vector2(66, 33), s, 23, Color(PAPIER, a))
+	if Carnet.est(ecran): carnet.dessiner(get_process_delta_time() / maxf(Engine.time_scale, 0.01))
+	elif ecran != "": _menu(W, H)
+	if voile > 0.0: draw_rect(Rect2(0, 0, W, H), Color(0.06, 0.04, 0.13, voile))
+func barre(r: Rect2, v: float, vue: float, c: Color, c2: Color) -> void:
+	cadre(r.grow(4), Color(ENCRE, 0.88), Color(0, 0, 0, 0), 14); if vue > 0.01: cadre(Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * vue), r.size.y)), Color("#fff2d8"), Color(0, 0, 0, 0), 10)
+	if v > 0.001: cadre(Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * v), r.size.y)), c, Color(0, 0, 0, 0), 10); cadre(Rect2(r.position + Vector2(5, 3), Vector2(maxf(4, r.size.x * v - 10), r.size.y * 0.32)), c2, Color(0, 0, 0, 0), 5)
+func _jauges(W: float, H: float) -> void:
+	var o := Vector2(34, 30) if not vr else Vector2(110, 50)
+	draw_circle(o + Vector2(58, 58), 60, ENCRE); draw_circle(o + Vector2(58, 58), 55, Color("#7fc4ff")); if portraits.has("haru"): draw_texture_rect(portraits.haru, Rect2(o + Vector2(3, 3), Vector2(110, 110)), false)
+	draw_arc(o + Vector2(58, 58), 57, 0, TAU, 48, OR, 5, true); var k := 1.0; if Etat.niveau < Etat.PAR_NIVEAU.size(): var a0: float = Etat.PAR_NIVEAU[Etat.niveau - 1]; k = (Etat.xp - a0) / (Etat.PAR_NIVEAU[Etat.niveau] - a0)
+	draw_arc(o + Vector2(58, 58), 64, PI / 2, PI / 2 + TAU * k, 48, Color("#8ff6ff"), 5, true); draw_circle(o + Vector2(104, 104), 21, ENCRE); draw_arc(o + Vector2(104, 104), 20, 0, TAU, 30, OR, 3, true); ecris(o + Vector2(84, 113), str(Etat.niveau), 25, PAPIER, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
+	var lv := 230.0 + Etat.vie_max() * 0.9; barre(Rect2(o + Vector2(134, 26), Vector2(lv, 25)), Etat.vie / Etat.vie_max(), clampf(vie_vue / Etat.vie_max(), 0, 1), Color("#5fd66b") if Etat.vie > Etat.vie_max() * 0.3 else Color("#ff5a55"), Color(1, 1, 1, 0.35)); barre(Rect2(o + Vector2(134, 64), Vector2(170 + Etat.magie_max() * 2, 15)), Etat.magie / Etat.magie_max(), 0, Color("#4aa8ff"), Color(1, 1, 1, 0.35)); ecris(o + Vector2(134 + lv + 14, 47), "%d / %d" % [ceili(Etat.vie), Etat.vie_max()], 20, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+	var e := o + Vector2(148, 104); draw_colored_polygon(PackedVector2Array([e + Vector2(0, -15), e + Vector2(10, -2), e + Vector2(0, 15), e + Vector2(-10, -2)]), Color("#fff3a8")); draw_polyline(PackedVector2Array([e + Vector2(0, -15), e + Vector2(10, -2), e + Vector2(0, 15), e + Vector2(-10, -2), e + Vector2(0, -15)]), ENCRE, 3, true); ecris(e + Vector2(20, 9), str(Etat.eclats), 25, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+	if Etat.points() > 0 and Etat.fait("carnet_dit"): var w := e + Vector2(96, 0); cadre(Rect2(w + Vector2(-10, -19), Vector2(150, 38)), Color(ENCRE, 0.85), OR, 19, 2); ecris(w + Vector2(-10, 8), "%d page%s" % [Etat.points(), "s" if Etat.points() > 1 else ""], 21, OR, HORIZONTAL_ALIGNMENT_CENTER, 150, 0, true)
+	if Etat.festin > 0.0: ecris(e + Vector2(-10, 44), "Force +20 %% : %d s" % ceili(Etat.festin), 20, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+	if ecran != "" or not lignes.is_empty(): return
+	# objectif et boussole
+	var ob: String = jeu.objectif(); var d := (34.0 if not vr else 110.0)
+	if ob != "": var l := f.get_string_size(ob, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 86; var r := Rect2(W - l - d, 34 if not vr else 50, l, 50); cadre(r, Color(ENCRE, 0.78), Color(OR, 0.8), 25, 2); ecris(r.position + Vector2(64, 33), ob, 23, PAPIER); var bu: Vector3 = jeu.but() - jeu.heros.global_position; var la: float = jeu.lacet if jeu.vr == null else jeu.vr.regard(); var an := atan2(bu.x, -bu.z) + la; var q := r.position + Vector2(32, 25); draw_circle(q, 18, PAPIER); var u := Vector2(sin(an), -cos(an)); var v := Vector2(-u.y, u.x); draw_colored_polygon(PackedVector2Array([q + u * 14, q - u * 9 + v * 9, q - u * 4, q - u * 9 - v * 9]), Color("#ff5b3e"))
+	# essences et pouvoirs, en bas a droite
+	var b := Vector2(W - 110, H - 110) if not vr else Vector2(W - 190, H - 170)
+	if not Etat.essences.is_empty():
+		var cu: String = Etat.courante(); glyphe(b, cu, 46); ecris(b + Vector2(-100, 78), Chose.NOMS[cu], 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, true); touche(b + Vector2(-19 if not vr else -58, -92), nom_touche("sceller"))
+		if Etat.essences.size() > 1: var au: String = Etat.essences[(Etat.choisi + 1) % Etat.essences.size()]; glyphe(b + Vector2(-92, 16), au, 26, false); touche(b + Vector2(-111, -50), nom_touche("changer"))
+		for i in Etat.sceaux(): var pt := b + Vector2((i - (Etat.sceaux() - 1) / 2.0) * 20, 94); draw_circle(pt, 7, ENCRE); draw_circle(pt, 5, OR if i < jeu.posees.size() else Color(1, 1, 1, 0.25))
+	if Etat.fait("epee"):
+		var q := b + Vector2((-200 if not vr else -240) if not Etat.essences.is_empty() else 0, 10); var ok := Etat.magie >= Etat.cout_croissant(); draw_circle(q, 32, Color(ENCRE, 0.9)); draw_arc(q, 30, 0, TAU, 36, Color("#7fe6ff") if ok else Color(1, 1, 1, 0.25), 3, true); draw_arc(q + Vector2(-9, 0), 18, -1.2, 1.2, 20, Color("#7fe6ff") if ok else Color(1, 1, 1, 0.3), 7, true); touche(q + Vector2(-19 if not vr else -60, -76), nom_touche("croissant"))
+		if Etat.fait("lumignons"): q.x -= 92 if not vr else 125; var p: float = 1.0 - jeu.heros.ronde / Etat.delai_ronde(); draw_circle(q, 32, Color(ENCRE, 0.9)); draw_arc(q, 30, -PI / 2, -PI / 2 + TAU * p, 36, Color("#ffe08a"), 4, true); var c := Color("#ffe08a") if p >= 1.0 else Color(1, 1, 1, 0.3); draw_circle(q + Vector2(0, 4), 9, c); draw_colored_polygon(PackedVector2Array([q + Vector2(-12, -2), q + Vector2(12, -2), q + Vector2(0, -20)]), Color("#ff8a4a") if p >= 1.0 else Color(1, 1, 1, 0.3)); touche(q + Vector2(-19, -76), nom_touche("lumignons"))
+	if not jeu.proche.is_empty(): var s: String = jeu.proche.txt; var l := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x; var y := H - 210.0; cadre(Rect2(W / 2 - l / 2 - 60, y, l + 120, 58), Color(ENCRE, 0.86), OR, 29, 2); var k2 := touche(Vector2(W / 2 - l / 2 - 44, y + 10), nom_touche("agir")); ecris(Vector2(W / 2 - l / 2 - 44 + k2 + 14, y + 38), s, 26, PAPIER)
+	if aid_t > 0.0 and jeu.proche.is_empty(): _aide(W, H)
+	if jeu.combat.get("id", "") == "ronce" and is_instance_valid(jeu.sylve.ronce): var r := Rect2(W * 0.5 - 330, H - 74, 660, 22); barre(r, clampf(jeu.sylve.ronce.pv / jeu.sylve.ronce.pv0, 0, 1), 0, Color("#ff5f8f"), Color(1, 1, 1, 0.3)); ecris(Vector2(0, H - 90), "LA REINE-RONCE", 26, PAPIER, HORIZONTAL_ALIGNMENT_CENTER, W, 9, true)
+	if jeu.combat.get("id", "") == "gardien" and is_instance_valid(jeu.gardien): var r := Rect2(W * 0.5 - 330, H - 74, 660, 22); barre(r, clampf(jeu.gardien.pv / jeu.gardien.pv0, 0, 1), 0, Color("#ff5f8f"), Color(1, 1, 1, 0.3)); ecris(Vector2(0, H - 90), "LA SENTINELLE", 26, PAPIER, HORIZONTAL_ALIGNMENT_CENTER, W, 9, true)
+func _film(W: float, H: float) -> void: # bandes noires et sous-titres
+	var b := H * 0.105; if not vr: draw_rect(Rect2(0, 0, W, b), Color(0.03, 0.02, 0.07)); draw_rect(Rect2(0, H - b, W, b), Color(0.03, 0.02, 0.07))
+	var c: Cinema = jeu.cine; var a := clampf(minf(c.t * 1.6, (float(Cinema.PLANS[c.k][0]) - c.t) * 2.5), 0, 1); draw_string_outline(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, 8, Color(0.03, 0.02, 0.07, a)); draw_string(f, Vector2(0, H - b * 0.40 if not vr else H * 0.90), c.texte, HORIZONTAL_ALIGNMENT_CENTER, W, 30 if not vr else 40, Color(PAPIER, a))
+	if c.demande > 0.0: ecris(Vector2(0, b * 0.65 if not vr else H * 0.94), "Appuie encore pour passer", 22, Color(1, 1, 1, 0.75), HORIZONTAL_ALIGNMENT_CENTER, W - 40.0, 6)
+func _aide(W: float, H: float) -> void:
+	var L: Array = {"bouger": [["bouger", "avancer"], ["saut", "sauter"], ["agir", "parler, ouvrir"]], "combat": [["coup", "frapper"], ["lourd", "coup lourd"], ["esquive", "esquiver"]], "sceller": [["sceller", "poser l'Essence sur la cible marquée, ou la reprendre"]], "lumignons": [["lumignons", "Ronde des Lumignons : te soigne"]], "carnet": [["carnet", "ouvrir le carnet"]], "carte": [["carte", "carte et voyage"]], "potion": [["potion", "boire une Rosée de lune"]]}.get(aid, []); var l := 40.0
+	for q in L: l += maxf(38, f.get_string_size(nom_touche(q[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 20) + f.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 40
+	var x := W / 2 - l / 2 + 20; var y := H - (205.0 if not vr else 52.0); cadre(Rect2(W / 2 - l / 2, y - 9, l, 56), Color(ENCRE, 0.80), Color(0, 0, 0, 0), 28)
+	for q in L: x += touche(Vector2(x, y), nom_touche(q[0])) + 10; ecris(Vector2(x, y + 28), q[1], 24, PAPIER); x += f.get_string_size(q[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 30
+func _dialogue(W: float, H: float) -> void:
+	var q: Array = lignes[0]; var s: String = q[1].left(int(ecrit)); var l := minf(1120, W - 300); var r := Rect2(W / 2 - l / 2, H - 250, l, 176)
+	if q[0] == "": draw_multiline_string(f, Vector2(W / 2 - 480, H * 0.46), s, HORIZONTAL_ALIGNMENT_CENTER, 960, 36, -1, PAPIER); ecris(Vector2(0, H * 0.72), nom_touche("valide") + "  :  suite", 22, Color(1, 1, 1, 0.5), HORIZONTAL_ALIGNMENT_CENTER, W); return
+	var c := Color(QUI[q[0]][1]); cadre(Rect2(r.position + Vector2(0, 7), r.size), Color(ENCRE, 0.45), Color(0, 0, 0, 0), 34); cadre(r, PAPIER, c, 34, 5); var x := r.position.x + 48
+	if portraits.has(q[0]): var ce := r.position + Vector2(62, 62); draw_circle(ce, 112, c); draw_circle(ce, 104, c.lightened(0.55)); draw_texture_rect(portraits[q[0]], Rect2(ce - Vector2(106, 106 + 3 * absf(sin(t * 9)) * float(ecrit < q[1].length())), Vector2(212, 212)), false); draw_arc(ce, 107, 0, TAU, 60, c, 8, true); x += 145
+	var ln := fg.get_string_size(QUI[q[0]][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 52; cadre(Rect2(x, r.position.y - 27, ln, 50), c, PAPIER, 25, 3); ecris(Vector2(x, r.position.y + 8), QUI[q[0]][0], 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, ln, 0, true); draw_multiline_string(f, Vector2(x + 6, r.position.y + 66), s, HORIZONTAL_ALIGNMENT_LEFT, r.end.x - x - 50, 29, -1, ENCRE)
+	if ecrit >= q[1].length(): var p := r.end + Vector2(-46, -34 + 4 * sin(t * 6)); draw_colored_polygon(PackedVector2Array([p + Vector2(-13, -9), p + Vector2(13, -9), p + Vector2(0, 9)]), c)
+func _menu(W: float, H: float) -> void:
+	var e := ecran.get_slice(":", 0); var o := options(); zones = []; var y := H * 0.36; var x := W / 2 - 230; var l := 460.0
+	if e == "titre":
+		x = W * 0.09; y = H * 0.50; draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W * 0.55, 0), Vector2(W * 0.30, H), Vector2(0, H)]), PackedColorArray([Color(ENCRE, 0.72), Color(ENCRE, 0.0), Color(ENCRE, 0.0), Color(ENCRE, 0.82)]))
+		ecris(Vector2(W * 0.085, H * 0.29), "AURELUNE", 124, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, true); var ll := fg.get_string_size("AURELUNE", HORIZONTAL_ALIGNMENT_LEFT, -1, 124).x; draw_line(Vector2(W * 0.09, H * 0.32), Vector2(W * 0.09 + ll, H * 0.32), OR, 4); ecris(Vector2(W * 0.09, H * 0.375), "Le Royaume des Essences", 40, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12); ecris(Vector2(W * 0.09, H - 30), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
+	else:
+		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2"}[e]; var hp := 150.0 + o.size() * 66
+		if e == "commandes": hp = 768
+		elif e == "batir": hp = 400
+		elif e in ["fin", "fin2"]: hp = 430
+		var pl := 620.0 if e != "commandes" else 1000.0; var r := Rect2(W / 2 - pl / 2, H / 2 - hp / 2, pl, hp); cadre(r, Color(PAPIER, 0.97), OR, 36, 5); ruban(r.position.y - 34, ti, 42, 1.0); y = r.end.y - 30 - o.size() * 66
+		if e == "commandes":
+			var K := ["bouger", "saut", "coup", "lourd", "esquive", "sceller", "changer", "croissant", "lumignons", "agir", "carnet", "carte", "potion"]; var D := ["Se déplacer", "Sauter", "Frapper : trois coups qui s'enchaînent", "Coup lourd : lent, repousse", "Esquiver : au dernier moment, elle est parfaite", "Poser l'Essence sur la cible marquée", "Changer d'Essence", "Croissant d'aube (magie)", "Ronde des Lumignons (soin)", "Parler, ouvrir, lire une Essence", "Carnet : sac, équipement, évolution", "Carte et voyage", "Boire une Rosée de lune"]
+			for i in K.size(): touche(Vector2(r.position.x + 60, r.position.y + 48 + i * 47), nom_touche(K[i])); ecris(Vector2(r.position.x + 270, r.position.y + 76 + i * 47), D[i], 25, ENCRE)
+			if vr: ecris(Vector2(r.position.x + 60, r.position.y + 684), "Tu peux aussi donner de vrais coups d'épée avec la main droite.", 22, Color("#c8582e"))
+		elif e == "batir": var n := ecran.get_slice(":", 1); ecris(Vector2(r.position.x, r.position.y + 100), jeu.BATIS[n].nom, 40, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl, 0, true); ecris(Vector2(r.position.x, r.position.y + 150), "Pour toujours : " + jeu.BATIS[n].effet, 28, Color("#2f8a5a"), HORIZONTAL_ALIGNMENT_CENTER, pl); ecris(Vector2(r.position.x, r.position.y + 198), "Tu as %d éclats de lune" % Etat.eclats, 26, Color("#c8582e") if Etat.eclats < jeu.BATIS[n].prix else ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
+		elif e == "fin": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "La fêlure de la lune s'est refermée d'un doigt.\n\nMais quelqu'un, là-haut, cherche son nom.\n\nUn pont mène à la forêt de Sylve, à l'ouest d'Aubeclaire.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
+		elif e == "fin2": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "L'Arbre-Mère a rouvert les yeux.\n\nDeux pages recousues, et une voix qui hésite.\n\nMerci d'avoir joué ! Suite : les mines des nains.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
+		elif e == "pause" and vr: ecris(Vector2(r.position.x, r.end.y - 8), "%d images par seconde" % Engine.get_frames_per_second(), 18, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
+	for i in o.size(): var z := Rect2(x, y + i * 66, l, 56); zones.append(z); var s := i == choix; cadre(z, Color("#ff5b3e") if s else Color(ENCRE, 0.82 if e == "titre" else 0.9), PAPIER if s else Color(OR, 0.55), 28, 3 if s else 2); ecris(z.position + Vector2(0, 38), o[i][0], 27, Color.WHITE if s else PAPIER, HORIZONTAL_ALIGNMENT_CENTER, l, 0, s)
