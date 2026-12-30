@@ -1,4 +1,4 @@
-**Version 0.12.0**, les Pages Blanches.
+**Version 0.12.1**, une sauvegarde plus sûre.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,15 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- La sauvegarde garde toujours une copie de secours. Si le PC ou le casque s'éteint pendant l'écriture, la partie reprend un tout petit peu plus tôt au lieu d'être perdue.
+- Une partie illisible n'est plus remplacée par une nouvelle : le jeu prévient, et le fichier est mis de côté.
+- L'enregistrement se fait à côté du jeu, sans retenir l'image.
+- Quitter juste après la fin d'un combat, ou juste après une défaite, puis reprendre, ne laisse plus rien traîner de l'ancien combat.
+- Au casque : une manette perdue de vue ou un recentrage ne donne plus de coup d'épée tout seul, la gâchette et le geste ne comptent plus deux fois, et les vrais coups d'épée peuvent se couper dans le menu pause.
+- « Jouer en VR » prévient si le mode VR ne démarre pas, au lieu de fermer le jeu.
+
+**Depuis la 0.12**
 
 - Chapitre 9, les Pages Blanches : une région que personne n'a finie de dessiner. Elle est blanche, et chaque page reprend ses couleurs quand on y avance.
 - ENCORE, la huitième Essence : retenir une chose au trait doré, puis la redessiner où l'on veut. Une caisse, une planche, un bolet qui fait rebondir, une lanterne, et même un petit encrier apprivoisé.

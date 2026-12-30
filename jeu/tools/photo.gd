@@ -8,7 +8,7 @@ func partie(L: Array, ess := []) -> void:
 	for f in L: Etat.faits[f] = true
 	Etat.essences = ess.duplicate(); j._remettre(); j.heros.relever(); j.heros.bloque = false; j.nilwen.rejoindre(j.heros.global_position, false)
 func _ready() -> void:
-	Etat.fichier = "user://photo.json"; j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); ou = ProjectSettings.globalize_path("res://") + "../captures/"
+	Etat.fichier = "user://photo.json"; Etat.fichier_reglages = "user://essai_reglages.json"; j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); ou = ProjectSettings.globalize_path("res://") + "../captures/"
 	for n in OS.get_cmdline_user_args():
 		if j.cine: j.cine.queue_free(); j.cine = null; j.auto = true; j.cam.fov = 55; await im(3)
 		Etat.neuf(); if n == "titre": await im(30)

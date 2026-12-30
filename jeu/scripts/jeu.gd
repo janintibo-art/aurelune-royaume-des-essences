@@ -179,9 +179,10 @@ func _bati(n: String, neuf: bool) -> void: # chantier ou batiment termine
 func batir(n: String) -> void:
 	if Etat.eclats < BATIS[n].prix: Sons.jouer("non", heros.global_position); hud.toast("Il te manque %d éclats de lune." % (BATIS[n].prix - Etat.eclats)); return
 	Etat.eclats -= BATIS[n].prix; Etat.faire("bati_" + n); hud.fermer(); get_tree().paused = false; _bati(n, true); Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); hud.toast("%s renaît : %s !%s" % [BATIS[n].nom, BATIS[n].effet, {"auberge": " On peut y cuisiner.", "forge": " On peut y forger.", "arbre": ""}[n]]); hud.banniere("AUBECLAIRE GRANDIT"); garder()
+var seance := 0 # change a chaque partie (re)commencee : ce qui attendait dans l'ancienne se tait
 func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle partie ou partie chargee)
 	for e in ennemis: if is_instance_valid(e) and e != gardien: e.queue_free()
-	ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); fil.vider(); croquis.vider(); noye = false; hud.lignes.clear(); hud.parle = ""; hud.apres = Callable() # une replique ouverte ne suit pas dans la partie suivante
+	seance += 1; hud.fondu(0.0); ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); fil.vider(); croquis.vider(); noye = false; hud.lignes.clear(); hud.parle = ""; hud.apres = Callable() # une replique ouverte ne suit pas dans la partie suivante
 	for e in eclats: if is_instance_valid(e): e.queue_free()
 	eclats.clear()
 	camps.vider(true); tirs.vider()
@@ -216,19 +217,28 @@ func _reveil() -> void:
 	intro = false; heros.relever(); heros.bloque = true; heros.corps.jouer("repos", 1.0, 0.6); Etat.faire("nilwen"); nilwen.visible = true; nilwen.process_mode = PROCESS_MODE_PAUSABLE; nilwen.rejoindre(Vector3(1.6, 0, 49.4), false); lacet = 0.25; tangage = -0.16; await get_tree().create_timer(0.8).timeout
 	hud.dire([["haru", "Des oreilles pointues... Je rêve. Dis-moi que je rêve."], ["nilwen", "Tu ne rêves pas. Je suis Nilwen, gardienne d'Aubeclaire. Et toi, tu viens de l'autre côté du livre."], ["nilwen", "Regarde la lune : elle est fêlée. L'Encre en coule et vole l'Essence des choses. Sans Essence, une pierre oublie d'être lourde, un ami oublie ton nom."], ["haru", "Pourtant moi, je les vois. Il y a des mots qui brillent... sur tout."], ["nilwen", "Tu LIS les Essences ? Alors la légende dit vrai. Prends cette épée, Relieur. On a un royaume à recoudre."]], func() -> void: heros.bloque = false; Etat.faire("epee"); heros.epee.visible = true; Sons.jouer("apprendre", heros.global_position); hud.banniere("CHAPITRE 1 : LA PAGE ARRACHÉE"); hud.aide("bouger"); garder())
 func continuer() -> void:
-	if not Etat.charger(): nouvelle(); return
+	if not Etat.charger(): hud.avertir("Cette partie vient d'une version plus récente du jeu.\n\nElle n'a pas été touchée. Installe la dernière version pour la reprendre." if Etat.souci == "futur" else "Cette partie est illisible, et sa copie de secours aussi.\n\nRien n'a été effacé. « Nouvelle partie » en commence une autre et met l'ancienne de côté."); return
 	if vr: vr.recentrer()
 	_remettre(); hud.fermer(); joue = true; heros.relever(); heros.bloque = false; _aller_region(Etat.pos.x); heros.global_position = Etat.pos + Vector3.UP * 0.2; pivot = heros.global_position; if Etat.fait("nilwen"): nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.8), false)
-	Sons.musique(_air())
-func garder() -> void: if joue and not intro: Etat.pos = heros.sur if avant.monde == 0 else avant.retour; Etat.sauver()
+	Sons.musique(_air()); if Etat.souci == "secours": hud.toast("La sauvegarde était abîmée : te voilà un tout petit peu plus tôt.")
+func garder() -> bool: # faux si l'ecriture a rate
+	if not joue or intro: return true
+	Etat.pos = heros.sur if avant.monde == 0 else avant.retour
+	if Etat.sauver(): return true
+	hud.toast("Impossible d'enregistrer : le disque est peut-être plein."); return false
 func pause() -> void: if joue and hud.ecran == "" and not voyage: get_tree().paused = true; hud.ouvrir("pause")
-func fermer() -> void: hud.fermer(); get_tree().paused = false
+func fermer() -> void: perdre = false; hud.fermer(); get_tree().paused = false
 func _aller_region(x: float) -> void: monde.attendre(Regions.de(x)); ambiance.profil(Regions.de(x), true)
 func rendre_vole(e: Variant) -> void:
 	if e is Ennemi and e.vivant: e.restituer()
-func quitter_titre() -> void: vivants().map(rendre_vole); garder(); fermer(); _remettre(); titre()
-func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q == NOTIFICATION_APPLICATION_PAUSED: vivants().map(rendre_vole); garder()
-func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
+var perdre := false # deuxieme demande : on quitte meme sans sauver
+func quitter_titre() -> void:
+	vivants().map(rendre_vole); garder(); if not Etat.finir() and not perdre: perdre = true; hud.toast("La partie n'a pas pu être enregistrée. Choisis encore pour quitter quand même."); return
+	perdre = false; fermer(); _remettre(); titre()
+func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q == NOTIFICATION_APPLICATION_PAUSED: vivants().map(rendre_vole); garder(); Etat.finir()
+func jouer_vr() -> void:
+	if OS.create_instance(["--xr-mode", "on"]) > 0: get_tree().quit()
+	else: hud.avertir("Le mode VR n'a pas pu démarrer.\n\nVérifie que le casque est relié au PC, puis réessaie.")
 func _air() -> String:
 	if avant.monde != 0: return "avant" if avant.monde == 1 else "encre"
 	if Blanc.chez(heros.global_position): return blanc.air()
@@ -307,10 +317,12 @@ func vaincu(e: Node3D) -> void:
 	combat.i += 1
 	if combat.i < combat.vagues.size():
 		if combat.has("lanterne"): Etat.vie = minf(Etat.vie_max(), Etat.vie + Etat.vie_max() * 0.35); Fx.onde(self, combat.lanterne + Vector3.UP * 0.2, 6.0, Color("#ffd27a"), 0.9); Sons.jouer("ronde", combat.lanterne, 0.7); hud.toast("La lanterne te réchauffe.") # entre deux vagues, elle soigne celui qui la garde
-		get_tree().create_timer(0.9, false).timeout.connect(_vague); return
+		var s0 := seance; get_tree().create_timer(0.9, false).timeout.connect(func() -> void: if s0 == seance: _vague()); return
 	var id: String = combat.id; if combat.has("faille"): _fermer_faille(combat)
 	else: Etat.faire(id)
-	choc(0.0, 0.1); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 1.0, 0.0, 0.6); get_tree().create_timer(0.7, false).timeout.connect(func() -> void: arene = []; rideau.visible = false; combat = {}; Sons.musique(_air()); Sons.jouer("resolu", heros.global_position); garder(); _apres(id))
+	var s1 := seance; choc(0.0, 0.1); create_tween().tween_method(func(f: float) -> void: rideau.set_instance_shader_parameter("force", f), 1.0, 0.0, 0.6); get_tree().create_timer(0.7, false).timeout.connect(func() -> void:
+		if s1 != seance: return
+		arene = []; rideau.visible = false; combat = {}; Sons.musique(_air()); Sons.jouer("resolu", heros.global_position); garder(); _apres(id))
 func prime(e: Ennemi) -> int: # une creature bien plus faible que Haru n'apprend plus grand-chose
 	var k := 1.0 + 0.22 * (e.niv - 1); var d := Etat.niveau - e.niv; if not e.camp.is_empty(): k *= [1.0, 1.0, 1.0, 0.65, 0.4, 0.2][clampi(d, 0, 5)] * (1.0 + 0.12 * clampi(-d, 0, 5))
 	return maxi(1, roundi(float(e.q0.xp) * k))
@@ -345,7 +357,10 @@ func _apres(id: String) -> void:
 		"w_greve_c", "w_parvis_c", "w_hall", "w_fond": cote.apres(id)
 		_: sylve.apres(id)
 func defaite() -> void:
-	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position) and not Ciel.ici(heros.global_position) and not Blanc.chez(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
+	var s0 := seance; var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position) and not Ciel.ici(heros.global_position) and not Blanc.chez(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout
+	if s0 != seance: return # la partie a ete quittee entre-temps
+	hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
+	if s0 != seance: return
 	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: rendre_vole(e); e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
@@ -367,8 +382,10 @@ func defaite() -> void:
 	pivot = heros.global_position; heros.relever(); nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.6), false); Sons.musique(_air()); hud.fondu(0.0); hud.toast("Nilwen t'a tiré de là. On recommence, sans rien perdre."); garder()
 func noyade() -> void:
 	if noye: return
-	noye = true; var v := heros.global_position.x > 650.0; if v: fil.vider_choses()
-	Sons.jouer("souffle" if v else "plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, heros.global_position.y if v else monde.eau(heros.global_position), heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
+	var s0 := seance; noye = true; var v := heros.global_position.x > 650.0; if v: fil.vider_choses()
+	Sons.jouer("souffle" if v else "plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, heros.global_position.y if v else monde.eau(heros.global_position), heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout
+	if s0 != seance: return
+	heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
 func choc(d: float, s: float) -> void:
 	if vr: vr.vibrer(s)
 	gel = maxf(gel, d); secousse = maxf(secousse, s)

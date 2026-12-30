@@ -4,7 +4,8 @@ var j: Jeu; var v; var tr := {}; var rates := 0; var tete := Vector3(0.2, 1.62, 
 const T := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik"]
 func _ready() -> void:
 	Etat.fichier = "user://essai_vr.json"; Etat.reglages.vr_peau = false; Etat.reglages.vr_tourne = false; Etat.reglages.vr_halo = false; photos = DisplayServer.get_name() != "headless"
-	if FileAccess.file_exists(Etat.fichier): DirAccess.remove_absolute(ProjectSettings.globalize_path(Etat.fichier))
+	Etat.fichier_reglages = "user://essai_reglages.json"; Etat.reglages.vr_geste = true
+	for q in ["", ".neuf", ".secours", ".abime"]: if FileAccess.file_exists(Etat.fichier + q): DirAccess.remove_absolute(Etat.fichier + q)
 	for n in [["head", XRServer.TRACKER_HEAD], ["left_hand", XRServer.TRACKER_CONTROLLER], ["right_hand", XRServer.TRACKER_CONTROLLER]]:
 		var t: XRPositionalTracker = XRPositionalTracker.new() if n[0] == "head" else XRControllerTracker.new(); t.name = n[0]; t.type = n[1]; XRServer.add_tracker(t); tr[n[0]] = t
 	_poser(); j = load("res://jeu.tscn").instantiate(); add_child(j); v = j.vr; await im(30); verif("casque pris en compte, titre", v != null and j.hud.ecran == "titre"); await photo("vr_titre")
@@ -27,6 +28,7 @@ func _ready() -> void:
 	var pv2 := 0.0
 	for e in j.ennemis: if is_instance_valid(e): pv2 += e.pv
 	verif("vrais coups d'epee : %d puis %d points de vie" % [pv, pv2], pv2 < pv - 30); await im(20); var m0: String = h.mode; verif("main immobile : pas de coup", m0 != "coup"); await im(130); await lire()
+	await gestes(h)
 	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); await viser(j.choses[0]); await im(10); verif("laser sur le rocher", j.visee == j.choses[0]); await photo("vr_laser"); await gach("right_hand", "grip"); await im(70); verif("Essence posee a la poignee", j.choses[0].essence == "leger"); await viser(j.choses[0]); await gach("right_hand", "grip"); await im(30); verif("et reprise", j.choses[0].essence == "")
 	var c0: float = v.cap
 	for x: float in [1.0, 1.0, 1.0, -1.0]: entree("right_hand", "primary", Vector2(x, 0)); await im(8); entree("right_hand", "primary", Vector2.ZERO); await im(8)
@@ -54,6 +56,20 @@ func _ready() -> void:
 	await partie(T + ["porte", "c_canal", "sceau", "carnet_dit", "faille_dit"], ["leger", "lourd"], Vector3(-3, 0.1, 11)); await im(30)
 	for id: String in Butin.PIERRES: j.voyager(id); await im(170); await lire(); await photo("vrp_" + id); var q := PhysicsRayQueryParameters3D.create(v.cam.global_position, h.global_position + Vector3.UP, 1); verif("Haru visible a l'arrivee : %s (cap %.1f)" % [id, v.cap], j.get_world_3d().direct_space_state.intersect_ray(q).is_empty())
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
+func _saut(n: int, perdue: bool) -> int: # la main reapparait 60 cm plus loin ; rend le nombre d'images passees a frapper
+	var m := mainD; var k := 0
+	for i in n:
+		_poser()
+		if perdue: tr.right_hand.invalidate_pose("aim")
+		await get_tree().process_frame
+	mainD += Vector3(-0.5, 0.35, 0.1)
+	for i in 25: await im(1); k += 1 if j.heros.mode == "coup" else 0
+	mainD = m; await im(70); return k
+func gestes(h: Heros) -> void: # manette perdue, recentrage, gachette et geste ensemble, reglage coupe
+	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); await im(40)
+	verif("temoin : un geste sec frappe", await _saut(1, false) > 0); v.reel = true; verif("manette perdue puis retrouvee plus loin : pas de coup", await _saut(12, true) == 0); v.reel = false
+	v.recentrer(); verif("recentrage : pas de coup", await _saut(1, false) == 0)
+	Etat.reglages.vr_geste = false; verif("coups reels coupes", await _saut(1, false) == 0); await gach("right_hand", "trigger"); await im(2); verif("la gachette frappe toujours", h.mode == "coup"); Etat.reglages.vr_geste = true; await im(90)
 func verif(s: String, b: bool) -> void: print("ok  " if b else "ECHEC  ", s); rates += 0 if b else 1
 func im(n: int) -> void:
 	for i in n: _poser(); await get_tree().process_frame

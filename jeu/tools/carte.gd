@@ -1,7 +1,7 @@
 extends "res://tools/photo.gd"
 # photographie le monde vu du ciel, nord en haut : images/carte.png et images/carte_racines.png, 6 points par metre
 func _ready() -> void:
-	Etat.fichier = "user://photo.json"; Etat.finesse = 1; j = load("res://jeu.tscn").instantiate(); add_child(j); await im(10); partie(["nilwen", "epee", "c_prairie", "pont", "s_elowen"]); j.joue = false; j.set_process(false); j.set_physics_process(false); j.heros.visible = false; j.nilwen.visible = false; j.hud.visible = false
+	Etat.fichier = "user://photo.json"; Etat.fichier_reglages = "user://essai_reglages.json"; Etat.finesse = 1; j = load("res://jeu.tscn").instantiate(); add_child(j); await im(10); partie(["nilwen", "epee", "c_prairie", "pont", "s_elowen"]); j.joue = false; j.set_process(false); j.set_physics_process(false); j.heros.visible = false; j.nilwen.visible = false; j.hud.visible = false
 	for n in j.pnj.values(): n.visible = false
 	for n in j.batis.values(): n.visible = false
 	for id: String in Regions.L: j.monde.attendre(id)

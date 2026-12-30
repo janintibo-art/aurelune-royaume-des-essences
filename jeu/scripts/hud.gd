@@ -25,6 +25,8 @@ func suite() -> void:
 		parle = ""; jeu.heros.bloque = false; var a := apres; apres = Callable()
 		if a.is_valid(): a.call()
 	else: parle = lignes[0][0]
+var avis := ""
+func avertir(s: String) -> void: avis = s; ouvrir("avis")
 func ouvrir(e: String) -> void: ecran = e; choix = 0; zones = []; sur_neuf = false; if Carnet.est(e): choix = carnet.debut(); carnet.dit_t = 0.0
 func fermer() -> void: ecran = ""
 func options() -> Array:
@@ -39,9 +41,10 @@ func options() -> Array:
 		"pause":
 			var L := [["Reprendre", func() -> void: jeu.fermer()], ["Carnet : sac, évolution, carte", func() -> void: ouvrir("carnet:sac")], ["Commandes", func() -> void: ouvrir("commandes")], ["Bruitages : %d" % roundi(Etat.reglages.son * 10), _regle.bind("son")], ["Musique : %d" % roundi(Etat.reglages.musique * 10), _regle.bind("musique")], ["Tourner : " + ("en continu" if Etat.reglages.vr_tourne else "par crans"), func() -> void: Etat.reglages.vr_tourne = not Etat.reglages.vr_tourne; Etat.garder_reglages()] if vr else ["Souris : %d" % roundi(Etat.reglages.souris * 10), _regle.bind("souris")], ["Vue : " + ("par les yeux de Haru" if vr and jeu.vr.peau else "au-dessus de Haru"), func() -> void: if vr: jeu.vr.changer_vue()], ["Sauver et revenir au titre", func() -> void: jeu.quitter_titre()]]
 			if not vr: L.remove_at(6)
-			else: L.insert(6, ["Halo noir en bougeant : " + ("oui" if Etat.reglages.vr_halo else "non"), func() -> void: Etat.reglages.vr_halo = not Etat.reglages.vr_halo; Etat.garder_reglages()])
+			else: L.insert(6, ["Halo noir en bougeant : " + ("oui" if Etat.reglages.vr_halo else "non"), func() -> void: Etat.reglages.vr_halo = not Etat.reglages.vr_halo; Etat.garder_reglages()]); L.insert(7, ["Vrais coups d'épée : " + ("oui" if Etat.reglages.vr_geste else "non"), func() -> void: Etat.reglages.vr_geste = not Etat.reglages.vr_geste; Etat.garder_reglages()])
 			return L
 		"commandes": return [["Coups et réactions", func() -> void: ouvrir("coups")], ["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
+		"avis": return [["Retour", func() -> void: ouvrir("titre")]]
 		"coups": return [["Retour", func() -> void: ouvrir("commandes")]]
 		"batir": return jeu.royaume.options(ecran.get_slice(":", 1)) if Royaume.L.has(ecran.get_slice(":", 1)) else [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
 		"batailles": return jeu.royaume.batailles()
@@ -195,9 +198,10 @@ func _menu(W: float, H: float) -> void:
 		x = W * 0.09; y = H * 0.50; draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(W * 0.55, 0), Vector2(W * 0.30, H), Vector2(0, H)]), PackedColorArray([Color(ENCRE, 0.72), Color(ENCRE, 0.0), Color(ENCRE, 0.0), Color(ENCRE, 0.82)]))
 		ecris(Vector2(W * 0.085, H * 0.29), "AURELUNE", 124, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, true); var ll := fg.get_string_size("AURELUNE", HORIZONTAL_ALIGNMENT_LEFT, -1, 124).x; draw_line(Vector2(W * 0.09, H * 0.32), Vector2(W * 0.09 + ll, H * 0.32), OR, 4); ecris(Vector2(W * 0.09, H * 0.375), "Le Royaume des Essences", 40, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 12); ecris(Vector2(W * 0.09, H - 30), "Version " + str(ProjectSettings.get_setting("application/config/version")), 20, Color(1, 1, 1, 0.7), HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
 	else:
-		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "batailles": "BATAILLES", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4", "fin5": "FIN DE L'HISTOIRE", "fin7": "À SUIVRE..."}[e]; var hp := 150.0 + o.size() * 66
+		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"avis": "ATTENTION", "pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "batailles": "BATAILLES", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4", "fin5": "FIN DE L'HISTOIRE", "fin7": "À SUIVRE..."}[e]; var hp := 150.0 + o.size() * 66
 		if e == "commandes": hp = 830
 		elif e == "coups": hp = 760
+		elif e == "avis": hp = 430
 		elif e == "batailles": hp = 230.0 + o.size() * 66
 		elif e == "batir": hp = 400.0 if not Royaume.L.has(ecran.get_slice(":", 1)) else 350.0 + o.size() * 66
 		elif e in ["fin", "fin2", "fin3", "fin4", "fin5", "fin7"]: hp = 430 if not e in ["fin3", "fin4", "fin5", "fin7"] else 540
@@ -217,6 +221,7 @@ func _menu(W: float, H: float) -> void:
 		elif e == "batailles": jeu.royaume.dessiner_batailles(self, r)
 		elif e == "batir" and Royaume.L.has(ecran.get_slice(":", 1)): jeu.royaume.dessiner(self, ecran.get_slice(":", 1), r)
 		elif e == "batir": var n := ecran.get_slice(":", 1); ecris(Vector2(r.position.x, r.position.y + 100), jeu.BATIS[n].nom, 40, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl, 0, true); ecris(Vector2(r.position.x, r.position.y + 150), "Pour toujours : " + jeu.BATIS[n].effet, 28, Color("#2f8a5a"), HORIZONTAL_ALIGNMENT_CENTER, pl); ecris(Vector2(r.position.x, r.position.y + 198), "Tu as %d éclats de lune" % Etat.eclats, 26, Color("#c8582e") if Etat.eclats < jeu.BATIS[n].prix else ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
+		elif e == "avis": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), avis, HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "La fêlure de la lune s'est refermée d'un doigt.\n\nMais quelqu'un, là-haut, cherche son nom.\n\nUn pont mène à la forêt de Sylve, à l'ouest d'Aubeclaire.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin2": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "L'Arbre-Mère a rouvert les yeux.\n\nDeux pages recousues, et une voix qui hésite.\n\nMerci d'avoir joué ! Suite : les mines des nains.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin3": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "Le Grand Fourneau ronfle, et Braseval dégèle.\n\nL'Avant t'est ouvert : trois pages de pierre t'attendent.\n\nMerci d'avoir joué ! Suite : le grand bazar des gobelins.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)

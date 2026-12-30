@@ -74,8 +74,11 @@ func _process(dt: float) -> void:
 	var tr := Transform3D(Basis.looking_at(ep - cam.global_position, Vector3.UP), ep); var k := 1.0 if ecran.global_position.distance_to(ep) > 3.0 * world_scale else 1 - exp(-6 * dt)
 	ecran.global_transform = Transform3D(Basis(ecran.global_basis.orthonormalized().get_rotation_quaternion().slerp(tr.basis.get_rotation_quaternion(), k)), ecran.global_position.lerp(ep, k)).scaled_local(Vector3.ONE * world_scale)
 	_epee(dt); _commandes(dt, h, menu)
+var calme := 0.0
 func _epee(dt: float) -> void: # vitesse de la vraie main, en metres par seconde
-	var m := (D.position - cam.position) / world_scale; vite = lerpf(vite, minf(12.0, m.distance_to(main0) / maxf(dt, 0.001)), 0.5); main0 = m
+	var m := (D.position - cam.position) / world_scale
+	if recentre > 0 or (reel and not D.get_has_tracking_data()): main0 = m; vite = 0.0; calme = 0.2; return # manette perdue ou vue recentree : pas de coup fantome
+	calme -= dt; vite = lerpf(vite, minf(12.0, m.distance_to(main0) / maxf(dt, 0.001)), 0.5); main0 = m
 func _commandes(dt: float, h: Heros, menu: bool) -> void:
 	var sg := G.get_vector2("primary"); var sd := D.get_vector2("primary"); if sg.length() < 0.18: sg = Vector2.ZERO
 	var A := _front(D, "ax_button"); var B := _front(D, "by_button"); var X := _front(G, "ax_button"); var Y := _front(G, "by_button"); var tir := _front(D, "trigger", true); var pr := _front(D, "grip", true); var tg := _front(G, "trigger", true); var pg := _front(G, "grip", true); var M := _front(G, "menu_button"); var cg := _front(G, "primary_click"); var cd := _front(D, "primary_click")
@@ -118,8 +121,9 @@ func _commandes(dt: float, h: Heros, menu: bool) -> void:
 	if X: h.e.coup("changer")
 	if Y: h.e.coup("lumignons")
 	if pr: h.e.coup("sceller")
-	if vite < 1.1: arme = true
-	elif vite > 2.3 and arme and h.epee.visible: arme = false; h.e.coup("coup") # un vrai coup d'epee
+	if tir or calme > 0.0: arme = false # la gachette a deja frappe : le meme geste ne compte pas deux fois
+	elif vite < 1.1: arme = true
+	elif vite > 2.3 and arme and h.epee.visible and Etat.reglages.vr_geste: arme = false; h.e.coup("coup") # un vrai coup d'epee
 	# le laser montre la cible des Essences
 	if not Etat.essences.is_empty() and jeu.arene.is_empty() or D.get_float("grip") > 0.15:
 		var o := D.global_position; var di := -D.global_basis.z.normalized(); h.e.vise = [o, di]; var f := o + di * 9.0; if is_instance_valid(jeu.visee): f = jeu.visee.centre()

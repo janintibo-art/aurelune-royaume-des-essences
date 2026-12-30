@@ -7,7 +7,7 @@ func ok(c: bool, s: String) -> void:
 	else: fautes += 1; print("  FAUTE ", s, "  @", j.heros.global_position.snapped(Vector3.ONE * 0.1), " vie ", roundi(Etat.vie))
 func im(n: int) -> void: for i in n: await get_tree().physics_frame
 func _ready() -> void:
-	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); if FileAccess.file_exists(Etat.fichier): DirAccess.remove_absolute(ProjectSettings.globalize_path(Etat.fichier))
+	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); _nettoie(); Etat.fichier_reglages = "user://essai_reglages.json";
 	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
 func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
 	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
@@ -1483,3 +1483,34 @@ func e_marge() -> void: # le bois, la lanterne, les pas dans le vide, les quetes
 	await voir9("gribouille"); ok(j.quetes.etat("chapeaux") == 2, "trois chapeaux"); Etat.faire("p_bois"); await voir9("pate"); for i in 5: j.quetes.tue("gomme")
 	await voir9("pate"); ok(Etat.a("buvard") == 1, "le buvard"); Etat.equip.charme = "buvard"; ok(j.croquis.encre() == 5, "cinq gouttes")
 func voir9(e: String) -> void: j.hud.fermer(); await partir(Blanc.GENS[e][0] + Vector3(0.8, 0.3, 1.2)); await im(8); await agir(); await parler(60); await im(6)
+func _tuer_tous() -> void:
+	for e: Node3D in j.vivants(): e.recevoir(99999.0, j.heros.global_position, true)
+	for k in 90:
+		if j.vivants().is_empty(): break
+		await im(1)
+		for e: Node3D in j.vivants(): e.recevoir(99999.0, j.heros.global_position, true)
+func _bagarre(id: String, n: int) -> void:
+	var V := []; for k in n: V.append(["encrier"])
+	j._lancer_combat({"id": id, "vagues": V, "c": j.heros.global_position, "r": 7.0, "niv": 1}); await im(6)
+func e_sortie() -> void: # quitter juste apres le dernier coup : rien de l'ancienne partie ne doit suivre
+	await partie(F, ["leger"], Vector3(-6, 0.2, 5.4)); j.camps.process_mode = Node.PROCESS_MODE_DISABLED
+	await _bagarre("c_canal", 2); await _tuer_tous(); ok(j.combat.get("i", 0) == 1, "premiere vague finie (%s)" % [j.combat]); j.quitter_titre(); j.continuer(); await _bagarre("c_canal", 2); await im(120); ok(j.vivants().size() == 1, "une seule vague a la fois (%d)" % j.vivants().size())
+	await partie(F, ["leger"], Vector3(-6, 0.2, 5.4)); await _bagarre("c_gobelins", 1); await _tuer_tous(); ok(Etat.fait("c_gobelins") and not j.combat.is_empty(), "combat gagne"); j.quitter_titre(); await im(90); ok(j.hud.lignes.is_empty() and j.hud.ecran == "titre", "pas de dialogue au titre (%d)" % j.hud.lignes.size())
+	await partie(F, ["leger"], Vector3(-6, 0.2, 5.4)); j.garder(); Etat.vie = 1.0; j.heros.invincible = 0.0; j.heros.recevoir(500.0, j.heros.global_position + Vector3(1, 0, 0), true); await im(20); j.quitter_titre(); j.continuer(); await im(6); var p := j.heros.global_position; await im(260); ok(j.heros.global_position.distance_to(p) < 1.0, "pas de defaite en retard (%.1f)" % j.heros.global_position.distance_to(p))
+func _ecris(n: String, s: String) -> void: var g := FileAccess.open(Etat.fichier + n, FileAccess.WRITE); g.store_string(s); g.close()
+func _nettoie() -> void:
+	for n in ["", ".neuf", ".secours", ".abime"]: if FileAccess.file_exists(Etat.fichier + n): DirAccess.remove_absolute(Etat.fichier + n)
+func e_sauvegarde() -> void: # coupures, fichiers abimes, version plus recente, disque refuse
+	_nettoie(); await partie(F, ["leger", "lourd"], Vector3(-6, 0.2, 5.4)); Etat.niveau = 8; Etat.xp = 1300; j.garder(); ok(Etat.finir(), "premiere sauvegarde"); Etat.niveau = 9; Etat.xp = 1700; j.garder(); ok(Etat.finir(), "deuxieme"); Etat.niveau = 9; j.garder(); ok(Etat.finir(), "troisieme, la copie est remplacee")
+	var bon := FileAccess.get_file_as_string(Etat.fichier); var t0 := Time.get_ticks_usec(); for i in 20: Etat.sauver(); Etat.finir()
+	print("   une sauvegarde : ", (Time.get_ticks_usec() - t0) / 20000.0, " ms"); Etat.finir(); ok(FileAccess.file_exists(Etat.fichier + ".secours") and not FileAccess.file_exists(Etat.fichier + ".neuf"), "une copie de secours, rien qui traine"); j.quitter_titre()
+	_ecris("", bon.left(bon.length() / 2)); ok(Etat.existe(), "Continuer reste propose"); j.continuer(); await im(20); ok(j.joue and Etat.niveau == 9 and Etat.souci == "secours", "fichier coupe : la copie de secours est reprise"); j.garder(); ok(Etat.finir(), "et resauvee"); ok(FileAccess.file_exists(Etat.fichier + ".abime") and Etat.charger() and Etat.souci == "", "le fichier abime est garde a part"); j.quitter_titre()
+	_nettoie(); _ecris(".neuf", bon); ok(Etat.existe() and Etat.charger() and Etat.niveau == 9, "coupure entre les deux renommages, sans copie")
+	_nettoie(); _ecris(".neuf", bon.left(40)); _ecris(".secours", bon); ok(Etat.charger() and Etat.niveau == 9, "coupure en pleine ecriture")
+	for q: Array in [["vide", ""], ["pas du JSON", "{\"v\":3,"], ["sans essences", '{"v":3,"pos":[0,0,40]}'], ["pos courte", '{"v":3,"essences":[],"choisi":0,"niveau":1,"xp":1,"eclats":1,"faits":{},"pos":[0,0]}'], ["faits en liste", '{"v":3,"essences":[],"choisi":0,"niveau":1,"xp":1,"eclats":1,"faits":[],"pos":[0,0,40]}']]:
+		_nettoie(); _ecris("", q[1]); j.titre(); j.continuer(); await im(5); ok(not j.joue and j.hud.ecran == "avis" and FileAccess.get_file_as_string(Etat.fichier) == q[1], "%s : prevenu, rien d'efface" % q[0]); j.hud.valider(); ok(j.hud.ecran == "titre", "retour au titre")
+	_nettoie(); _ecris("", bon.replace('"v":3', '"v":4')); j.continuer(); ok(not j.joue and Etat.souci == "futur" and j.hud.ecran == "avis", "partie d'une version future refusee"); j.titre()
+	_nettoie(); _ecris("", '{"v":3,"essences":["leger","zut",4],"choisi":-3,"niveau":4,"xp":320,"eclats":2,"faits":{"nilwen":true,"epee":true,"c_prairie":true,"pont":false},"pos":[0,0,40],"sac":"rien","equip":5,"affut":{"relieur":"deux"},"arbre":[],"quetes":{"colis":7},"royaume":{"auberge":3},"rangs":{"a":{}},"croquis":["caisse","zut",2]}')
+	j.continuer(); await im(20); ok(j.joue and Etat.essences == ["leger"] and Etat.croquis == ["caisse"] and not Etat.fait("pont") and Etat.a("relieur") == 1, "les pages abimees restent blanches, le reste se lit"); j.garder(); ok(Etat.finir(), "et se sauve"); j.quitter_titre()
+	Etat._lire_reglages({"son": "fort", "musique": 7.0, "vr_halo": 1.0, "zut": 3}); ok(Etat.reglages.son is float and Etat.reglages.musique == 1.0 and Etat.reglages.vr_halo is bool and not Etat.reglages.has("zut"), "reglages abimes")
+	var vrai := Etat.fichier; await partie(F, ["leger"], Vector3(-6, 0.2, 5.4)); Etat.fichier = "user://dossier_absent/partie.json"; j.garder(); ok(not Etat.finir(), "ecriture refusee"); j.pause(); j.quitter_titre(); ok(j.joue and j.hud.ecran == "pause", "on ne quitte pas sans prevenir"); j.quitter_titre(); ok(not j.joue and j.hud.ecran == "titre", "la deuxieme fois, si"); Etat.fichier = vrai; _nettoie()

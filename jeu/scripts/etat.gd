@@ -8,14 +8,20 @@ const PAR_NIVEAU := [0, 40, 100, 190, 310, 470, 680, 950, 1270, 1640, 2060, 2530
 var croquis: Array = []; var trait_ := 0 # ENCORE : les croquis retenus, et celui qu'on a en main
 var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
 var finesse := 2              # 2 : PC ; 1 : Quest 3 seul ; 0 : Quest 2 seul
-var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false}
+var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false, "vr_geste": true}
 func _ready() -> void:
 	if OS.has_feature("quest"): finesse = 0 if OS.get_model_name().to_lower().contains("quest 2") else 1
 	if OS.has_environment("FINESSE"): finesse = clampi(int(OS.get_environment("FINESSE")), 0, 2)
 	if finesse < 2: Engine.max_physics_steps_per_frame = 3; get_viewport().mesh_lod_threshold = [4.0, 2.5][finesse]; RenderingServer.directional_shadow_atlas_set_size([1024, 2048][finesse], true); RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD if finesse == 0 else RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW)
 	if FileAccess.file_exists("user://reglages.json"):
 		var r: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://reglages.json"))
-		if r is Dictionary: reglages.merge(r, true)
+		if r is Dictionary: _lire_reglages(r)
+func _lire_reglages(r: Dictionary) -> void: # un reglage abime garde sa valeur d'origine
+	for k: String in reglages:
+		if not r.has(k): continue
+		if reglages[k] is bool:
+			if r[k] is bool: reglages[k] = r[k]
+		elif r[k] is float or r[k] is int: reglages[k] = clampf(float(r[k]), 0.4 if k == "souris" else 0.0, 2.0 if k == "souris" else 1.0)
 func neuf() -> void: croquis = []; trait_ = 0; essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
 func fait(id: String) -> bool: return faits.has(id)
 func faire(id: String) -> void:
@@ -78,15 +84,49 @@ func tourner(n: int) -> void:
 	if courante() == "encore" and trait_ + n >= 0 and trait_ + n < croquis.size(): trait_ += n; change.emit(); return # d'un croquis a l'autre, puis au mot suivant
 	trait_ = 0
 	if essences.size() > 1: choisi = posmod(choisi + n, essences.size()); change.emit()
-func sauver() -> void:
-	var f := FileAccess.open(fichier, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"v": 3, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "croquis": croquis, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]}))
-func existe() -> bool: return FileAccess.file_exists(fichier)
+const VERSION := 3
+var fichier_reglages := "user://reglages.json" # les essais ecrivent ailleurs, pour ne pas changer ceux du joueur
+var souci := ""               # apres charger() : "", "secours" (copie reprise), "abime" ou "futur"
+func _ecrire(chemin: String, s: String, copie: bool) -> bool: # a cote d'abord, relu, puis mis a la place : une coupure ne detruit rien
+	var f := FileAccess.open(chemin + ".neuf", FileAccess.WRITE)
+	if f == null: return false
+	var bon := f.store_string(s); f.close()
+	if not bon or FileAccess.get_file_as_string(chemin + ".neuf") != s: return false
+	if copie and FileAccess.file_exists(chemin): # l'ancienne devient la copie de secours ; illisible, on la met de cote
+		if DirAccess.rename_absolute(chemin, chemin + (".secours" if not _lire(chemin).is_empty() else ".abime")) != OK: return false
+	return DirAccess.rename_absolute(chemin + ".neuf", chemin) == OK
+var tache := -1; var ecrit := true # l'ecriture se fait a cote du jeu, sans figer l'image
+func finir() -> bool: # attend la fin de l'ecriture ; faux si elle a rate
+	if tache >= 0: WorkerThreadPool.wait_for_task_completion(tache); tache = -1
+	return ecrit
+func _exit_tree() -> void: finir()
+func sauver() -> bool: # rend le resultat de l'ecriture d'avant ; finir() donne celui de celle-ci
+	var avant := finir(); var ou := fichier; var s := JSON.stringify({"v": VERSION, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "croquis": croquis, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]})
+	tache = WorkerThreadPool.add_task(func() -> void: ecrit = _ecrire(ou, s, true)); return avant
+func existe() -> bool: finir(); return [fichier, fichier + ".neuf", fichier + ".secours"].any(func(c: String) -> bool: return FileAccess.file_exists(c))
+func _lire(chemin: String) -> Dictionary: # vide si la partie n'est pas lisible
+	if not FileAccess.file_exists(chemin): return {}
+	var l := JSON.new(); if l.parse(FileAccess.get_file_as_string(chemin)) != OK or not l.data is Dictionary: return {}
+	var d: Dictionary = l.data
+	for k: String in ["choisi", "niveau", "xp", "eclats"]: if not _nombre(d.get(k)): return {}
+	if not d.get("essences") is Array or not d.get("faits") is Dictionary or not d.get("pos") is Array or d.pos.size() != 3 or not d.pos.all(_nombre) or not _nombre(d.get("v", 1)): return {}
+	return d
+func _nombre(x: Variant) -> bool: return (x is float or x is int) and is_finite(float(x))
 func charger() -> bool:
-	if not existe(): return false
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(fichier))
-	if not d is Dictionary or not d.has("pos"): return false
-	croquis = d.get("croquis", []); trait_ = 0; essences = d.essences; choisi = int(d.choisi); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = d.faits; pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
+	finir(); souci = "abime"; var d := _lire(fichier)
+	if d.is_empty():
+		for s: String in [".neuf", ".secours"]: if d.is_empty(): d = _lire(fichier + s)
+		if d.is_empty(): return false
+		souci = "secours"
+	else: souci = ""
+	if int(d.get("v", 1)) > VERSION: souci = "futur"; return false
+	for k: String in ["sac", "equip", "affut", "arbre", "rangs", "quetes", "royaume"]: # une page abimee est laissee blanche, le reste se lit
+		if not d.get(k, {}) is Dictionary: d.erase(k)
+	for k: String in ["sac", "affut", "arbre", "rangs"]:
+		if d.has(k): for c: String in d[k].keys(): if not _nombre(d[k][c]): d[k].erase(c)
+	croquis = (d.get("croquis", []) if d.get("croquis", []) is Array else []).filter(func(c: Variant) -> bool: return c is String and c in Echo.ORDRE); trait_ = 0
+	essences = d.essences.filter(func(c: Variant) -> bool: return c is String and Chose.NOMS.has(c)); choisi = maxi(0, int(d.choisi)); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = {}; for k: String in d.faits: if d.faits[k]: faits[k] = d.faits[k]
+	pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
 func _lire_sac(d: Dictionary) -> void: # on ne garde que ce qui existe vraiment
 	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0
 	if int(d.get("v", 1)) < 2: _rattraper(); return
@@ -100,5 +140,4 @@ func _lire_sac(d: Dictionary) -> void: # on ne garde que ce qui existe vraiment
 	for k: String in d.get("arbre", {}): if Butin.ARBRE.has(k): arbre[k] = clampi(int(d.arbre[k]), 0, int(Butin.ARBRE[k].max))
 	if points() < 0: arbre = {}
 func garder_reglages() -> void:
-	var f := FileAccess.open("user://reglages.json", FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(reglages))
+	_ecrire(fichier_reglages, JSON.stringify(reglages), false)
