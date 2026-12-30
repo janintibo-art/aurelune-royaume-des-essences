@@ -152,7 +152,9 @@ func ciel() -> void: # chapitre 8 : les iles, un fil tendu au laser, la nacelle 
 	await _la(B, Reliure.NACELLE, 1.2, E); var K: Reliure = j.ciel.reliure; var n: Chose = K.C.v_nac; var a: Chose = K.C.v_plo1; h.global_position = n.position + Vector3.UP * 0.3; await im(30); Etat.choisi = 6
 	await viser(a); await im(12); verif("laser sur le plomb", j.visee == a); await gach("right_hand", "grip"); await im(20); await viser(n); await im(12); verif("laser sur la nacelle, sous ses pieds", j.visee == n); await gach("right_hand", "grip"); await im(330); verif("le fil tire, la nacelle monte (%.1f)" % n.position.y, n.position.y > 3.9 and h.global_position.y > 3.9); await photo("vr_nacelle"); voir("vr_nacelle")
 	await _la(B + ["v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond", "v_chef"], Vector3(-1410, 0, -58), 0.0, E); await marcher(Vector3(-1410, 0, -64)); await im(260); verif("le Grand Ciseau", j.combat.get("id", "") == "grand_ciseau"); await photo("vr_ciseau"); voir("vr_ciseau"); var c := K.chef if is_instance_valid(K.chef) else j.ciel.reliure.chef
-	Etat.vie = 9999.0; h.invincible = 99.0; c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(60); await photo("vr_lames")
-	for l in c.lames.duplicate(): await viser(l); await im(4); verif("laser sur une lame", j.visee == l); await gach("right_hand", "grip"); await im(10)
-	await im(120); verif("un fil au laser les reunit", c.ouvert > 0.0); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(30); await lire(); await im(60); await photo("vr_dechiree"); voir("vr_dechiree")
+	Etat.vie = 9999.0; h.invincible = 99.0; c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); h.global_position = Reliure.SALLE + Vector3(0, 0.1, 0.6); Etat.choisi = 6; await im(60); await photo("vr_lames")
+	for l in c.lames.duplicate():
+		for k in 12: await viser(l); if j.visee == l: break
+		verif("laser sur une lame", j.visee == l); await gach("right_hand", "grip"); await im(10)
+	await im(120); verif("un fil au laser les reunit", c.ouvert > 0.0); h.global_position = Reliure.SALLE + Vector3(0, 0.1, 7.5); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(30); await lire(); await im(60); await photo("vr_dechiree"); voir("vr_dechiree")
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
