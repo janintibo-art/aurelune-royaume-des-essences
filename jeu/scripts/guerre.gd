@@ -20,7 +20,7 @@ const L := { # vagues : [troupe, nombre, angle en degres autour du centre, 0 = d
 	"g_lune": {"nom": "Le Grand Général", "c": Vector3(371, 3, -33), "r": 9.0, "cap": 0.0, "niv": 3, "force": 1.25, "xp": 1100, "prix": [["eclats", 60], ["craie", 5], ["coeur", 1]], "general": 800.0, "txt": "Il a un plumet, une cape et une très haute opinion de lui-même.",
 		"dire": [["brume", "...Il est là depuis hier. Il crie sur les fleurs."], ["haru", "Il leur crie quoi ?"], ["brume", "...« Garde à vous. »"], ["orwen", "Un général sans armée vaut un homme. Occupe-toi d'abord de ses troupes."]],
 		"vagues": [[["marteau", 4, 40], ["arc", 4, -40]], [["lance", 5, 90], ["marteau", 5, -90]], [["arc", 5, 60], ["lance", 5, -60]]]}}
-var jeu; var actif := false; var b := ""; var A: Array = []; var E: Array = []; var elan := 0.0; var vague := 0; var ordre := [0, 1, 2]; var front := 0.0; var t := 0.0; var tirs: Array = []; var ronds: Array = []; var mm := {}; var signes: Array = []; var charge := 0.0; var fini := false; var tourne := 0.0; var pertes := 0
+var jeu; var actif := false; var b := ""; var A: Array = []; var E: Array = []; var elan := 0.0; var vague := 0; var ordre := [0, 1, 2]; var front := 0.0; var t := 0.0; var tirs: Array = []; var ronds: Array = []; var mm := {}; var signes: Array = []; var charge := 0.0; var fini := false; var tourne := 0.0; var pertes := 0; var caches: Array = []
 func q() -> Dictionary: return L[b] if L.has(b) else jeu.royaume.siege.Q
 static func contre(a: String, d: String) -> float: return 1.7 if BAT.get(a, "") == d else (0.55 if BAT.get(d, "") == a else 1.0)
 static func gagnees() -> int: return L.keys().filter(func(i: String) -> bool: return Etat.fait(i)).size()
@@ -28,13 +28,16 @@ static func par_troupe() -> int: return 3 + maxi(1, Etat.niv("caserne"))
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE; visible = false
 	for n: String in ["mini_arc", "mini_marteau", "mini_lance", "encre_arc", "encre_marteau", "encre_lance", "fleche"]:
-		var k := MultiMesh.new(); k.transform_format = MultiMesh.TRANSFORM_3D; k.mesh = Modele.maillage(n); k.instance_count = 40; k.visible_instance_count = 0; var i := MultiMeshInstance3D.new(); i.multimesh = k; i.custom_aabb = AABB(Vector3(-900, -50, -400), Vector3(1800, 100, 800)); add_child(i); mm[n] = i
+		var k := MultiMesh.new(); k.transform_format = MultiMesh.TRANSFORM_3D; k.mesh = Modele.maillage(n, Etat.finesse > 0); k.instance_count = 40; k.visible_instance_count = 0; var i := MultiMeshInstance3D.new(); i.multimesh = k; i.custom_aabb = AABB(Vector3(-900, -50, -400), Vector3(1800, 100, 800)); add_child(i); mm[n] = i
 # ------------------------------------------------------------------ debut et fin
 func partir(id: String) -> void:
 	jeu.fermer(); var x: Dictionary = L[id]; await jeu.sylve._aller(x.c, x.cap); if not jeu.joue: return
 	jeu.hud.dire(x.dire if not Etat.fait(id) else [["orwen", "Encore eux. Montre-leur que rien n'a changé."]], func() -> void: commencer(id))
 func commencer(id: String, neufs := true) -> void:
 	b = id; actif = true; fini = false; visible = true; vague = 0; E.clear(); tirs.clear(); charge = 0.0; elan = 50.0; ordre = [0, 1, 2]; pertes = 0; var x := q(); jeu.camps.vider(); jeu.combat = {"id": "guerre", "c": x.c}; jeu._clore(x.c, x.r); Sons.musique("combat"); front = atan2(-sin(x.cap), -cos(x.cap))
+	_montrer()
+	if Etat.finesse < 2: # sur Quest, les habitants proches se mettent a l'abri : la place est deja bien remplie
+		for e: String in jeu.pnj: if jeu.pnj[e].visible and jeu.pnj[e].global_position.distance_to(x.c) < 40.0: jeu.pnj[e].visible = false; caches.append(jeu.pnj[e])
 	if neufs: A.clear(); for g: String in ["marteau", "arc", "lance"]: A.append(_troupe(g, 0, par_troupe(), _place(A.size())))
 	if x.has("tour"): _grand("tour", "encre_tour", _autour(x.tour.x, x.tour.y), 700.0)
 	if x.has("general"): _grand("lance", "encre_general", _autour(0.0, 6.0), x.general)
@@ -54,7 +57,11 @@ func _lever() -> void: # une vague sort du sol
 	if x.has("renfort") and x.renfort.has(vague): _grand(x.renfort[vague][0], x.renfort[vague][1], _autour(0.0, 5.5), x.renfort[vague][2])
 	if x.has("aide"): jeu.royaume.siege.aide(vague)
 	Sons.jouer("encre", _autour(deg_to_rad(V0[0][2]), 5.0)); if vague > 0: jeu.hud.toast("Renforts : vague %d sur %d." % [vague + 1, x.vagues.size()])
+func _montrer() -> void:
+	for a: Node3D in caches: a.visible = true
+	caches.clear()
 func arreter() -> void:
+	_montrer()
 	for s: Dictionary in E: if s.has("grand") and is_instance_valid(s.u[0].n): s.u[0].n.queue_free()
 	for r: Dictionary in ronds: if is_instance_valid(r.n): r.n.queue_free()
 	for s in signes: s.visible = false

@@ -60,7 +60,7 @@ func batir_vue(b: String, neuf: bool) -> void:
 	var n := Etat.niv(b); var p := lieu(b); if R.has(b): R[b].queue_free()
 	var x := m.poser(b if n > 0 else "panneau_terrain", p.x, p.z, cap(b)); R[b] = x; x.visible = Etat.fait("r_appel"); murs[b].set_deferred("disabled", n < 1)
 	for k in [2, 3]: var q := x.find_child("n%d" % k, true, false); if q: q.visible = n >= k
-	for w in Modele.maillages(x): w.visibility_range_end = 75.0
+	for w in Modele.maillages(x): w.visibility_range_end = [40.0, 52.0, 75.0][Etat.finesse]
 	if neuf: x.scale = Vector3(1, 0.02, 1); x.create_tween().tween_property(x, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT); Fx.gerbe(jeu, p + Vector3.UP, Color("#efe6cf"), 50, 7, 0.2, 0.9); Fx.gerbe(jeu, p + Vector3.UP * 2, Color("#ffe08a"), 30, 8, 0.1, 1.2); Sons.jouer("bati", p); jeu.secouer(0.2)
 # ------------------------------------------------------------------ les reserves
 func reserve(b: String) -> int: return int(Etat.royaume.get(b, {}).get("s", 0.0))

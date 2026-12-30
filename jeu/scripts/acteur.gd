@@ -3,7 +3,8 @@ class_name Acteur extends Node3D
 const BOUCLES := ["repos", "marche", "course", "garde", "chute", "parle", "joie"]
 var modele: Node3D; var ap: AnimationPlayer; var sk: Skeleton3D; var pose := ""; var humeur := 0.0; var cligne := 2.0; var mailles: Array[MeshInstance3D] = []
 func _init(nom: String) -> void:
-	modele = Modele.creer(nom); add_child(modele); ap = modele.find_child("AnimationPlayer", true, false); sk = modele.find_child("Skeleton3D", true, false); mailles = Modele.maillages(modele); cligne = randf_range(1, 4)
+	modele = Modele.creer(nom); add_child(modele); ap = modele.find_child("AnimationPlayer", true, false); sk = modele.find_child("Skeleton3D", true, false); mailles = Modele.maillages(modele); if Etat.finesse < 2: for w in mailles: w.visibility_range_end = [36.0, 48.0][Etat.finesse]
+	cligne = randf_range(1, 4)
 	for b: String in BOUCLES: ap.get_animation(b).loop_mode = Animation.LOOP_LINEAR
 	jouer("repos")
 func jouer(n: String, vitesse := 1.0, fondu := 0.12, encore := false) -> void:
