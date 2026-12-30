@@ -23,7 +23,11 @@ const L := {
 	"greve": {"c": Vector3(505, 0.6, -3), "r": 5.5, "qui": [["bernicle", 19], ["harponneur", 19], ["bernicle", 19]], "si": "w_phare"},
 	"ilot": {"c": Vector3(546, 0.8, -34), "r": 3.6, "qui": [["voilette", 20], ["bernicle", 20], ["voilette", 20]], "si": "w_bouee"},
 	"lande": {"c": Vector3(606, 0.8, -30), "r": 2.2, "qui": [["voilette", 22], ["harponneur", 22]], "si": "w_phare"},
-	"seuil_mer": {"c": Vector3(586, 1, -60), "r": 6.0, "qui": [["harponneur", 23], ["voilette", 23], ["bernicle", 23], ["harponneur", 23]], "si": "w_cloches"}}
+	"seuil_mer": {"c": Vector3(586, 1, -60), "r": 6.0, "qui": [["harponneur", 23], ["voilette", 23], ["bernicle", 23], ["harponneur", 23]], "si": "w_cloches"},
+	"page_est": {"c": Vector3(750.4, 10, 18.8), "r": 3.4, "qui": [["ciseau", 25], ["ciseau", 25]], "si": "v_p1"},
+	"page_nord": {"c": Vector3(765, 14, -25.4), "r": 3.8, "qui": [["ciseau", 26], ["bourrasque", 26], ["ciseau", 26]], "si": "v_ruban"},
+	"page_perdue": {"c": Vector3(704.5, 11, 0), "r": 2.2, "qui": [["jumeau", 27], ["jumeau", 27]], "si": "v_p4"},
+	"parvis_ciel": {"c": Vector3(774, 17, -50), "r": 6.0, "qui": [["bourrasque", 27], ["jumeau", 27], ["jumeau", 27], ["ciseau", 27]], "si": "v_moulin"}}
 var jeu; var etat := {}; var t := 0.0
 func _ready() -> void: for id: String in L: etat[id] = {"la": [], "repos": 0.0, "morts": 0}
 func vider(oublier := false) -> void:

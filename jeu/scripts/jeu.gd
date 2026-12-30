@@ -86,7 +86,7 @@ func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, 
 			for w in Modele.maillages(m): w.visibility_range_end = 55.0
 			inter.append({"p": m.position, "r": 1.6 if k == 0 else 1.9, "txt": "Cueillir la fleur de lune" if k == 0 else "Casser la roche étoilée", "si": func() -> bool: return r.t <= 0.0 and (k == 0 or Etat.fait("epee")), "f": _recolter.bind(r)})
 	phare = Node3D.new(); add_child(phare); var lan := Modele.creer("lanterne"); lan.scale = Vector3.ONE * 1.25; phare.add_child(lan); phare.visible = false
-	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"], ["lune", Vector3(321.6, 1, -29.4), {"c": Vector3(328, 1, -22), "r": 10.4}, "miroir"]]:
+	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"], ["lune", Vector3(321.6, 1, -29.4), {"c": Vector3(328, 1, -22), "r": 10.4}, "miroir"], ["cote", Vector3(499.0, 0.6, -6.0), {"c": Vector3(505, 0.6, -3), "r": 9.6}, "w_fin"], ["ciel", Vector3(696.0, 8, 46.0), {"c": Vector3(690, 8, 46), "r": 9.0}, "v_moulin"]]:
 		var m := monde.poser("faille", q[1].x, q[1].z, 0.0); var f := {"id": q[0], "n": m, "c": q[2].c, "r": q[2].r, "si": q[3], "t": 0.0}; failles.append(f)
 		inter.append({"p": m.position, "r": 2.4, "txt": "", "faille": f, "si": func() -> bool: return m.visible, "f": _ouvrir_faille.bind(f)})
 func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce qu'une region offre a cueillir
@@ -97,6 +97,7 @@ func _recolter(r: Dictionary) -> void:
 const FAILLES := { # par region : niveau, creatures ordinaires, renforts
 	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
 	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]],
+	"ciel": [26, ["ciseau", "bourrasque", "ciseau"], ["jumeau", "jumeau", "bourrasque", "chaman"]],
 	"cote": [20, ["bernicle", "harponneur", "bernicle"], ["voilette", "harponneur", "chaman"]],
 	"lune": [16, ["rature", "astre", "rature"], ["reflet", "astre", "chaman"]],
 	"halte": [12, ["gluau", "chapardeur", "gluau"], ["faux_coffre", "chaman", "archer"]]}
@@ -252,7 +253,7 @@ func vivants() -> Array: return ennemis.filter(func(e: Node3D) -> bool: return i
 func plus_proche(p: Vector3, r: float, vers: Vector3) -> Node3D:
 	var m: Node3D = null; var b := 1e9
 	for e: Node3D in vivants():
-		if e is Ennemi and e.cache: continue
+		if e is Ennemi and (e.cache or e.mode == "couche"): continue
 		var d: Vector3 = (e.centre() - p) * Vector3(1, 0, 1); var l: float = d.length() - e.large; var s := l + (d.normalized().angle_to(vers) * 1.6 if vers != Vector3.ZERO else 0.0)
 		if l < r and s < b: b = s; m = e
 	return m
@@ -331,6 +332,7 @@ func _apres(id: String) -> void:
 		"c_gobelins": hud.dire([["pik", "Par mes oreilles ! Les masques d'encre sont cassés ! Mes cousins sont libres !"], ["nilwen", "Un gobelin. Bien sûr. Qu'as-tu volé, cette fois ?"], ["pik", "Rien du tout ! On accuse toujours les gobelins. C'est l'Encre qui nous met ces masques, madame l'elfe."], ["haru", "Il dit vrai. Son Essence brille : HONNÊTE. Viens à Aubeclaire, Pik. Il y a de la place."], ["pik", "...Personne ne m'avait jamais invité nulle part. J'y monte ma boutique ! Et méfiez-vous du Temple des Poids, au nord : son gardien ne dort que d'un œil."]], func() -> void: Etat.faire("pik"); pnj.pik.jouer("joie"); await get_tree().create_timer(1.2, false).timeout; Fx.gerbe(self, pnj.pik.global_position + Vector3.UP * 0.6, Color("#efe6cf"), 18, 3, 0.12); batis["etal"] = monde.poser("etal", 3.0, 8.0, -1.35); monde.boite(Vector3(3.0, 0.6, 8.0), Vector3(2.7, 1.2, 1.2), -1.35); pnj.pik.position = Vector3(1.8, 0, 7.6); pnj.pik.rotation.y = -1.4; pnj.pik.jouer("repos"); garder())
 		"c_canal": hud.toast("Une balance géante... Le plateau de droite mène à la terrasse.")
 		"l_toile_c", "l_parvis_c", "f_hall": lune.apres(id)
+		"v_parvis_c", "v_vent_c": ciel.apres(id)
 		"w_greve_c", "w_parvis_c", "w_hall", "w_fond": cote.apres(id)
 		_: sylve.apres(id)
 func defaite() -> void:

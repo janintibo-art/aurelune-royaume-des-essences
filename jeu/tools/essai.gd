@@ -1187,3 +1187,42 @@ func e_iles() -> void: # l'appel, le ballon, LIE, les trois bacs, les pages, les
 	ok(await bac("v_b3", "v_b3a"), "le dernier bac"); await aller(Ciel.rive("p3", "reliure", -0.8), 0.5, 8); ok(await bondir8(K.C.v_b3.position), "dessus"); ok(await bac("v_b3", "v_b3b"), "il monte"); ok(await bondir8(Ciel.rive("reliure", "p3", -3.0)), "la Reliure")
 	var v := Etat.vie; h.global_position = Vector3(790, 17.5, -30); h.velocity = Vector3.ZERO; await im(150); ok(h.global_position.distance_to(h.sur) < 1.0 and Etat.vie < v and Etat.vie > 0, "tomber ramene au bord (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
 	await partir(Vector3(727, 12.2, 1.0)); ok(await bac("v_b2", "v_b2a", 0.1, 10.0), "le bac du moulin descend"); await bac("v_p4", "v_bo4", 0.05); ok(K.C.v_p4.amarre, "l'ile perdue"); await aller(Ciel.rive("moulin", "perdue", -0.9), 0.5, 8); ok(await bondir8(K.C.v_p4.position), "dessus"); ok(await bondir8(Ciel.rive("perdue", "moulin", -1.5)), "le coffre de l'ile perdue")
+func e_ciseaux() -> void: # les trois creatures du ciel
+	await partie(T, SIX + ["lie"], Vector3(3, 0.2, 38)); Etat.niveau = 25; Etat.vie = 99999.0; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await net(); var h := j.heros
+	# le Ciseau : il se plante, se colle, coupe le fil
+	var e := await bete("ciseau", 3.4); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 400); ok(e.mode == "coup", "le Ciseau frappe"); await attendre(func() -> bool: return e.mode == "sonne", 200); ok(e.mode == "sonne" and e.sonne_r > 1.5, "et reste plante"); await net()
+	e = await bete("ciseau", 3.0); fige(e); e.sceller("collant"); await im(20); ok(e.mode == "sonne" and e.sonne_r > 4.0, "COLLANT ferme ses lames"); await net()
+	e = await bete("ciseau", 3.0); var b := await bete("encrier", 5.0, 0.8); fige(e); fige(b); j.fil.lier(e); j.fil.lier(b); await im(3); ok(j.fil.E.size() == 2, "lie"); e.pause = 0.0; await attendre(func() -> bool: return j.fil.E.size() < 2, 500); ok(j.fil.E.size() < 2 and is_instance_valid(b) and b.vivant, "le Ciseau coupe son fil"); await net()
+	# la Bourrasque : elle pousse, LOURD la cloue, un mot LOURD sur soi tient bon
+	e = await bete("bourrasque", 4.0); ok(e.leve > 0.3, "elle flotte"); var p0 := h.global_position; e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 500); p0 = h.global_position; await im(50); ok(h.global_position.distance_to(p0) > 1.5, "elle pousse Haru (%.1f m)" % h.global_position.distance_to(p0)); await net()
+	e = await bete("bourrasque", 4.0); e.sceller("lourd"); await im(50); ok(e.mode == "sonne" and e.leve < 0.1, "LOURD la cloue"); await net()
+	# les Jumeaux : l'un releve l'autre, ensemble ils tombent, le fil suffit
+	e = await bete("jumeau", 3.0); b = await bete("jumeau", 4.0, 0.9); e.pause = 99.0; b.pause = 99.0; j.nature = "x"; e.recevoir(99999.0, h.global_position, false); await im(10); ok(is_instance_valid(e) and e.vivant and e.mode == "couche", "le premier attend dans sa flaque"); ok(j.plus_proche(h.global_position, 20.0, Vector3.ZERO) == b, "on vise celui qui tient debout")
+	await attendre(func() -> bool: return e.mode != "couche", 600); ok(e.vivant and e.mode != "couche" and e.pv > 10.0, "il se releve"); e.recevoir(99999.0, h.global_position, false); await im(30); b.recevoir(99999.0, h.global_position, false); await im(40); ok(j.vivants().is_empty(), "ensemble, ils tombent"); await net()
+	e = await bete("jumeau", 3.0); b = await bete("jumeau", 4.0, 0.9); e.pause = 99.0; b.pause = 99.0; j.fil.lier(e); j.fil.lier(b); await im(3); e.recevoir(99999.0, h.global_position, false); await im(40); ok(j.vivants().is_empty(), "lies, un seul coup suffit"); await net()
+	e = await bete("jumeau", 3.0); e.recevoir(99999.0, h.global_position, false); await im(40); ok(j.vivants().is_empty(), "un jumeau seul tombe"); await net()
+	# l'Aiguille du ciel et le Noeud
+	Etat.equip.arme = "ciel"; h.habiller(); e = await bete("encrier", 2.0); b = await bete("encrier", 4.0, 0.7); fige(e); fige(b); j.fil.voisin(e); await im(2); ok(j.fil.E.size() == 2, "l'Aiguille coud deux ennemis"); await net(); j.nature = ""
+func e_moulin() -> void: # le parvis, le livre ferme, les voleuses de vent, le ruban
+	var K: Ciel = j.ciel; j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await roi(RB + VI + ["v_appel", "v_vu", "v_port", "v_bobine", "v_p1", "v_p2", "v_p3", "v_ruban"], Vector3(727, 12.2, 1.6)); Etat.essences.append("lie"); Etat.niveau = 25; Etat.vie = 99999.0
+	await im(20); await parler(30); ok(Etat.fait("v_moulin0") and j.combat.is_empty(), "le moulin ne tourne pas"); await partir(Ciel.PARVIS + Vector3(0, 0.3, 6)); await im(20); ok(j.combat.get("id", "") == "v_parvis_c", "les guillemets gardent le parvis"); await tuer8(); await parler(60); ok(Etat.fait("v_porte0"), "le livre est ferme")
+	ok(j.objectif().contains("moulin"), j.objectif()); await partir(Ciel.VENT + Vector3(0, 0.3, 2)); await im(20); await parler(30); await im(20); ok(j.combat.get("id", "") == "v_vent_c", "les voleuses"); await tuer8(); await parler(30); await im(420); ok(Etat.fait("v_moulin") and K.R.v_moulin.n.visible, "le vent est rendu")
+	await aller(Ciel.rive("moulin", "p3", -1.2), 0.6, 8); ok(await aller(Ciel.rive("p3", "moulin", -1.5), 0.6, 8), "le ruban du moulin porte Haru")
+	# par-dessus bord
+	j.camps.process_mode = Node.PROCESS_MODE_INHERIT; await partir(Vector3(749.5, 10.2, 31.0)); await partir(Vector3(765, 14.3, -20)); j.camps._peupler("page_nord"); await im(30); var e: Ennemi = j.camps.etat.page_nord.la[0]; var v := e.pv; e.global_position = Vector3(758.4, 14.2, -24.9); e.aller("ricoche"); e.elan = Vector3(-20, 0, 0); await im(20); ok(e.pv < v and e.global_position.distance_to(Vector3(765, 14, -25.4)) < 2.0, "par-dessus bord")
+func tuer8() -> void:
+	for i in 900:
+		if j.combat.is_empty(): break
+		if i % 20 == 0: for x in j.vivants(): if is_instance_valid(x) and x.vivant and not x.mode in ["naitre", "couche"]: x.recevoir(99999.0, j.heros.global_position, false)
+		await im(1)
+func e_plumins() -> void: # les quatre quetes d'Ourlebrume
+	var K: Ciel = j.ciel; j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await roi(RB + VI + ["v_appel", "v_vu"], Vector3(715, 9.2, 34)); Etat.essences.append("lie"); await im(30); await partir(Vector3(720, 9.2, 33)); await im(20); await parler(40); ok(Etat.fait("v_port"), "accueil a Ourlebrume")
+	await voir8("bobine"); ok(Etat.fait("v_bobine"), "Bobine raconte"); await voir8("ravel"); ok(j.quetes.etat("courrier") == 1 and K.R.lettre0.visible, "Ravel confie sa tournee")
+	for i in 5: await partir(Ciel.LETTRES[i] + Vector3(0.8, 0.3, 0.4)); await im(10); await parler(6); await agir(); await im(10); await parler(4); if not Etat.fait("lcl_%d" % i): print("  manque la lettre ", i, " ", j.heros.global_position, " ", K.R["lettre%d" % i].global_position)
+	ok(j.quetes.prete("courrier"), "cinq lettres (%d)" % j.quetes.nombre("courrier")); await voir8("ravel"); ok(j.quetes.etat("courrier") == 2 and Etat.a("facteur") == 1, "la veste du facteur"); Etat.equip.tenue = "facteur"; j.heros.habiller(); await im(5)
+	await voir8("duvet"); Etat.ajouter("bouton", 6); await voir8("duvet"); ok(Etat.a("noeud") == 1 and Etat.a("bouton") == 0, "le noeud de Duvet")
+	j.quetes.prendre("lorgnon") if j.quetes.has_method("prendre") else null; ok(j.quetes.offerte("lorgnon") or j.quetes.etat("lorgnon") == 1, "Ourlet a neuf lorgnons")
+	Etat.faire("v_moulin"); await voir8("bobine"); ok(j.quetes.etat("lames") == 1, "les ciseaux de Bobine"); for i in 6: j.quetes.tue("ciseau")
+	await voir8("bobine"); ok(j.quetes.etat("lames") == 2, "Crocus s'est sauve"); await voir8("bobine"); ok(j.hud.menu != "" if "menu" in j.hud else true, "la mercerie s'ouvre")
+func voir8(e: String) -> void: j.hud.fermer() if j.hud.has_method("fermer") else null; await partir(Ciel.GENS[e][0] + Vector3(1.2, 0.3, 1.0)); await im(8); await agir(); await parler(40); await im(6)

@@ -372,6 +372,9 @@ func ile(f: Array, p: Vector3, l: float, h := -0.2) -> void:
 	await partie(RO + CI + f, ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie"]); j._aller_region(p.x); j.ciel.placer(); j.camps.vider(); ici(p, l, h); await im(70)
 func s_v_quai() -> void: await ile([], Vector3(688.6, 8.2, 46.8), -1.2)
 func s_v_village() -> void: await ile(["v_port"], Vector3(720.6, 9.2, 36.4), -0.75)
+func s_v_betes() -> void:
+	await ile(["v_p1", "v_port", "v_bobine", "v_moulin0"], Vector3(727, 12.2, 1.6), PI, -0.1); for k in 4: j.naitre(["ciseau", "bourrasque", "jumeau", "jumeau"][k], Vector3(723.4 + 1.9 * k, 12, -2.6)); j.ennemis[-1].pause = 99.0
+	await im(60)
 func s_v_gens() -> void: await ile(["v_port", "v_bobine"], Vector3(727.4, 9.2, 31.4), 0.5, -0.12); j.hud.dire([["bobine", "Je recouds. Un point devant, un point derrière. Le secret, c'est de ne pas trop serrer."]]); j.hud.ecrit = 999; await im(40)
 func s_v_pages() -> void: await ile(["v_p1", "v_p2", "v_p3", "v_ruban"], Vector3(748.4, 10.2, 20.0), 0.35 - 0.75)
 func s_v_moulin() -> void: await ile(["v_moulin"], Vector3(730.0, 12.2, 1.4), 0.5)

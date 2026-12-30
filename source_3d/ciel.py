@@ -128,3 +128,29 @@ def epee_ciel(): # l'Aiguille du ciel : une aiguille longue comme le bras, enfil
 def lettre_vol(): # une lettre perdue, prise dans l'herbe
     p = Piece(); p.bloc((0, 0, .30), (.52, .05, .36), '#fffaf0', bas='#e8d8c0', rot=(.25, .12, 0), biseau=.015); p.tube([(-.25, -.045, .47), (0, -.055, .30), (.25, .015, .50)], [.012] * 3, '#cbb090', n=5, sub=1); p.boule((0, -.06, .29), (.05, .025, .05), '#e8455a', sub=2)
     [p.tube([(k * .27, .02, .34), (k * .42, .08, .52), (k * .62, .10, .50)], [(.09, .015), (.08, .012), (.01, .005)], '#ffffff', bas='#c3d4f0', haut=(0, 1, 0), n=7, sub=3) for k in (-1, 1)]; return [p]
+# --- les creatures
+def ci_yeux(p, y, z, e=.14, r=.085): [(p.boule((k * e, y, z), (r, r * .55, r * 1.25), '#fffaf0', sub=2), p.boule((k * e * .92, y - r * .42, z - .01), (r * .45, r * .3, r * .7), '#241040', sub=2), p.boule((k * e * .92 - .02, y - r * .66, z + r * .35), (r * .16, r * .1, r * .2), '#ffffff', m='lueur', sub=1)) for k in (-1, 1)]
+@modele
+def ciseau(): # une paire de ciseaux de couture qui marche sur ses anneaux ; 2,3 m
+    zp = .98; c = Piece(); c.tour((0, -.10, zp), [(.20, 0), (.24, .04), (.20, .10), (.01, .12)], '#ffcf6a', bas='#b8742a', rot=(pi / 2, 0, 0), n=18); ci_yeux(c, -.27, zp + .06, .12, .10); [c.tube([(k * .24, -.27, zp + .27), (k * .06, -.30, zp + .20)], [.03, .024], '#241040', n=6, sub=1) for k in (-1, 1)]; L = [c]
+    for k, n in ((1, 'brasG'), (-1, 'brasD')):
+        p = Piece(n, (0, 0, zp)); y = .045 * k
+        p.tube([(k * .05, y, zp - .10), (k * .10, y, zp + .30), (k * .12, y, zp + .80), (-k * .01, y, zp + 1.32)], [(.13, .035), (.16, .035), (.115, .03), (.006, .006)], '#eef3ff', bas='#8f9cc4', haut=(0, 1, 0), n=8, sub=4)
+        p.tube([(-k * .02, y - .02 * k, zp + .10), (-k * .03, y - .02 * k, zp + .70), (-k * .01, y, zp + 1.26)], [(.03, .022), (.025, .02), (.004, .004)], '#c9a2ff', m='lueur', haut=(0, 1, 0), n=6, sub=3)
+        p.tube([(k * .02, y, zp), (-k * .14, y, zp - .28), (-k * .26, y, zp - .52)], [.085, .07, .075], '#7a4fc0', bas='#4a2f86', n=9, sub=3)
+        p.tube([(-k * .32 + cos(a) * .24, y, .26 + sin(a) * .22) for a in (i * pi / 8 for i in range(17))], [.068] * 17, '#8a5fd0', bas='#4a2f86', n=9, sub=1); p.bloc((-k * .32, y - .06, .05), (.44, .34, .10), '#5a3a9a', bas='#3a2468', biseau=.04); L.append(p)
+    return L
+@modele
+def bourrasque(): # un coup de vent joufflu, voleur de bourrasques ; 1,6 m
+    p = Piece(); H, B = '#dfeaff', '#7f92d8'
+    for x, y, z, r in ((0, 0, .95, .50), (.42, .05, .90, .32), (-.42, .05, .92, .34), (.18, .18, 1.32, .34), (-.24, .14, 1.28, .30), (0, .35, 1.0, .36)): p.boule((x, y, z), (r, r * .92, r * .86), H, bas=B, sub=3, bruit=.03)
+    for k in (-1, 1): p.boule((k * .33, -.38, .82), (.17, .14, .15), '#ffb3cf', bas='#e08ab8', sub=2)
+    ci_yeux(p, -.47, 1.08, .17, .085); [p.tube([(k * .34, -.42, 1.30), (k * .10, -.50, 1.20)], [.035, .026], '#3a3470', n=6, sub=1) for k in (-1, 1)]; p.tour((0, -.47, .84), [(.05, 0), (.10, .03), (.095, .09), (.05, .07), (.01, .02)], '#3a3470', rot=(pi / 2, 0, 0), n=14)
+    p.tube([(.30 * (1 - i / 13) * cos(i * .95), .10 + .30 * (1 - i / 13) * sin(i * .95), .62 - i * .045) for i in range(13)], [(.20 * (1 - i / 14), .13 * (1 - i / 14)) for i in range(13)], H, bas=B, n=9, sub=3)
+    for k in (-1, 1): p.tube([(k * .62, .1, 1.02), (k * .92, .12, 1.12), (k * 1.06, .05, .96), (k * .94, 0, .84)], [.10, .08, .06, .012], '#b9c8ff', bas=B, n=8, sub=3)
+    p.tube([(-.42, -.25, .60), (0, -.44, .56), (.42, -.25, .60), (.62, .20, .50), (.95, .42, .42)], [(.10, .035), (.11, .04), (.10, .035), (.11, .03), (.13, .02)], CI_F, bas='#8a5fd0', haut=(0, 0, 1), n=7, sub=4); return [p]
+@modele
+def jumeau(): # un guillemet d'encre : il en faut toujours deux ; 1,5 m
+    p = Piece(); H, B = '#6a48d0', '#241050'; p.boule((0, 0, .46), (.48, .44, .46), H, bas=B, sub=3); p.tube([(.10, .10, .62), (.34, .06, 1.02), (.30, 0, 1.34), (.04, -.06, 1.52)], [.30, .21, .12, .015], H, bas='#4a2f9a', n=12, sub=4)
+    ci_yeux(p, -.40, .54, .16, .115); p.tube([(-.13, -.44, .29), (0, -.455, .25), (.15, -.42, .33)], [.022, .026, .018], '#fff3ff', n=6, sub=2); p.tour((0, 0, 0), [(.40, 0), (.54, .03), (.44, .09), (.01, .10)], '#3a2080', bas=B, n=18, bruit=.03)
+    [p.boule((x, y, z), (r, r * .5, r), '#a58cff', m='lueur', sub=1) for x, y, z, r in ((-.28, -.30, .74, .05), (-.20, -.36, .80, .03))]; return [p]

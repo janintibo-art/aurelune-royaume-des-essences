@@ -62,6 +62,8 @@ func _physics_process(dt: float) -> void:
 	if portee_t > 0.0: portee_t -= dt; vh += portee
 	if mot == "lourd" and mode in ["libre", "coup", "esquive"]: vh *= 0.7
 	elif mot != "lourd": vh += souffle
+	if mot != "lourd" and mode != "ko" and not bloque: vh += rafale
+	rafale = Vector3.ZERO
 	_porte_mot(dt, sol)
 	var k := 1 - exp((-16.0 if sol else -5.0) * dt); velocity.x = lerpf(velocity.x, vh.x, k if mode == "libre" else 1.0); velocity.z = lerpf(velocity.z, vh.z, k if mode == "libre" else 1.0)
 	saute = maxf(0, saute - dt); _pesanteur(dt)
@@ -70,7 +72,7 @@ func _physics_process(dt: float) -> void:
 	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
 	if global_position.y < (sur.y - 7.0 if global_position.x > 650.0 else jeu.monde.eau(global_position) - 0.65): jeu.noyade()
 # --- un mot sur soi (chapitre 5) : pose par un miroir de lune, il change le corps de Haru
-var mot := ""; var mot_t := 0.0; var mot_saut := 0; var souffle := Vector3.ZERO; const MOT_DUREE := 20.0; const BONDS := [9.0, 11.0, 13.0, 15.0]
+var mot := ""; var mot_t := 0.0; var mot_saut := 0; var souffle := Vector3.ZERO; var rafale := Vector3.ZERO; const MOT_DUREE := 20.0; const BONDS := [9.0, 11.0, 13.0, 15.0]
 func duree_mot() -> float: return MOT_DUREE + (10.0 if Etat.equip.charme == "lunettes" else 0.0)
 func porter_mot(e: String) -> void:
 	if e == mot and e == "": return

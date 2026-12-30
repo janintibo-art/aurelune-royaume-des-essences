@@ -115,7 +115,24 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if not Etat.fait("v_vu"): return _dire("v_vu", [["haru", "On est... au-dessus de tout."], ["nilwen", "Ne regarde pas en bas. Moi, je regarde en bas pour deux."], ["haru", "Ce sont des pages. Des îles entières, sur des pages. Et entre elles, il n'y a plus rien."], ["nilwen", "Il y avait quelque chose. Là, au bord : un bout de fil."]], func() -> void: jeu.hud.banniere("LES ÎLES DÉCOUSUES"))
 	if not Etat.fait("v_port") and Vector2(p.x - VILLAGE.x, p.z - VILLAGE.z).length() < 11.0: return _dire("v_port", [["duvet", "MAMIE ! Y A DES GENS ! Des gens SANS PLUMES !"], ["bobine", "Eh bien, tricote-leur quelque chose, mon poussin."], ["ravel", "Vous avez une adresse ?"], ["haru", "Euh... Aubeclaire. En bas."], ["ravel", "En bas ! Personne n'a jamais répondu, en bas !"],
 		["nilwen", "Le fil entre les îles a cassé ?"], ["bobine", "Cassé, non. Coupé. Je vous raconterai. Venez plus près, que je vous voie. Vous êtes très grand, jeune homme."], ["duvet", "Mamie, ça, c'est l'aiguille du réverbère."]], func() -> void: jeu.hud.banniere("OURLEBRUME"))
+	if not Etat.fait("v_moulin0") and Vector2(p.x - MOULIN.x, p.z - MOULIN.z).length() < 12.0: return _dire("v_moulin0", [["haru", "Un moulin. Il ne tourne pas."], ["nilwen", "Il n'y a pas un souffle, ici. C'est bizarre, pour un ciel."]])
+	if not Etat.fait("v_porte0") and Vector2(p.x - PARVIS.x, p.z - PARVIS.z).length() < 9.0:
+		if Etat.fait("v_parvis_c"): return _porte()
+		jeu._lancer_combat({"id": "v_parvis_c", "c": PARVIS + Vector3(0, 0, 1.0), "r": 9.4, "niv": 25, "vagues": [["jumeau", "jumeau"], ["jumeau", "ciseau", "jumeau"]]}); return true
+	if Etat.fait("v_porte0") and not Etat.fait("v_moulin") and Vector2(p.x - VENT.x, p.z - VENT.z).length() < 5.0:
+		if Etat.fait("v_vent_c"): _souffle_rendu(); return true
+		return _dire("v_vent0", [["nilwen", "Haru, là-haut, derrière les ailes. Quelque chose de joufflu."], ["haru", "Elles ont... avalé le vent ?"], ["nilwen", "Elles ont surtout avalé leur politesse. Attention au bord !"]], _voleuses) if not Etat.fait("v_vent0") else _voleuses()
 	return false
+const VENT := Vector3(728.6, 12, -3.0)
+func _voleuses() -> bool: jeu._lancer_combat({"id": "v_vent_c", "c": VENT, "r": 6.4, "niv": 26, "vagues": [["bourrasque", "ciseau"], ["bourrasque", "bourrasque", "ciseau"]]}); return true
+func apres(id: String) -> void:
+	if id == "v_parvis_c": _porte()
+	elif id == "v_vent_c": _souffle_rendu()
+func _porte() -> bool: return _dire("v_porte0", [["haru", "C'est un livre. Un livre grand comme une maison."], ["nilwen", "Il est fermé. Et cette couverture pèse plus lourd que la forge de Dagna."], ["haru", "On ne force pas un livre. Une page, ça se tourne avec... un peu de vent."], ["nilwen", "Il n'y en a plus. Même le moulin est arrêté."], ["haru", "Alors quelqu'un l'a pris."]])
+func _souffle_rendu() -> void:
+	if Etat.fait("v_moulin"): return
+	Etat.faire("v_moulin"); jeu._xp(500); Sons.jouer("souffle", MOULIN); Sons.jouer("resolu", MOULIN); Fx.gerbe(jeu, MOULIN + Vector3.UP * 5.0, Color("#ffffff"), 50, 9.0, 0.14, 1.4, 0.0); derouler("v_moulin"); placer(); jeu.garder()
+	jeu.hud.dire([["nilwen", "Il tourne ! Oh, ça sent la pluie et le pain."], ["haru", "Et regarde : le ruban du moulin se déroule tout seul. Il va droit vers le nord."], ["nilwen", "Alors, ce livre. On va voir s'il s'ouvre ?"]])
 func _parler(e: String) -> void:
 	if e == "bobine" and not Etat.fait("v_bobine"):
 		_dire("v_bobine", [["bobine", "Avant, le ciel tenait. Une île, un fil, une île. Je recousais les nuages le mardi."], ["haru", "Qui a coupé le fil ?"], ["bobine", "Mon meilleur outil. Le Grand Ciseau. Je l'ai affûté quarante ans."], ["nilwen", "Il s'est retourné contre vous ?"],
@@ -137,7 +154,9 @@ func objectif() -> String:
 	if not Etat.fait("v_p1"): return "Range l'île, à l'est du village"
 	if not Etat.fait("v_p2") or not Etat.fait("v_p3"): return "Range les deux îles vers la page suivante"
 	if not Etat.fait("v_ruban"): return "Deux coussins jumeaux : pousse l'un, l'autre suit"
-	return "Rejoins la Reliure, au nord"
+	if not Etat.fait("v_porte0"): return "Rejoins la Reliure, au nord"
+	if not Etat.fait("v_moulin"): return "Rends son vent au moulin, au nord du village"
+	return "Entre dans la Reliure"
 func but() -> Vector3:
 	var p: Vector3 = jeu.heros.global_position
 	if not Etat.fait("v_appel"): return Royaume.C0
@@ -150,4 +169,5 @@ func but() -> Vector3:
 	if not Etat.fait("v_p2"): return rive("p1", "p2", -1.0)
 	if not Etat.fait("v_p3"): return C.v_p2.position
 	if not Etat.fait("v_ruban"): return C.v_c1.position
+	if Etat.fait("v_porte0") and not Etat.fait("v_moulin"): return VENT
 	return rive("p3", "reliure", -1.0) if p.z > -36.0 else PORTE
