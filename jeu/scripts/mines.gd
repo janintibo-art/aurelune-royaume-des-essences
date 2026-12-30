@@ -41,7 +41,7 @@ func _degeler(c: Chose) -> void: Etat.faire(c.id); Sons.jouer("fonte", c.global_
 func _parler(e: String) -> void:
 	if e == "torvald" and not Etat.fait("m_torvald"):
 		jeu.sylve._dire("m_torvald", [["torvald", "Halte. Un humain, une elfe, et... trois bestioles qui brillent. La semaine est complète."], ["haru", "On vient rallumer le Grand Fourneau."], ["torvald", "Ha ! Rien que ça. Vingt hivers qu'il dort sous la glace, et Mamie Ambrine avec lui."], ["torvald", "Elle a soufflé dessus toute sa vie. La nuit du gel, elle est restée souffler. Voilà."], ["nilwen", "Et ce feu-ci ?"], ["torvald", "La dernière braise. Quand elle mourra, on remontera vivre au soleil. Comme des champignons."], ["haru", "Comment on entre dans le Fourneau ?"], ["torvald", "Par le lac de cristal, à l'ouest. La porte est tout en haut. Il y avait des sources chaudes, elles nous soulevaient comme des plumes... Elles dorment, elles aussi."]], func() -> void: jeu.hud.toast("Le lac de cristal est à l'ouest de Braseval.")); return
-	if jeu.quetes.parler(e): return
+	if jeu.quetes.parler(e) or jeu.royaume.parler(e): return
 	var L: Array = {"torvald": [["torvald", "Le lac est à l'ouest. Marche sur la glace claire, jamais sur la sombre. Je plaisante. Elles se valent."]], "mirza": [["mirza", "Asseyez-vous près de la marmite ! Tout est à échanger, sauf la marmite."]],
 		"pepin": [["pepin", "Ma prochaine lampe volera. Ou elle explosera. Ou les deux, dans cet ordre."]] if jeu.quetes.etat("lampes") != 1 else [["pepin", "Il y en a une dans l'entrée, une dans le tunnel, une près des rails, une dans la montée, et une vers le lac !"]]}[e]
 	jeu.hud.dire(L, func() -> void: if e == "mirza": jeu.hud.ouvrir("etabli:mirza"))

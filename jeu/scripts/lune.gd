@@ -148,7 +148,7 @@ func _parler(e: String) -> void:
 	if e == "virgule" and not Etat.fait("l_virgule"):
 		_dire("l_virgule", [["virgule", "Un instant, je cherche quelque chose. Je l'avais noté. J'ai perdu la note."], ["haru", "Qu'est-ce que c'était ?"], ["virgule", "Si je le savais, jeune homme, je ne chercherais pas. C'est tout petit. Ça tient dans la bouche."], ["nilwen", "Un nom ?"], ["virgule", "...Oh. Oui. C'est exactement de cette taille."],
 			["virgule", "Il y avait un garçon, ici. Il tenait la Bibliothèque. Il riait fort, pour un endroit où l'on chuchote. Et puis la lune s'est fêlée, et la porte est restée de l'autre côté."], ["haru", "On va y aller. Comment est-ce qu'on traverse ?"], ["virgule", "Comme lui : légèrement. Passez par la Plaine des Miroirs, à l'est. Un miroir de lune ne montre pas votre tête. Il montre votre mot."]]); return
-	if jeu.quetes.parler(e): return
+	if jeu.quetes.parler(e) or jeu.royaume.parler(e): return
 	var f := Etat.fait("l_fin"); var L: Array = {"pomme": [["pomme", "C'est du pain de lune, il est creux, c'est normal, c'est le trou qui a du goût ! Prenez, prenez, il m'en reste quatre cents !"]] if not f else [["pomme", "On a dormi ! Toute la nuit ! Je ne savais pas que c'était aussi long, une nuit !"]],
 		"virgule": [["virgule", "Un garçon, oui. Il rangeait les livres par couleur, je le grondais. Aujourd'hui, je donnerais ma barbe pour qu'il recommence."]] if not f else [["virgule", "Il range de nouveau par couleur. Je ne dis rien. Je mets mes lunettes de travers, et je trouve ça très beau."]],
 		"tic": [["tic", "Nous, on recopie les mots qui commencent..."], ["toc", "...et moi, ceux qui finissent."]] if not f else [["tic", "Ce soir, on ne recopie..."], ["toc", "...rien du tout !"]],

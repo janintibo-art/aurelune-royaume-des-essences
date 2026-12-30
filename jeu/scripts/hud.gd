@@ -42,7 +42,7 @@ func options() -> Array:
 			return L
 		"commandes": return [["Coups et réactions", func() -> void: ouvrir("coups")], ["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
 		"coups": return [["Retour", func() -> void: ouvrir("commandes")]]
-		"batir": return [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
+		"batir": return jeu.royaume.options(ecran.get_slice(":", 1)) if Royaume.L.has(ecran.get_slice(":", 1)) else [["Bâtir pour %d éclats" % jeu.BATIS[ecran.get_slice(":", 1)].prix, func() -> void: jeu.batir(ecran.get_slice(":", 1))], ["Plus tard", func() -> void: jeu.fermer()]]
 		"fin", "fin2", "fin3", "fin4", "fin5": return [["Continuer à explorer", func() -> void: jeu.fermer()]]
 	return []
 func _neuve() -> void:
@@ -182,9 +182,10 @@ func _menu(W: float, H: float) -> void:
 		draw_rect(Rect2(0, 0, W, H), Color(ENCRE, 0.45)); var ti: String = {"pause": "PAUSE", "commandes": "COMMANDES", "coups": "COUPS ET RÉACTIONS", "batir": "AUBECLAIRE", "fin": "FIN DU CHAPITRE 1", "fin2": "FIN DU CHAPITRE 2", "fin3": "FIN DU CHAPITRE 3", "fin4": "FIN DU CHAPITRE 4", "fin5": "FIN DE L'HISTOIRE"}[e]; var hp := 150.0 + o.size() * 66
 		if e == "commandes": hp = 830
 		elif e == "coups": hp = 760
-		elif e == "batir": hp = 400
+		elif e == "batir": hp = 400.0 if not Royaume.L.has(ecran.get_slice(":", 1)) else 350.0 + o.size() * 66
 		elif e in ["fin", "fin2", "fin3", "fin4", "fin5"]: hp = 430 if not e in ["fin3", "fin4", "fin5"] else 540
-		var pl := 620.0 if e != "commandes" else 1000.0; if e == "coups": pl = 1240.0
+		var pl := 620.0 if e != "commandes" else 1000.0; if e == "batir" and Royaume.L.has(ecran.get_slice(":", 1)): pl = 760.0
+		if e == "coups": pl = 1240.0
 		var r := Rect2(W / 2 - pl / 2, H / 2 - hp / 2, pl, hp); cadre(r, Color(PAPIER, 0.97), OR, 36, 5); ruban(r.position.y - 34, ti, 42, 1.0); y = r.end.y - 30 - o.size() * 66
 		if e == "commandes":
 			var K := ["bouger", "saut", "coup", "lourd", "esquive", "sceller", "changer", "croissant", "lumignons", "agir", "carnet", "carte", "monde", "potion"]; var D := ["Se déplacer", "Sauter", "Frapper : trois coups qui s'enchaînent", "Coup lourd : lent, repousse", "Esquiver : au dernier moment, elle est parfaite", "Poser l'Essence sur la cible marquée", "Changer d'Essence", "Croissant d'aube (magie)", "Ronde des Lumignons (soin)", "Parler, ouvrir, lire une Essence", "Carnet : sac, équipement, évolution", "Carte et voyage", "Changer de monde, près d'une page de pierre", "Boire une Rosée de lune"]
@@ -195,6 +196,7 @@ func _menu(W: float, H: float) -> void:
 			for i in K.size(): var p := r.position + Vector2(46, 76 + i * 92); ecris(p, K[i][0], 29, Color("#c8582e"), HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); ecris(p + Vector2(170, 0), K[i][1], 23, ENCRE); ecris(p + Vector2(0, 34), K[i][2], 23, Color(ENCRE, 0.8))
 			draw_line(r.position + Vector2(690, 56), r.position + Vector2(690, 610), Color(ENCRE, 0.2), 2); ecris(r.position + Vector2(720, 76), "Deux Essences sur un même ennemi", 25, Color("#c8582e"), HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); var i := 0
 			for k: String in Ennemi.REACTIONS: var su := Etat.fait("re_" + k); var p := r.position + Vector2(744, 106 + i * 37); i += 1; glyphe(p, k.get_slice("+", 0), 17, su); glyphe(p + Vector2(44, 0), k.get_slice("+", 1), 17, su); ecris(p + Vector2(88, 9), Ennemi.REACTIONS[k] if su else "à découvrir", 26, ENCRE if su else Color(ENCRE, 0.45))
+		elif e == "batir" and Royaume.L.has(ecran.get_slice(":", 1)): jeu.royaume.dessiner(self, ecran.get_slice(":", 1), r)
 		elif e == "batir": var n := ecran.get_slice(":", 1); ecris(Vector2(r.position.x, r.position.y + 100), jeu.BATIS[n].nom, 40, ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl, 0, true); ecris(Vector2(r.position.x, r.position.y + 150), "Pour toujours : " + jeu.BATIS[n].effet, 28, Color("#2f8a5a"), HORIZONTAL_ALIGNMENT_CENTER, pl); ecris(Vector2(r.position.x, r.position.y + 198), "Tu as %d éclats de lune" % Etat.eclats, 26, Color("#c8582e") if Etat.eclats < jeu.BATIS[n].prix else ENCRE, HORIZONTAL_ALIGNMENT_CENTER, pl)
 		elif e == "fin": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "La fêlure de la lune s'est refermée d'un doigt.\n\nMais quelqu'un, là-haut, cherche son nom.\n\nUn pont mène à la forêt de Sylve, à l'ouest d'Aubeclaire.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)
 		elif e == "fin2": draw_multiline_string(f, Vector2(r.position.x + 50, r.position.y + 90), "L'Arbre-Mère a rouvert les yeux.\n\nDeux pages recousues, et une voix qui hésite.\n\nMerci d'avoir joué ! Suite : les mines des nains.", HORIZONTAL_ALIGNMENT_CENTER, pl - 100, 28, -1, ENCRE)

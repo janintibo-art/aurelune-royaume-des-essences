@@ -5,7 +5,7 @@ signal message(texte: String)
 const FICHIER := "user://partie.json"
 signal gagne(id: String, n: int)
 const PAR_NIVEAU := [0, 40, 100, 190, 310, 470, 680, 950, 1270, 1640, 2060, 2530, 3050, 3620, 4240, 4910, 5630, 6400, 7220, 8100, 9040, 10040, 11100, 12220, 13400, 14640, 15940, 17300, 18720, 20200]
-var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
+var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
 var finesse := 2              # 2 : PC ; 1 : Quest 3 seul ; 0 : Quest 2 seul
 var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false}
 func _ready() -> void:
@@ -15,13 +15,17 @@ func _ready() -> void:
 	if FileAccess.file_exists("user://reglages.json"):
 		var r: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://reglages.json"))
 		if r is Dictionary: reglages.merge(r, true)
-func neuf() -> void: essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
+func neuf() -> void: essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
 func fait(id: String) -> bool: return faits.has(id)
 func faire(id: String) -> void:
 	if not faits.has(id): faits[id] = true; change.emit()
-func vie_max() -> float: return 60.0 + (niveau - 1) * 12.0 + (30.0 if fait("bati_auberge") else 0.0) + 10.0 * rang("c1") + _tenue("vie")
-func magie_max() -> float: return 20.0 + (niveau - 1) * 3.0 + (12.0 if fait("bati_arbre") else 0.0) + 5.0 * rang("e1") + (10.0 if equip.charme == "anneau" else 0.0)
-func force() -> float: return (10.0 + (niveau - 1) * 2.0 + (5.0 if fait("bati_forge") else 0.0) + force_arme(equip.arme)) * (1.0 + 0.06 * rang("l1")) * (1.2 if festin > 0.0 else 1.0)
+func vie_max() -> float: return 60.0 + (niveau - 1) * 12.0 + (30.0 if fait("bati_auberge") else 0.0) + 12.0 * niv("potager") + (4.0 * total() if equip.charme == "couronne" else 0.0) + 10.0 * rang("c1") + _tenue("vie")
+func niv(b: String) -> int: return int(royaume.get(b, {}).get("n", 0))   # niveau d'un batiment des Terrasses, 0 : pas bati
+func total() -> int: # tous les niveaux du royaume, de 0 a 18
+	var n := 0; for b: String in royaume: n += int(royaume[b].n)
+	return n
+func magie_max() -> float: return 20.0 + (niveau - 1) * 3.0 + (12.0 if fait("bati_arbre") else 0.0) + 5.0 * niv("vivier") + (1.0 * total() if equip.charme == "couronne" else 0.0) + 5.0 * rang("e1") + (10.0 if equip.charme == "anneau" else 0.0)
+func force() -> float: return (10.0 + (niveau - 1) * 2.0 + (5.0 if fait("bati_forge") else 0.0) + force_arme(equip.arme)) * (1.0 + 0.06 * rang("l1")) * (1.2 if festin > 0.0 else 1.0) * (1.0 + 0.01 * total() if equip.charme == "couronne" else 1.0)
 func force_arme(id: String) -> float: return float(Butin.OBJETS[id].force) + 2.0 * int(affut.get(id, 0))
 func _tenue(q: String) -> float: return float(Butin.OBJETS[equip.tenue][q])
 func garde() -> float: return _tenue("garde") + (0.10 if equip.charme == "broche" else 0.0)
@@ -44,7 +48,7 @@ func payer(prix: Dictionary) -> void: for k: String in prix: ajouter(k, -int(pri
 func equiper(id: String) -> void: # reprendre un charme deja porte le retire
 	var g: String = Butin.OBJETS[id].genre
 	equip[g] = "" if g == "charme" and equip.charme == id else id; vie = minf(vie, vie_max()); magie = minf(magie, magie_max()); change.emit()
-func prix_affut(id: String) -> Dictionary: var n := int(affut.get(id, 0)); return {} if n >= 3 else {"minerai": n + 1, "encre": 2 * (n + 1)}
+func prix_affut(id: String) -> Dictionary: var n := int(affut.get(id, 0)); return {} if n >= 3 + niv("fabrique") else {"minerai": n + 1, "encre": 2 * (n + 1)}
 # ---------------- l'evolution
 func rang(id: String) -> int: return int(arbre.get(id, 0))
 func depense() -> int:
@@ -73,7 +77,7 @@ func tourner(n: int) -> void:
 	if essences.size() > 1: choisi = posmod(choisi + n, essences.size()); change.emit()
 func sauver() -> void:
 	var f := FileAccess.open(fichier, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"v": 3, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]}))
+	if f: f.store_string(JSON.stringify({"v": 3, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]}))
 func existe() -> bool: return FileAccess.file_exists(fichier)
 func charger() -> bool:
 	if not existe(): return false
@@ -81,13 +85,14 @@ func charger() -> bool:
 	if not d is Dictionary or not d.has("pos"): return false
 	essences = d.essences; choisi = int(d.choisi); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = d.faits; pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
 func _lire_sac(d: Dictionary) -> void: # on ne garde que ce qui existe vraiment
-	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; festin = 0.0
+	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0
 	if int(d.get("v", 1)) < 2: _rattraper(); return
 	for k: String in d.get("sac", {}): if Butin.OBJETS.has(k) and int(d.sac[k]) > 0: sac[k] = int(d.sac[k])
 	for g: String in Butin.PRISES: var id := str(d.get("equip", {}).get(g, "")); if a(id) > 0 and Butin.OBJETS[id].genre == g: equip[g] = id
-	for k: String in d.get("affut", {}): if Butin.OBJETS.has(k): affut[k] = clampi(int(d.affut[k]), 0, 3)
+	for k: String in d.get("affut", {}): if Butin.OBJETS.has(k): affut[k] = clampi(int(d.affut[k]), 0, 6)
 	for k: String in d.get("quetes", {}): if Quetes.L.has(k) and d.quetes[k] is Dictionary: quetes[k] = {"e": clampi(int(d.quetes[k].get("e", 0)), 0, 2), "n": int(d.quetes[k].get("n", 0))}
 	if str(d.get("quetes", {}).get("suivie", "")) in Quetes.L: quetes["suivie"] = str(d.quetes.suivie)
+	for k: String in d.get("royaume", {}): if Royaume.L.has(k) and d.royaume[k] is Dictionary: royaume[k] = {"n": clampi(int(d.royaume[k].get("n", 0)), 0, 3), "s": maxf(0.0, float(d.royaume[k].get("s", 0.0)))}
 	for k: String in d.get("rangs", {}): rangs[k] = int(d.rangs[k])
 	for k: String in d.get("arbre", {}): if Butin.ARBRE.has(k): arbre[k] = clampi(int(d.arbre[k]), 0, int(Butin.ARBRE[k].max))
 	if points() < 0: arbre = {}

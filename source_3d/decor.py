@@ -242,5 +242,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combat.py'),
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bazar.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lune.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cote.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'royaume.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'troupes.py'), encoding='utf8').read())
 for n, f in M.items():
     if not SEULS or n in SEULS: ecrire(n, f)

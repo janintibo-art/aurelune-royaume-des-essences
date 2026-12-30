@@ -122,7 +122,7 @@ func _parler(e: String) -> void:
 	if e == "grumo" and not Etat.fait("b_porte"): jeu.hud.dire([["grumo", "Le Bazar est fermé aux inconnus. Mille excuses. Vraiment."]]); return
 	if e == "babiole" and not Etat.fait("b_babiole"): _babiole(); return
 	if e == "poisse" and Etat.fait("b_babiole") and not Etat.fait("b_poisse"): _dire("b_poisse", [["poisse", "Touche pas, ça col... Trop tard."], ["haru", "Ma manche !"], ["poisse", "C'est de la bonne. Elle tient les toits, les roues, et un cousin que je n'aimais pas trop."], ["poisse", "Mais depuis que l'Encre est passée, elle ne prend plus. Comme si les choses ne voulaient plus se toucher."], ["nilwen", "Haru, regarde au fond de la marmite. Il y a un mot."]]); return
-	if jeu.quetes.parler(e): return
+	if jeu.quetes.parler(e) or jeu.royaume.parler(e): return
 	var L: Array = {"babiole": [["babiole", "Le registre, petit. Quand une ligne s'efface, deux personnes se perdent d'un coup."]],
 		"grumo": [["grumo", "Je vous en prie. Après vous. Attention à la marche. Il n'y a pas de marche, mais attention."]],
 		"poisse": [["poisse", "Touche pas, ça col... Trop tard. Attends, j'ai du solvant. Le solvant colle aussi."]],

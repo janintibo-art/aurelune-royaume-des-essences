@@ -171,7 +171,7 @@ func _nappe(e: Array) -> Array:
 func plante(x: float, z: float, e: float, a: float, y := 0.0) -> Transform3D: return Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * e), Vector3(x, hauteur(x, z) + y, z))
 # ------------------------------------------------------------------ poser des choses
 func au_sol(p: Vector3) -> Vector3: return Vector3(p.x, sol(p.x, p.z), p.z)
-func _cyl(p: Vector3, r: float, h: float) -> void: var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = r; s.height = h; c.shape = s; c.position = p + Vector3.UP * h / 2; murs[Regions.de(p.x)].add_child(c)
+func _cyl(p: Vector3, r: float, h: float) -> CollisionShape3D: var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = r; s.height = h; c.shape = s; c.position = p + Vector3.UP * h / 2; murs[Regions.de(p.x)].add_child(c); return c
 func boite(p: Vector3, t: Vector3, a := 0.0) -> CollisionShape3D: var c := CollisionShape3D.new(); var s := BoxShape3D.new(); s.size = t; c.shape = s; c.position = p; c.rotation.y = a; murs[Regions.de(p.x)].add_child(c); return c
 var casses: Array = []   # les piliers brises du Seuil
 func poser(nom: String, x: float, z: float, a := 0.0, e := 1.0, y := 0.0) -> Node3D: var m := Modele.creer(nom); m.position = Vector3(x, hauteur(x, z) + y, z); m.rotation.y = a; m.scale = Vector3.ONE * e; noeuds[Regions.de(x)].add_child(m); casses.append_array([m] if nom == "pilier_casse" else []); return m

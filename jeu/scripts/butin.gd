@@ -1,6 +1,6 @@
 class_name Butin extends RefCounted
 # Tout ce qu'on possede, fabrique ou apprend : objets, recettes, pages d'evolution, pierres de lune
-const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis", "marteau", "piment", "potee", "braise", "loupiote", "montre", "lettre", "glu", "caravane", "caillou_zita", "politesse", "excuses", "caillou", "pain", "craie", "lune", "lunin", "lunettes", "graine_craie", "aiguille", "miche", "souvenir", "perle", "maree", "marin", "bouee_rouge", "sifflet", "journal", "sac_sel", "bouteille"]   # ordre des dessins dans objets.svg
+const ORDRE := ["rosee", "encre_claire", "tourte", "encre", "masque", "fleur", "minerai", "coeur", "relieur", "aube", "sentinelle", "veste", "manteau", "plastron", "grelot", "anneau", "plume", "page", "bolet", "resine", "sirop", "seve", "trefle", "broche", "cerf_volant", "colis", "marteau", "piment", "potee", "braise", "loupiote", "montre", "lettre", "glu", "caravane", "caillou_zita", "politesse", "excuses", "caillou", "pain", "craie", "lune", "lunin", "lunettes", "graine_craie", "aiguille", "miche", "souvenir", "perle", "maree", "marin", "bouee_rouge", "sifflet", "journal", "sac_sel", "bouteille", "louche", "couronne"]   # ordre des dessins dans objets.svg
 const GENRES := {"soin": "À utiliser", "matiere": "Matière", "arme": "Arme", "tenue": "Tenue", "charme": "Charme", "cle": "Objet rare"}
 const OBJETS := {
 	"rosee": {"nom": "Rosée de lune", "genre": "soin", "desc": "Fraîche et un peu sucrée.", "effet": "Rend 40 % de ta vie."},
@@ -54,6 +54,8 @@ const OBJETS := {
 	"journal": {"nom": "Journal du phare", "genre": "cle", "desc": "Cinquante ans de brume, au jour le jour.", "effet": "À porter à Maître Virgule, sur la lune."},
 	"sac_sel": {"nom": "Sac de sel", "genre": "cle", "desc": "La moitié d'un sac de sel, exactement.", "effet": "À porter à Dagna, à Aubeclaire."},
 	"bouteille": {"nom": "Bouteille à la mer", "genre": "cle", "desc": "« Maman, je rentre bientôt. J'ai un ami. » L'écriture fait des taches.", "effet": "À lire avec Papi, ce soir."},
+	"louche": {"nom": "Louche de Tilia", "genre": "cle", "desc": "Elle sent le bolet et la patience.", "effet": "À porter à Fenn, à Sylverine."},
+	"couronne": {"nom": "Couronne de papier", "genre": "charme", "desc": "Six mains l'ont pliée. Aucune ne plie pareil.", "effet": "Ta force, ta vie et ta magie augmentent avec chaque bâtiment des Terrasses."},
 	"graine_craie": {"nom": "Graine de Brume", "genre": "charme", "desc": "Elle parle. Très bas.", "effet": "Hors des combats, ta vie revient doucement."},
 	"aiguille": {"nom": "Aiguille du grand-père", "genre": "charme", "desc": "Le fil rouge n'a jamais cassé.", "effet": "Chaque combat commence avec l'unisson à moitié plein."},
 	"miche": {"nom": "Miche pour Tilia", "genre": "cle", "desc": "Emballée dans une berceuse.", "effet": "À porter à Tilia, à Sylverine."},

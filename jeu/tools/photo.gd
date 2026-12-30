@@ -307,3 +307,17 @@ func s_a_dos() -> void:
 func s_a_cage() -> void: await aby([], Vector3(-1294.6, 0.2, 2.0), -1.7, -0.3); j.cote.abysse.C.pres.sceller("froid"); await im(6); j.heros.global_position = j.cote.abysse.C.pres.global_position + Vector3.UP * 0.6; await im(40)
 func s_o_ruisseau() -> void: await cot([], Vector3(-37, 0.2, 5), 1.3, -0.35)
 func s_o_ruisseau2() -> void: await cot([], Vector3(-41, 0.2, -10), 3.14, -0.35)
+const RO := ["epee", "aubeclaire", "porte", "sceau", "l_fin", "f_fin", "b_fin", "l_lanterne", "w_lettre", "r_appel", "r_terre", "r_moitie", "bati_forge", "bati_auberge", "bati_arbre", "pik", "c_gobelins", "r_tilia", "r_pepin", "r_grumo", "r_brume", "r_clapot", "r_orwen", "semis_0", "semis_1", "semis_2", "semis_3", "w_phare", "w_fin"]
+func roy(f: Array, n: int, p: Vector3, l: float, h := -0.2) -> void:
+	await partie(RO + f, ["leger", "lourd", "rebond", "brulant", "collant", "froid"])
+	for b: String in Royaume.L: if n > 0: Etat.royaume[b] = {"n": n, "s": 4.0}
+	j.royaume.placer(); j.camps.vider(); ici(p, l, h); await im(60)
+func s_k_terrain() -> void: await roy([], 0, Vector3(36.6, 0.2, 12.6), PI)
+func s_k_un() -> void: await roy([], 1, Vector3(36.6, 0.2, 12.6), PI)
+func s_k_trois() -> void: await roy([], 3, Vector3(36.6, 0.2, 12.6), PI)
+func s_k_retour() -> void: await roy([], 3, Vector3(35.4, 0.2, 31), -0.4)
+func s_k_est() -> void: await roy([], 3, Vector3(33, 0.2, 22), 1.4)
+func s_k_ouest() -> void: await roy([], 3, Vector3(44, 0.2, 24), -1.6)
+func s_k_entree() -> void: await roy([], 3, Vector3(29.6, 0.2, 2.6), 0.6)
+func s_k_menu() -> void: await roy([], 1, Royaume.devant("potager") + Vector3.UP * 0.2, 2.0); Etat.eclats = 55; Etat.sac["bolet"] = 3; j.royaume.ouvrir("potager"); await im(20)
+func s_k_ciel() -> void: await roy([], 3, Vector3(38, 0.2, 20), 0.0); j.joue = false; j.hud.visible = false; j.set_process(false); j.cam.look_at_from_position(Vector3(20, 22, 2), Vector3(38, 0, 24)); await im(30)

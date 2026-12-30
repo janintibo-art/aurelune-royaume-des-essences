@@ -236,6 +236,9 @@ func _carte(p: Vector2, c: Array, s: Array) -> void:
 	for n: String in jeu.BATIS:
 		var m := lieu(jeu.BATIS[n].pos); if not Etat.fait("vu_2") or not dedans(m): continue
 		var fait: bool = Etat.fait("bati_" + n); h.draw_colored_polygon(PackedVector2Array([m + Vector2(-13, 0), m + Vector2(0, -14), m + Vector2(13, 0)]), Color("#ff6b4a") if fait else Color("#9a8a72")); h.draw_rect(Rect2(m + Vector2(-9, 0), Vector2(18, 11)), Hud.PAPIER if fait else Color("#c9bba0"))
+	for n: String in Royaume.L: # les Terrasses : gris a batir, vert bati, un point d'or quand la reserve est pleine
+		var m := lieu(Royaume.lieu(n)); if not Etat.fait("r_appel") or not dedans(m): continue
+		var fait: bool = Etat.niv(n) > 0; h.draw_colored_polygon(PackedVector2Array([m + Vector2(-13, 0), m + Vector2(0, -14), m + Vector2(13, 0)]), Color("#3fae7a") if fait else Color("#9a8a72")); h.draw_rect(Rect2(m + Vector2(-9, 0), Vector2(18, 11)), Hud.PAPIER if fait else Color("#c9bba0")); if fait and jeu.royaume.plafond(n) > 0 and jeu.royaume.reserve(n) >= jeu.royaume.plafond(n): h.draw_circle(m + Vector2(13, -13), 6, Hud.OR)
 	for q: String in jeu.pnj:
 		var w: Vector3 = jeu.pnj[q].global_position; var m := lieu(w); if not jeu.pnj[q].visible or not dedans(m) or not Etat.fait("vu_%d" % Butin.region(w)): continue
 		h.draw_circle(m, 9, Hud.ENCRE); h.draw_circle(m, 6.5, Color(Hud.QUI[q][1]).lightened(0.2)); var sg: String = jeu.quetes.marques[q].text if jeu.quetes.marques.has(q) else ""; if sg != "": h.ecris(m + Vector2(-20, -10), sg, 27, Color("#ffd23a") if sg == "!" else Color("#8ff6ff"), HORIZONTAL_ALIGNMENT_CENTER, 40, 8, true)

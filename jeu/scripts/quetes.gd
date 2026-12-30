@@ -104,7 +104,31 @@ const L := {
 	"journal": {"titre": "Cinquante ans de brume", "de": "sel", "a": "virgule", "si": "w_fin", "type": "livrer", "quoi": "journal", "n": 1, "xp": 640, "prix": [["page", 1], ["eclats", 30]], "ou": Vector3(356, 2, 8),
 		"texte": "Sel a noté le temps de chaque jour pendant cinquante ans. Maître Virgule, là-haut, a oublié ces cinquante ans-là. L'un a ce qui manque à l'autre.", "but": "Porter le journal du phare à Maître Virgule, sur la lune",
 		"dire": [["sel", "Dix-huit mille deux cent soixante jours. « Brume. » J'ai écrit « brume » dix-huit mille deux cent soixante fois."], ["nilwen", "Il y a un vieux savant, sur la lune. Il a perdu ses souvenirs de ces années-là."], ["sel", "Je peux lui dire le temps qu'il faisait. Ce n'est pas grand-chose."], ["haru", "Je crois que ça lui plaira beaucoup."]],
-		"fin": [["virgule", "« Brume. Brume. Brume, avec un peu de vent. »"], ["haru", "Ce n'est pas très varié."], ["virgule", "Jeune homme, il me manquait dix-huit mille jours. Je croyais qu'ils étaient vides. Et quelqu'un était là, à chacun. Quelqu'un regardait."], ["virgule", "« Ce matin, j'ai cru voir la lune. » ...Moi aussi, mon ami. Moi aussi, j'ai cru te voir."]]}}
+		"fin": [["virgule", "« Brume. Brume. Brume, avec un peu de vent. »"], ["haru", "Ce n'est pas très varié."], ["virgule", "Jeune homme, il me manquait dix-huit mille jours. Je croyais qu'ils étaient vides. Et quelqu'un était là, à chacun. Quelqu'un regardait."], ["virgule", "« Ce matin, j'ai cru voir la lune. » ...Moi aussi, mon ami. Moi aussi, j'ai cru te voir."]]},
+	"r_q_tilia": {"titre": "La louche de Tilia", "de": "tilia", "a": "fenn", "si": "r_appel", "type": "livrer", "quoi": "louche", "n": 1, "xp": 500, "prix": [["eclats", 20], ["fleur", 3]], "ou": Vector3(-133, 3, 6), "fait": "r_tilia",
+		"texte": "Tilia rêve d'un vrai potager. Mais si elle part, qui fera la soupe des petits ? Elle a bien une idée. Elle est haute comme trois bolets.", "but": "Porter la louche de Tilia à Fenn, à Sylverine",
+		"dire": [["haru", "Tilia, on a de la place, à Aubeclaire. Et de la terre."], ["tilia", "De la terre ? De la vraie, qui ne dort pas et qui ne mord pas ?"], ["nilwen", "Un terrain entier."], ["tilia", "...Non. Il y a la soupe. Les petits ont encore peur du noir, certains soirs."], ["tilia", "Il y en a bien un qui me regarde faire depuis trois ans. Il croit que je ne le vois pas, derrière le tonneau."], ["tilia", "Tenez. Ma louche. S'il la prend à deux mains, c'est oui."]],
+		"fin": [["fenn", "C'est la louche. C'est LA louche."], ["haru", "Elle dit que tu connais la recette."], ["fenn", "Quatre bolets, on remue à gauche, et on chante la fin plus doucement. ...Elle m'a vu ?"], ["nilwen", "Depuis le premier jour."], ["fenn", "Dis-lui que je mettrai moins de sel. Non ! Dis-lui que je ferai pareil. Non. Dis-lui... dis-lui juste que je l'ai prise à deux mains."]]},
+	"r_q_pepin": {"titre": "La machine qui sert à quelque chose", "de": "pepin", "a": "pepin", "si": "r_appel", "type": "compter", "quoi": "eng_", "n": 4, "xp": 520, "prix": [["minerai", 6]], "ou": Vector3(-556, 2.6, 7), "fait": "r_pepin",
+		"texte": "Pépin veut bien venir, mais pas les mains vides. Sa dernière machine a explosé dans les mines, et il lui manque quatre engrenages. Ils ont volé loin.", "but": "Retrouver les 4 engrenages de Pépin, dans les mines",
+		"dire": [["haru", "Pépin, ça te dirait d'avoir un atelier à toi ?"], ["pepin", "À MOI ? Avec une porte ?"], ["nilwen", "Une porte et des fenêtres."], ["pepin", "Il faudra des fenêtres qui s'ouvrent vite."], ["pepin", "Mais je ne viens pas les mains vides ! J'ai une machine ! Enfin, j'avais. Elle a fait « pouf », et les quatre engrenages sont partis dire bonjour aux mines."]],
+		"fin": [["pepin", "Les quatre ! Ils sont à peine tordus !"], ["haru", "Et elle fait quoi, ta machine ?"], ["pepin", "Elle fait lever le soleil."], ["nilwen", "...Pépin."], ["pepin", "Tu la démarres le soir, et le lendemain, il se lève ! Ça a marché à chaque fois !"], ["haru", "On la mettra à l'entrée."]]},
+	"r_q_grumo": {"titre": "Une caisse honnête", "de": "grumo", "a": "grumo", "si": "r_appel", "type": "apporter", "quoi": "masque", "n": 6, "xp": 520, "prix": [["eclats", 30]], "ou": Vector3(161, 2, -41), "fait": "r_grumo",
+		"texte": "Grumo n'ose pas tenir un commerce : il a porté un masque, et il a peur qu'on s'en souvienne. Il voudrait fondre des masques brisés, pour en faire un tiroir-caisse.", "but": "Rapporter 6 éclats de masque à Grumo",
+		"dire": [["haru", "Grumo, on cherche quelqu'un pour tenir un comptoir."], ["grumo", "Un commerce ? Avec des gens qui entrent ? De leur plein gré ?"], ["grumo", "Je vous remercie infiniment. Mais je ne peux pas. J'ai pris des choses, du temps du masque. Avec une hache."], ["nilwen", "Personne ne t'en veut plus."], ["grumo", "Moi si, un peu. ...Si j'avais une caisse faite de masques fondus, je la verrais chaque matin. Je me tiendrais droit. Il en faudrait six éclats, s'il vous plaît."]],
+		"fin": [["grumo", "Ils sont tout légers. Je les croyais si lourds."], ["haru", "Tu es sûr de vouloir les garder devant toi ?"], ["grumo", "Oui. Quand elle s'ouvre, ça fera « ding ». Avant, ça criait."], ["grumo", "Merci. Merci de m'avoir demandé. D'habitude, on me dit de circuler."]]},
+	"r_q_brume": {"titre": "Quatre fleurs à l'avance", "de": "brume", "a": "brume", "si": "r_appel", "type": "compter", "quoi": "semis_", "n": 4, "xp": 520, "prix": [["craie", 4], ["encre_claire", 2]], "ou": Vector3(38, 0, 24), "fait": "r_brume",
+		"texte": "Brume n'a jamais dormi loin de ses fleurs. Si quatre d'entre elles acceptaient de pousser aux Terrasses, elle y connaîtrait déjà quelqu'un.", "but": "Planter 4 fleurs de craie autour de la place des Terrasses",
+		"dire": [["haru", "Brume, il y a un endroit d'où l'on voit très bien la lune. On voudrait y bâtir une tour."], ["brume", "...Voir la lune d'ailleurs que de la lune."], ["brume", "...Les fleurs disent que c'est loin. Elles disent qu'on ne connaît personne."], ["nilwen", "Et si elles arrivaient avant toi ?"], ["brume", "...Quatre. Autour d'une place. Comme ça, en arrivant, je dirai bonjour à quatre personnes."]],
+		"fin": [["brume", "...Je les entends d'ici. Elles disent que la terre est tiède."], ["haru", "Et les gens ?"], ["brume", "...Elles disent qu'une petite dame à barbe leur a crié de bien pousser."], ["nilwen", "C'est Dagna. C'est sa façon d'arroser."], ["brume", "...Alors je viens. Tu marcheras devant ?"]]},
+	"r_q_clapot": {"titre": "Pas de bêtes dans le bain", "de": "clapot", "a": "clapot", "si": "r_appel", "type": "tuer", "quoi": "bernicle", "n": 5, "xp": 540, "prix": [["perle", 4]], "ou": Vector3(505, 0.6, -3), "fait": "r_clapot",
+		"texte": "Clapot veut bien d'un bassin à lui, à condition que rien ne lui pince les pieds. Il a un compte à régler avec les bernicles. Enfin, il aimerait que quelqu'un le règle.", "but": "Vaincre 5 bernicles, sur la grève et les îlots",
+		"dire": [["haru", "Clapot, à Aubeclaire, il y a la place pour un bassin. Un petit."], ["clapot", "Petit comment ? Petit jusqu'où ?"], ["nilwen", "Jusqu'au genou."], ["clapot", "Mon genou ou ton genou ?"], ["clapot", "Et il y aura des bernicles ? Parce que les bernicles, moi, je leur ai rien fait, et elles me PINCENT. Si tu en tapes cinq, les autres le sauront. Elles se parlent."]],
+		"fin": [["clapot", "Cinq ? Tu les as grondées ?"], ["haru", "On peut dire ça."], ["bouee", "Alors tu pars, petit."], ["clapot", "C'est pas loin, Capitaine. C'est en haut de l'échelle. Je reviendrai le dimanche. Et je saurai nager."], ["bouee", "...Prends une écharpe. Et n'y va pas trop vite. L'eau, ça s'écoute."]]},
+	"r_q_orwen": {"titre": "La relève du guetteur", "de": "orwen", "a": "orwen", "si": "r_appel", "type": "compter", "quoi": "r_duel", "n": 1, "xp": 600, "prix": [["coeur", 1], ["eclats", 20]], "ou": Vector3(-128, 2, 40), "fait": "r_orwen",
+		"texte": "Orwen ne quittera sa porte que s'il est sûr de ne plus y être utile. Il a préparé une épreuve au champ des Échos, avec tous ses vieux adversaires. Il l'appelle « un petit exercice ».", "but": "Réussir l'épreuve d'Orwen, au champ des Échos",
+		"dire": [["nilwen", "Orwen, Aubeclaire a besoin d'une garde."], ["orwen", "J'ai déjà une porte."], ["nilwen", "Personne ne l'attaque plus, ta porte."], ["orwen", "Parce que je la garde."], ["haru", "Et si on te prouvait que Sylverine ne risque rien ?"], ["orwen", "...J'ai préparé un petit exercice, au champ des Échos. Deux vagues. Si vous tenez, je considérerai la question. Longuement."]],
+		"fin": [["orwen", "J'ai regardé. Votre garde gauche est basse."], ["haru", "On a gagné ?"], ["orwen", "...Elowen m'a dit : une porte qu'on n'attaque plus, on peut la laisser ouverte."], ["nilwen", "Tu viens, alors ?"], ["orwen", "Quelqu'un doit bien surveiller à quelle heure tu rentres."]]}}
 static func finie_ou(id: String) -> int: return int(Etat.quetes.get(id, {}).get("e", 0))
 var jeu; var suivie := ""; var marques := {}
 func etat(id: String) -> int: return int(Etat.quetes.get(id, {}).get("e", 0))   # 0 : pas prise, 1 : en cours, 2 : finie
@@ -119,12 +143,13 @@ func prete(id: String) -> bool: return etat(id) == 1 and nombre(id) >= int(L[id]
 func offerte(id: String) -> bool: return etat(id) == 0 and Etat.fait(L[id].si) and (L[id].de != "pik" or Etat.fait("pik_vu"))
 func remettre() -> void: suivie = str(Etat.quetes.get("suivie", "")); if suivie != "" and etat(suivie) != 1: suivie = ""
 func suivre(id: String) -> void: suivie = "" if suivie == id else id; Etat.quetes["suivie"] = suivie
-func ou() -> String: var q: Dictionary = L[suivie]; return ("%s : reviens voir %s" % [q.titre, Hud.QUI[q.a][0]]) if prete(suivie) and q.type != "livrer" else ("%s (%d sur %d)" % [q.but, nombre(suivie), q.n] if q.n > 1 else q.but)
+func ou() -> String: var q: Dictionary = L[suivie]; return ("%s : %s vit maintenant aux Terrasses d'Aubeclaire" % [q.titre, Hud.QUI[q.a][0]]) if jeu.royaume.parti(q.a) and (prete(suivie) or q.type == "livrer") else ("%s : reviens voir %s" % [q.titre, Hud.QUI[q.a][0]]) if prete(suivie) and q.type != "livrer" else ("%s (%d sur %d)" % [q.but, nombre(suivie), q.n] if q.n > 1 else q.but)
 func but() -> Vector3:
 	if suivie == "enseignes" and not prete(suivie): return jeu.encre.page_suivante()
 	if suivie == "casiers" and not prete(suivie): return jeu.cote.casier_suivant()
 	if suivie == "nacres" and not prete(suivie): return jeu.cote.nacre_suivante()
 	if suivie == "livres" and not prete(suivie): return jeu.lune.livre_suivant()
+	if suivie in ["r_q_pepin", "r_q_brume"] and not prete(suivie): return jeu.royaume.quete_but(suivie)
 	var q: Dictionary = L[suivie]; return jeu.pnj[q.a].global_position if prete(suivie) or q.type == "livrer" else q.ou
 func tue(genre: String) -> void:
 	for id: String in L:
@@ -132,7 +157,7 @@ func tue(genre: String) -> void:
 func parler(p: String) -> bool: # vrai si une quete a pris la parole
 	for id: String in L:
 		if L[id].a == p and prete(id): jeu.hud.dire(L[id].fin, _finir.bind(id)); return true
-	for id: String in L:
+	for id: String in L.keys().filter(func(k: String) -> bool: return k.begins_with("r_q_")) + L.keys(): # l'invitation au royaume passe avant les petits services
 		if L[id].de == p and offerte(id): jeu.hud.dire(L[id].dire, _prendre.bind(id)); return true
 	return false
 func _prendre(id: String) -> void:
@@ -140,7 +165,7 @@ func _prendre(id: String) -> void:
 	suivie = id; Etat.quetes["suivie"] = id; Sons.jouer("quete", jeu.heros.global_position); jeu.hud.banniere("NOUVELLE QUÊTE"); jeu.hud.toast(L[id].titre + ". À retrouver dans ton carnet, page Quêtes."); jeu.garder()
 func _finir(id: String) -> void:
 	var q: Dictionary = L[id]; Etat.quetes[id].e = 2; if q.type in ["livrer", "apporter"]: Etat.ajouter(q.quoi, -int(q.n), false)
-	if q.has("fait"): Etat.faire(q.fait)
+	if q.has("fait"): Etat.faire(q.fait); jeu.royaume.arrive(str(q.fait))
 	if suivie == id: suivie = ""; Etat.quetes["suivie"] = ""
 	Sons.jouer("niveau", jeu.heros.global_position); Fx.onde(jeu, jeu.heros.global_position, 3.0, Color("#ffe08a"), 0.8); jeu.hud.banniere("QUÊTE ACCOMPLIE"); jeu.hud.toast(q.titre); for b: Array in q.prix: Etat.ajouter(b[0], b[1])
 	jeu._xp(q.xp); jeu.pnj[q.a].jouer("joie"); get_tree().create_timer(2.2, false).timeout.connect(func() -> void: if is_instance_valid(jeu.pnj[q.a]): jeu.pnj[q.a].jouer("repos")); jeu.garder()
