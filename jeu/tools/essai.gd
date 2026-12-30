@@ -1342,3 +1342,31 @@ func e_lutte() -> void: # chaque region a son air de combat, et le royaume le si
 	for q: Array in [["combat", Vector3(3, 0, 38)], ["combat_foret", Vector3(-100, 0, -13)], ["combat_mines", Vector3(-540, 0, 24)], ["combat_bazar", Vector3(90, 0, -12)], ["combat_lune", Vector3(354, 0, 15)], ["combat_cote", Vector3(546, 0, -33)], ["combat_ciel", Vector3(728, 12, 0)]]:
 		j.heros.position = q[1]; var n: String = j._lutte(); W[n] = 1; ok(n == q[0] and Sons.flux("m_" + n) is AudioStreamOggVorbis, "%s : %s" % [q[0], n])
 	ok(W.size() == 7, "sept combats differents"); j.heros.position = Vector3(38, 0, 24); ok(j._air() == "prairie", "avant le royaume, la prairie"); Etat.faire("r_appel"); ok(j._air() == "royaume", "le royaume a son air"); j.heros.position = Vector3(3, 0, 38); ok(j._air() == "prairie", "et la prairie dehors")
+# ---------------------------------------------------------------- chapitre 9 : ENCORE
+const HUIT := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]
+func dessine(id: String, vers := Vector3.ZERO) -> Echo: # Haru se tourne, choisit son croquis, et trace
+	if vers != Vector3.ZERO: j.heros.corps.rotation.y = atan2(vers.x, vers.z)
+	Etat.choisi = Etat.essences.find("encore"); Etat.trait_ = Etat.croquis.find(id); await im(4); var n: int = j.croquis.L.size(); var der: Echo = j.croquis.L.back() if n > 0 else null; j.heros.e.coup("sceller"); await im(45)
+	var c: Echo = j.croquis.L.back() if not j.croquis.L.is_empty() else null; return c if c != der else null
+func e_encore() -> void:
+	var K := Vector3(38, 0, 24); await roi(RB, K + Vector3(0, 0.2, 4)); j.camps.process_mode = Node.PROCESS_MODE_DISABLED; Etat.essences = HUIT.duplicate(); Etat.choisi = 7; var h := j.heros; await im(20); var S := Vector3(0, 0, -1); var X := Vector3(1, 0, 0)
+	h.e.coup("sceller"); await im(20); ok(j.croquis.L.is_empty(), "carnet vide : rien ne se dessine")
+	var mo := _chose8("caisse", "t_modele", K + Vector3(0, 0.67, 1)); mo.modele = "caisse"; await im(10); h.corps.rotation.y = PI; j.lacet = 0.0; await im(5); ok(j.visee == mo, "le modele est vise"); h.e.coup("sceller"); await im(60); ok(Etat.croquis == ["caisse"], "caisse retenue"); j.choses.erase(mo); mo.queue_free(); await im(10)
+	for k: String in ["encrier", "planche", "bolet", "lanterne"]: j.croquis.retenir(k)
+	ok(Etat.croquis == Echo.ORDRE, "le carnet est range"); Etat.trait_ = 0; Etat.choisi = 7
+	for k in 4: Etat.tourner(1)
+	ok(Etat.courante() == "encore" and Etat.trait_ == 4, "d'un croquis a l'autre"); Etat.tourner(1); ok(Etat.courante() == "leger", "puis au mot suivant")
+	var c := await dessine("caisse", S); ok(c != null and absf(c.position.y - 0.67 - j.monde.sol(c.position.x, c.position.z)) < 0.12, "une caisse au sol"); await aller(c.position + Vector3(0, 0, 0.2), 0.35, 5); ok(h.global_position.y > c.position.y + 0.5, "Haru grimpe dessus (%.2f)" % h.global_position.y)
+	h.global_position = c.position + Vector3(0, 0.8, 0); await im(30); var c2 := await dessine("caisse", X); await dessine("caisse", -X); await dessine("caisse", S); await dessine("caisse", Vector3(0, 0, 1)); ok(is_instance_valid(c) and j.croquis.L.has(c), "celle qui le porte reste"); ok(j.croquis.L.size() == 4 and j.croquis.depense() == 4 and not is_instance_valid(c2) or not j.croquis.L.has(c2), "quatre gouttes, la plus vieille part")
+	j.croquis.vider(); await im(30); h.global_position = K + Vector3(0, 0.3, 3); await im(30); ok(j.choses.filter(func(x: Variant) -> bool: return x is Echo).is_empty(), "plus rien")
+	c = await dessine("caisse", S); h.global_position = c.position + Vector3(0, 0, 1.8); await im(5); c2 = await dessine("caisse", S); ok(c2 != null and c2.position.y > c.position.y + 1.2, "une caisse sur l'autre"); j.croquis.retirer(c); await im(80); ok(c2.position.y < 1.0, "elle retombe quand l'autre part (%.2f)" % c2.position.y); j.croquis.vider(); await im(20)
+	h.global_position = K + Vector3(0, 0.3, 4); await im(20); c = await dessine("bolet", S); h.global_position = c.position + Vector3(0, 1.4, 0); var y := 0.0
+	for k in 120: await im(1); y = maxf(y, h.global_position.y)
+	ok(y > 3.2, "le bolet fait rebondir (%.1f)" % y); j.croquis.vider(); h.global_position = K + Vector3(0, 0.3, 4); await im(60)
+	c = await dessine("lanterne", S); ok(j.croquis.eclaire(h.global_position) and not j.croquis.eclaire(h.global_position + X * 9), "la lanterne eclaire"); j.croquis.vider()
+	c = await dessine("encrier", S); ok(c != null and j.croquis.depense() == 2, "un allie, deux gouttes"); j.naitre("encrier", h.global_position + Vector3(4, 0, -2)); var e: Ennemi = j.ennemis.back(); e.pv = 9000.0; await im(500); ok(e.pv < 9000.0, "l'allie mord (%d)" % (9000.0 - e.pv)); e.recevoir(99999.0, h.global_position, true); await im(60)
+	j.croquis.vider(); j.garder(); Etat.croquis = []; ok(Etat.charger() and Etat.croquis == Echo.ORDRE, "la sauvegarde retient les croquis"); await _vide9()
+func _vide9() -> void: # la planche, au-dessus du ciel : pont, puis rampe
+	var h := j.heros; j.monde.attendre("ciel"); var A := Ciel.de("quai"); Etat.faits["v_vu"] = true; h.global_position = A + Vector3(-9.6, 0.4, -4.0); h.sur = h.global_position; await im(60); var p := h.global_position; var d := ((p - A) * Vector3(1, 0, 1)).normalized(); await aller(A + d * 10.4, 0.3, 4, false); h.velocity = Vector3.ZERO; p = h.global_position; var c := await dessine("caisse", d); ok(c == null, "pas de caisse sur le vide"); c = await dessine("planche", d); ok(c != null, "une planche sur le vide"); if c == null: return
+	await aller(p + d * 4.0, 0.3, 4, false); ok(h.global_position.y > A.y - 0.6 and h.global_position.distance_to(A) > 13.0, "Haru marche au-dessus du vide (%.1f)" % h.global_position.distance_to(A)); var c2 := await dessine("planche", d); await aller(p + d * 7.6, 0.3, 4, false); ok(c2 != null and h.global_position.distance_to(A) > 16.5, "de planche en planche (%.1f)" % h.global_position.distance_to(A))
+	j.croquis.vider(); await im(200); ok(h.global_position.distance_to(A) < 11.5, "sans planche, il tombe et revient au bord")

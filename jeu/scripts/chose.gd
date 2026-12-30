@@ -1,6 +1,7 @@
 class_name Chose extends AnimatableBody3D
 # Une chose qui accepte une Essence. Genres : rocher, caisse (se pousse), radeau (traverse le canal), poids (plateau de la balance), souche (ne bouge pas), masse (tombe sur un levier), contrepoids (pend au treuil)
-const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant": "BRÛLANT", "collant": "COLLANT", "froid": "FROID", "lie": "LIÉ"}; const COULEURS := {"leger": Color("#7ff0ff"), "lourd": Color("#ff9c3a"), "rebond": Color("#ff7ac0"), "brulant": Color("#ff5a2a"), "collant": Color("#b9e34a"), "froid": Color("#8fb8ff"), "lie": Color("#c9a2ff")}; const REBOND := 17.0
+const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant": "BRÛLANT", "collant": "COLLANT", "froid": "FROID", "lie": "LIÉ", "encore": "ENCORE"}; const COULEURS := {"leger": Color("#7ff0ff"), "lourd": Color("#ff9c3a"), "rebond": Color("#ff7ac0"), "brulant": Color("#ff5a2a"), "collant": Color("#b9e34a"), "froid": Color("#8fb8ff"), "lie": Color("#c9a2ff"), "encore": Color("#ffd76a")}; const REBOND := 17.0
+var modele := "" # ENCORE : ce que cette chose apprend au carnet de croquis
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
 var grand := 4.8; var plonge := false; var lieu := "" # une ile : son cote, si elle passe sous l'encre, la borne qui la tient
 var plomb := 0; var etage := Vector2.ZERO; var file_t := 0.0 # une balance : ce qu'elle porte, son plus bas et son plus haut
@@ -11,6 +12,7 @@ var hote: Chose = null; var ancre := false; var ecart := Vector3.ZERO; var glu: 
 func tenu() -> bool: return hote != null or ancre
 func touche_a(c: Chose) -> bool: var d := (c.position - position).abs() - demi - c.demi; return maxf(d.x, d.z) < 0.35 and d.y < 0.35
 func prend(e: String) -> bool: # ce mot-la lui fait-il quelque chose ?
+	if e == "encore": return modele != "" and not Etat.croquis.has(modele)
 	if seul != "": return e == seul
 	if genre == "geyser": return e == "froid" or e == "brulant" and essence == "froid"
 	if genre == "remous": return e == "froid" or e == "brulant" and essence == "froid"
@@ -98,6 +100,7 @@ func revenir() -> void: # la cloche : retour au depart, meme pour ce qui roule
 	jeu.posees.erase(self); sceller_doux(); vy = 0.0; attend = 0.0; if position.distance_to(depart) < 0.3: return
 	Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); sync_to_physics = false; position = depart; Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); await get_tree().physics_frame; await get_tree().physics_frame; if not tenu(): sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]
 func sceller(e: String) -> void:
+	if e == "encore": _refus("Ce n'est pas un modèle : son trait ne brille pas."); return
 	if genre == "remous": _geler(e); return
 	if genre == "geyser": _figer(e); return
 	if e == "froid": _refus("La glace du miroir se couvre de buée. Ce mot-là ne tient pas sur toi." if genre == "miroir" else "Un peu de givre, et rien de plus. FROID ne parle qu'à l'eau."); return

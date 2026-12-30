@@ -5,6 +5,7 @@ signal message(texte: String)
 const FICHIER := "user://partie.json"
 signal gagne(id: String, n: int)
 const PAR_NIVEAU := [0, 40, 100, 190, 310, 470, 680, 950, 1270, 1640, 2060, 2530, 3050, 3620, 4240, 4910, 5630, 6400, 7220, 8100, 9040, 10040, 11100, 12220, 13400, 14640, 15940, 17300, 18720, 20200]
+var croquis: Array = []; var trait_ := 0 # ENCORE : les croquis retenus, et celui qu'on a en main
 var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
 var finesse := 2              # 2 : PC ; 1 : Quest 3 seul ; 0 : Quest 2 seul
 var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false}
@@ -15,7 +16,7 @@ func _ready() -> void:
 	if FileAccess.file_exists("user://reglages.json"):
 		var r: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://reglages.json"))
 		if r is Dictionary: reglages.merge(r, true)
-func neuf() -> void: essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
+func neuf() -> void: croquis = []; trait_ = 0; essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
 func fait(id: String) -> bool: return faits.has(id)
 func faire(id: String) -> void:
 	if not faits.has(id): faits[id] = true; change.emit()
@@ -74,16 +75,18 @@ func gagner(x: int) -> bool: # vrai si un niveau est passe
 	change.emit(); return niveau > n
 func courante() -> String: return "" if essences.is_empty() else str(essences[choisi % essences.size()])
 func tourner(n: int) -> void:
+	if courante() == "encore" and trait_ + n >= 0 and trait_ + n < croquis.size(): trait_ += n; change.emit(); return # d'un croquis a l'autre, puis au mot suivant
+	trait_ = 0
 	if essences.size() > 1: choisi = posmod(choisi + n, essences.size()); change.emit()
 func sauver() -> void:
 	var f := FileAccess.open(fichier, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({"v": 3, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]}))
+	if f: f.store_string(JSON.stringify({"v": 3, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "croquis": croquis, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]}))
 func existe() -> bool: return FileAccess.file_exists(fichier)
 func charger() -> bool:
 	if not existe(): return false
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(fichier))
 	if not d is Dictionary or not d.has("pos"): return false
-	essences = d.essences; choisi = int(d.choisi); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = d.faits; pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
+	croquis = d.get("croquis", []); trait_ = 0; essences = d.essences; choisi = int(d.choisi); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = d.faits; pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
 func _lire_sac(d: Dictionary) -> void: # on ne garde que ce qui existe vraiment
 	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0
 	if int(d.get("v", 1)) < 2: _rattraper(); return

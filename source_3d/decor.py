@@ -245,5 +245,6 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cote.py'), e
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'royaume.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'troupes.py'), encoding='utf8').read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ciel.py'), encoding='utf8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blanc.py'), encoding='utf8').read())
 for n, f in M.items():
     if not SEULS or n in SEULS: ecrire(n, f)

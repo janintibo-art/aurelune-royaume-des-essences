@@ -96,6 +96,9 @@ func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe 
 		var k4 := Color(c, 1.0 if plein else 0.45); var z4 := PackedVector2Array(); for i in 25: var u := i / 24.0; z4.append(p + Vector2(lerpf(-0.50, 0.50, u) * r, sin(u * TAU) * r * 0.30))
 		draw_polyline(z4, k4, r * 0.13, true); for q: float in [-1.0, 1.0]: draw_circle(p + Vector2(q * r * 0.52, 0), r * 0.15, k4)
 		return
+	if e == "encore": # un trait, et le meme trait
+		var k5 := Color(c, 1.0 if plein else 0.45); for q: float in [-0.20, 0.20]: draw_arc(p + Vector2(q * r, -q * r * 0.7), r * 0.32, 0, TAU, 28, k5 if q < 0.0 else Color(k5, k5.a * 0.55), r * 0.13, true)
+		return
 	if e == "froid": # un flocon
 		var k3 := Color(c, 1.0 if plein else 0.45)
 		for i in 3: var u := Vector2.from_angle(PI / 2 + i * PI / 3); draw_line(p - u * r * 0.58, p + u * r * 0.58, k3, r * 0.13, true); for q: float in [-1.0, 1.0]: draw_line(p + u * q * r * 0.34, p + (u * q * 0.34 + (u * q).rotated(0.8) * 0.20) * r, k3, r * 0.10, true); draw_line(p + u * q * r * 0.34, p + (u * q * 0.34 + (u * q).rotated(-0.8) * 0.20) * r, k3, r * 0.10, true)
@@ -139,9 +142,12 @@ func _jauges(W: float, H: float) -> void:
 	# essences et pouvoirs, en bas a droite
 	var b := Vector2(W - 110, H - 110) if not vr else Vector2(W - 190, H - 170)
 	if not Etat.essences.is_empty():
-		var cu: String = Etat.courante(); glyphe(b, cu, 46); ecris(b + Vector2(-100, 78), Chose.NOMS[cu], 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, true); touche(b + Vector2(-19 if not vr else -58, -92), nom_touche("sceller"))
+		var cu: String = Etat.courante(); glyphe(b, cu, 46); ecris(b + Vector2(-100, 78), Chose.NOMS[cu] if cu != "encore" or Etat.croquis.is_empty() else str(Echo.L[Etat.croquis[Etat.trait_ % Etat.croquis.size()]].nom), 22, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 200, 8, true); touche(b + Vector2(-19 if not vr else -58, -92), nom_touche("sceller"))
 		if Etat.essences.size() > 1: var au: String = Etat.essences[(Etat.choisi + 1) % Etat.essences.size()]; glyphe(b + Vector2(-92, 16), au, 26, false); touche(b + Vector2(-111, -50), nom_touche("changer"))
-		for i in Etat.sceaux(): var pt := b + Vector2((i - (Etat.sceaux() - 1) / 2.0) * 20, 94); draw_circle(pt, 7, ENCRE); draw_circle(pt, 5, OR if i < jeu.posees.size() else Color(1, 1, 1, 0.25))
+		if cu == "encore":
+			for i in Croquis.ENCRE: var pg := b + Vector2((i - 1.5) * 20, 94); draw_circle(pg, 7, ENCRE); draw_circle(pg, 5, Color(1, 1, 1, 0.25) if i < jeu.croquis.depense() else Chose.COULEURS.encore)
+		else:
+			for i in Etat.sceaux(): var pt := b + Vector2((i - (Etat.sceaux() - 1) / 2.0) * 20, 94); draw_circle(pt, 7, ENCRE); draw_circle(pt, 5, OR if i < jeu.posees.size() else Color(1, 1, 1, 0.25))
 	if Etat.fait("epee"):
 		var q := b + Vector2((-200 if not vr else -240) if not Etat.essences.is_empty() else 0, 10); var ok := Etat.magie >= Etat.cout_croissant(); draw_circle(q, 32, Color(ENCRE, 0.9)); draw_arc(q, 30, 0, TAU, 36, Color("#7fe6ff") if ok else Color(1, 1, 1, 0.25), 3, true); draw_arc(q + Vector2(-9, 0), 18, -1.2, 1.2, 20, Color("#7fe6ff") if ok else Color(1, 1, 1, 0.3), 7, true); touche(q + Vector2(-19 if not vr else -60, -76), nom_touche("croissant")); var un: float = jeu.heros.unisson / 100.0
 		if un > 0.0: draw_arc(q, 38, -PI / 2, -PI / 2 + TAU * un, 44, Color("#ffd23a") if un < 1.0 else Color("#ffd23a").lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 8.0)), 6, true)

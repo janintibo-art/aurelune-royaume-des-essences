@@ -3,7 +3,7 @@ class_name Jeu extends Node3D
 const BATIS := {"auberge": {"nom": "L'auberge", "prix": 6, "effet": "+30 points de vie", "pos": Vector3(-14, 0, 10), "a": 2.2}, "forge": {"nom": "La forge", "prix": 8, "effet": "+5 en force", "pos": Vector3(-17, 0, -1), "a": 1.45}, "arbre": {"nom": "L'arbre-lanterne", "prix": 10, "effet": "+12 en magie", "pos": Vector3(-6, 0, -7), "a": 0.0}}
 var monde: Monde; var heros: Heros; var nilwen: Compagne; var hud: Hud; var vr = null; var couche: CanvasLayer; var cam: Camera3D; var ambiance: Ambiance
 var joue := false; var auto := false; var manette := false; var lacet := 0.0; var tangage := -0.30; var recul := 6.0; var recul_vu := 6.0; var pivot := Vector3.ZERO; var secousse := 0.0; var decale := 0.35; var gel := 0.0
-var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array[Dictionary] = []; var pnj := {}; var arene: Array = []; var jetons := 0; var combat: Dictionary = {}; var fil: Fil; var posees: Array = []; var proche: Dictionary = {}; var visee: Node3D = null; var marque: MeshInstance3D; var rideau: MeshInstance3D; var gardien: Sentinelle
+var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array[Dictionary] = []; var pnj := {}; var arene: Array = []; var jetons := 0; var combat: Dictionary = {}; var fil: Fil; var croquis: Croquis; var posees: Array = []; var proche: Dictionary = {}; var visee: Node3D = null; var marque: MeshInstance3D; var rideau: MeshInstance3D; var gardien: Sentinelle
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
 var lune: Lune; var cote: Cote; var ciel: Ciel; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
@@ -71,7 +71,7 @@ func _monter() -> void:
 	inter.append({"p": Vector3(-6, 0, 3), "r": 2.0, "txt": "Se reposer", "si": func() -> bool: return Etat.fait("aubeclaire") and Etat.vie < Etat.vie_max() - 1.0, "f": func() -> void: Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); Sons.jouer("ronde", heros.global_position); Fx.onde(self, Vector3(-6, 0, 3), 3, Color("#ffe08a"), 0.7); garder()}); _butins()
 	inter.append({"p": BATIS.forge.pos + Vector3(sin(BATIS.forge.a), 0, cos(BATIS.forge.a)) * 2.9, "r": 2.2, "txt": "Travailler à la forge", "si": func() -> bool: return Etat.fait("bati_forge"), "f": func() -> void: hud.ouvrir("etabli:forge")}); inter.append({"p": BATIS.auberge.pos + Vector3(sin(BATIS.auberge.a), 0, cos(BATIS.auberge.a)) * 2.9, "r": 2.2, "txt": "Cuisiner à l'auberge", "si": func() -> bool: return Etat.fait("bati_auberge"), "f": func() -> void: hud.ouvrir("etabli:auberge")})
 	inter.append({"qui": "dagna", "r": 2.2, "txt": "Parler à Dagna", "si": func() -> bool: return pnj.dagna.visible, "f": _parler_dagna}); inter.append({"qui": "pik", "r": 2.2, "txt": "Parler à Pik", "si": func() -> bool: return pnj.pik.visible, "f": _parler_pik})
-	fil = Fil.new(); fil.jeu = self; add_child(fil)
+	fil = Fil.new(); fil.jeu = self; add_child(fil); croquis = Croquis.new(); croquis.jeu = self; add_child(croquis)
 	var m := CylinderMesh.new(); m.top_radius = 1; m.bottom_radius = 1; m.height = 1; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 48; rideau = MeshInstance3D.new(); rideau.mesh = m; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/rideau.gdshader"); ma.set_shader_parameter("bruits", load("res://images/bruits.png")); rideau.material_override = ma; rideau.visible = false; rideau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rideau); tirs = Tirs.new(); tirs.jeu = self; tirs.process_mode = PROCESS_MODE_PAUSABLE; add_child(tirs); quetes = Quetes.new(); quetes.jeu = self; add_child(quetes); sylve = Sylve.new(); sylve.jeu = self; add_child(sylve); sylve.monter(); mines = Mines.new(); mines.jeu = self; add_child(mines); mines.monter(); fourneau = Fourneau.new(); fourneau.jeu = self; add_child(fourneau); fourneau.monter(); avant = Avant.new(); avant.jeu = self; add_child(avant); avant.monter(); bazar = Bazar.new(); bazar.jeu = self; add_child(bazar); bazar.monter(); lune = Lune.new(); lune.jeu = self; add_child(lune); lune.monter(); cote = Cote.new(); cote.jeu = self; add_child(cote); cote.monter(); ciel = Ciel.new(); ciel.jeu = self; add_child(ciel); ciel.monter(); royaume = Royaume.new(); royaume.jeu = self; add_child(royaume); royaume.monter(); camps = Camps.new(); camps.jeu = self; add_child(camps)
 	for i in 3: var l := Modele.creer("lumignon"); l.visible = false; add_child(l); esprits.append(l)
 	gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); _remettre()
@@ -180,7 +180,7 @@ func batir(n: String) -> void:
 	Etat.eclats -= BATIS[n].prix; Etat.faire("bati_" + n); hud.fermer(); get_tree().paused = false; _bati(n, true); Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); hud.toast("%s renaît : %s !%s" % [BATIS[n].nom, BATIS[n].effet, {"auberge": " On peut y cuisiner.", "forge": " On peut y forger.", "arbre": ""}[n]]); hud.banniere("AUBECLAIRE GRANDIT"); garder()
 func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle partie ou partie chargee)
 	for e in ennemis: if is_instance_valid(e) and e != gardien: e.queue_free()
-	ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); fil.vider(); noye = false; hud.lignes.clear(); hud.parle = ""; hud.apres = Callable() # une replique ouverte ne suit pas dans la partie suivante
+	ennemis.clear(); jetons = 0; arene = []; combat = {}; rideau.visible = false; posees.clear(); fil.vider(); croquis.vider(); noye = false; hud.lignes.clear(); hud.parle = ""; hud.apres = Callable() # une replique ouverte ne suit pas dans la partie suivante
 	for e in eclats: if is_instance_valid(e): e.queue_free()
 	eclats.clear()
 	camps.vider(true); tirs.vider()
@@ -350,7 +350,7 @@ func defaite() -> void:
 	if combat.get("id", "") == "grand_ciseau": ciel.reliure.naitre()
 	if combat.get("id", "") == "maree": cote.abysse.naitre()
 	if combat.get("id", "") == "point": royaume.siege.rate()
-	ennemis.clear(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
+	ennemis.clear(); croquis.vider(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
 	if g: gardien.queue_free(); gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); heros.global_position = Vector3(12, 4.2, -92.6)
 	elif bois: heros.global_position = sylve.refuge()
 	elif Ciel.ici(heros.global_position): heros.global_position = ciel.refuge()
@@ -373,7 +373,10 @@ func ralenti() -> void:
 # ------------------------------------------------------------------ essences
 func cibles() -> Array:
 	var L: Array = []
-	for c in choses: if c.actif and not c.hors: L.append(c)
+	if Etat.courante() == "encore": # ce mot ne regarde que les modeles : sans modele, il dessine
+		for c in choses: if c.actif and not c.hors and c.prend("encore"): L.append(c)
+		return L
+	for c in choses: if c.actif and not c.hors and not c is Echo: L.append(c)
 	for c in vivants(): L.append(c)
 	return L
 func chercher_cible() -> Node3D: # ce que l'Essence toucherait
@@ -390,6 +393,9 @@ func chercher_cible() -> Node3D: # ce que l'Essence toucherait
 		if s < b: b = s; m = c
 	return m
 func sceller() -> void:
+	if Etat.courante() == "encore":
+		if visee == null: croquis.dessiner(); return
+		var m: Chose = visee; heros.geste_sceller(m.global_position); Fx.gerbe(self, m.centre(), Chose.COULEURS.encore, 24, 4.0, 0.09, 0.9); croquis.retenir(m.modele); return
 	if visee == null: Sons.jouer("non", heros.global_position); hud.toast("Rien à portée pour poser une Essence."); return
 	var c := visee; var e := Etat.courante(); heros.geste_sceller(c.global_position)
 	if c is Chose and c.essence == e: c.sceller(""); posees.erase(c); return

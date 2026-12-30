@@ -400,3 +400,12 @@ func s_v_fil() -> void: # vu de cote : Haru, l'ile, la borne et le fil
 	j.heros.corps.rotation.y = atan2(a.x - h.x, a.z - h.z); K.C.v_p1.sceller("lie"); K.C.v_bo1.sceller("lie"); await im(45); j.set_process(false); var d := (a - b) * Vector3(1, 0, 1); var n := Vector3(-d.z, 0, d.x).normalized(); var c: Vector3 = (K.C.v_p1.position + b) / 2.0
 	if n.z < 0.0: n = -n
 	j.cam.fov = 55; j.cam.look_at_from_position(c + n * 13.0 + Vector3.UP * 4.5 - d.normalized() * 2.0, c); await im(20)
+# ---------------------------------------------------------------- chapitre 9
+const HU := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]
+func trace9(k: String, p: Vector3, a: float) -> Echo: # pose un croquis sans passer par la main
+	var c := Echo.new(); c.jeu = j; c.quoi = k; c.id = "echo"; c.position = Vector3(p.x, p.y + Echo.L[k].haut, p.z); c.rotation.y = a; c.process_mode = Node.PROCESS_MODE_PAUSABLE; j.add_child(c); j.choses.append(c); j.croquis.L.append(c); return c
+func s_encore() -> void:
+	await partie(RO + VI9, HU); j.camps.vider(); Etat.croquis = Echo.ORDRE.duplicate(); Etat.choisi = 7; Etat.trait_ = 1; var K := Vector3(38, 0, 24); ici(K + Vector3(1.6, 0.2, 6), 0.25, -0.25)
+	for q: Array in [["caisse", Vector3(-2.2, 0, 1.0), 0.2], ["caisse", Vector3(-2.2, 1.34, 1.0), 0.5], ["bolet", Vector3(-0.2, 0, 0.4), 0.0], ["lanterne", Vector3(3.8, 0, 1.6), 0.0]]: trace9(q[0], K + q[1], q[2])
+	await im(60)
+const VI9 := ["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"]
