@@ -164,7 +164,7 @@ func e_carnet() -> void:
 	# voyage
 	j.carnet("carte"); await fermer(); Etat.faits["vu_1"] = true; j.carnet("carte"); await clic("Prairie"); await im(120); ok(j.heros.global_position.z < 10, "pierre endormie : pas de voyage"); await fermer()
 	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
-	for k in ["r_hall", "r_arche", "r_vu", "v_parvis_c", "v_vent_c"]: Etat.faits[k] = true # sinon la Reserve et le parvis ouvrent leur combat a l'arrivee
+	for k in ["r_hall", "r_arche", "r_vu", "v_parvis_c", "v_vent_c", "p_parvis_c", "p_bois_c"]: Etat.faits[k] = true # sinon la Reserve et le parvis ouvrent leur combat a l'arrivee
 	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
 	for id: String in Butin.PIERRES:
 		j.camps.vider(); await im(5); j.carnet("carte"); await clic(Butin.PIERRES[id].nom); await im(130); await parler(3); var a: Vector3 = Butin.PIERRES[id].a; var h := j.heros; ok(Vector2(h.global_position.x - a.x, h.global_position.z - a.z).length() < 1.6 and absf(h.global_position.y - j.monde.sol(a.x, a.z)) < 0.6 and not h.bloque and j.hud.ecran == "", "voyage : " + id)
@@ -184,7 +184,7 @@ func e_carnet() -> void:
 # ---------------------------------------------------------------- 0.3 : la foret, le donjon, les quetes, l'ouverture
 const F := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik", "porte", "c_canal", "sceau", "carnet_dit", "faille_dit", "pik_vu", "bati_forge", "bati_auberge", "bati_arbre"]
 const G := ["pont", "s_rive", "s_oree", "s_orwen", "s_elowen", "pierre_sylverine", "pierre_oree"]
-func poser(p: Vector3) -> void: j._aller_region(p.x); p.y = j.monde.sol(p.x, p.z) + 0.2; j.heros.global_position = p; j.heros.velocity = Vector3.ZERO; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(12); await parler(6)
+func poser(p: Vector3) -> void: j._aller_region(p.x); p.y = j.monde.sol(p.x, p.z) + 0.2; j.heros.global_position = p; j.heros.velocity = Vector3.ZERO; j.heros.e.dir = Vector2.ZERO; j.heros.sur = p; j.nilwen.rejoindre(p + Vector3(1, 0, 1), false); await im(12); await parler(6)
 func chasser(s := 40.0, r := 15.0) -> void: # contre les creatures en liberte
 	var h := j.heros
 	for i in int(s * 90):
@@ -278,7 +278,7 @@ func e_quetes() -> void:
 	await demander("pik"); ok(j.quetes.etat("colis") == 1 and Etat.a("colis") == 1, "Pik confie son colis"); j.fermer(); await demander("dagna"); ok(j.quetes.etat("ambre") == 1, "Dagna veut de l'ambre"); j.fermer(); var e0 := Etat.eclats; await demander("orwen"); ok(j.quetes.etat("colis") == 2 and Etat.a("colis") == 0 and Etat.eclats == e0 + 8, "colis livre"); await im(30)
 	await demander("orwen"); ok(j.quetes.etat("patrouille") == 1, "ronde du guetteur"); await demander("fenn"); await demander("tilia"); await demander("elowen"); ok(j.quetes.etat("cerf_volant") == 1 and j.quetes.etat("soupe") == 1 and j.quetes.etat("lumignons") == 1, "les trois autres quetes"); j.fermer()
 	var n := 0
-	for q: Vector2 in Sylve.RESINES + Sylve.BOLETS: await poser(Vector3(q.x + 0.8, 0, q.y)); await agir(); await im(20); n += 1; if j.vivants().size() > 0 and n % 3 == 0: await chasser(30)
+	for q: Vector2 in Sylve.RESINES + Sylve.BOLETS: await poser(Vector3(q.x + 0.8, 0, q.y)); await agir(); await im(20); n += 1; if j.vivants().size() > 0 and n % 3 == 0: await chasser(30); await im(60)
 	ok(Etat.a("resine") >= Sylve.RESINES.size() and Etat.a("bolet") >= Sylve.BOLETS.size(), "ambres %d et bolets %d ramasses" % [Etat.a("resine"), Etat.a("bolet")]); await demander("tilia"); ok(j.quetes.etat("soupe") == 2 and Etat.a("sirop") == 2, "soupe finie"); j.fermer(); await demander("dagna"); ok(j.quetes.etat("ambre") == 2 and Etat.fait("recette_seve"), "Dagna sait forger la Lame de seve"); j.fermer()
 	Etat.sac.merge({"minerai": 9, "coeur": 2, "resine": 9}, true); j.hud.ouvrir("etabli:forge"); await clic("Lame de sève"); ok(Etat.equip.arme == "seve", "Lame de seve forgee"); await fermer(); await im(30)
 	# les bogues
@@ -1414,7 +1414,7 @@ func e_lutte() -> void: # chaque region a son air de combat, et le royaume le si
 	await partie(T, ["leger"], Vector3(3, 0.2, 38)); var W := {}
 	for q: Array in [["combat", Vector3(3, 0, 38)], ["combat_foret", Vector3(-100, 0, -13)], ["combat_mines", Vector3(-540, 0, 24)], ["combat_bazar", Vector3(90, 0, -12)], ["combat_lune", Vector3(354, 0, 15)], ["combat_cote", Vector3(546, 0, -33)], ["combat_ciel", Vector3(728, 12, 0)], ["combat_blanc", Vector3(946, 11, -14)]]:
 		j.heros.position = q[1]; var n: String = j._lutte(); W[n] = 1; ok(n == q[0] and Sons.flux("m_" + n) is AudioStreamOggVorbis, "%s : %s" % [q[0], n])
-	ok(W.size() == 7, "sept combats differents"); j.heros.position = Vector3(38, 0, 24); ok(j._air() == "prairie", "avant le royaume, la prairie"); Etat.faire("r_appel"); ok(j._air() == "royaume", "le royaume a son air"); j.heros.position = Vector3(3, 0, 38); ok(j._air() == "prairie", "et la prairie dehors")
+	ok(W.size() == 8, "huit combats differents"); j.heros.position = Vector3(38, 0, 24); ok(j._air() == "prairie", "avant le royaume, la prairie"); Etat.faire("r_appel"); ok(j._air() == "royaume", "le royaume a son air"); j.heros.position = Vector3(3, 0, 38); ok(j._air() == "prairie", "et la prairie dehors")
 # ---------------------------------------------------------------- chapitre 9 : ENCORE
 const HUIT := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]
 func dessine(id: String, vers := Vector3.ZERO) -> Echo: # Haru se tourne, choisit son croquis, et trace

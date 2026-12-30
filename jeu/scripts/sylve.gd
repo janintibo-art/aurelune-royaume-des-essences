@@ -6,7 +6,7 @@ const COMBATS := [
 	{"id": "d_tambour", "c": Vector3(-394, 0, 4), "r": 7.6, "niv": 6, "vagues": [["noctuelle", "bogue", "noctuelle"], ["souchard", "bogue"]]}]
 const LUMIGNONS := [Vector3(-8.2, 4, 39.5), Vector3(24.8, 4, -32), Vector3(-1.5, 0, 70), Vector3(-70, 4, -10.8), Vector3(-83, 4, 52), Vector3(-95, 5.7, -67)]
 const BOLETS := [Vector2(-96.5, 30), Vector2(-79, 41.5), Vector2(-92, 46), Vector2(-85, 27.5), Vector2(-106, -18), Vector2(-94, -21), Vector2(-122, 46)]
-const RESINES := [Vector2(-63, 12.5), Vector2(-107, -6), Vector2(-92.5, -3.5), Vector2(-121, 33), Vector2(-85.5, -47), Vector2(-147, -50)]
+const RESINES := [Vector2(-63, 12.5), Vector2(-107, -6), Vector2(-92.5, -3.5), Vector2(-119.0, 41.0), Vector2(-85.5, -47), Vector2(-147, -50)]
 var jeu; var m: Monde; var R := {}; var mode_pont := 1.0; var C := {}; var levier := 0.2; var crache_t := 1.0; var ronce: Ronce; var lums: Array[Node3D] = []; var tinte := 2.0; var dit_seve := 0.0
 func monter() -> void:
 	m = jeu.monde; var inter: Array = jeu.inter

@@ -1,4 +1,4 @@
-**Version 0.11.0**, le grand orchestre.
+**Version 0.12.0**, les Pages Blanches.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,13 +9,12 @@
 
 **Dans cette version**
 
-- Toutes les musiques sont réécrites et jouées par de vrais instruments enregistrés : violons, violoncelles, cors, trompettes, flûtes, harpe, piano et percussions, dans une salle qui résonne.
-- 40 morceaux au lieu de 23, plus longs pour la plupart, avec plusieurs parties.
-- Un air de combat pour chacune des sept régions, un thème pour chacun des huit gardiens, et une musique pour les batailles à trois troupes.
-- Une mélodie de Haru, à l'écran-titre, sur la route, au Royaume et au dernier affrontement.
-- **Au casque** : le halo noir quand on tourne ou qu'on esquive est coupé par défaut. On peut le remettre dans le menu pause (« Halo noir en bougeant »).
-- **Au casque**, par les yeux de Haru : l'épée est tenue dans le bon sens, pointe devant. Vu de haut, les mains et l'épée de la vue par les yeux ne s'affichent plus.
-- Les musiques se fondent l'une dans l'autre. Après un combat, l'air de la région reprend où il en était.
+- Chapitre 9, les Pages Blanches : une région que personne n'a finie de dessiner. Elle est blanche, et chaque page reprend ses couleurs quand on y avance.
+- ENCORE, la huitième Essence : retenir une chose au trait doré, puis la redessiner où l'on veut. Une caisse, une planche, un bolet qui fait rebondir, une lanterne, et même un petit encrier apprivoisé.
+- Raturville, un village à moitié dessiné, et ses trois habitants : Gribouille, Ébauche et Pâté. Trois quêtes.
+- Trois monstres de papier : la Gomme, qui efface les croquis, le Compas, qui tourne sur sa pointe, et la Copie, qui prend la forme du dernier dessin.
+- Un donjon, l'intérieur de l'Encrier renversé, avec trois salles d'énigmes, et sa gardienne, la Rature. On ne la termine pas à l'épée.
+- Quatre nouvelles musiques : les Pages Blanches, l'Encrier, les combats de papier et la Rature.
 
 **Déjà là**
 
@@ -24,6 +23,8 @@
 - Les Îles Décousues, Ourlebrume, la Reliure et l'Essence LIÉ.
 - Le Royaume : les Terrasses à bâtir, les habitants à convaincre, les batailles à trois troupes, le siège et le Point Final.
 - Deux mondes parallèles, l'Avant et l'Encre, et six autres Essences.
+- 44 musiques jouées par un orchestre de vrais instruments enregistrés.
+- Au casque, le halo noir est coupé par défaut (il se remet dans le menu pause).
 - Les combats variés : envol, tourbillon, plongeon, estoc, contre, unisson, et les failles d'encre qui changent de règle.
 - Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique, la carte et les pierres de lune.
 
@@ -33,6 +34,6 @@ Les parties commencées dans une version précédente continuent.
 
 **Si Windows bloque le jeu** : sur la fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ». Le jeu n'a pas de signature payante.
 
-Cette version a été essayée à l'écran, par un robot et avec un casque simulé. Elle n'a pas encore été essayée sur un vrai casque.
+Cette version a été essayée par un robot et avec un casque simulé. La version précédente a été essayée sur un casque relié au PC ; la version Quest seule reste à essayer.
 
 `LICENCES.txt` contient les licences du moteur Godot, avec lequel le jeu est fabriqué.

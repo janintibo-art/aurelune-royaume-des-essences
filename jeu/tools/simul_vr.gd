@@ -13,6 +13,7 @@ func _ready() -> void:
 	if "lune" in OS.get_cmdline_user_args(): await lune(); return
 	if "mines" in OS.get_cmdline_user_args(): await mines(); return
 	if "royaume" in OS.get_cmdline_user_args(): await royaume(); return
+	if "blanc" in OS.get_cmdline_user_args(): await blanc(); return
 	if "ciel" in OS.get_cmdline_user_args(): await ciel(); return
 	if "cote" in OS.get_cmdline_user_args(): await cote(); return
 	await cliquer("Nouvelle partie"); await im(10); verif("Nouvelle partie au laser", j.joue and j.hud.ecran == ""); await lire(); await im(100); await lire(); var h := j.heros; verif("reveil lu avec A", Etat.fait("epee") and not h.bloque)
@@ -157,6 +158,23 @@ func ciel() -> void: # chapitre 8 : les iles, un fil tendu au laser, la nacelle 
 		for k in 12: await viser(l); if j.visee == l: break
 		verif("laser sur une lame", j.visee == l); await gach("right_hand", "grip"); await im(10)
 	await im(120); verif("un fil au laser les reunit", c.ouvert > 0.0); h.global_position = Reliure.SALLE + Vector3(0, 0.1, 7.5); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(30); await lire(); await im(60); await photo("vr_dechiree"); voir("vr_dechiree")
+	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
+func blanc() -> void: # chapitre 9 : les pages, un croquis au laser, les trois salles de l'Encrier et la Rature, dans le casque
+	j.camps.process_mode = Node.PROCESS_MODE_DISABLED; var E := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]; var h := j.heros
+	var B := T + ["porte", "c_canal", "sceau", "sceau2", "sceau3", "pont", "s_fin", "s_orwen", "s_elowen", "m_fin", "m_torvald", "mondes", "b_vu", "b_porte", "b_fin", "l_appel", "l_vu", "l_fin", "l_lanterne", "f_fin", "f_page", "w_appel", "w_vu", "w_phare", "w_fin", "w_lettre", "r_appel", "r_terre", "r_moitie", "r_tilia", "r_pepin", "r_grumo", "r_brume", "r_clapot", "r_orwen", "g_clairiere", "g_echos", "g_mines", "y_point", "y_siege", "y_final", "y_fin", "v_appel", "v_vu", "v_port", "v_bobine", "v_p1", "v_p2", "v_p3", "v_ruban", "v_moulin0", "v_parvis_c", "v_porte0", "v_vent0", "v_vent_c", "v_moulin", "v_ouvert", "v_dedans", "v_r_hall", "v_l1", "v_l2", "v_l3", "v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond", "v_chef", "v_fin", "v_bobine", "p_appel", "p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois", "p_marge", "p_parvis_c", "p_porte0", "p_dedans", "p_e_hall", "p_e1", "p_e2", "p_e3"]
+	for q: Array in [["vr_ligne", Vector3(914.6, 0, 52), -0.7], ["vr_raturville", Vector3(944, 0, 14.6), -0.25], ["vr_encrier", Vector3(1001, 0, -27), -0.7], ["vr_caisses", Vector3(-1553, 0, 2), -PI / 2], ["vr_vide", Vector3(-1604.0, 0, -27.8), 0.75]]: await _la(B, q[1], q[2], E); await photo(q[0]); voir(q[0])
+	await _la(B, Vector3(-1580, 0, 8), 0.0, E); Etat.croquis = Echo.ORDRE.duplicate(); Etat.choisi = 7; Etat.trait_ = 0; var but := Vector3(-1580.8, 0.02, 4.6); await pointer(but); await im(12); verif("le fantome suit le laser", j.croquis.fantome != null and Vector2(j.croquis.fantome.global_position.x - but.x, j.croquis.fantome.global_position.z - but.z).length() < 0.8); await photo("vr_fantome"); voir("vr_fantome")
+	await gach("right_hand", "grip"); await im(50); verif("la poignee dessine la caisse", j.croquis.L.size() == 1 and Vector2(j.croquis.L[0].global_position.x - but.x, j.croquis.L[0].global_position.z - but.z).length() < 0.8)
+	j.croquis.vider(); await _la(B, Vector3(-1605.0, 0, 2.8), PI / 2, E); Etat.croquis = Echo.ORDRE.duplicate(); Etat.choisi = 7; Etat.trait_ = 3; await pointer(Vector3(-1606.8, 0.02, 2.2)); await im(12); await gach("right_hand", "grip"); await im(60); verif("une lanterne au laser montre le chemin", j.croquis.L.size() == 1 and j.blanc.plumes.pas[0].o); await photo("vr_noire"); voir("vr_noire"); j.croquis.vider()
+	await _la(B + ["p_pl1", "p_pl2", "p_pl3", "p_plumes", "p_e_fond", "p_chef"], Vector3(-1580, 0, -58), 0.0, E); Etat.croquis = Echo.ORDRE.duplicate(); j.blanc.remettre(); await marcher(Vector3(-1580, 0, -64)); await im(260); verif("la Rature", j.combat.get("id", "") == "la_rature"); var c: LaRature = j.blanc.plumes.chef; Etat.vie = 9999.0; h.invincible = 99.0; await photo("vr_rature"); voir("vr_rature")
+	Etat.choisi = 7; Etat.trait_ = 0; h.global_position = Plumes.SALLE + Vector3(0, 0.1, 9.0); await im(20); await pointer(h.global_position + Vector3(-1.6, 0, -4.4)); await im(8); await gach("right_hand", "grip"); await im(20); verif("un croquis pose au laser", j.croquis.L.size() == 1)
+	for i in 500:
+		if c.ouvert > 0.0: break
+		await im(1)
+	verif("elle le raye et s'oublie", c.ouvert > 0.0); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(120); verif("quatre silhouettes", c.doubles.size() == 4); await photo("vr_silhouettes"); voir("vr_silhouettes")
+	c._brouillons(0.0, h.global_position, false); c.lumiere = 1.0; j.croquis.L.clear(); await im(6); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(20); await lire(); await im(40); verif("troisieme temps", c.phase == 3); await photo("vr_redessine"); voir("vr_redessine")
+	for i in 3: var q: Dictionary = c.places[i]; h.global_position = q.p + Vector3(0, 0.1, 3.0); h.invincible = 99.0; Etat.choisi = 7; Etat.trait_ = Etat.croquis.find(q.quoi); await im(90); await pointer(q.p + Vector3(0, 0.02, 0.2)); await im(8); await gach("right_hand", "grip"); await im(50); print("   .. ", h.global_position, q.p, " ", j.hud.toasts, " ", h.mode, " ", j.visee, " ", Etat.trait_, Etat.croquis, " ", j.croquis.place, " ", j.croquis.L.size()); verif("%s redessine au laser" % q.quoi, c.points == i + 1)
+	verif("elle est finie", Etat.fait("p_rature")); await im(40); await photo("vr_finie"); voir("vr_finie")
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
 func _epee_vr(h: Heros) -> void: # la lame part devant la main, jamais vers la tete ; aucun halo en tournant ni en esquivant
 	verif("mains et epee par les yeux", v.gants[0].visible and v.lame.visible and h.epee.visible)

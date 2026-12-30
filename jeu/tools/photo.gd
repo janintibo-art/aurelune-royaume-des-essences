@@ -395,7 +395,7 @@ func s_l_lames() -> void: var c := await bout8(); c.ouvert = 5.0; c.recevoir(900
 func s_l_page() -> void:
 	var c := await bout8(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(3); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(5); j.hud.lignes.clear(); j.hud.parle = ""; j.heros.bloque = false; var K: Reliure = j.ciel.reliure; await im(50); K.oeils[1].sceller("lie"); K.oeils[4].sceller("lie"); await im(40); K.oeils[0].sceller("lie"); await im(25)
 func s_p_monstres() -> void: await page9(["p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois"], Vector3(946, 10.8, -9.6), 0.0, -0.1); for k in 4: j.naitre(["gomme", "compas", "copie", "copie"][k], Vector3(942.6 + 2.2 * k, 10.8, -14.6)); j.ennemis[-1].pause = 99.0; if k == 3: j.ennemis[-1].copier("bolet"); await im(50); Etat.vie = 99999.0
-func encrier9(f: Array, p: Vector3, l: float, h := -0.15) -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c", "p_marge", "p_parvis_c", "p_porte0", "p_dedans", "p_e_hall", "p_e1", "p_e2", "p_e3"] + f, p, l, h); Etat.croquis = Echo.ORDRE.duplicate()
+func encrier9(f: Array, p: Vector3, l: float, h := -0.15) -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c", "p_marge", "p_parvis_c", "p_porte0", "p_dedans", "p_e_hall", "p_e1", "p_e2", "p_e3"] + f, p, l, h); Etat.croquis = Echo.ORDRE.duplicate(); Etat.essences = ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]; Etat.choisi = 7; Etat.niveau = 31; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); j.heros.invincible = 99.0
 func s_p_hall() -> void: await encrier9([], Vector3(-1580, 0.2, 8.5), 0.0)
 func s_p_caisses() -> void:
 	await encrier9([], Vector3(-1552, 0.2, 4), -1.45, -0.2)
@@ -403,7 +403,7 @@ func s_p_caisses() -> void:
 	trace9("bolet", Vector3(-1539.6, 0, 2.6), 0.0); await im(60)
 func s_p_vide() -> void: await encrier9([], Vector3(-1605.0, 0.2, -29.6), 0.75, -0.25)
 func s_p_noire() -> void: await encrier9([], Vector3(-1605.6, 0.2, 3), 1.45, -0.3); trace9("lanterne", Vector3(-1608.6, 0, 2.0), 0.0); await im(60)
-func rature9() -> LaRature: await encrier9(["p_pl1", "p_pl2", "p_pl3", "p_plumes", "p_e_fond", "p_chef"], Vector3(-1580, 0.2, -68), 0.0, -0.1); await im(150); Etat.vie = 99999.0; j.heros.invincible = 99.0; return j.blanc.plumes.chef
+func rature9() -> LaRature: await encrier9(["p_pl1", "p_pl2", "p_pl3", "p_plumes", "p_e_fond", "p_chef"], Vector3(-1580, 0.2, -68), 0.0, -0.1); await im(150); j.heros.invincible = 99.0; return j.blanc.plumes.chef
 func s_p_rature() -> void: await rature9(); await im(60)
 func s_p_silhouettes() -> void: var c := await rature9(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(150)
 func s_p_redessine() -> void: var c := await rature9(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(3); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(5); j.hud.lignes.clear(); j.hud.parle = ""; j.heros.bloque = false; await im(40)
