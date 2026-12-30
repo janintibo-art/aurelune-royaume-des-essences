@@ -164,7 +164,7 @@ func e_carnet() -> void:
 	# voyage
 	j.carnet("carte"); await fermer(); Etat.faits["vu_1"] = true; j.carnet("carte"); await clic("Prairie"); await im(120); ok(j.heros.global_position.z < 10, "pierre endormie : pas de voyage"); await fermer()
 	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
-	for k in ["r_hall", "r_arche", "r_vu"]: Etat.faits[k] = true # sinon la Reserve ouvre son combat a l'arrivee
+	for k in ["r_hall", "r_arche", "r_vu", "v_parvis_c", "v_vent_c"]: Etat.faits[k] = true # sinon la Reserve et le parvis ouvrent leur combat a l'arrivee
 	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
 	for id: String in Butin.PIERRES:
 		j.camps.vider(); await im(5); j.carnet("carte"); await clic(Butin.PIERRES[id].nom); await im(130); await parler(3); var a: Vector3 = Butin.PIERRES[id].a; var h := j.heros; ok(Vector2(h.global_position.x - a.x, h.global_position.z - a.z).length() < 1.6 and absf(h.global_position.y - j.monde.sol(a.x, a.z)) < 0.6 and not h.bloque and j.hud.ecran == "", "voyage : " + id)
