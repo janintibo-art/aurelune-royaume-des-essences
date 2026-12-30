@@ -121,3 +121,6 @@ def point_final(): # tout rond, tout noir, tres poli : chapeau melon, carnet, pl
     b = Piece('brasD', (-.90, 0, 1.65)); b.tube([(-.88, 0, 1.65), (-1.22, -.08, 1.42), (-1.24, -.50, 1.42)], [.10, .09, .08], N, n=9, sub=3); b.boule((-1.24, -.56, 1.42), .14, B, sub=2)
     b.tube([(-1.24, -.56, .42), (-1.24, -.56, 1.6), (-1.24, -.50, 2.7)], [.035, .045, .03], O, n=8, sub=2); b.tube([(-1.24, -.56, .55), (-1.24, -.56, .34), (-1.24, -.56, .02)], [(.09, .05), (.10, .05), (.006, .006)], '#c9c2f4', n=8, sub=2) # la plume, bec en bas
     b.tube([(-1.24, -.52, 1.9), (-1.30, -.46, 2.5), (-1.34, -.30, 3.1), (-1.16, -.10, 3.6)], [(.04, .02), (.24, .035), (.28, .035), (.01, .01)], '#e9e2ff', bas='#6f5fc8', haut=(0, 1, 0), n=8, sub=4); L.append(b); return L
+@modele
+def point_noir(): # un point : rond, noir, laque, avec un petit reflet
+    p = Piece(); p.boule((0, 0, 0), 1.0, '#1c1730', bas='#0b0816', sub=3); p.boule((-.42, -.70, .52), (.13, .07, .09), '#f6f1ff', sub=1, m='lueur'); return [p]

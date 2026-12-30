@@ -1,11 +1,11 @@
 class_name Siege extends Node
 # La fin du chapitre 7 : la visite du Point Final, le siege d'Aubeclaire, le duel, le couronnement.
-const C := Vector3(-2, 0, 3); const CLOCHE := Vector3(2.6, 0, -1.8); const BANC := Vector3(31.4, 0, 20.6)
+const C := Vector3(-2, 0, 3); const CLOCHE := Vector3(2.6, 0, -1.8); const BANC := Vector3(34.3, 0, 18.7)
 const Q := {"nom": "Le siège d'Aubeclaire", "c": C, "r": 8.0, "cap": 0.0, "force": 1.2, "aide": true, "renfort": {3: ["lance", "encre_general", 700.0]},
 	"vagues": [[["lance", 4, 0], ["arc", 4, 120]], [["marteau", 5, -60], ["marteau", 4, 60]], [["arc", 5, 0], ["lance", 5, 140], ["marteau", 4, -140]], [["lance", 4, 70], ["arc", 4, -70]]]}
 var jeu; var m: Monde; var R := {}; var chef: PointFinal; var parle := 0
 func monter() -> void:
-	m = jeu.monde; R.cloche = m.poser("cloche_place", CLOCHE.x, CLOCHE.z, -0.5); R.mur = m._cyl(CLOCHE, 0.9, 2.6); R.banc = m.poser("point_final", BANC.x, BANC.z, 1.0); R.banc.scale = Vector3.ONE * 0.62; R.mur2 = m._cyl(BANC, 0.6, 2.0)
+	m = jeu.monde; R.cloche = m.poser("cloche_place", CLOCHE.x, CLOCHE.z, -0.5); R.mur = m._cyl(CLOCHE, 0.9, 2.6); R.banc = m.poser("point_final", BANC.x, BANC.z, 0.61); R.banc.scale = Vector3.ONE * 0.62; R.mur2 = m._cyl(BANC, 0.6, 2.0)
 	jeu.inter.append({"p": CLOCHE, "r": 2.6, "txt": "Sonner la cloche", "si": func() -> bool: return Etat.fait("y_point"), "f": sonner})
 	jeu.inter.append({"p": BANC, "r": 2.4, "txt": "Parler à Points de Suspension", "si": func() -> bool: return Etat.fait("y_fete"), "f": bavarder}); placer()
 func placer() -> void:
@@ -75,6 +75,7 @@ func _finir() -> void:
 const MOTS := ["J'ai demandé à Pépin ce que faisait sa machine. Il m'a répondu : « On verra. » J'ai dû m'asseoir...", "Grumo m'a rendu la monnaie sur un sourire. Je ne sais pas comment l'inscrire...", "Le mardi, c'est Dagna qui règne. Elle a interdit les discours. Je n'ai jamais été aussi heureux...", "On me demande parfois si le travail me manque. Je réponds que je suis en pleine phrase...", "Et ensuite ? Non, ne me dites pas. Si. Dites-moi..."]
 func bavarder() -> void: jeu.hud.dire([["point", MOTS[parle % MOTS.size()]]]); parle += 1
 func objectif() -> String:
+	if is_instance_valid(chef) and jeu.combat.get("id", "") == "point": return ["Frappe quand sa plume est plantée", "Saute ses parenthèses, frappe sa plume plantée", "Pose sur chaque point l'Essence écrite au-dessus"][chef.phase - 1]
 	if Etat.fait("y_final"): return "Rejoins les autres aux Terrasses"
 	if Etat.fait("y_siege"): return "Sonne la cloche : le Point Final t'attend"
 	if Etat.fait("y_point"): return "Sonne la cloche quand tu es prêt à défendre Aubeclaire"

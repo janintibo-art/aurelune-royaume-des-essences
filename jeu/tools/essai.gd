@@ -1097,3 +1097,37 @@ func _mesure(malin: bool) -> void:
 		else: await im(420); await parler(10); ok(Royaume.ici(j.heros.global_position) and not j.royaume.guerre.actif, "rentre")
 func e_batailles() -> void: await _mesure(true)
 func e_passif() -> void: await _mesure(false)
+const RG := ["g_clairiere", "g_echos", "g_mines"]
+func batir_tout(n: int) -> void:
+	for b: String in Royaume.L: Etat.royaume[b] = {"n": n, "s": 0.0}
+	j.royaume.placer(); Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
+func contre_point(s := 200.0) -> void: # il sait jouer : saute les cercles, frappe quand la plume est plantee, pose les trois Essences
+	var h := j.heros; var c: PointFinal = j.royaume.siege.chef; var ph := 0; var att := 0
+	for i in int(s * 90):
+		if not is_instance_valid(c) or not c.vivant or h.mode == "ko" or j.arene.is_empty(): break
+		if not j.hud.lignes.is_empty(): await parler(20); continue
+		if c.phase != ph: ph = c.phase; print("   temps ", ph, " a ", roundi(i / 90.0), " s, vie ", roundi(Etat.vie))
+		att -= 1; var d := Vector2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z); h.e.dir = Vector2.ZERO; h.e.tenir_saut = false
+		if Etat.vie < Etat.vie_max() * 0.5 and h.ronde <= 0.0: h.e.coup("lumignons")
+		for o in c.ondes: var x := Vector2(h.global_position.x - o.p.x, h.global_position.z - o.p.z).length(); if absf(x - o.r) < absf(o.v) * 0.22 + 0.2 and h.is_on_floor(): h.e.coup("saut"); h.e.tenir_saut = true
+		if c.phase == 3:
+			var r: PointFinal.Rond = null
+			for q: PointFinal.Rond in c.ronds: if q.vivant: r = q; break
+			if r and att <= 0:
+				var w := Vector2(r.global_position.x - h.global_position.x, r.global_position.z - h.global_position.z); h.e.dir = w.normalized() if w.length() > 2.6 else Vector2.ZERO
+				if w.length() < 4.0: j.lacet = atan2(-w.x, -w.y); h.corps.rotation.y = atan2(w.x, w.y); Etat.choisi = Etat.essences.find(r.veut); h.e.dir = Vector2.ZERO; await im(4); if j.visee == r: h.e.coup("sceller"); att = 60
+		elif c.mode == "plante":
+			h.e.dir = d.normalized() * (1.0 if d.length() > 2.0 else 0.2)
+			if i % 12 == 0 and d.length() < 3.0: h.e.coup("coup")
+		elif c.mode == "saut" and c.t < 1.75: h.e.dir = Vector2(sin(c.temps * 0.8), cos(c.temps * 0.8))
+		elif d.length() > 6.0: h.e.dir = d.normalized()
+		await im(1)
+	h.e.dir = Vector2.ZERO
+func e_siege() -> void: # la visite, la cloche, le siege, le duel, la fete
+	await roi(RB + RG, Vector3(38, 0.2, 20)); batir_tout(2); var h := j.heros; await im(20); print("   ", j.objectif()); await aller(Vector3(32.4, 0, 4.4), 1.0, 12); await aller(Vector3(28.6, 0, 1.0), 1.0, 6); ok(await aller(Vector3(5, 0, 2.4), 1.0, 14), "a la place"); await parler(30); ok(Etat.fait("y_point"), "la visite"); await im(20); ok(j.royaume.siege.chef == null, "il est reparti"); print("   ", j.objectif())
+	await aller(Vector3(2.6, 0, 0.4), 0.7, 8); await im(10); ok(j.proche.get("txt", "") == "Sonner la cloche", "la cloche"); await agir(); await im(130); await parler(20); ok(j.royaume.guerre.actif, "le siege commence"); ok(await bataille("siege", true), "le siege est tenu"); await im(300); await parler(20); ok(Etat.fait("y_siege"), "la place a tenu"); await _duel7()
+func e_point() -> void: # le duel seul, apres une defaite et un rechargement
+	await roi(RB + RG + ["y_point", "y_siege"], Vector3(2.6, 0.2, 0.6)); batir_tout(1); await im(20); await agir(); await im(130); ok(j.combat.get("id", "") == "point", "la cloche mene au duel"); Etat.vie = 1.0; j.heros.invincible = 0.0; j.heros.recevoir(50.0, Vector3.ZERO); await im(420); ok(j.arene.is_empty() and j.royaume.siege.chef == null and Etat.vie > 100, "tombe, il se releve ailleurs"); j.garder(); j.quitter_titre(); await im(20); j.continuer(); await im(60); await partir(Vector3(2.6, 0.2, 0.6)); await im(20); await agir(); await im(130); await _duel7()
+func _duel7() -> void:
+	ok(j.combat.get("id", "") == "point" and is_instance_valid(j.royaume.siege.chef), "le duel"); await contre_point(); ok(Etat.fait("y_final"), "trois points, vie %d" % Etat.vie); await im(300); await parler(30); ok(j.arene.is_empty() and j.royaume.siege.chef == null, "il est invite"); print("   ", j.objectif()); await partir(Vector3(38, 0.2, 21)); await im(20); await parler(40); ok(Etat.fait("y_fete") and Etat.a("couronne") == 1, "la couronne"); await im(330); ok(j.hud.ecran == "fin7", "l'ecran de fin"); j.fermer(); await im(10); print("   ", j.objectif())
+	var v := Etat.vie_max(); Etat.equiper("couronne"); ok(Etat.vie_max() > v, "la couronne sert"); await partir(Siege.BANC + Vector3(1.2, 0.2, 0.6)); await im(20); await agir(); await parler(); ok(j.royaume.siege.parle == 1, "Points de Suspension bavarde"); ok(j.pnj.pik.global_position.distance_to(Vector3(1.8, 0, 7.6)) < 1.0, "Pik est rentre")

@@ -3,7 +3,7 @@ class_name PointFinal extends Node3D
 class Rond extends Node3D: # un des trois points : il attend une Essence, une seule
 	var jeu; var veut := "leger"; var vivant := true; var mode := "attend"; var large := 0.7; var patron: PointFinal; var corps: Node3D; var signe: Label3D; var t := 0.0; var bon := false
 	func _ready() -> void:
-		corps = Modele.creer("noyau"); corps.scale = Vector3.ONE * 4.2; corps.position.y = 1.0; add_child(corps); Modele.param(corps, "teinte", Color(0.05, 0.03, 0.10, 0.92)); signe = Label3D.new(); signe.text = Chose.NOMS[veut]; signe.font_size = 72; signe.pixel_size = 0.0075; signe.modulate = Chose.COULEURS[veut]; signe.outline_size = 22; signe.outline_modulate = Color(0.1, 0.05, 0.2); signe.billboard = BaseMaterial3D.BILLBOARD_ENABLED; signe.no_depth_test = true; signe.position.y = 2.5; add_child(signe)
+		corps = Modele.creer("point_noir"); corps.scale = Vector3.ONE * 0.55; corps.position.y = 1.0; add_child(corps); Modele.param(corps, "teinte", Color(0.05, 0.03, 0.10, 0.92)); signe = Label3D.new(); signe.text = Chose.NOMS[veut]; signe.font_size = 72; signe.pixel_size = 0.0075; signe.modulate = Chose.COULEURS[veut]; signe.outline_size = 22; signe.outline_modulate = Color(0.1, 0.05, 0.2); signe.billboard = BaseMaterial3D.BILLBOARD_ENABLED; signe.no_depth_test = true; signe.position.y = 2.5; add_child(signe)
 	func _process(dt: float) -> void: t += dt; corps.position.y = 1.0 + 0.12 * sin(t * 2.0 + position.x); corps.rotation.y += dt
 	func centre() -> Vector3: return global_position + Vector3.UP
 	func recevoir(_f: float, _de: Vector3, _g: bool) -> void: Sons.jouer("clang", global_position, 0.6); patron.dire("L'épée glisse dessus. Chaque point réclame une Essence : la sienne est écrite au-dessus.")
@@ -12,7 +12,7 @@ class Rond extends Node3D: # un des trois points : il attend une Essence, une se
 		if e != veut: Sons.jouer("non", global_position); patron.dire("Celui-là réclame %s." % Chose.NOMS[veut]); return
 		vivant = false; bon = true; signe.visible = false; Modele.param(corps, "teinte", Color(Chose.COULEURS[e], 0.95)); Sons.jouer("sceau", global_position); Fx.gerbe(jeu, centre(), Chose.COULEURS[e], 30, 6.0, 0.12, 1.0); patron.un_point()
 var jeu; var vivant := true; var mode := "attend"; var large := 1.0; var pv := 9000.0; var pv0 := 9000.0; var phase := 1; var c0 := Vector3.ZERO; var modele: Node3D; var P := {}; var t := 0.0; var temps := 0.0; var lacet := 0.0; var suite := -1; var ouvert := 0.0; var bouge := 0.0; var dit := 0.0; var tape := false; var ondes: Array = []; var ombre: MeshInstance3D; var vise := Vector3.ZERO; var ronds: Array = []; var gros: Node3D; var chute := 0.0; var aide_t := 9.0; var aide_i := 0; var salve := 0
-const CHUTE := 42.0
+const CHUTE := 42.0; const R0 := 8.6
 func _ready() -> void:
 	modele = Modele.creer("point_final"); add_child(modele); for n: String in ["corps", "chapeau", "brasG", "brasD", "jambeG", "jambeD"]: P[n] = modele.find_child(n, true, false); P[n].set_meta("y", P[n].position.y)
 	ombre = Fx.cercle(self, global_position, 2.4, Color("#2b1f4a")); ombre.top_level = true; ombre.visible = false
@@ -60,7 +60,7 @@ func _physics_process(dt: float) -> void:
 			if t < 0.5: vise = global_position
 			elif t < 1.75:
 				if t < 1.35: vise = vise.lerp(h, 1 - exp(-5 * dt))
-				var e := (vise - c0) * Vector3(1, 0, 1); if e.length() > jeu.arene[1] - 1.6: vise = c0 + e.normalized() * (jeu.arene[1] - 1.6)
+				var e := (vise - c0) * Vector3(1, 0, 1); if e.length() > R0 - 1.6: vise = c0 + e.normalized() * (R0 - 1.6)
 				var y: float = jeu.monde.sol(vise.x, vise.z); ombre.visible = true; ombre.global_transform = Transform3D(Basis.from_scale(Vector3(2.4, 1, 2.4)), Vector3(vise.x, y + 0.09, vise.z)); ombre.set_instance_shader_parameter("plein", clampf((t - 0.5) / 1.25, 0, 1)); global_position = global_position.lerp(Vector3(vise.x, y + 7.0 * sin(clampf((t - 0.5) / 1.25, 0, 1) * PI * 0.62 + 0.02), vise.z), 1 - exp(-9 * dt))
 			else:
 				var y2: float = jeu.monde.sol(vise.x, vise.z); global_position = global_position.move_toward(Vector3(vise.x, y2, vise.z), 34.0 * dt)
@@ -71,11 +71,11 @@ func _physics_process(dt: float) -> void:
 		"plante":
 			ouvert -= dt; if ouvert <= 0.0: Sons.jouer("pouf", global_position); aller("suit")
 		"parenthese": # deux arcs se referment sur la place
-			if not tape and t > 0.7: tape = true; Sons.jouer("magie", global_position); onde(jeu.arene[1] - 0.4, -4.2)
-			if t > 1.5 and salve == 0 and phase == 2 and pv < pv0 * 0.25: salve = 1; onde(jeu.arene[1] - 0.4, -4.2)
+			if not tape and t > 0.7: tape = true; Sons.jouer("magie", global_position); onde(R0 - 0.4, -4.2)
+			if t > 1.5 and salve == 0 and phase == 2 and pv < pv0 * 0.25: salve = 1; onde(R0 - 0.4, -4.2)
 			if t > 2.6: aller("suit")
 func _pas(v: Vector3) -> void:
-	var p := global_position + v; var e := (p - c0) * Vector3(1, 0, 1); if e.length() > jeu.arene[1] - 1.8: p = c0 + e.normalized() * (jeu.arene[1] - 1.8)
+	var p := global_position + v; var e := (p - c0) * Vector3(1, 0, 1); if e.length() > R0 - 1.8: p = c0 + e.normalized() * (R0 - 1.8)
 	p.y = jeu.monde.sol(p.x, p.z); global_position = p
 func _ondes(dt: float, h: Vector3) -> void:
 	for o: Dictionary in ondes:
@@ -98,13 +98,13 @@ func heros_fort() -> void: jeu.heros.gagner_unisson(50.0)
 func _trois() -> void: # il pose le dernier point, au-dessus de la place
 	phase = 3; pv = 0.0; dit = 0.0; jeu.tirs.vider(); ombre.visible = false; for o: Dictionary in ondes: o.n.queue_free()
 	ondes.clear(); aller("final"); chute = 0.0; global_position = Vector3(c0.x, jeu.monde.sol(c0.x, c0.z), c0.z); Sons.jouer("golem", global_position, 1.0, 0.5); jeu.secouer(0.3); jeu.hud.banniere("LE DERNIER POINT")
-	gros = Modele.creer("noyau"); jeu.add_child(gros); Modele.param(gros, "teinte", Color(0.04, 0.02, 0.08, 0.96)); gros.global_position = c0 + Vector3.UP * 16.0; gros.scale = Vector3.ONE * 4.0; var L: Array = Etat.essences.duplicate(); L.shuffle()
+	gros = Modele.creer("point_noir"); jeu.add_child(gros); Modele.param(gros, "teinte", Color(0.04, 0.02, 0.08, 0.96)); gros.global_position = c0 + Vector3.UP * 16.0; gros.scale = Vector3.ONE * 0.8; var L: Array = Etat.essences.duplicate(); L.shuffle()
 	for i in 3: var r := Rond.new(); r.jeu = jeu; r.patron = self; r.veut = L[i % L.size()]; r.process_mode = PROCESS_MODE_PAUSABLE; var a := i * TAU / 3.0 + 0.5; var p := c0 + Vector3(sin(a), 0, cos(a)) * 4.8; p.y = jeu.monde.sol(p.x, p.z); r.position = p; jeu.add_child(r); jeu.ennemis.append(r); ronds.append(r); Fx.gerbe(jeu, p + Vector3.UP, Color("#2b1f4a"), 24, 5.0, 0.12)
 	jeu.hud.dire([["point", "Vous vous battez bien. C'est noté. Mais toute phrase s'arrête, jeune homme. Je pose le dernier point, et je rentre."], ["nilwen", "Haru, au-dessus de nous ! S'il touche le sol, l'histoire est finie !"], ["haru", "Un point, ça veut dire que c'est fini. Et... trois points ?"], ["nilwen", "Trois points, ça veut dire... qu'il y a une suite ! Regarde : il en est tombé trois autour de lui !"]])
 func _descendre(dt: float, libre: bool) -> void:
 	if not is_instance_valid(gros): return
 	if libre: chute += dt
-	var k := chute / CHUTE; gros.global_position = gros.global_position.lerp(c0 + Vector3.UP * lerpf(16.0, 4.6, k), 1 - exp(-3 * dt)); gros.scale = Vector3.ONE * lerpf(4.0, 17.0, k); gros.rotation.y += dt * 0.4
+	var k := chute / CHUTE; gros.global_position = gros.global_position.lerp(c0 + Vector3.UP * lerpf(16.0, 4.6, k), 1 - exp(-3 * dt)); gros.scale = Vector3.ONE * lerpf(0.8, 3.4, k); gros.rotation.y += dt * 0.4
 	if libre and t > 4.5: t = 0.0; onde(1.4, 5.5); Sons.jouer("golem_pas", global_position)
 	if k < 1.0: return
 	chute = CHUTE * 0.35; jeu.heros.invincible = 0.0; jeu.heros.recevoir(45.0, c0, true); jeu.secouer(0.5); Sons.jouer("boum", c0); Fx.gerbe(jeu, c0 + Vector3.UP, Color("#2b1f4a"), 70, 10.0, 0.2); dire("Les habitants le repoussent vers le haut ! Vite, les trois points !")

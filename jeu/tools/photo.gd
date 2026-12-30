@@ -346,3 +346,15 @@ func s_w_trois() -> void: await guer("g_mines", 4.4, 0.9)
 func s_w_quatre() -> void: await guer("g_bazar", 3.4, -1.5)
 func s_w_cinq() -> void: await guer("g_lune", 3.2)
 func s_w_menu() -> void: await roy(["g_clairiere", "g_echos"], 2, Royaume.devant("caserne") + Vector3.UP * 0.2, 2.0); j.royaume.ouvrir("caserne"); j.hud.ouvrir("batailles"); j.hud.choix = 2; await im(20)
+func duel7(s: float, ph := 1) -> void:
+	await roy(["y_point", "y_siege", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(-2, 0.2, 6.5), 0.0, -0.3); Etat.niveau = 22; Etat.vie = Etat.vie_max(); j.royaume.siege._duel(); await im(10); var c: PointFinal = j.royaume.siege.chef
+	if ph == 2: c.phase = 2; c.pv = 3000.0; c.aller("parenthese")
+	if ph == 3: c._trois(); await im(10); j.hud.lignes.clear(); j.hud.parle = ""; c.chute = 20.0
+	for i in int(s * 60): Etat.vie = Etat.vie_max(); await get_tree().physics_frame
+func s_y_visite() -> void: await roy(["g_clairiere", "g_echos", "g_mines"], 3, Vector3(-2, 0.2, 5.5), 0.0, -0.2); await im(60)
+func s_y_siege() -> void: await roy(["y_point", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(-2, 0.2, 5.0), 0.0, -0.42); j.royaume.guerre.commencer("siege"); j.royaume.guerre.vague = 2; j.royaume.guerre.E.clear(); await im(240)
+func s_y_un() -> void: await duel7(2.9)
+func s_y_deux() -> void: await duel7(1.7, 2)
+func s_y_trois() -> void: await duel7(2.0, 3)
+func s_y_fete() -> void: await roy(["y_point", "y_siege", "y_final", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(37.2, 0.2, 18.4), PI + 0.1, -0.15); await im(60)
+func s_y_fin() -> void: await roy(["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(33.5, 0.2, 19.0), 2.2, -0.2); j.hud.ouvrir("fin7"); await im(20)
