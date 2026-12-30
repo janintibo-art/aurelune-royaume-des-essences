@@ -386,12 +386,17 @@ func s_l_hall() -> void: await livre([], Vector3(-1410, 0.2, 8.5), 0.0)
 func s_l_balances() -> void: await livre([], Vector3(-1379, 0.2, 3), -1.45, 0.05)
 func s_l_nacelle() -> void: await livre([], Vector3(-1362.5, 0.6, 1), 1.2, -0.25); var K: Reliure = j.ciel.reliure; j.heros.global_position = K.C.v_nac.position + Vector3.UP * 0.3; await im(10); K.C.v_plo1.sceller("lie"); K.C.v_nac.sceller("lie"); await im(170)
 func s_l_jumeaux() -> void: await livre([], Vector3(-1438.4, 0.2, 6.4), 1.45, -0.3); var K: Reliure = j.ciel.reliure; K.C.v_co1.sceller("lie"); K.C.v_co2.sceller("lie"); await im(20)
-func s_l_marges() -> void: await livre([], Vector3(-1433, 0.2, -27.5), 0.75, -0.3)
+func s_l_marges() -> void: await livre([], Vector3(-1435.2, 0.2, -27.0), 0.66, -0.30); Etat.niveau = 26; Etat.vie = Etat.vie_max(); await im(200)
 func s_l_marges2() -> void: await livre(["v_marges"], Vector3(-1431.4, 0.2, -37.0), 1.55, -0.25); await im(100)
-func bout8(f := []) -> GrandCiseau: await livre(["v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond", "v_chef"] + f, Vector3(-1410, 0.2, -68), 0.0, -0.1); await im(130); Etat.vie = 9999.0; return j.ciel.reliure.chef
+func bout8(f := []) -> GrandCiseau: await livre(["v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond", "v_chef"] + f, Vector3(-1410, 0.2, -68), 0.0, -0.1); await im(130); Etat.niveau = 28; Etat.vie = Etat.vie_max(); j.heros.invincible = 99.0; return j.ciel.reliure.chef
 func s_l_chef() -> void: var c := await bout8(); c.aller("vise"); await im(35)
 func s_l_plante() -> void: var c := await bout8(); c.global_position = Reliure.SALLE + Vector3(1.5, 0, 0); c.vise = c.global_position; c.aller("plante"); await im(16); c.sceller("collant"); await im(20)
 func s_l_lames() -> void: var c := await bout8(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(110); c.lames[0].sceller("lie"); await im(30)
 func s_l_page() -> void:
 	var c := await bout8(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(3); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(5); j.hud.lignes.clear(); j.hud.parle = ""; j.heros.bloque = false; var K: Reliure = j.ciel.reliure; await im(50); K.oeils[1].sceller("lie"); K.oeils[4].sceller("lie"); await im(40); K.oeils[0].sceller("lie"); await im(25)
 func s_l_bobine() -> void: await ile(["v_port", "v_bobine", "v_ciseau", "v_fin"], Vector3(727.6, 9.2, 31.6), 0.2, -0.12); await im(20)
+func s_v_fil() -> void: # vu de cote : Haru, l'ile, la borne et le fil
+	await ile(["v_port", "v_bobine"], Ciel.rive("village", "p1", -1.6), 0.0, -0.15); Etat.niveau = 25; Etat.vie = Etat.vie_max(); var K: Ciel = j.ciel; var a: Vector3 = K.C.v_p1.position; var b: Vector3 = K.C.v_bo1.position; var h: Vector3 = j.heros.global_position; print("   ", a, b, h)
+	j.heros.corps.rotation.y = atan2(a.x - h.x, a.z - h.z); K.C.v_p1.sceller("lie"); K.C.v_bo1.sceller("lie"); await im(45); j.set_process(false); var d := (a - b) * Vector3(1, 0, 1); var n := Vector3(-d.z, 0, d.x).normalized(); var c := (K.C.v_p1.position + b) / 2.0
+	if n.z < 0.0: n = -n
+	j.cam.fov = 55; j.cam.look_at_from_position(c + n * 13.0 + Vector3.UP * 4.5 - d.normalized() * 2.0, c); await im(20)
