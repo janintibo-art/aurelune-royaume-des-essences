@@ -6,7 +6,7 @@ const FICHIER := "user://partie.json"
 signal gagne(id: String, n: int)
 const PAR_NIVEAU := [0, 40, 100, 190, 310, 470, 680, 950, 1270, 1640, 2060, 2530, 3050, 3620, 4240, 4910, 5630, 6400, 7220, 8100, 9040, 10040, 11100, 12220, 13400, 14640, 15940, 17300, 18720, 20200]
 var croquis: Array = []; var trait_ := 0 # ENCORE : les croquis retenus, et celui qu'on a en main
-var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
+var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var lums := {}; var equipe: Array = []; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
 var finesse := 2              # 2 : PC ; 1 : Quest 3 seul ; 0 : Quest 2 seul
 var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false, "vr_geste": true}
 func _ready() -> void:
@@ -22,7 +22,7 @@ func _lire_reglages(r: Dictionary) -> void: # un reglage abime garde sa valeur d
 		if reglages[k] is bool:
 			if r[k] is bool: reglages[k] = r[k]
 		elif r[k] is float or r[k] is int: reglages[k] = clampf(float(r[k]), 0.4 if k == "souris" else 0.0, 2.0 if k == "souris" else 1.0)
-func neuf() -> void: croquis = []; trait_ = 0; essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
+func neuf() -> void: croquis = []; trait_ = 0; essences = []; choisi = 0; niveau = 1; xp = 0; eclats = 0; faits = {}; sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; lums = {}; equipe = []; festin = 0.0; pos = Vector3.ZERO; vie = vie_max(); magie = magie_max(); change.emit()
 func fait(id: String) -> bool: return faits.has(id)
 func faire(id: String) -> void:
 	if not faits.has(id): faits[id] = true; change.emit()
@@ -101,7 +101,7 @@ func finir() -> bool: # attend la fin de l'ecriture ; faux si elle a rate
 	return ecrit
 func _exit_tree() -> void: finir()
 func sauver() -> bool: # rend le resultat de l'ecriture d'avant ; finir() donne celui de celle-ci
-	var avant := finir(); var ou := fichier; var s := JSON.stringify({"v": VERSION, "royaume": royaume, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "croquis": croquis, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]})
+	var avant := finir(); var ou := fichier; var s := JSON.stringify({"v": VERSION, "royaume": royaume, "lums": lums, "equipe": equipe, "quetes": quetes, "sac": sac, "equip": equip, "affut": affut, "arbre": arbre, "rangs": rangs, "croquis": croquis, "essences": essences, "choisi": choisi, "niveau": niveau, "xp": xp, "eclats": eclats, "faits": faits, "pos": [pos.x, pos.y, pos.z]})
 	tache = WorkerThreadPool.add_task(func() -> void: ecrit = _ecrire(ou, s, true)); return avant
 func existe() -> bool: finir(); return [fichier, fichier + ".neuf", fichier + ".secours"].any(func(c: String) -> bool: return FileAccess.file_exists(c))
 func _lire(chemin: String) -> Dictionary: # vide si la partie n'est pas lisible
@@ -120,15 +120,17 @@ func charger() -> bool:
 		souci = "secours"
 	else: souci = ""
 	if int(d.get("v", 1)) > VERSION: souci = "futur"; return false
-	for k: String in ["sac", "equip", "affut", "arbre", "rangs", "quetes", "royaume"]: # une page abimee est laissee blanche, le reste se lit
+	for k: String in ["sac", "equip", "affut", "arbre", "rangs", "quetes", "royaume", "lums"]: # une page abimee est laissee blanche, le reste se lit
 		if not d.get(k, {}) is Dictionary: d.erase(k)
-	for k: String in ["sac", "affut", "arbre", "rangs"]:
+	for k: String in ["sac", "affut", "arbre", "rangs", "lums"]:
 		if d.has(k): for c: String in d[k].keys(): if not _nombre(d[k][c]): d[k].erase(c)
 	croquis = (d.get("croquis", []) if d.get("croquis", []) is Array else []).filter(func(c: Variant) -> bool: return c is String and c in Echo.ORDRE); trait_ = 0
 	essences = d.essences.filter(func(c: Variant) -> bool: return c is String and Chose.NOMS.has(c)); choisi = maxi(0, int(d.choisi)); niveau = clampi(int(d.niveau), 1, PAR_NIVEAU.size()); xp = int(d.xp); eclats = int(d.eclats); faits = {}; for k: String in d.faits: if d.faits[k]: faits[k] = d.faits[k]
 	pos = Vector3(d.pos[0], d.pos[1], d.pos[2]); _lire_sac(d); vie = vie_max(); magie = magie_max(); change.emit(); return true
 func _lire_sac(d: Dictionary) -> void: # on ne garde que ce qui existe vraiment
-	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; festin = 0.0
+	sac = {"relieur": 1, "veste": 1}; equip = {"arme": "relieur", "tenue": "veste", "charme": ""}; affut = {}; arbre = {}; rangs = {}; quetes = {}; royaume = {}; lums = {}; equipe = []; festin = 0.0
+	for k: String in d.get("lums", {}): if Lumi.L.has(k): lums[k] = clampi(int(d.lums[k]), 0, 9999999)
+	if d.get("equipe") is Array: for k: Variant in d.equipe: if k is String and lums.has(k) and not k in equipe and equipe.size() < 3: equipe.append(k)
 	if int(d.get("v", 1)) < 2: _rattraper(); return
 	for k: String in d.get("sac", {}): if Butin.OBJETS.has(k) and int(d.sac[k]) > 0: sac[k] = int(d.sac[k])
 	for g: String in Butin.PRISES: var id := str(d.get("equip", {}).get(g, "")); if a(id) > 0 and Butin.OBJETS[id].genre == g: equip[g] = id

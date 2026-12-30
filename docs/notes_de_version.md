@@ -1,4 +1,4 @@
-**Version 0.13.0**, une musique différente dans chaque lieu.
+**Version 0.14.0**, les compagnons Lumignons.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,13 +9,20 @@
 
 **Dans cette version**
 
+- Les Lumignons ont un nom, une humeur et un don. Trois t'accompagnent dès le départ, et 24 autres se cachent dans les huit régions, y compris celles déjà traversées.
+- Chacun se gagne par une petite énigme : poser le bon mot, refaire une chanson, suivre des étincelles, attraper un fuyard, offrir ce qui lui manque, le trouver à l'oreille, ou savoir attendre.
+- Tu choisis ton équipe de trois dans une nouvelle page du carnet. Un indice aide à trouver ceux qui manquent.
+- En combat ils agissent tout seuls. Les Braises attaquent, les Rosées soignent, les Écorces arrêtent les coups, les Brises gênent les ennemis.
+- La Ronde des Lumignons, avec la même touche qu'avant, devient un grand geste. Il y en a vingt, selon les trois familles réunies.
+- Ils gagnent de l'expérience avec Haru et changent d'allure aux niveaux 8 et 18.
+- Les parties déjà commencées continuent : les trois premiers Lumignons ont déjà appris une partie de ce que tu as vécu.
+
+**Depuis la 0.12**
+
 - 33 musiques refaites. Avant, le même orchestre jouait partout. Chaque lieu a maintenant ses instruments, son rythme et son style.
 - La vallée joue de la guitare folk, la forêt du koto et de la flûte, les mines un air de western, Braseval une gigue à la cornemuse, le bazar un air de souk, la lune du piano électrique, la côte du ukulélé.
 - Les combats changent aussi : rock dans la vallée, tambours dans la forêt, swing au bazar, rock de plage sur la côte, vieille console de jeu dans les Pages Blanches.
 - Les gardiens ont chacun leur couleur : tango pour le Commissaire, guitare flamenca pour le Grand Ciseau, grand orgue pour la Vieille Marée.
-
-**Depuis la 0.12**
-
 - Au casque, un menu ouvert reste en place : on peut tourner la tête pour lire ses bords. Il ne revient en face que si on lui tourne le dos. En jeu, le panneau suit le regard avec du mou.
 - La sauvegarde garde toujours une copie de secours. Si le PC ou le casque s'éteint pendant l'écriture, la partie reprend un tout petit peu plus tôt au lieu d'être perdue.
 - Une partie illisible n'est plus remplacée par une nouvelle : le jeu prévient, et le fichier est mis de côté.

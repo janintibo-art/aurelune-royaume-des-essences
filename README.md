@@ -57,7 +57,8 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Deux Essences posées sur un même ennemi réagissent : quinze réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
-- Trente-trois quêtes secondaires, quarante-six coffres, des Lumignons perdus, une forge, une auberge et une boutique.
+- Trente-trois quêtes secondaires, quarante-six coffres, une forge, une auberge et une boutique.
+- Vingt-quatre compagnons Lumignons à trouver, une équipe de trois à composer, et vingt grands gestes selon les familles réunies.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
 - Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
 
@@ -78,7 +79,7 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. La 
 | Poser l'Essence | F | RB | poignée droite |
 | Changer d'Essence | R | LB | X |
 | Croissant d'aube (magie) | C | RT | poignée gauche |
-| Ronde des Lumignons (soin) | V | LT | Y |
+| Ronde des Lumignons (soin et grand geste de l'équipe) | V | LT | Y |
 | Carnet | I ou Tab | Back | clic du stick gauche |
 | Carte et voyage | M | croix droite | clic du stick droit |
 | Changer de monde, près d'une page de pierre | T | croix bas | stick droit vers le haut |

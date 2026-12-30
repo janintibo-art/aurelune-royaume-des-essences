@@ -77,6 +77,10 @@ func attirer(p: Vector3) -> void: # la lame de seve ramene les creatures a elle
 	if not vivant or genre in ["pilier", "brute"] or sorte == "souchard" or mode in ["naitre", "vole", "ricoche", "sonne"]: return
 	fache = true; _jeton(); if mode == "elan": param("teinte", _teinte())
 	aller("touche"); elan = (p - global_position).normalized() * Vector3(1, 0, 1) * 9.0
+func etourdir(s: float) -> void: # un Lumignon lui brouille les idees ; les plus gros ralentissent seulement
+	if not vivant or mode in ["naitre", "vole", "ricoche", "sonne", "couche", "tombe"]: return
+	fache = true; if genre in ["pilier", "brute"] or sorte == "souchard" or armure: englue = maxf(englue, s * 1.6); return
+	_jeton(); param("teinte", _teinte()); aller("sonne"); sonne_r = s
 func _briser() -> void:
 	if bouclier == null: return
 	var p := bouclier.global_position; bouclier.queue_free(); bouclier = null; Fx.gerbe(jeu, p, Color("#a8683c"), 20, 5.0, 0.10); Fx.chiffre(jeu, centre() + Vector3.UP * 0.7, "Bouclier brisé !", Color("#ffd27f"), 1.0); Sons.jouer("clang", p); jeu.heros.gagner_unisson(8.0)

@@ -436,3 +436,23 @@ func s_p_pate() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribou
 func s_p_marge() -> void:
 	await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c"], Vector3(955.4, 11, -16.0), -1.4, -0.35); Etat.croquis = Echo.ORDRE.duplicate(); trace9("lanterne", j.monde.au_sol(Vector3(956.2, 0, -16.6)), 0.0); trace9("lanterne", j.blanc.dalles[2].p, 0.0); await im(60)
 func s_p_porte() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c", "p_marge", "p_parvis_c", "p_porte0"], Vector3(1001.6, 12.2, -28.0), -0.7, -0.15)
+# ---------------------------------------------------------------- 0.14 : les Lumignons
+func lums(eq: Array, niv := 19) -> void:
+	for f: String in ["carnet_dit", "faille_dit", "lumi_dit", "mondes"]: Etat.faits[f] = true
+	Etat.niveau = niv; Etat.vie = Etat.vie_max(); for id: String in ["meche", "goutte", "brin", "petale", "caillou", "plumeau", "escarbille", "tison", "gresil", "mousse", "petard"]: Etat.lums[id] = Etat.PAR_NIVEAU[niv - 1]
+	for id: String in eq: Etat.lums[id] = Etat.PAR_NIVEAU[niv - 1]
+	Etat.equipe = eq; for k: String in Nid.L: j.lumi.nids[k].senti = true
+	j.lumi.porte = ["", "", ""]; j.lumi.habiller(); for e in j.esprits: e.visible = true; e.global_position = j.heros.global_position + Vector3.UP
+func s_lu_page() -> void: await plein(); lums(["meche", "caillou", "tison"], 12); j.hud.ouvrir("carnet:lumi"); j.hud.choix = Carnet.N + 3 + 6; await im(6)
+func s_lu_indice() -> void: await plein(); lums(["escarbille", "goutte", "brin"], 12); Etat.faits["vu_16"] = true; j.hud.ouvrir("carnet:lumi"); j.hud.choix = Carnet.N + 3 + 11; await im(6)
+func s_lu_equipe() -> void: await plein(); lums(["escarbille", "goutte", "mousse"], 18); ici(Vector3(-4, 0.1, 9.4), 0.3, -0.05, 0.3); j.recul = 3.0; j.hud.visible = false; await im(70)
+func s_lu_caillou() -> void: partie(T, ["leger", "lourd"]); lums(["meche", "goutte", "brin"], 5); ici(Vector3(1.4, 0.1, 48.2), 0.05, -0.02); await im(80); j._interactions()
+func s_lu_chanson() -> void: partie(T, ["leger", "lourd"]); lums(["meche", "goutte", "brin"], 5); ici(Vector3(-13.4, 0.1, -1.0), 0.15, -0.3); await im(40); j.lumi.nids.plumeau._chanter(); await im(75)
+func s_lu_course() -> void: partie(T + ["b_porte"], ["leger", "lourd", "rebond", "brulant"]); j.monde.attendre("bazar"); lums(["meche", "goutte", "brin"], 12); ici(Vector3(67, 0.1, -18.6), -1.3, -0.15); await im(40); j.lumi.nids.petard._partir(); await im(20)
+func s_lu_trouve() -> void: partie(T, ["leger", "lourd"]); lums(["meche", "goutte", "brin"], 5); Etat.lums.erase("plumeau"); ici(Vector3(-13.6, 0.1, -2.2), 0.1, -0.12); await im(40); j.lumi.trouver("plumeau", j.lumi.nids.plumeau.sol); j.hud.ecrit = 999; await im(50)
+func s_lu_feu() -> void: partie(T, ["leger", "lourd"]); lums(["escarbille", "tison", "petard"], 18); await bagarre(38)
+func s_lu_tempete() -> void: partie(T, ["leger", "lourd"]); lums(["gresil", "plumeau", "murmure"], 18); await bagarre(22)
+func s_lu_veillee() -> void: partie(T, ["leger", "lourd"]); lums(["meche", "goutte", "brin"], 18); await bagarre(38)
+func bagarre(n: int) -> void:
+	ici(Vector3(4, 0.1, 38), 0.1, -0.3); j._lancer_combat({"id": "essai", "c": Vector3(4, 0, 36), "r": 10.0, "niv": 12, "vagues": [["gobelin", "garde", "encrier", "gobelin"]]}); await im(80); for i in j.ennemis.size(): if j.ennemis[i] is Ennemi: j.ennemis[i].global_position = Vector3(4, 0.1, 38) + Vector3([-3.0, 3.0, 0.4, -1.4][i % 4], 0, [-2.0, -2.4, -3.6, -4.2][i % 4])
+	j.heros.invincible = 5.0; Etat.vie *= 0.6; j.heros.ronde = 0.0; j.heros.e.coup("lumignons"); await im(n)

@@ -8,7 +8,7 @@ func ok(c: bool, s: String) -> void:
 func im(n: int) -> void: for i in n: await get_tree().physics_frame
 func _ready() -> void:
 	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); _nettoie(); Etat.fichier_reglages = "user://essai_reglages.json";
-	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
+	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); j.lumi.sage = nom in ["combats", "marees", "papier", "decousu", "lumignons", "gestes"]; print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
 func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
 	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
 	for f in L: Etat.faits[f] = true
@@ -148,8 +148,8 @@ func e_carnet() -> void:
 		var c: Vector2 = q[1]; j.heros.global_position = Vector3(c.x + 0.7, j.monde.sol(c.x + 0.7, c.y) + 0.2, c.y); await im(30); await parler(3); await agir(); ok(Etat.a(q[0]) > 0, q[0] + " recolte"); var n := Etat.a(q[0]); await agir(); ok(Etat.a(q[0]) == n, "pas deux fois le meme")
 	# sac
 	j.heros.global_position = Vector3(-6, 0.2, 5.4); await im(20); Etat.ajouter("rosee", 2); Etat.vie = 20; j.carnet("sac"); ok(get_tree().paused and j.hud.ecran == "carnet:sac", "le carnet s'ouvre et arrete le temps"); await clic("Rosée"); ok(Etat.vie > 20 and Etat.a("rosee") == 1, "boire dans le sac"); Etat.vie = Etat.vie_max(); await clic("Rosée"); ok(Etat.a("rosee") == 1, "pas de gaspillage")
-	for k in 5: j.hud.carnet.tourner(1); await get_tree().process_frame
-	ok(j.hud.ecran == "carnet:sac", "tour des cinq pages"); await fermer(); ok(not get_tree().paused, "le jeu reprend")
+	for k in Carnet.N: j.hud.carnet.tourner(1); await get_tree().process_frame
+	ok(j.hud.ecran == "carnet:sac", "tour des six pages"); await fermer(); ok(not get_tree().paused, "le jeu reprend")
 	# evolution
 	Etat.gagner(Etat.PAR_NIVEAU[6]); ok(Etat.points() == Etat.niveau - 1, "%d pages au niveau %d" % [Etat.points(), Etat.niveau]); j.carnet("arbre"); var f0 := Etat.force(); await clic("Riposte"); ok(Etat.rang("l3") == 0, "page fermee refusee"); await clic("Tranchant"); ok(Etat.rang("l1") == 1 and Etat.force() > f0, "Tranchant : force %.1f puis %.1f" % [f0, Etat.force()]); await clic("Quatrième"); await clic("Quatrième"); ok(Etat.rang("l2") == 1, "rang maximum respecte")
 	var reste := Etat.points(); await clic("Tout redis"); ok(Etat.rang("l1") == 1, "demande confirmation"); await clic("Vraiment"); ok(Etat.depense() == 0 and Etat.points() == reste + 2, "pages rendues"); await clic("Tranchant"); await clic("Quatrième"); await clic("Riposte"); await fermer()
@@ -296,7 +296,7 @@ func e_quetes() -> void:
 	for id: String in Butin.COFFRES:
 		var q: Array = Butin.COFFRES[id]; await poser(Vector3(q[0] + 1.0, 0, q[1])); await agir(); await im(40); ok(Etat.fait(id), "%s ouvert" % id)
 	j.garder(); Etat.quetes.suivie = "ambre"; j.garder(); var av := JSON.stringify([Etat.quetes, Etat.sac], "", true); Etat.neuf(); Etat.charger(); if JSON.stringify([Etat.quetes, Etat.sac], "", true) != av: print("   ", av, "\n   ", JSON.stringify([Etat.quetes, Etat.sac], "", true))
-	ok(JSON.stringify([Etat.quetes, Etat.sac], "", true) == av, "quetes gardees dans la sauvegarde"); j.hud.ouvrir("carnet:quetes"); await im(3); ok(j.hud.options().size() == 5 + 6, "six quetes dans le carnet"); j.fermer()
+	ok(JSON.stringify([Etat.quetes, Etat.sac], "", true) == av, "quetes gardees dans la sauvegarde"); j.hud.ouvrir("carnet:quetes"); await im(3); ok(j.hud.options().size() == Carnet.N + 6, "six quetes dans le carnet"); j.fermer()
 func e_film() -> void:
 	j.auto = false; j.hud.ecran = ""; j.ouverture(); j.auto = true; await get_tree().create_timer(2.0).timeout; ok(j.cine != null and j.cine.k == 0, "la cinematique commence"); await get_tree().create_timer(42.0).timeout; ok(j.cine == null and j.joue, "elle finit seule"); await parler(); await im(120); await parler(); ok(Etat.fait("epee") and not j.heros.bloque, "et le jeu commence")
 	j.quitter_titre(); await im(20); j.auto = false; j.ouverture(); j.auto = true; await get_tree().create_timer(3.0).timeout; j.cine.passer(); await im(3); ok(j.cine != null, "une seule touche ne coupe pas"); j.cine.passer(); await im(5); ok(j.cine == null and j.joue, "deux touches passent la cinematique")
@@ -1514,3 +1514,88 @@ func e_sauvegarde() -> void: # coupures, fichiers abimes, version plus recente, 
 	j.continuer(); await im(20); ok(j.joue and Etat.essences == ["leger"] and Etat.croquis == ["caisse"] and not Etat.fait("pont") and Etat.a("relieur") == 1, "les pages abimees restent blanches, le reste se lit"); j.garder(); ok(Etat.finir(), "et se sauve"); j.quitter_titre()
 	Etat._lire_reglages({"son": "fort", "musique": 7.0, "vr_halo": 1.0, "zut": 3}); ok(Etat.reglages.son is float and Etat.reglages.musique == 1.0 and Etat.reglages.vr_halo is bool and not Etat.reglages.has("zut"), "reglages abimes")
 	var vrai := Etat.fichier; await partie(F, ["leger"], Vector3(-6, 0.2, 5.4)); Etat.fichier = "user://dossier_absent/partie.json"; j.garder(); ok(not Etat.finir(), "ecriture refusee"); j.pause(); j.quitter_titre(); ok(j.joue and j.hud.ecran == "pause", "on ne quitte pas sans prevenir"); j.quitter_titre(); ok(not j.joue and j.hud.ecran == "titre", "la deuxieme fois, si"); Etat.fichier = vrai; _nettoie()
+# ---------------------------------------------------------------- 0.14 : les Lumignons
+const MOTS := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie"]
+func e_lumignons() -> void:
+	await partie(T + ["carnet_dit", "faille_dit"], MOTS, Vector3(-2, 0.2, 8)); await parler(3); ok(Etat.equipe == ["meche", "goutte", "brin"] and Etat.lums.size() == 3, "les trois du depart ont un nom"); ok(j.esprits.size() == 3 and j.esprits.all(func(e: Node3D) -> bool: return e.visible), "ils volent autour de Haru")
+	ok(Lumi.L.size() == 27 and Nid.L.size() == 24 and Nid.L.keys().all(func(k: String) -> bool: return Lumi.L.has(k)), "vingt-quatre cachettes"); for r: Array in Lumi.REGIONS: ok(Lumi.L.values().filter(func(q: Dictionary) -> bool: return q.reg == r[0]).size() == 3, "trois Lumignons : " + r[1])
+	var fams := []; for a: String in Lumi.L: for b: String in Lumi.L: for c: String in Lumi.L: var k := Lumi.cle([a, b, c]); if not k in fams: fams.append(k)
+	ok(fams.size() == 20 and fams.all(func(k: String) -> bool: return Lumi.GESTES.has(k)), "vingt grands gestes, tous nommes")
+	# une vieille partie, d'avant les Lumignons
+	Etat.niveau = 19; Etat.xp = Etat.PAR_NIVEAU[18]; Etat.lums = {}; Etat.equipe = []; j.garder(); Etat.finir(); ok(Etat.charger() and Etat.lums.is_empty(), "une partie sans Lumignons se charge"); j.continuer(); await im(10); ok(Etat.equipe.size() == 3 and Lumi.niv("meche") == 13, "ils la rejoignent, deja grands (niveau %d)" % Lumi.niv("meche")); ok(Lumi.forme("meche") == 1, "deuxieme allure")
+	var x := int(Etat.lums.meche); Etat.lums["tison"] = 0; j.lumi.apprendre(100); ok(int(Etat.lums.meche) == x + 100 and int(Etat.lums.tison) == 50, "l'equipe apprend tout, les autres la moitie")
+	# le carnet
+	j.carnet("lumi"); await get_tree().process_frame; ok(j.hud.options().size() == Carnet.N + 30, "la page des Lumignons (%d cases)" % j.hud.options().size()); j.hud.choix = Carnet.N + 1; j.hud.valider(); ok(j.lumi.place == 1, "on choisit la place"); j.hud.choix = Carnet.N + 3 + Lumi.L.keys().find("tison"); j.hud.valider(); ok(Etat.equipe == ["meche", "tison", "brin"], "Tison remplace Goutte"); j.hud.choix = Carnet.N + 3 + Lumi.L.keys().find("comete"); j.hud.valider(); ok(not "comete" in Etat.equipe, "pas ceux qu'on n'a pas"); await fermer()
+	var av := JSON.stringify([Etat.lums, Etat.equipe]); j.garder(); Etat.finir(); Etat.neuf(); Etat.charger(); ok(JSON.stringify([Etat.lums, Etat.equipe]) == av, "equipe gardee dans la sauvegarde")
+	Etat.sauver(); Etat.finir(); var f := FileAccess.open(Etat.fichier, FileAccess.READ); var d: Dictionary = JSON.parse_string(f.get_as_text()); f.close(); d.equipe = ["meche", "meche", 4, "dragon"]; d.lums = {"meche": "abc", "dragon": 5, "brin": 40}; f = FileAccess.open(Etat.fichier, FileAccess.WRITE); f.store_string(JSON.stringify(d)); f.close(); ok(Etat.charger(), "une page abimee se lit"); Lumi.assurer(); ok(Etat.equipe.size() == 3 and not Etat.lums.has("dragon"), "et l'equipe est refaite")
+	# chaque don, face a de vraies creatures
+	await partie(T + ["carnet_dit", "faille_dit"], MOTS, Vector3(4, 0.2, 38)); Etat.niveau = 19; Etat.vie = Etat.vie_max(); j.libre_t = 0.0
+	for id: String in Lumi.L: Etat.lums[id] = Etat.PAR_NIVEAU[18]
+	for id: String in Lumi.L:
+		for e in j.ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi: e.partir()
+		j.heros.global_position = Vector3(4, 0.2, 38); j.heros.invincible = 99.0; j.lumi.remettre(); Etat.equipe = [id, "brin" if id != "brin" else "meche", "goutte" if id != "goutte" else "meche"]; j.lumi.habiller()
+		for g: String in ["garde", "gobelin", "encrier"]: j.naitre(g, Vector3(4, 0, 38) + Vector3([3.2, -3.4, 0.4][["garde", "gobelin", "encrier"].find(g)], 0, -3.0)); j.ennemis[-1].niv = 12
+		await im(60); for e in j.vivants(): if e is Ennemi: e.fache = true
+		Etat.vie = Etat.vie_max() * 0.4; Etat.magie = 2.0; j.heros.unisson = 0.0; j.heros.ronde = 9.0; j.lumi.bulles = 0; j.lumi.dur_t = 0.0; j.lumi.regen_t = 0.0; var pv := 0.0; for e in j.vivants(): pv += e.pv
+		var fait: bool = j.lumi.agir(id, 0); var u: float = j.heros.unisson; var mg := Etat.magie; var ro: float = j.heros.ronde; await im(110); var pv2 := 0.0; for e in j.vivants(): pv2 += e.pv
+		var q: Dictionary = Lumi.L[id]; var effet: bool = {"b": pv2 < pv - 1.0, "r": Etat.vie > Etat.vie_max() * 0.41 or mg > 4.0 or u > 4.0 or ro < 8.0, "e": j.lumi.bulles > 0 or j.lumi.dur_t > 0.0, "v": true}[q.fam]; ok(fait and effet, "%s (%s) : pv %d -> %d, vie %d%%" % [q.nom, q.fait, pv, pv2, roundi(100 * Etat.vie / Etat.vie_max())])
+	# livres a eux-memes, ils se battent sans que Haru bouge
+	for e in j.ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi: e.partir()
+	await im(40); Etat.equipe = ["meche", "goutte", "brin"]; j.lumi.remettre(); j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; j.heros.invincible = 99.0; j.naitre("gobelin", Vector3(4, 0, 34)); var ga: Ennemi = j.ennemis[-1]; await im(60); ga.fache = true; var pa := ga.pv; await im(200); ok(ga.pv == pa, "sages, ils regardent"); j.lumi.sage = false; j.lumi.bulles = 0; await im(700); ok(not is_instance_valid(ga) or ga.pv < pa, "seuls, ils attaquent"); ok(j.lumi.bulles == 1, "et Brin protege"); j.lumi.sage = true; j.nilwen.process_mode = Node.PROCESS_MODE_INHERIT
+	# une bulle arrete un coup, et un seul
+	for e in j.ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi: e.partir()
+	await im(40); Etat.vie = Etat.vie_max(); j.lumi.remettre(); j.lumi.bulles = 1; j.heros.invincible = 0.0; j.heros.relever(); j.heros.invincible = 0.0; j.heros.recevoir(30, Vector3(6, 0, 38)); ok(Etat.vie == Etat.vie_max() and j.lumi.bulles == 0, "la bulle arrete le coup"); j.heros.invincible = 0.0; j.heros.recevoir(30, Vector3(6, 0, 38)); var p1 := Etat.vie_max() - Etat.vie; ok(p1 > 5, "le suivant passe (%d)" % p1); Etat.vie = Etat.vie_max(); j.lumi.dur = 0.45; j.lumi.dur_t = 3.0; j.heros.mode = "libre"; j.heros.invincible = 0.0; j.heros.recevoir(30, Vector3(6, 0, 38)); ok(Etat.vie_max() - Etat.vie < p1 * 0.6, "peau dure (%d)" % (Etat.vie_max() - Etat.vie))
+func e_gestes() -> void: # les vingt grands gestes
+	await partie(T + ["carnet_dit", "faille_dit"], MOTS, Vector3(4, 0.2, 38)); j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; Etat.niveau = 19; for id: String in Lumi.L: Etat.lums[id] = Etat.PAR_NIVEAU[18]
+	var de := {"b": ["meche", "tison", "comete"], "r": ["goutte", "nimbe", "sirop"], "e": ["brin", "quartz", "mousse"], "v": ["murmure", "gresil", "eclipse"]}
+	for k: String in Lumi.GESTES:
+		for e in j.ennemis.duplicate(): if is_instance_valid(e) and e is Ennemi: e.partir()
+		var L := []; for i in 3: L.append(de[k[i]][k.left(i).count(k[i])])
+		Etat.equipe = L; j.lumi.remettre(); for i in 3: j.lumi.att[i] = 99.0
+		j.heros.relever(); j.heros.global_position = Vector3(4, 0.2, 38); for g: String in ["garde", "gobelin", "encrier"]: j.naitre(g, Vector3(4, 0, 38) + Vector3([3.2, -3.4, 0.4][["garde", "gobelin", "encrier"].find(g)], 0, -3.0))
+		await im(50); j.heros.invincible = 99.0; Etat.vie = Etat.vie_max() * 0.2; Etat.magie = 0.0; j.heros.unisson = 0.0; j.heros.ronde = 0.0; var pv := 0.0; for e in j.vivants(): pv += e.pv
+		j.heros.e.coup("lumignons"); await im(12); var sonnes: int = j.vivants().filter(func(e: Node3D) -> bool: return e is Ennemi and (e.mode == "sonne" or e.englue > 0.0)).size(); var bu: int = j.lumi.bulles; await im(285); var pv2 := 0.0; for e in j.vivants(): pv2 += e.pv
+		var s := Etat.vie / Etat.vie_max() - 0.2; ok(absf(s - 0.39 * (2.0 + k.count("r")) / 3.0) < 0.05 and (pv2 < pv - 20.0) == (k.count("b") > 0) and (bu > 0) == (k.count("e") > 0) and (sonnes > 0) == (k.count("v") > 0), "%s, %s : soin %d %%, pv %d -> %d, bulles %d, genes %d" % [k, Lumi.GESTES[k], roundi(s * 100), pv, pv2, bu, sonnes])
+func _nid(id: String, vas := true) -> void: # le robot resout la cachette, avec les touches d'un joueur
+	var n: Nid = j.lumi.nids[id]; var q: Dictionary = Nid.L[id]; var w := int(q.get("m", 0)); j.monde.attendre(Regions.de(q.p.x)); var de := Vector3(q.p.x + 0.4, 0, q.p.y + 3.0); if j.monde.bord(de.x, de.z).x > -0.5: de = Vector3(q.p.x, 0, q.p.y - 3.0)
+	var h := j.heros; de.y = j.monde.sol(de.x, de.z) + 0.2; h.global_position = de; h.velocity = Vector3.ZERO; h.sur = de; j.nilwen.rejoindre(de + Vector3(1, 0, 0.4), false); Etat.vie = Etat.vie_max(); await im(40); await parler(4)
+	if w > 0: ok(not n.visible, id + " : invisible en Aurelune"); j.camps.vider(); await net(); h.global_position = de; h.velocity = Vector3.ZERO; await im(20); await j.avant.changer(); await im(60); await parler(5); ok(j.avant.monde == w, "passe dans l'autre monde (%s)" % j.hud.toasts)
+	ok(n.visible, id + " est la, a %.1f m" % h.global_position.distance_to(n.sol)); if vas: await aller(n.sol + (h.global_position - n.sol).normalized() * 1.5, 0.4, 8)
+	match str(q.g):
+		"mot":
+			await agir(); ok(j.hud.lignes.size() > 0, "il se plaint"); await parler(); var faux: String = "lourd" if q.mot != "lourd" else "rebond"; await viser(n, faux); ok(not Etat.lums.has(id), "le mauvais mot ne suffit pas"); await viser(n, q.mot); await im(60)
+		"don": Etat.sac.erase(q.veut); await im(5); await agir(); await parler(); ok(not Etat.lums.has(id), "rien a offrir"); Etat.ajouter(q.veut, int(q.n) + 1); await im(5); await agir(); await im(10); ok(Etat.a(q.veut) == 1, "cadeau donne")
+		"suite":
+			await aller(n.sol + (h.global_position - n.sol).normalized() * 0.9, 0.3, 5); await agir(); await parler(); await _joue(n)
+			ok(n.etat == "joue", "la chanson est finie : %s" % [n.suite]); var f := (int(n.suite[0]) + 1) % 4; await aller(n.lampes[f].global_position, 0.45, 6); await agir(); ok(n.etat == "chante", "une fausse note : elle recommence"); await _joue(n)
+			for k in n.suite.duplicate(): await aller(n.lampes[k].global_position, 0.45, 6); await agir(); await im(20)
+		"course":
+			await agir(); await parler(); ok(n.etat == "court", "c'est parti"); var t0 := j.t; for k in q.par.size(): await aller(n._point(k), 1.2, 14)
+			await im(10); print("   course : ", snappedf(j.t - t0, 0.1), " s sur ", q.s)
+		"son": ok(not n.perso.visible, "on ne le voit pas"); await aller(n.sol, 0.8, 8)
+		"calme": h.e.dir = Vector2.ZERO; await im(200); ok(n.calme > 1.5, "il sort un peu (%.1f)" % n.calme); await aller(n.sol + Vector3(2.6, 0, 0.5), 0.5, 4); await im(5); ok(n.calme < 1.0 and not Etat.lums.has(id), "un pas, et il rentre"); await im(430)
+		"fuite":
+			for i in 3000:
+				if Etat.lums.has(id): break
+				var d := (n.global_position - h.global_position) * Vector3(1, 0, 1); h.e.dir = Vector2(d.x, d.z).normalized(); if not j.hud.lignes.is_empty(): await parler()
+				if i % 90 == 89 and h.velocity.length() < 1.0: h.e.coup("saut")
+				await im(1)
+			h.e.dir = Vector2.ZERO
+	await im(20); ok(Etat.lums.has(id), id + " trouve"); await parler(); ok(not h.bloque and not id in Etat.equipe, "la partie continue")
+	if w > 0: j.avant.changer(); await im(200); await parler(4); ok(j.avant.monde == 0, "retour en Aurelune")
+func _nids(r: String) -> void:
+	await partie(T + ["mondes", "r_fin", "encre", "carnet_dit", "faille_dit"], MOTS, Vector3(-2, 0.2, 8)); Etat.niveau = 28; Etat.xp = Etat.PAR_NIVEAU[27]; Etat.vie = Etat.vie_max(); await parler(4)
+	for id: String in Nid.L: if Lumi.L[id].reg == r: await _nid(id)
+	ok(Lumi.trouves() == 3, "trois de trouves"); j.garder(); Etat.finir(); j.continuer(); await im(20); ok(Lumi.trouves() == 3 and Nid.L.keys().filter(func(k: String) -> bool: return Etat.lums.has(k)).all(func(k: String) -> bool: return not j.lumi.nids[k].cible()), "et ils le restent")
+func e_nidval() -> void: await _nids("val")
+func e_nidsylve() -> void: await _nids("sylve")
+func e_nidmines() -> void: await _nids("mines")
+func e_nidbazar() -> void: await _nids("bazar")
+func e_nidlune() -> void: await _nids("lune")
+func e_nidcote() -> void: await _nids("cote")
+func e_nidciel() -> void: await _nids("ciel")
+func e_nidblanc() -> void: await _nids("blanc")
+func _joue(n: Nid) -> void:
+	for i in 1500:
+		if n.etat == "joue": break
+		await im(1)

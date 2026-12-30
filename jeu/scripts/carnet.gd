@@ -1,6 +1,6 @@
 class_name Carnet extends RefCounted
 # Le carnet de Haru : sac, equipement, evolution, carte. Et les etablis : forge, cuisine, boutique.
-const ONGLETS := [["sac", "Sac"], ["equip", "Équipement"], ["arbre", "Évolution"], ["quetes", "Quêtes"], ["carte", "Carte"]]; const N := 5
+const ONGLETS := [["sac", "Sac"], ["equip", "Équipement"], ["arbre", "Évolution"], ["lumi", "Lumignons"], ["quetes", "Quêtes"], ["carte", "Carte"]]; const N := 6
 const L := 1360.0; const H := 740.0
 var h: Hud; var jeu; var dessins: Texture2D = load("res://images/objets.svg"); var plan: Texture2D = load("res://images/carte.png"); var plan8: Texture2D = load("res://images/carte_cote.png") if ResourceLoader.exists("res://images/carte_cote.png") else plan; var plan10: Texture2D = load("res://images/carte_ciel.png") if ResourceLoader.exists("res://images/carte_ciel.png") else plan; var plan12: Texture2D = load("res://images/carte_blanc.png") if ResourceLoader.exists("res://images/carte_blanc.png") else plan; var plan11: Texture2D = load("res://images/carte_livre.png") if ResourceLoader.exists("res://images/carte_livre.png") else plan; var plan9: Texture2D = load("res://images/carte_abysse.png") if ResourceLoader.exists("res://images/carte_abysse.png") else plan; var plan3: Texture2D = load("res://images/carte_mines.png") if ResourceLoader.exists("res://images/carte_mines.png") else null; var plan4: Texture2D = load("res://images/carte_fourneau.png") if ResourceLoader.exists("res://images/carte_fourneau.png") else null; var plan2: Texture2D = load("res://images/carte_racines.png") if ResourceLoader.exists("res://images/carte_racines.png") else plan; var plan5: Texture2D = load("res://images/carte_reserve.png") if ResourceLoader.exists("res://images/carte_reserve.png") else plan; var plan6: Texture2D = _plan("carte_lune"); var plan7: Texture2D = _plan("carte_felure"); var plan13: Texture2D = _plan("carte_plumes"); var dit := ""; var dit_t := 0.0; var sur := false; var centre := Vector2(-59, -29); var suit := true
 static func _plan(n: String) -> Texture2D: return load("res://images/%s.png" % n) if ResourceLoader.exists("res://images/%s.png" % n) else null
@@ -36,7 +36,7 @@ func cases() -> Array: # [nom, action, place, genre, id]
 		var ou := page(); var R := recettes()
 		for i in R.size(): c.append([_nom_recette(R[i]), _fabriquer.bind(R[i]), Rect2(p + Vector2(46, 96 + i * 80), Vector2(640, 70)), "recette", i])
 		c.append(["Partir", jeu.fermer, Rect2(p + Vector2(46, H - 78), Vector2(240, 50)), "bouton", ""]); return c
-	for i in N: c.append([ONGLETS[i][1], aller.bind(ONGLETS[i][0]), Rect2(p + Vector2(44 + i * 257, -30), Vector2(246, 58)), "onglet", ONGLETS[i][0]])
+	for i in N: c.append([ONGLETS[i][1], aller.bind(ONGLETS[i][0]), Rect2(p + Vector2(44 + i * 214, -30), Vector2(205, 58)), "onglet", ONGLETS[i][0]])
 	match page():
 		"sac":
 			var n := 0
@@ -52,6 +52,10 @@ func cases() -> Array: # [nom, action, place, genre, id]
 		"arbre":
 			for id: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[id]; c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + q.l * 112), Vector2(88, 88)), "page", id])
 			c.append(["Tout redistribuer" if not sur else "Vraiment tout effacer ?", _oublier, Rect2(p + Vector2(910, H - 82), Vector2(400, 50)), "bouton", ""])
+		"lumi":
+			if Etat.fait("lumignons"):
+				for i in 3: c.append([Lumi.L[Etat.equipe[i]].nom, _placer.bind(i), Rect2(p + Vector2(46 + i * 148, 84), Vector2(138, 138)), "place", Etat.equipe[i]])
+				var ks: Array = Lumi.L.keys(); for i in ks.size(): c.append([Lumi.L[ks[i]].nom if Etat.lums.has(ks[i]) else "?", _choisir.bind(ks[i]), Rect2(p + Vector2(46 + (i / 3) * 80, 292 + (i % 3) * 102), Vector2(74, 74)), "lumi", ks[i]])
 		"quetes":
 			var li := liste(); var pas := 57.0 if li.size() <= 11 else maxf(27.0, minf(39.0, 624.0 / li.size()))
 			for id: String in li: c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + (c.size() - N) * pas), Vector2(700, pas - 6)), "quete", id])
@@ -92,6 +96,11 @@ func _oublier() -> void:
 	if Etat.depense() == 0: dire("Rien à redistribuer.", false); return
 	if not sur: sur = true; dit = "Appuie encore pour reprendre toutes tes pages."; dit_t = 4.0; return
 	sur = false; Etat.oublier(); dire("Toutes tes pages sont de nouveau blanches."); jeu.garder()
+func _placer(i: int) -> void: jeu.lumi.place = i; dire("Choisis maintenant qui prendra la place de %s." % Lumi.L[Etat.equipe[i]].nom)
+func _choisir(id: String) -> void:
+	if not Etat.lums.has(id): dire("Tu ne l'as pas encore trouvé." if _connu(id) else "Tu n'es encore jamais passé par là.", false); return
+	var la: bool = id in Etat.equipe; dire(jeu.lumi.choisir(id), not la)
+func _connu(id: String) -> bool: return not Nid.L.has(id) or Etat.fait("vu_%d" % Butin.region(Vector3(Nid.L[id].p.x, 0, Nid.L[id].p.y)))
 func _partir(id: String) -> void:
 	if not Etat.fait("pierre_" + id): dire("Cette pierre dort encore. Approche-t'en une fois.", false); return
 	var non: String = jeu.pas_voyage()
@@ -126,11 +135,12 @@ func dessiner(dt: float) -> void:
 	else:
 		for i in N: var z: Rect2 = c[i][2]; var ici: bool = c[i][4] == page(); h.cadre(z, Color("#ff5b3e") if ici else E, P if i == h.choix else Hud.OR, 26, 4 if i == h.choix else 2); h.ecris(z.position + Vector2(0, 39), c[i][0], 26, Color.WHITE if ici else P, HORIZONTAL_ALIGNMENT_CENTER, z.size.x, 0, ici)
 		if Etat.points() > 0: var q: Vector2 = c[2][2].end - Vector2(24, 52); h.draw_circle(q, 18, Hud.OR); h.ecris(q + Vector2(-20, 8), str(Etat.points()), 22, E, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
-	if not page() in ["carte", "quetes"]: h.losange(p + Vector2(L - 118, 54 if not et else 44), 17); h.ecris(p + Vector2(L - 94, 63 if not et else 53), str(Etat.eclats), 27, E, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true)
+	if not page() in ["carte", "quetes", "lumi"]: h.losange(p + Vector2(L - 118, 54 if not et else 44), 17); h.ecris(p + Vector2(L - 94, 63 if not et else 53), str(Etat.eclats), 27, E, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true)
 	match page() if not et else "etabli":
 		"sac": _sac(p, c, s)
 		"equip": _equip(p, c, s)
 		"arbre": _arbre(p, c, s)
+		"lumi": _lumi(p, c, s)
 		"quetes": _quetes(p, c, s)
 		"carte": _carte(p, c, s)
 		"etabli": _etabli(p, c, s)
@@ -206,6 +216,30 @@ func _signe(m: Vector2, id: String, c: Color) -> void: # un petit dessin par pag
 		"n2": li.call([Vector2(-18, 18), Vector2(2, -2)], 5.0); h.draw_circle(m + Vector2(9, -5), 10, c); h.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -9), m + Vector2(18, -9), m + Vector2(9, -25)]), c)
 		"n4": h.draw_arc(m + Vector2(0, 12), 24, -2.5, -0.64, 20, c, 5, true); h.draw_arc(m - Vector2(0, 12), 24, 0.64, 2.5, 20, c, 5, true); h.draw_circle(m, 8, c)
 		"n5": li.call([Vector2(-16, 0), Vector2(16, 0)], 11.0); li.call([Vector2(0, -16), Vector2(0, 16)], 11.0)
+var tetes: Texture2D = load("res://images/lumignons.png") if ResourceLoader.exists("res://images/lumignons.png") else null
+func visage(p: Vector2, id: String, f: int, t: float, c := Color.WHITE) -> void: # la planche : neuf par ligne, trois allures l'une sous l'autre
+	var i: int = Lumi.L.keys().find(id); if tetes: h.draw_texture_rect_region(tetes, Rect2(p - Vector2(t, t) / 2, Vector2(t, t)), Rect2((i % 9) * 128, (i / 9 + f * 3) * 128, 128, 128), c)
+func _lumi(p: Vector2, c: Array, s: Array) -> void:
+	if c.size() == N: texte(p + Vector2(60, 130), "Pas encore de Lumignon. On raconte qu'une naine d'Aubeclaire en garde trois dans son grenier.", 640, 27, Hud.ENCRE); return
+	var k := Lumi.cle(Etat.equipe); var x := p.x + 500
+	h.ecris(Vector2(x, p.y + 110), "Grand geste", 21, Color("#b8703c")); texte(Vector2(x, p.y + 114), Lumi.GESTES[k], 280, 28, Color("#c8582e")); var y := p.y + 152.0; if h.f.get_string_size(Lumi.GESTES[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x > 280.0: y += 30.0
+	for f: String in "brev": var n := Lumi.nombre(f); if n > 0: h.draw_circle(Vector2(x + 8, y + 14), 7, Color(Lumi.FAMILLES[f][1])); y += texte(Vector2(x + 24, y), Lumi.EFFETS[f][n - 1], 262, 19, Color(Hud.ENCRE, 0.85)) + 3
+	for i in Lumi.REGIONS.size(): h.ecris(p + Vector2(40 + i * 80, 280), Lumi.REGIONS[i][1], 18, Color("#b8703c"), HORIZONTAL_ALIGNMENT_CENTER, 86)
+	for i in range(N, c.size()):
+		var z: Rect2 = c[i][2]; var id: String = c[i][4]; var q: Dictionary = Lumi.L[id]; var a := Etat.lums.has(id); var ch := i == h.choix; var co := Color(Lumi.FAMILLES[q.fam][1]); var g: bool = c[i][3] == "place"; var la: bool = id in Etat.equipe
+		h.cadre(z, (Color.WHITE if ch else co.lightened(0.72)) if a else Color("#e6d6ae"), Color("#ff5b3e") if ch else (co if g or a else Color("#d0bd8c")), 30 if g else 18, 5 if ch or (g and i - N == jeu.lumi.place) else (4 if la else 2)); visage(z.get_center(), id, Lumi.forme(id), z.size.x * 0.94, Color.WHITE if a else Color(0.25, 0.18, 0.38, 0.45))
+		if a: h.ecris(z.position + Vector2(-20, z.size.y + (28 if g else 21)), q.nom if g else "niv. %d" % Lumi.niv(id), 23 if g else 16, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, z.size.x + 40, 0, g)
+		if la and not g: h.draw_circle(z.position + Vector2(z.size.x - 8, 8), 9, Color("#4fc98a"))
+	h.ecris(p + Vector2(46, 640), "%d sur 24 trouvés" % Lumi.trouves(), 26, Color("#c8582e"), HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); texte(p + Vector2(46, 648), "Ils gagnent de l'expérience avec toi, et deux fois plus vite dans ton équipe.", 700, 21, Color(Hud.ENCRE, 0.7))
+	var r := Rect2(p + Vector2(800, 80), Vector2(510, 620)); h.cadre(r, Color("#fdeecb"), Color("#d9c08a"), 26, 2)
+	if not s[3] in ["place", "lumi"]: texte(r.position + Vector2(34, 60), "Trois Lumignons t'accompagnent. En combat, ils agissent tout seuls. Quand tu appelles leur ronde (%s), ils font leur grand geste : il dépend des familles que tu as réunies." % h.nom_touche("lumignons"), 442, 26, Hud.ENCRE); return
+	var id: String = s[4]; var q: Dictionary = Lumi.L[id]; var co := Color(Lumi.FAMILLES[q.fam][1]); var a := Etat.lums.has(id); h.draw_circle(r.position + Vector2(255, 132), 108, co); h.draw_circle(r.position + Vector2(255, 132), 101, co.lightened(0.68)); visage(r.position + Vector2(255, 130), id, Lumi.forme(id), 196, Color.WHITE if a else Color(0.25, 0.18, 0.38, 0.55))
+	h.ecris(r.position + Vector2(0, 280), q.nom if a else "???", 34, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 0, true); h.ecris(r.position + Vector2(0, 310), "%s : %s" % [Lumi.FAMILLES[q.fam][0], Lumi.FAMILLES[q.fam][2]], 22, co.darkened(0.25), HORIZONTAL_ALIGNMENT_CENTER, r.size.x)
+	if not a: texte(r.position + Vector2(34, 336), str(q.ou) if _connu(id) else "Ses traces mènent dans une région où tu n'es encore jamais allé.", 442, 26, Color(Hud.ENCRE, 0.85)); return
+	var n := Lumi.niv(id); var xp := int(Etat.lums[id]); var x0: int = Etat.PAR_NIVEAU[n - 1]; var x1: int = Etat.PAR_NIVEAU[mini(n, Etat.PAR_NIVEAU.size() - 1)]; h.ecris(r.position + Vector2(34, 350), "Niveau %d" % n, 22, Hud.ENCRE, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); h.barre(Rect2(r.position + Vector2(160, 334), Vector2(310, 16)), clampf(float(xp - x0) / maxi(1, x1 - x0), 0, 1) if x1 > x0 else 1.0, 0, co, Color(1, 1, 1, 0.35))
+	var y2 := 366.0; y2 += texte(r.position + Vector2(34, y2), q.desc, 442, 22, Color(Hud.ENCRE, 0.75)) + 8; y2 += texte(r.position + Vector2(34, y2), q.don, 442, 24, Color("#2f8a5a")) + 8; var fo := Lumi.forme(id); if fo < 2: h.ecris(r.position + Vector2(34, 536), "Change d'allure au niveau %d" % Lumi.PALIERS[fo], 21, Color("#b8703c"))
+	if id in Etat.equipe: h.ecris(r.position + Vector2(0, 589), "Dans ton équipe" if s[3] == "lumi" else "Choisis-le pour le remplacer", 24, Color("#2f8a5a"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 0, true)
+	else: var l := h.touche(r.position + Vector2(34, 562), h.nom_touche("valide")); h.ecris(r.position + Vector2(48 + l, 589), "À la place de " + Lumi.L[Etat.equipe[jeu.lumi.place]].nom, 25, Hud.ENCRE)
 func _quetes(p: Vector2, c: Array, s: Array) -> void:
 	if c.size() == N: texte(p + Vector2(60, 110), "Pas encore de quête. Les habitants qui ont besoin d'aide ont un « ! » au-dessus de la tête.", 660, 27, Hud.ENCRE)
 	for i in range(N, c.size()):

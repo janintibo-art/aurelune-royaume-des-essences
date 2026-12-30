@@ -13,7 +13,7 @@ Univers, noms, personnages, compositions et modèles originaux. Les instruments 
 **Règles.**
 - Haru apprend une Essence en touchant une chose qui la porte fort, puis la pose à distance. Deux poses à la fois : la troisième efface la plus ancienne.
 - LÉGER : une chose monte et flotte ; un ennemi décolle. LOURD : une chose pèse ; un ennemi est ralenti.
-- Combat : trois coups enchaînés, coup lourd, esquive, Croissant d'aube (magie), Ronde des Lumignons (soin). Les gobelins possédés ne meurent pas : leur masque d'encre se brise.
+- Combat : trois coups enchaînés, coup lourd, esquive, Croissant d'aube (magie), Ronde des Lumignons (soin et grand geste, selon l'équipe de trois). Les gobelins possédés ne meurent pas : leur masque d'encre se brise.
 - Évolution : niveaux, éclats de lune, et Aubeclaire, village à rebâtir (forge, auberge, arbre-lanterne) dont chaque bâtiment renforce Haru.
 
 **Chapitre 1 (tranche jouable).** Ruines du Seuil, prairie, rocher, Aubeclaire, clairière des gobelins, Temple des Poids (caisse, canal, balance), Sentinelle.
@@ -37,3 +37,7 @@ Univers, noms, personnages, compositions et modèles originaux. Les instruments 
 **Chapitre 7, le Royaume.** Tout le monde veut habiter Aubeclaire. Haru va chercher six habitants, et le village devient un royaume. Alors arrive le Point Final, très poli : l'histoire est réussie, il vient la fermer. Aubeclaire tient la place, et Haru change son point en trois points. Il reste, sous le nom de Points de Suspension, pour savoir la suite. La couronne est en papier de masque, et chacun la porte un jour.
 
 **Chapitre 8, les Îles Décousues.** Au-dessus des nuages, le ciel est cousu. Bobine, la vieille couturière d'Ourlebrume, n'y voit plus, et n'a pas osé le dire. Son Grand Ciseau est resté seul dans sa boîte ; il a cru que c'était sa faute, et il s'est mis à couper tout ce qui dépasse, îles comprises. Haru apprend LIÉ, range les îles et entre dans la Reliure. On ne bat pas le Grand Ciseau : on recoud la page qu'il déchire. Bobine lui dit enfin que c'était bien coupé.
+
+## Les Lumignons (0.14)
+
+Un Lumignon naît d'un mot que plus personne ne dit. Il en garde l'humeur. Vingt-sept ont un nom : Mèche, Goutte et Brin depuis le début, et trois par région. Quatre familles : Braise (attaque), Rosée (soigne), Écorce (protège), Brise (gêne l'ennemi). Haru en emmène trois. Le détail est dans `plan_lumignons.md`, les textes dans `jeu/scripts/lumi.gd` et `jeu/scripts/nid.gd`.

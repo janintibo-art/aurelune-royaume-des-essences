@@ -1,6 +1,6 @@
-# Aurelune, les Lumignons (version 0.14, proposition)
+# Aurelune, les Lumignons (version 0.14)
 
-Tibo, le 30/12/2026 : « Impecable on peut continuer ». Proposé, pas encore validé.
+Tibo, le 30/12/2026 : « Impecable on peut continuer ». Puis, sur la proposition : « Les compagnon c est tres bien ».
 
 ## L'idée
 
