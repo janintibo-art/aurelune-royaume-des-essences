@@ -49,7 +49,9 @@ func _voulu() -> Vector3:
 	if jeu.cine: var s: Vector4 = jeu.cine.siege(); return Vector3(s.x, s.y, s.z)
 	if peau: return h + Vector3.UP * YEUX
 	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce", "sorel", "maree", "point", "grand_ciseau", "la_rature"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
+var cap_e := 0.0; var tete_e := Vector3.ZERO; var suit := false; var menu0 := false; var cap1 := 0.0 # le panneau : ou il est tourne, d'ou on le regarde
 func _process(dt: float) -> void:
+	var place := recentre > 0
 	if jeu.heros == null: return
 	var h: Heros = jeu.heros; var menu: bool = hud.ecran != ""; var hp := h.global_position
 	var ws: float = PEAU if peau or jeu.cine else MAQUETTE; if absf(world_scale - ws) > 0.01: world_scale = ws; recentre = 3; noir = 1.0
@@ -68,10 +70,15 @@ func _process(dt: float) -> void:
 	lame.visible = peau and not jeu.cine and h.epee.visible and jeu.joue and not menu and hud.lignes.is_empty(); lame.scale = Vector3.ONE * (0.72 if peau else world_scale * 0.42); h.corps.visible = not (peau and jeu.joue); h.doux = peau
 	for e in jeu.esprits: e.visible = Etat.fait("lumignons") and not peau
 	if peau and h.mode == "libre" and not h.bloque: h.corps.rotation.y = regard() + PI
-	# panneau : pres du regard, sans y etre colle
+	# panneau : un menu ouvert reste ou il est, on tourne la tete pour en lire les bords ; en jeu il suit, avec du mou
 	ecran.global_position += ancre - ancre0
-	var a := regard(); var av := Vector3(-sin(a), 0, -cos(a)); var ep := cam.global_position + (av * 1.5 + Vector3.DOWN * (0.10 if menu or not jeu.joue else 0.20)) * world_scale
-	var tr := Transform3D(Basis.looking_at(ep - cam.global_position, Vector3.UP), ep); var k := 1.0 if ecran.global_position.distance_to(ep) > 3.0 * world_scale else 1 - exp(-6 * dt)
+	var a := regard(); tete_e += ancre - ancre0; cap_e += cap - cap1; cap1 = cap; var ecart := absf(wrapf(a - cap_e, -PI, PI)); var bouge := tete_e.distance_to(cam.global_position) / world_scale
+	if place or (menu and not menu0) or bouge > 3.0: cap_e = a; tete_e = cam.global_position; suit = false
+	elif ecart > (1.05 if menu else 0.38) or (menu and bouge > 0.6): suit = true # on lui tourne vraiment le dos, ou on s'est deplace
+	if suit: cap_e = lerp_angle(cap_e, a, 1 - exp(-6 * dt)); suit = absf(wrapf(a - cap_e, -PI, PI)) > 0.05
+	if suit or not menu: tete_e = cam.global_position
+	menu0 = menu; var av := Vector3(-sin(cap_e), 0, -cos(cap_e)); var ep := tete_e + (av * 1.5 + Vector3.DOWN * (0.10 if menu or not jeu.joue else 0.20)) * world_scale
+	var tr := Transform3D(Basis.looking_at(ep - tete_e, Vector3.UP), ep); var k := 1.0 if ecran.global_position.distance_to(ep) > 3.0 * world_scale else 1 - exp(-6 * dt)
 	ecran.global_transform = Transform3D(Basis(ecran.global_basis.orthonormalized().get_rotation_quaternion().slerp(tr.basis.get_rotation_quaternion(), k)), ecran.global_position.lerp(ep, k)).scaled_local(Vector3.ONE * world_scale)
 	_epee(dt); _commandes(dt, h, menu)
 var calme := 0.0

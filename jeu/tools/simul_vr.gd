@@ -28,7 +28,7 @@ func _ready() -> void:
 	var pv2 := 0.0
 	for e in j.ennemis: if is_instance_valid(e): pv2 += e.pv
 	verif("vrais coups d'epee : %d puis %d points de vie" % [pv, pv2], pv2 < pv - 30); await im(20); var m0: String = h.mode; verif("main immobile : pas de coup", m0 != "coup"); await im(130); await lire()
-	await gestes(h)
+	await gestes(h); await panneau()
 	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); await viser(j.choses[0]); await im(10); verif("laser sur le rocher", j.visee == j.choses[0]); await photo("vr_laser"); await gach("right_hand", "grip"); await im(70); verif("Essence posee a la poignee", j.choses[0].essence == "leger"); await viser(j.choses[0]); await gach("right_hand", "grip"); await im(30); verif("et reprise", j.choses[0].essence == "")
 	var c0: float = v.cap
 	for x: float in [1.0, 1.0, 1.0, -1.0]: entree("right_hand", "primary", Vector2(x, 0)); await im(8); entree("right_hand", "primary", Vector2.ZERO); await im(8)
@@ -65,6 +65,12 @@ func _saut(n: int, perdue: bool) -> int: # la main reapparait 60 cm plus loin ; 
 	mainD += Vector3(-0.5, 0.35, 0.1)
 	for i in 25: await im(1); k += 1 if j.heros.mode == "coup" else 0
 	mainD = m; await im(70); return k
+func _vu() -> float: var q: Vector3 = v.ecran.global_position - v.cam.global_position; return absf(wrapf(atan2(-q.x, -q.z) - v.regard(), -PI, PI)) # ecart entre le regard et le milieu du panneau
+func panneau() -> void: # le menu ouvert ne suit pas la tete
+	var r := regard; await im(60); await bouton("left_hand", "menu_button"); await im(60); verif("menu ouvert en face (%.2f)" % _vu(), j.hud.ecran == "pause" and _vu() < 0.08); var p: Vector3 = v.ecran.global_position
+	for s: float in [0.45, -0.45]: regard = r + s; await im(90); verif("tete tournee de %.2f : le menu ne bouge pas (%.2f)" % [s, _vu()], v.ecran.global_position.distance_to(p) < 0.05 and absf(_vu() - 0.45) < 0.06)
+	await photo("vr_menu_fixe"); await cliquer("Musique"); verif("on clique encore dessus", j.hud.ecran == "pause"); regard = r + 1.5; await im(120); verif("dos tourne : il revient en face (%.2f)" % _vu(), _vu() < 0.1); await bouton("right_hand", "by_button"); await im(30)
+	regard = r; await im(120); var g := _vu(); regard = r + 0.2; await im(60); verif("en jeu, un petit coup d'oeil ne l'entraine pas (%.2f)" % _vu(), absf(_vu() - g) > 0.1); regard = r + 0.8; await im(120); verif("mais il suit (%.2f)" % _vu(), _vu() < 0.1); regard = r; await im(90)
 func gestes(h: Heros) -> void: # manette perdue, recentrage, gachette et geste ensemble, reglage coupe
 	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); await im(40)
 	verif("temoin : un geste sec frappe", await _saut(1, false) > 0); v.reel = true; verif("manette perdue puis retrouvee plus loin : pas de coup", await _saut(12, true) == 0); v.reel = false

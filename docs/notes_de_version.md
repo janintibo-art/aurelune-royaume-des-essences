@@ -1,4 +1,4 @@
-**Version 0.12.1**, une sauvegarde plus sûre.
+**Version 0.12.1**, des menus VR qui restent en place et une sauvegarde plus sûre.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,6 +9,7 @@
 
 **Dans cette version**
 
+- Au casque, un menu ouvert reste en place : on peut tourner la tête pour lire ses bords. Il ne revient en face que si on lui tourne le dos. En jeu, le panneau suit le regard avec du mou.
 - La sauvegarde garde toujours une copie de secours. Si le PC ou le casque s'éteint pendant l'écriture, la partie reprend un tout petit peu plus tôt au lieu d'être perdue.
 - Une partie illisible n'est plus remplacée par une nouvelle : le jeu prévient, et le fichier est mis de côté.
 - L'enregistrement se fait à côté du jeu, sans retenir l'image.
