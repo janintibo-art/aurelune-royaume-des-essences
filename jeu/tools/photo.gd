@@ -359,3 +359,10 @@ func s_y_deux() -> void: await duel7(1.7, 2)
 func s_y_trois() -> void: await duel7(2.0, 3)
 func s_y_fete() -> void: await roy(["y_point", "y_siege", "y_final", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(37.2, 0.2, 18.4), PI + 0.1, -0.15); await im(60)
 func s_y_fin() -> void: await roy(["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(33.5, 0.2, 19.0), 2.2, -0.2); j.hud.ouvrir("fin7"); await im(20)
+func s_c_fil() -> void: # l'Essence LIE : une ile, sa borne, deux coussins
+	await roy(["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"], 1, Vector3(38, 0.2, 27.5), 0.0, -0.05); Etat.essences.append("lie"); Etat.choisi = 6; Etat.niveau = 22; Etat.vie = Etat.vie_max(); var L := []
+	for q: Array in [["ile", Vector3(41, 3.6, 17)], ["borne", Vector3(35, 0, 22)], ["caisse", Vector3(39.4, 0.67, 24.4)]]:
+		var c := Chose.new(); c.jeu = j; c.genre = q[0]; c.id = "p_" + q[0]; c.position = q[1]
+		if q[0] == "caisse": c.forme = "caisse_cousue"; c.cousu = true
+		j.add_child(c); j.choses.append(c); L.append(c)
+	await im(6); L[0].sceller("lie"); L[1].sceller("lie"); j.posees.append(L[0]); j.posees.append(L[1]); await im(40)

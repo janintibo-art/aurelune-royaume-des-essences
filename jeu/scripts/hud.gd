@@ -91,6 +91,10 @@ func glyphe(p: Vector2, e: String, r: float, plein := true) -> void: # le signe 
 	if e == "collant": # deux choses qui n'en font plus qu'une
 		var k2 := Color(c, 1.0 if plein else 0.45); for q: float in [-1.0, 1.0]: draw_arc(p + Vector2(q * r * 0.34, 0), r * 0.27, 0, TAU, 24, k2, r * 0.16, true)
 		draw_line(p + Vector2(-r * 0.12, 0), p + Vector2(r * 0.12, 0), k2, r * 0.22, true); return
+	if e == "lie": # un fil noue entre deux bouts
+		var k4 := Color(c, 1.0 if plein else 0.45); var z4 := PackedVector2Array(); for i in 25: var u := i / 24.0; z4.append(p + Vector2(lerpf(-0.50, 0.50, u) * r, sin(u * TAU) * r * 0.30))
+		draw_polyline(z4, k4, r * 0.13, true); for q: float in [-1.0, 1.0]: draw_circle(p + Vector2(q * r * 0.52, 0), r * 0.15, k4)
+		return
 	if e == "froid": # un flocon
 		var k3 := Color(c, 1.0 if plein else 0.45)
 		for i in 3: var u := Vector2.from_angle(PI / 2 + i * PI / 3); draw_line(p - u * r * 0.58, p + u * r * 0.58, k3, r * 0.13, true); for q: float in [-1.0, 1.0]: draw_line(p + u * q * r * 0.34, p + (u * q * 0.34 + (u * q).rotated(0.8) * 0.20) * r, k3, r * 0.10, true); draw_line(p + u * q * r * 0.34, p + (u * q * 0.34 + (u * q).rotated(-0.8) * 0.20) * r, k3, r * 0.10, true)

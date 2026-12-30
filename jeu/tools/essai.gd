@@ -1134,3 +1134,27 @@ func _duel7() -> void:
 func e_quitter() -> void: # quitter en pleine bataille, puis en plein duel : rien ne reste, la partie reprend
 	await roi(RB + RG + ["y_point"], Vector3(2.6, 0.2, 0.6)); batir_tout(1); await im(20); j.royaume.guerre.commencer("siege"); await im(200); j.quitter_titre(); await im(30); ok(not j.royaume.guerre.actif and j.arene.is_empty(), "titre en plein siege"); j.continuer(); await im(300); ok(not j.royaume.guerre.actif and not Etat.fait("y_siege"), "rien ne reste du siege")
 	Etat.faire("y_siege"); j.royaume.siege._duel(); await im(120); j.royaume.siege.chef._trois(); await im(30); j.quitter_titre(); await im(30); ok(j.royaume.siege.chef == null and j.arene.is_empty(), "titre en plein duel"); j.continuer(); await im(60); ok(j.ennemis.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e is PointFinal or e is PointFinal.Rond)).is_empty() and not Etat.fait("y_final"), "rien ne reste du duel"); await partir(Vector3(2.6, 0.2, 0.6)); await im(20); ok(j.proche.get("txt", "") == "Sonner la cloche", "la cloche attend")
+const LI := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie"]
+func _chose8(g: String, id: String, p: Vector3) -> Chose:
+	var c := Chose.new(); c.jeu = j; c.genre = g; c.id = id; c.position = p
+	if id.begins_with("t_c"): c.forme = "caisse_cousue"
+	j.add_child(c); j.choses.append(c); return c
+func e_fil() -> void: # LIE seul : une ile et sa borne, deux coussins, deux ennemis, les limites
+	await roi(RB, Vector3(38, 0.2, 24)); Etat.essences = LI.duplicate(); var K := Vector3(38, 0, 24); var f: Fil = j.fil
+	var i := _chose8("ile", "t_ile", K + Vector3(-1, 5, -7)); var b := _chose8("borne", "t_borne", K + Vector3(4, 0, 0)); i.buts = {"t_borne": K + Vector3(-1, 5, 2)}; i.tient = true; await im(5)
+	i.sceller("lie"); j.posees.append(i); ok(f.C.size() == 1 and f.autre(i) == null, "un seul bout"); b.sceller("lie"); j.posees.append(b); ok(f.autre(i) == b, "le fil est tendu"); j.heros.global_position = i.global_position + Vector3.UP * 0.2; await im(20); var z := j.heros.global_position.z; await im(420); ok(i.amarre and i.position.distance_to(K + Vector3(-1, 5, 2)) < 0.05, "l'ile est rangee"); ok(j.heros.global_position.z > z + 7.5 and j.heros.global_position.y > 4.5, "Haru a voyage dessus"); ok(j.posees.is_empty() and f.C.is_empty(), "les sceaux sont rendus")
+	await partir(K + Vector3(0, 0.2, 0)); var c := _chose8("caisse", "t_c1", K + Vector3(-3, 0.67, 0)); var d := _chose8("caisse", "t_c2", K + Vector3(3, 0.67, -2)); for q: Chose in [c, d]: q.cousu = true; q.bornes = Rect2(q.position.x - 1.0, q.position.z - 3.0, 2.0, 6.0)
+	d.bornes = Rect2(d.position.x - 1.0, d.position.z - 1.0, 2.0, 2.0); await im(5); c.sceller("lourd"); ok(c.essence == "", "un coussin refuse LOURD"); c.sceller("lie"); d.sceller("lie"); var zc := c.position.z; var zd := d.position.z
+	for k in 36: c.poussee(Vector3(0, 0, 1)); await im(1)
+	ok(c.position.z > zc + 0.4 and absf((c.position.z - zc) - (d.position.z - zd)) < 0.12, "les coussins avancent ensemble (%.2f, %.2f)" % [c.position.z - zc, d.position.z - zd])
+	for k in 60: c.poussee(Vector3(0, 0, 1)); await im(1)
+	ok(d.position.z < zd + 1.05 and c.position.z > d.position.z - zd + zc + 0.5, "l'un bloque, l'autre passe"); j.choses[0].sceller("lie"); ok(j.choses[0].essence == "", "un rocher refuse le fil"); b.sceller("lie"); ok(f.C.size() == 2 and not f.C.has(c) and c.essence == "", "un seul fil : le plus ancien bout revient")
+	for q: Chose in [i, b, c, d]: q.sceller_doux(); j.choses.erase(q); q.queue_free()
+	ok(f.C.is_empty(), "plus de fil"); await im(5); await _duo()
+func _duo() -> void:
+	var h := j.heros; var L: Array = []
+	h.global_position = Vector3(38, 0.2, 24); j.camps.process_mode = Node.PROCESS_MODE_DISABLED
+	for k in 2: j.naitre("encrier", h.global_position + Vector3(3.0 - 6.0 * k, 0, -3)); L.append(j.ennemis.back())
+	for e: Ennemi in L: e.pv = 4000.0
+	await im(80); for e: Ennemi in L: e.sceller("lie")
+	var v0: float = L[0].pv; var v1: float = L[1].pv; L[0].recevoir(20.0, h.global_position, false); ok(L[0].pv < v0 and absf((v1 - L[1].pv) - (v0 - L[0].pv) * 0.5) < 0.5, "la moitie passe par le fil"); L[0].sceller("lourd"); await im(3); ok(L[1].essence == "lourd", "le mot passe aussi"); v1 = L[1].pv; L[0].sceller("brulant"); await im(3); ok(L[1].essence == "" and L[1].pv < v1, "la reaction aussi"); await im(1200); L[0].recevoir(1.0, h.global_position, false); ok(j.fil.E.is_empty(), "le fil des ennemis s'use")
