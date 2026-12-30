@@ -50,6 +50,14 @@ gris={
 "type": "float",
 "value": 0.0
 }
+encres_a={
+"type": "mat4",
+"value": Projection(0, 0, -50, 0, 0, 0, -50, 0, 0, 0, -50, 0, 0, 0, -50, 0)
+}
+encres_b={
+"type": "mat4",
+"value": Projection(0, 0, -50, 0, 0, 0, -50, 0, 0, 0, -50, 0, 0, 0, -50, 0)
+}
 heros={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)

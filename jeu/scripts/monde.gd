@@ -113,7 +113,7 @@ func attendre(id: String) -> void: # tout de suite, quitte a figer un instant
 	pretes[id] = true
 func voir(p: Vector3) -> void: # on ne dessine que les regions proches
 	for id: String in Regions.L:
-		if p.x > 650.0 or id == "ciel": noeuds[id].visible = id == "ciel" and p.x > 650.0; continue # d'en haut on ne voit que le ciel, et d'en bas pas les iles
+		if p.x > 650.0 or id in ["ciel", "blanc"]: noeuds[id].visible = id == Regions.de(p.x) and p.x > 650.0; continue # d'en haut on ne voit que le ciel, et d'en bas pas les iles
 		var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
 	if Regions.L[id].has("vide"): return _iles(id)

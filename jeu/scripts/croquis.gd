@@ -3,6 +3,7 @@ class_name Croquis extends Node3D
 const ENCRE := 4; const LOIN := 45.0
 var jeu; var L: Array[Echo] = []; var fantome: Node3D; var quoi := ""; var place := {}
 func _ready() -> void: process_mode = PROCESS_MODE_PAUSABLE
+func encre() -> int: return ENCRE + (1 if Etat.equip.charme == "buvard" else 0)
 func depense() -> int: return L.reduce(func(n: int, c: Echo) -> int: return n + int(Echo.L[c.quoi].prix), 0)
 func vider() -> void: for c: Echo in L.duplicate(): retirer(c)
 func retirer(c: Echo) -> void: L.erase(c); jeu.choses.erase(c); if is_instance_valid(c): c.effacer()
@@ -31,6 +32,7 @@ func viser(id: String) -> Dictionary: # {ok, p, b, dit}
 func _planche(pied: Vector3, av: Vector3, b: Basis) -> Dictionary: # elle part des pieds de Haru ; si l'autre bout trouve plus haut, elle fait rampe
 	var a := pied + av * 0.55; var f := pied + av * 4.45; var y := pied.y - 0.06; var r := _rayon(Vector3(f.x, pied.y + 2.3, f.z), Vector3(f.x, pied.y - 0.5, f.z)); var y2 := y
 	if not r.is_empty() and r.normal.y > 0.7: y2 = clampf(float(r.position.y) + 0.02, y - 0.4, y + 2.1)
+	if f.x > 650.0 and jeu.monde.terre(f.x, f.z).x > 11.0: return {"ok": false, "p": (a + f) / 2.0, "b": b, "dit": "Trop loin de tout : la page s'arrête là."}
 	var p := Vector3((a.x + f.x) / 2.0, (y + y2) / 2.0 - 0.03, (a.z + f.z) / 2.0); var pente := atan2(y2 - y, 3.9); var c := b * Basis(Vector3.RIGHT, -pente)
 	var m := _rayon(a + Vector3.UP * 0.45, Vector3(f.x, y2 + 0.45, f.z)); return {"ok": m.is_empty() and jeu.heros.is_on_floor(), "p": p, "b": c, "dit": "Un mur barre le passage." if not m.is_empty() else "Il faut les deux pieds au sol."}
 func dessiner() -> Echo:
@@ -38,7 +40,7 @@ func dessiner() -> Echo:
 	var id: String = Etat.croquis[Etat.trait_ % Etat.croquis.size()]; var v := viser(id)
 	if not v.ok: Sons.jouer("non", v.p); jeu.hud.toast(v.dit); return null
 	var tenus := L.filter(func(c: Echo) -> bool: return c.porte_heros()) # celui qui porte Haru part en dernier
-	while depense() + int(Echo.L[id].prix) > ENCRE: var w := L.filter(func(c: Echo) -> bool: return not tenus.has(c)); retirer(w[0] if not w.is_empty() else L[0])
+	while depense() + int(Echo.L[id].prix) > encre(): var w := L.filter(func(c: Echo) -> bool: return not tenus.has(c)); retirer(w[0] if not w.is_empty() else L[0])
 	var c := Echo.new(); c.jeu = jeu; c.quoi = id; c.id = "echo"; c.position = v.p; c.basis = v.b; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); L.append(c)
 	jeu.heros.geste_sceller(v.p); Sons.jouer("sceau", v.p); Fx.gerbe(jeu, v.p, Chose.COULEURS.encore, 20, 3.5, 0.09, 0.7); return c
 func eclaire(p: Vector3) -> bool: return L.any(func(c: Echo) -> bool: return c.quoi == "lanterne" and c.global_position.distance_to(p) < Echo.LUEUR)

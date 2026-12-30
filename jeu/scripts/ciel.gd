@@ -7,7 +7,7 @@ const LETTRES := [Vector3(683.4, 8, 39.2), Vector3(753.4, 10, 16.4), Vector3(719
 const BACS := {"b1": ["quai", "village"], "b2": ["village", "moulin"], "b3": ["p3", "reliure"]}   # une ile qui va et vient entre deux bornes
 const MAISONS := [["bobine_rose", 719.4, 39.4, 2.02], ["bobine_bleue", 735.4, 36.6, 2.02], ["bobine_menthe", 722.2, 22.6, 2.02], ["nid_haut", 731.4, 41.6, 1.0], ["nid_haut", 715.6, 30.4, 1.0], ["nid_haut", 735.0, 24.6, 1.0]]
 var reliure: Reliure; var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var t := 0.0
-static func ici(p: Vector3) -> bool: return p.x > 650.0 or Reliure.ici(p)
+static func ici(p: Vector3) -> bool: return p.x > 650.0 and p.x < 880.0 or Reliure.ici(p)
 static func de(n: String) -> Vector3: var q: Vector4 = I[n]; return Vector3(q.x, q.w, q.y)
 static func sens(a: String, b: String) -> Vector3: return ((de(b) - de(a)) * Vector3(1, 0, 1)).normalized()
 static func rive(a: String, b: String, l := 0.0) -> Vector3: return de(a) + sens(a, b) * (I[a].z + l)   # au bord de a, cote b ; l metres au-dela
@@ -87,7 +87,7 @@ func placer() -> void:
 func _rangee(id: String) -> void: Etat.faire(id); jeu._xp(150); jeu.secouer(0.1); Sons.jouer("resolu", C[id].position); jeu.hud.toast("L'île s'est rangée. Le fil garde un peu de jeu." if id != "v_p4" else "Une île perdue de moins."); jeu.garder()
 func _indice(id: String, s: String) -> void: if not dit.has(id): dit[id] = true; jeu.hud.toast(s)
 func mecanismes(dt: float) -> void:
-	t += dt; reliure.mecanismes(dt); var p: Vector3 = jeu.heros.global_position; if p.x < 650.0: return
+	t += dt; reliure.mecanismes(dt); var p: Vector3 = jeu.heros.global_position; if p.x < 650.0 or p.x > 880.0: return
 	var li: bool = jeu.quetes.etat("courrier") == 1; for i in LETTRES.size(): var n: Node3D = R["lettre%d" % i]; n.visible = li and not Etat.fait("lcl_%d" % i); n.rotation.y += dt * 0.6
 	if Etat.fait("v_moulin"): R.ailes.rotate_object_local(Vector3.BACK, dt * 0.8)
 	for q: Array in nuees: var a: float = q[2] + t * q[4]; q[0].position = q[1] + Vector3(cos(a) * q[3], sin(a * 2.3) * 1.2, sin(a) * q[3]); q[0].rotation = Vector3(sin(a * 5.0) * 0.6, -a, cos(a * 4.0) * 0.5)

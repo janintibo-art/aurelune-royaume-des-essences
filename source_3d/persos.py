@@ -440,6 +440,19 @@ def plumin(habit, hab2, pant, bord, E, coiffe, PE='#8fa8e8', P2='#4f62a8', VE='#
 def bobine(): return plumin('#7a5ab8', '#4a3580', '#5a4a70', '#ffd98a', .60, 'pelote', PE='#b79ad8', P2='#6f528f', VE='#fff3e4', le=.140, rt=.262, long=True, gros=1.2)
 def ravel(): return plumin('#2f6fd0', '#1c3f86', '#3a4468', '#ffd04a', .76, 'facteur', PE='#6fb0f0', P2='#2f5fb0', le=.118, bras_l=.48, gros=.92)
 def duvet(): return plumin('#5cc4a0', '#2f8a78', '#8a6a4a', '#ff7a5a', .42, 'poussin', PE='#ffe27a', P2='#f0a83a', VE='#fffbe4', le=.112, rt=.240, bras_l=.28, gros=.95)
+def gribouille(): # le maire de Raturville : du papier, des lavis, jamais deux fois le meme chapeau
+    return elfe('#fbf3e2', '#8a7fb8', '#5a5088', '#f4e8d0', '#c8b0d8', '#ffffff', '#8f86b8', '#5a5278', '#ff7a5a', H=.64, E=1.00, le=.142, rt=.236, bras_l=.45, coiffe='court', oreille=.05, mach=.5, gros=1.1, cap=('#ff9a6a', '#c85a4a'), ceint='#5ab48a')
+def ebauche(): # chevaliere : une moitie d'armure coloriee, l'autre au crayon
+    C, p = elfe('#fbe6d2', '#ff8a4a', '#c0502c', '#8fb0f0', '#4f6ac0', '#f4f0ff', '#b8b0d0', '#6a6a98', '#ffd76a', H=.76, E=1.16, le=.145, bras_l=.48, coiffe='chignon', epaul='#dfe6f6', oreille=.05, mach=.3, ceint='#6a5a9a')
+    p.tour((0, 0, .90), [(.150, 0), (.156, .06), (.150, .16), (.120, .21)], '#e6ecfa', bas='#9aa4d0', os='poitrine', n=24, ech=(1.05, .92)); [p.tube([(x, -.150, .93), (x + .02, -.152, 1.07)], [.006, .004], '#5a5278', os='poitrine', n=5, sub=1) for x in (.02, .05, .08, .11)]; return C, p
+def pate(): # une tache d'encre tres polie
+    def extra(p, C, T, J, z, w):
+        r = C.rt; z0 = C.tete; E1, E2 = '#4a3a9a', '#2a1c66'
+        p.tour((0, 0, z0), [(r * 1.02, -r * .10), (r * 1.13, r * .10), (r * 1.10, r * .55), (r * .80, r * .98), (r * .30, r * 1.24), (.01, r * 1.62)], E1, bas=E2, os='tete', n=26, rot=(-.42, 0, 0))   # la goutte
+        for i in range(7): a = .5 + i * .45; p.boule((math.cos(a) * r * 1.02, math.sin(a) * r * .95 + .02, z0 - r * (.10 + .22 * (i % 2))), (r * .20, r * .18, r * (.30 + .14 * (i % 3))), E1, bas=E2, os='tete', sub=2)
+        p.tube([(-r * .55, -r * .72, z0 + r * .95), (-r * .30, -r * .60, z0 + r * 1.22)], [(.030, .012), (.012, .006)], '#c8c0ff', os='tete', n=7, sub=2)
+        p.tube([(math.cos(a) * .150 * w, math.sin(a) * .130 * w, C.cou - .01) for a in (i * math.pi / 8 for i in range(17))], [(.026, .036)] * 17, '#fff3dc', os='poitrine', n=8, sub=1); [p.boule((k * .055, -.150 * w, C.cou - .015), (.055, .026, .038), '#fff3dc', bas='#d8c8b0', os='poitrine', sub=2) for k in (-1, 1)]
+    return gobv('#6a5ac8', '#3a2a88', '#4a3a9a', '#2a1c66', '#33246e', '#8f80e8', E=.46, le=.128, rt=.262, bras_l=.30, gros=1.2, oreille=0, mach=.6, nez=.02, extra=extra)
 def sorel(): # seize ans, bibliothecaire de la lune
     return elfe('#f6dcd2', '#eeecff', '#a49ddc', '#35407f', '#1f2654', '#f7f4ff', '#565a90', '#4a3f6a', '#ffd76a', H=.68, E=1.06, le=.132, rt=.232, bras_l=.45, coiffe='court', cap=('#5a63b8', '#2f3674'), oreille=.12, mach=.40, ceint='#ffd76a')
 def papi(): # le grand-pere : une page arrachee, cinquante ans de colle
@@ -498,6 +511,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, haru_d, haru_e, haru_f, haru_g, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel, bobine, ravel, duvet):
+for f in (haru, haru_b, haru_c, haru_d, haru_e, haru_f, haru_g, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel, bobine, ravel, duvet, gribouille, ebauche, pate):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

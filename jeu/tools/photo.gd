@@ -409,3 +409,16 @@ func s_encore() -> void:
 	for q: Array in [["caisse", Vector3(-2.2, 0, 1.0), 0.2], ["caisse", Vector3(-2.2, 1.34, 1.0), 0.5], ["bolet", Vector3(-0.2, 0, 0.4), 0.0], ["lanterne", Vector3(3.8, 0, 1.6), 0.0]]: trace9(q[0], K + q[1], q[2])
 	await im(60)
 const VI9 := ["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"]
+
+func page9(f: Array, p: Vector3, l: float, h := -0.2) -> void:
+	await partie(RO + CI + VI9 + ["v_appel", "v_vu", "v_port", "v_bobine", "v_fin", "p_appel", "p_vu"] + f, HU); j._aller_region(p.x); j.blanc.remettre(); j.camps.vider(); ici(p, l, h); await im(260)
+func s_p_ligne() -> void: await page9([], Vector3(914.6, 4.2, 55.0), -0.7)
+func s_p_couleur() -> void: await page9(["p_marche", "p_trait"], Vector3(921.4, 7, 38.6), 0.5, -0.3)
+func s_p_village() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille"], Vector3(944.0, 7, 15.6), -0.25)
+func s_p_village0() -> void: await page9(["p_marche", "p_trait", "p_port"], Vector3(936.6, 7, 12.6), -1.3)
+func s_p_gens() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille"], Vector3(945.6, 7, 8.2), 0.2, -0.1); j.hud.dire([["gribouille", "Aujourd'hui, je suis plutôt maire. Demain, on verra."]]); j.hud.ecrit = 999; await im(20)
+func s_p_ebauche() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille"], Vector3(951.6, 7, 13.8), -1.5, -0.1); Etat.quetes["cheval"] = {"e": 2}; j.blanc.placer(); await im(20)
+func s_p_pate() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille"], Vector3(940.0, 7, 12.6), 0.8, -0.1)
+func s_p_marge() -> void:
+	await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c"], Vector3(955.4, 11, -16.0), -1.4, -0.35); Etat.croquis = Echo.ORDRE.duplicate(); trace9("lanterne", j.monde.au_sol(Vector3(956.2, 0, -16.6)), 0.0); trace9("lanterne", j.blanc.dalles[2].p, 0.0); await im(60)
+func s_p_porte() -> void: await page9(["p_marche", "p_trait", "p_port", "p_gribouille", "p_bois", "p_bois_c", "p_marge", "p_parvis_c", "p_porte0"], Vector3(1001.6, 12.2, -28.0), -0.7, -0.15)

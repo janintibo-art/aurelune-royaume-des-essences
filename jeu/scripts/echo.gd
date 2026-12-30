@@ -47,5 +47,5 @@ func _allie(dt: float) -> void: # il suit Haru, et mord ce qui approche
 	if d.length() > pres: var q := position + d.normalized() * minf(d.length(), 4.6 * dt); var y: Variant = jeu.croquis.dessous(q + Vector3.UP * 0.6, self); if y != null and absf(float(y) - position.y) < 1.2: position = Vector3(q.x, lerpf(position.y, float(y), 1 - exp(-14 * dt)), q.z)
 	if d.length() > 0.1: rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1 - exp(-9 * dt))
 	corps.position.y = absf(sin(t * 9.0)) * (0.22 if d.length() > pres else 0.05)
-	if e != null and d.length() <= pres + 0.4 and frappe <= 0.0: frappe = 1.1; Sons.jouer("pouf", global_position, 0.6); jeu.frapper(global_position, d.normalized(), 1.5, 1.2, Etat.force() * 0.55, false); Fx.gerbe(jeu, global_position + d.normalized() * 0.7 + Vector3.UP * 0.4, COULEURS.encore, 8, 3.0)
+	if e != null and d.length() <= pres + 0.4 and frappe <= 0.0: frappe = 1.1; Sons.jouer("pouf", global_position, 0.6); jeu.frapper(global_position, d.normalized(), 1.5, 1.2, Etat.force() * (1.1 if Etat.equip.charme == "eperon" else 0.55), false); Fx.gerbe(jeu, global_position + d.normalized() * 0.7 + Vector3.UP * 0.4, COULEURS.encore, 8, 3.0)
 	if global_position.distance_to(h) > 16.0: position = h + Vector3(0.8, 0, 0.8); depart = position

@@ -1370,3 +1370,43 @@ func _vide9() -> void: # la planche, au-dessus du ciel : pont, puis rampe
 	var h := j.heros; j.monde.attendre("ciel"); var A := Ciel.de("quai"); Etat.faits["v_vu"] = true; h.global_position = A + Vector3(-9.6, 0.4, -4.0); h.sur = h.global_position; await im(60); var p := h.global_position; var d := ((p - A) * Vector3(1, 0, 1)).normalized(); await aller(A + d * 10.4, 0.3, 4, false); h.velocity = Vector3.ZERO; p = h.global_position; var c := await dessine("caisse", d); ok(c == null, "pas de caisse sur le vide"); c = await dessine("planche", d); ok(c != null, "une planche sur le vide"); if c == null: return
 	await aller(p + d * 4.0, 0.3, 4, false); ok(h.global_position.y > A.y - 0.6 and h.global_position.distance_to(A) > 13.0, "Haru marche au-dessus du vide (%.1f)" % h.global_position.distance_to(A)); var c2 := await dessine("planche", d); await aller(p + d * 7.6, 0.3, 4, false); ok(c2 != null and h.global_position.distance_to(A) > 16.5, "de planche en planche (%.1f)" % h.global_position.distance_to(A))
 	j.croquis.vider(); await im(200); ok(h.global_position.distance_to(A) < 11.5, "sans planche, il tombe et revient au bord")
+
+const P0 := ["v_appel", "v_vu", "v_port", "v_bobine", "v_fin"]
+func page9(L: Array, p: Vector3) -> void: j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await roi(RB + VI + P0 + L, p, 30); Etat.essences = HUIT.duplicate(); j._aller_region(p.x); await partir(p)
+func vers9(a: Vector3) -> Vector3: return ((a - j.heros.global_position) * Vector3(1, 0, 1)).normalized()
+func e_blanc() -> void: # de la mercerie jusqu'a Raturville
+	await page9([], Ciel.VILLAGE + Vector3(0, 0.3, 2)); var h := j.heros; Etat.essences.erase("encore"); var B: Blanc = j.blanc; await im(20); await parler(40); ok(Etat.fait("p_appel") and B.R.page.visible, "Bobine a trouve la page"); await partir(Blanc.PAGE + Vector3(-0.8, 0.3, 1.6)); await agir(); await im(260); ok(Blanc.ici(h.global_position), "dans les Pages Blanches"); await parler(30); ok(Etat.fait("p_vu"), "premiers mots")
+	ok(j.objectif().contains("trait"), j.objectif()); await aller(Blanc.TRAIT + Vector3(-1.2, 0, 0.8), 0.5, 8); await agir(); await parler(30); ok(Etat.essences.has("encore"), "ENCORE est appris"); await im(20)
+	await aller(Blanc.MODELES.caisse + Vector3(0.6, 0, 2.4), 0.4, 10); h.corps.rotation.y = PI; await viser9(B.C.caisse); ok(Etat.croquis == ["caisse"], "la caisse est retenue"); ok(j.objectif().contains("grimpe"), j.objectif())
+	await aller(Vector3(920, 4, 43.6), 0.3, 8); var c := await dessine("caisse", Vector3(0, 0, -1)); ok(c != null, "une caisse au pied de la page : " + j.hud.toasts); if c: await aller(c.position + Vector3(0, 0, 0.1), 0.3, 5); await aller(Vector3(920, 6.4, 37.4), 0.5, 6); ok(Etat.fait("p_marche"), "grimpe (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await im(120); ok(B.rayons.marche < -20.0 and B.rayons.ligne > 11.0, "la premiere page prend ses couleurs")
+	await aller(Blanc.MODELES.planche + Vector3(-0.4, 0, 2.6), 0.4, 8); await viser9(B.C.planche); ok(Etat.croquis.has("planche"), "la planche est retenue"); await aller(Vector3(920, 6.4, 29.5), 0.3, 8, false)
+	await ponts(Vector3(920, 6.8, 20.4)); ok(Etat.fait("p_trait"), "au-dessus du vide (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await aller(Blanc.rive("trait", "village", -0.8), 0.3, 8, false); await ponts(Blanc.rive("village", "trait", -2.0)); await parler(40); ok(Etat.fait("p_port"), "Raturville")
+	ok(j.objectif().contains("Gribouille"), j.objectif()); await partir(Blanc.GENS.gribouille[0] + Vector3(0.6, 0.3, 1.6)); await agir(); await parler(60); ok(Etat.fait("p_gribouille"), "Gribouille raconte")
+func viser9(c: Node3D) -> void: await viser(c, "encore")
+func ponts(but: Vector3) -> void: # de planche en planche
+	for i in 8:
+		var d := vers9(but); if Vector2(but.x - j.heros.global_position.x, but.z - j.heros.global_position.z).length() < 1.2: return
+		if j.monde.terre(j.heros.global_position.x + d.x * 1.5, j.heros.global_position.z + d.z * 1.5).x > 0.0: if await dessine("planche", d) == null: await aller(j.heros.global_position + d * 0.6, 0.2, 2, false); continue
+		await aller(j.heros.global_position + d * 3.7, 0.25, 3, false)
+func e_marge() -> void: # le bois, la lanterne, les pas dans le vide, les quetes
+	var L := ["p_appel", "p_vu", "p_marche", "p_trait", "p_port"]; await page9(L + ["p_gribouille"], Vector3(951.0, 7.1, 4.4)); var h := j.heros; var B: Blanc = j.blanc; await im(20); Etat.vie = 99999.0
+	await viser9(B.C.bolet); ok(Etat.croquis.has("bolet"), "le bolet est retenu"); await aller(Vector3(946.6, 6.8, -1.6), 0.3, 8); var c := await dessine("bolet", Vector3(0, 0, -1)); ok(c != null, "un bolet devant le bois : " + j.hud.toasts)
+	if c:
+		await aller(c.position, 0.3, 4)
+		for i in 200:
+			if h.global_position.y > 10.9: break
+			await im(1)
+		await aller(Vector3(946.4, 10.8, -9.0), 0.6, 6)
+	ok(h.global_position.y > 10.0, "Haru rebondit jusqu'au bois (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await partir(Vector3(946, 11.1, -12.0)); await im(30); ok(j.combat.get("id", "") == "p_bois_c" or Etat.fait("p_bois_c"), "le combat du bois"); await tuer8(); await im(60); await parler(40); ok(Etat.fait("p_bois_c") and Etat.fait("p_bois"), "le bois est rendu")
+	await partir(Blanc.MODELES.lanterne + Vector3(-1.8, 0.3, 0.6)); await viser9(B.C.lanterne); ok(Etat.croquis.has("lanterne"), "la lanterne est retenue"); ok(not B.dalles[0].o, "pas de pas sans lumiere")
+	var pas := B.dalles.filter(func(q: Dictionary) -> bool: return q.p.x < 976.0); await partir(Blanc.rive("bois", "marge", -1.0) + Vector3.UP * 0.3); await dessine("lanterne", Vector3(0, 0, 1)); await im(20); ok(pas[0].o and not pas[-1].o, "la lanterne montre les premiers pas")
+	for i in pas.size(): await aller(pas[i].p, 0.4, 5, false); if i % 2 == 0: await dessine("lanterne", (pas[mini(i + 1, pas.size() - 1)].p - pas[i].p) * Vector3(0.6, 0, 0.6) + Vector3(0.5, 0, -0.5)); await im(12)
+	await aller(Blanc.de("marge"), 1.0, 6, false); ok(Etat.fait("p_marge"), "la Marge est passee (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); j.croquis.vider(); await im(30); ok(not pas[2].o, "les pas s'effacent avec la lumiere")
+	await partir(Vector3(1001, 12.3, -29)); await im(30); ok(j.combat.get("id", "") == "p_parvis_c", "le combat du parvis"); await tuer8(); await im(60); await parler(40); ok(Etat.fait("p_porte0"), "l'Encrier renverse"); print("   ", j.objectif())
+	await page9(L + ["p_bois_c", "p_parvis_c", "p_porte0"], Vector3(945.4, 7.1, 8.2)); await im(10); await agir(); await parler(60); await voir9("ebauche"); ok(j.quetes.etat("cheval") == 1 and B.R.trait0.visible, "le cheval d'Ebauche")
+	for i in 4: await partir(Blanc.TRAITS[i] + Vector3(0.7, 0.3, 0.5)); await im(8); await agir()
+	ok(j.quetes.prete("cheval"), "quatre traits (%d)" % j.quetes.nombre("cheval")); await voir9("ebauche"); await im(10); ok(Etat.a("eperon") == 1 and B.R.cheval.visible, "le cheval est la"); await voir9("gribouille"); ok(j.quetes.etat("chapeaux") == 1, "les chapeaux")
+	for i in 3: await partir(Blanc.CHAPEAUX[i][1] + Vector3(0.7, 0.3, 0.5)); await im(8); await agir()
+	await voir9("gribouille"); ok(j.quetes.etat("chapeaux") == 2, "trois chapeaux"); Etat.faire("p_bois"); await voir9("pate"); for i in 5: j.quetes.tue("gomme")
+	await voir9("pate"); ok(Etat.a("buvard") == 1, "le buvard"); Etat.equip.charme = "buvard"; ok(j.croquis.encre() == 5, "cinq gouttes")
+func voir9(e: String) -> void: j.hud.fermer(); await partir(Blanc.GENS[e][0] + Vector3(0.8, 0.3, 1.2)); await im(8); await agir(); await parler(60); await im(6)
