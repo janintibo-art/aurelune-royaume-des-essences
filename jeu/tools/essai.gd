@@ -8,7 +8,7 @@ func ok(c: bool, s: String) -> void:
 func im(n: int) -> void: for i in n: await get_tree().physics_frame
 func _ready() -> void:
 	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); _nettoie(); Etat.fichier_reglages = "user://essai_reglages.json";
-	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); j.lumi.sage = nom in ["combats", "marees", "papier", "decousu", "lumignons", "gestes"]; print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
+	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); j.lumi.sage = nom in ["combats", "marees", "papier", "decousu", "lumignons", "gestes", "maitrises"]; print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
 func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
 	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
 	for f in L: Etat.faits[f] = true
@@ -1599,3 +1599,24 @@ func _joue(n: Nid) -> void:
 	for i in 1500:
 		if n.etat == "joue": break
 		await im(1)
+# ---------------------------------------------------------------- 0.15 : le second feuillet
+func e_maitrises() -> void:
+	await partie(T + ["carnet_dit", "faille_dit", "lumi_dit"], MOTS, Vector3(4, 0.2, 38)); var cout := 0; var un := 0; for k: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[k]; cout += int(q.max) * int(q.get("prix", 1)); un += int(q.max) if int(q.l) < 5 else 0
+	ok(un == 31 and cout == 107, "31 pages, puis 107 en tout")
+	# une partie comme celle de Tibo : niveau 19, 13 pages arrachees, premier feuillet rempli
+	Etat.niveau = 19; Etat.xp = 7463; Etat.sac.page = 13; for k: String in Butin.ARBRE: if int(Butin.ARBRE[k].l) < 5: Etat.arbre[k] = int(Butin.ARBRE[k].max)
+	j.garder(); Etat.finir(); ok(Etat.charger() and Etat.depense() == 31 and Etat.points() == 0, "sa partie se recharge entiere"); ok(not Etat.a_ecrire() and Etat.ouvert("l6") and Etat.premier_feuillet(), "la suite est ouverte, sans page en trop"); j.continuer(); await im(120); await parler(4); ok(Etat.fait("maitrises_dit"), "il est prevenu")
+	j.carnet("arbre"); await get_tree().process_frame; ok(j.hud.carnet.feuillet == 1 and j.hud.options().size() == Carnet.N + 22, "le second feuillet s'ouvre"); await clic("Allonge"); ok(Etat.rang("l6") == 0, "pas assez de pages"); Etat.sac.page = 15; await clic("Allonge"); ok(Etat.rang("l6") == 1 and Etat.points() == 0, "deux pages depensees"); await clic("Lame de vent"); ok(Etat.rang("l7") == 0, "trop cher"); await clic("Premier feuillet"); ok(j.hud.carnet.feuillet == 0, "retour au premier"); await clic("Second"); await clic("Tout redis"); await clic("Vraiment"); ok(Etat.points() == 33 and Etat.depense() == 0 and not Etat.ouvert("l6"), "tout est rendu (%d)" % Etat.points()); await fermer()
+	# les effets, un par un
+	Etat.arbre = {}; j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; var h := j.heros; var v0 := Etat.vie_max(); var g0 := Etat.garde(); var c0 := Etat.cout_croissant(); Etat.arbre = {"c6": 2, "c8": 1, "e8": 1}; ok(Etat.vie_max() == v0 + 40 and is_equal_approx(Etat.garde(), g0 + 0.1) and Etat.cout_croissant() == c0 - 2, "vie, garde et cout")
+	await net(); h.global_position = Vector3(4, 0.2, 38); Etat.arbre = {"c7": 1}; Etat.vie = 50.0; h.combat = 0.0; await im(270); ok(absf(Etat.vie - 50.0 - Etat.vie_max() * 0.06) < 3.0, "la vie remonte (%.0f)" % Etat.vie)
+	for r in 2: # allonge
+		Etat.arbre = {"l6": 2 * r}; await net(); j.naitre("gobelin", Vector3(4, 0, 38)); var e: Ennemi = j.ennemis[-1]; await im(50); e.set_physics_process(false); e.global_position = Vector3(4, 0.1, 38); h.global_position = Vector3(4, 0.1, 38.0 + e.large + 2.75); h.corps.rotation.y = PI; h._libre(); e.pv = 500; var loin: float = Heros.COUPS.coup1.loin; ok((j.frapper(h.global_position, Vector3(0, 0, -1), loin + 0.35 * Etat.rang("l6"), 1.2, 1.0, false) > 0) == (2.75 < loin + 0.7 * r), "allonge, rang %d" % (2 * r))
+	Etat.arbre = {"l10": 1, "c10": 1, "n8": 1, "n9": 2}; h.ronde = 10.0; h.unisson = 0.0; h.gagner_unisson(10.0); ok(is_equal_approx(h.unisson, 14.0), "complicite"); var ec := Etat.eclats; j.ennemis[-1].set_physics_process(true); j.ennemis[-1].recevoir(9999, h.global_position, true); await im(5); ok(h.ronde < 8.1 and h.fureur > 4.0 and is_equal_approx(h._plus(), 1.25), "un ennemi de moins : elan et ronde"); await im(480); ok(h.fureur == 0.0 and h._plus() == 1.0, "l'elan retombe")
+	Etat.arbre = {"l8": 1}; await net(); j.naitre("gobelin", Vector3(4, 0, 36)); var g: Ennemi = j.ennemis[-1]; await im(60); h.global_position = g.global_position + Vector3(0, 0, 1.6); h.mode = "esquive"; h.t = 0.0; h.invincible = 0.4; h.parfait = 0.0; h.recevoir(10, g.global_position); await im(3); ok(g.mode == "sonne", "contretemps (%s)" % g.mode)
+	Etat.arbre = {"n7": 1}; await net(); j.naitre("garde", Vector3(4, 0, 34)); var ga: Ennemi = j.ennemis[-1]; await im(60); ga.pv = 9999; var colle := false; for i in 24: j.fleche(ga.global_position + Vector3(0, 1, 3), ga, 1.0); await im(16); colle = colle or ga.englue > 0.0
+	ok(colle, "fleche de glu")
+	var d := []; for r in 2: Etat.arbre = {"e10": r}; var p0: float = ga.pv; ga._blesser(100.0, Color.WHITE); d.append(p0 - ga.pv)
+	ok(is_equal_approx(d[1], d[0] * 1.5), "grandes reactions"); d = []; for r in 2: Etat.arbre = {"e7": r}; ga.essence = ""; ga.apres_r = 0.0; ga.sceller("lourd"); d.append(ga.ess_t); ga.essence = ""
+	ok(is_equal_approx(d[1], d[0] * 1.5), "mots tenaces")
+	Etat.arbre = {"n10": 1, "l2": 1, "l7": 1}; Etat.vie = 20.0; Etat.magie = 1.0; h.unisson = 100.0; h.mode = "libre"; h._unisson(); ok(Etat.vie > 20 + Etat.vie_max() * 0.29 and Etat.magie > Etat.magie_max() * 0.29, "unisson parfait"); await im(200); await net(); j.naitre("gobelin", Vector3(4, 0, 32)); ga = j.ennemis[-1]; await im(60); h.global_position = ga.global_position + Vector3(0, 0, 6.0); h.corps.rotation.y = PI; h.coup = "coup4"; ga.pv = 9999.0; ga.set_physics_process(false); h._signature(); await im(80); ok(ga.pv < 9999.0, "lame de vent (%.0f)" % (9999.0 - ga.pv))

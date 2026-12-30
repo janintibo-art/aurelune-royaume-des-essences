@@ -1,4 +1,4 @@
-**Version 0.14.0**, les compagnons Lumignons.
+**Version 0.15.0**, une évolution qui dure tout le jeu.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,13 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- L'évolution a un second feuillet : 20 maîtrises, cinq par branche. Avant, tout était rempli après trois chapitres.
+- Elles coûtent de 2 à 5 pages chacune, 76 en tout. Il faut donc choisir selon sa façon de jouer, et on peut toujours tout redistribuer gratuitement.
+- Quelques-unes : un croissant au bout de l'enchaînement, une esquive parfaite qui étourdit, des réactions plus fortes, une vie qui remonte hors des combats, un unisson qui soigne.
+- Chaque branche s'ouvre quand la même est finie sur le premier feuillet. Les pages déjà écrites restent écrites.
+
+**Depuis la 0.13**
 
 - Les Lumignons ont un nom, une humeur et un don. Trois t'accompagnent dès le départ, et 24 autres se cachent dans les huit régions, y compris celles déjà traversées.
 - Chacun se gagne par une petite énigme : poser le bon mot, refaire une chanson, suivre des étincelles, attraper un fuyard, offrir ce qui lui manque, le trouver à l'oreille, ou savoir attendre.

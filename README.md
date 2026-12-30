@@ -56,7 +56,7 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
 - Deux Essences posées sur un même ennemi réagissent : quinze réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
-- Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches, des armes, des tenues et des charmes.
+- Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches et deux feuillets (40 compétences), des armes, des tenues et des charmes.
 - Trente-trois quêtes secondaires, quarante-six coffres, une forge, une auberge et une boutique.
 - Vingt-quatre compagnons Lumignons à trouver, une équipe de trois à composer, et vingt grands gestes selon les familles réunies.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.

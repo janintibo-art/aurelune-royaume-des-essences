@@ -50,7 +50,9 @@ func cases() -> Array: # [nom, action, place, genre, id]
 					if Etat.a(id) < 1 or Butin.OBJETS[id].genre != Butin.PRISES[g]: continue
 					c.append([Butin.OBJETS[id].nom, _porter.bind(id), Rect2(p + Vector2(180 + n * pa, 100 + g * 152), Vector2.ONE * (pa - 5.0)), "objet", id]); n += 1
 		"arbre":
-			for id: String in Butin.ARBRE: var q: Dictionary = Butin.ARBRE[id]; c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + q.l * 112), Vector2(88, 88)), "page", id])
+			for id: String in Butin.ARBRE:
+				var q: Dictionary = Butin.ARBRE[id]; if int(q.l) / 5 == feuillet: c.append([q.nom, _ecrire.bind(id), Rect2(p + Vector2(80 + q.b * 196, 126 + (int(q.l) % 5) * 112), Vector2(88, 88)), "page", id])
+			c.append(["Second feuillet : maîtrises" if feuillet == 0 else "Premier feuillet", _feuilleter, Rect2(p + Vector2(910, H - 142), Vector2(400, 50)), "bouton", ""])
 			c.append(["Tout redistribuer" if not sur else "Vraiment tout effacer ?", _oublier, Rect2(p + Vector2(910, H - 82), Vector2(400, 50)), "bouton", ""])
 		"lumi":
 			if Etat.fait("lumignons"):
@@ -86,12 +88,14 @@ func utiliser(id: String) -> void:
 	if jeu.consommer(id): dire("%s : ça va mieux !" % Butin.OBJETS[id].nom)
 	else: dire("Tu n'en as pas besoin pour l'instant.", false)
 func _porter(id: String) -> void: var avant: String = Etat.equip.charme; Etat.equiper(id); jeu.heros.habiller(); dire("%s : retiré." % Butin.OBJETS[id].nom if id == avant else "%s : équipé." % Butin.OBJETS[id].nom); jeu.garder()
+var feuillet := 0
+func _feuilleter() -> void: feuillet = 1 - feuillet; Sons.jouer("nav", jeu.heros.global_position, 0.6)
 func _ecrire(id: String) -> void:
 	var q: Dictionary = Butin.ARBRE[id]; sur = false
 	if Etat.apprendre(id): dire("%s, rang %d : c'est écrit !" % [q.nom, Etat.rang(id)]); Sons.jouer("apprendre", jeu.heros.global_position, 0.7); jeu.garder()
 	elif Etat.rang(id) >= int(q.max): dire("Cette page est déjà complète.", false)
-	elif not Etat.ouvert(id): dire("Écris d'abord la page du dessus.", false)
-	else: dire("Il te faut une page blanche : gagne un niveau.", false)
+	elif not Etat.ouvert(id): dire(_avant(id), false)
+	else: dire("Il te faut %d page%s blanche%s." % [Etat.prix_page(id), "s" if Etat.prix_page(id) > 1 else "", "s" if Etat.prix_page(id) > 1 else ""], false)
 func _oublier() -> void:
 	if Etat.depense() == 0: dire("Rien à redistribuer.", false); return
 	if not sur: sur = true; dit = "Appuie encore pour reprendre toutes tes pages."; dit_t = 4.0; return
@@ -134,7 +138,7 @@ func dessiner(dt: float) -> void:
 	if et: h.ruban(p.y - 34, Butin.LIEUX[page()][0], 38, 1.0)
 	else:
 		for i in N: var z: Rect2 = c[i][2]; var ici: bool = c[i][4] == page(); h.cadre(z, Color("#ff5b3e") if ici else E, P if i == h.choix else Hud.OR, 26, 4 if i == h.choix else 2); h.ecris(z.position + Vector2(0, 39), c[i][0], 26, Color.WHITE if ici else P, HORIZONTAL_ALIGNMENT_CENTER, z.size.x, 0, ici)
-		if Etat.points() > 0: var q: Vector2 = c[2][2].end - Vector2(24, 52); h.draw_circle(q, 18, Hud.OR); h.ecris(q + Vector2(-20, 8), str(Etat.points()), 22, E, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
+		if Etat.a_ecrire(): var q: Vector2 = c[2][2].end - Vector2(24, 52); h.draw_circle(q, 18, Hud.OR); h.ecris(q + Vector2(-20, 8), str(Etat.points()), 22, E, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
 	if not page() in ["carte", "quetes", "lumi"]: h.losange(p + Vector2(L - 118, 54 if not et else 44), 17); h.ecris(p + Vector2(L - 94, 63 if not et else 53), str(Etat.eclats), 27, E, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true)
 	match page() if not et else "etabli":
 		"sac": _sac(p, c, s)
@@ -174,21 +178,22 @@ func _arbre(p: Vector2, c: Array, s: Array) -> void:
 	for i in range(N, c.size()):
 		if c[i][3] != "page": continue
 		var id: String = c[i][4]; var q: Dictionary = Butin.ARBRE[id]; var m: Vector2 = c[i][2].get_center(); var co := Color(Butin.BRANCHES[q.b][1])
-		if q.l > 0: h.draw_line(m - Vector2(0, 68), m - Vector2(0, 42), co if Etat.ouvert(id) else Color("#cbb891"), 7)
+		if int(q.l) % 5 > 0: h.draw_line(m - Vector2(0, 68), m - Vector2(0, 42), co if Etat.ouvert(id) else Color("#cbb891"), 7)
 	for i in range(N, c.size()):
 		if c[i][3] != "page": continue
 		var id: String = c[i][4]; var q: Dictionary = Butin.ARBRE[id]; var m: Vector2 = c[i][2].get_center(); var co := Color(Butin.BRANCHES[q.b][1]); var n := Etat.rang(id); var ouv := Etat.ouvert(id)
 		if i == h.choix: h.draw_circle(m, 50 + 2 * sin(h.t * 6), Color("#ff5b3e"))
 		h.draw_circle(m, 44, Hud.ENCRE); h.draw_circle(m, 39, co if n > 0 else (Color("#fff1cf") if ouv else Color("#d6c6a2"))); _signe(m, id, Color.WHITE if n > 0 else (co.darkened(0.15) if ouv else Color("#a99a7c")))
 		for k in int(q.max): var w := m + Vector2((k - (int(q.max) - 1) / 2.0) * 18, 44); h.draw_circle(w, 8, Hud.ENCRE); h.draw_circle(w, 5.5, Hud.OR if k < n else Color("#6a5a80"))
-	var r := Rect2(p + Vector2(890, 80), Vector2(430, 560)); h.cadre(r, Color("#fdeecb"), Color("#d9c08a"), 26, 2); h.ecris(r.position + Vector2(0, 50), "%d page%s à écrire" % [Etat.points(), "s" if Etat.points() > 1 else ""], 29, Color("#c8582e") if Etat.points() > 0 else Color(Hud.ENCRE, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 430, 0, true); h.draw_line(r.position + Vector2(40, 74), r.position + Vector2(390, 74), Hud.OR, 3)
+	var r := Rect2(p + Vector2(890, 80), Vector2(430, 500)); h.cadre(r, Color("#fdeecb"), Color("#d9c08a"), 26, 2); h.ecris(r.position + Vector2(0, 50), "%d page%s à écrire" % [Etat.points(), "s" if Etat.points() > 1 else ""], 29, Color("#c8582e") if Etat.points() > 0 else Color(Hud.ENCRE, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 430, 0, true); h.draw_line(r.position + Vector2(40, 74), r.position + Vector2(390, 74), Hud.OR, 3)
 	if s[3] == "page":
-		var id: String = s[4]; var q: Dictionary = Butin.ARBRE[id]; var n := Etat.rang(id); h.ecris(r.position + Vector2(0, 124), q.nom, 32, Color(Butin.BRANCHES[q.b][1]).darkened(0.3), HORIZONTAL_ALIGNMENT_CENTER, 430, 0, true); h.ecris(r.position + Vector2(0, 158), "Rang %d sur %d" % [n, q.max], 22, Color("#b8703c"), HORIZONTAL_ALIGNMENT_CENTER, 430); texte(r.position + Vector2(34, 180), q.desc, 362, 26, Hud.ENCRE)
-		var a := "Écrire cette page" if n < int(q.max) and Etat.ouvert(id) and Etat.points() > 0 else ""
-		if a != "": var l := h.touche(r.position + Vector2(34, 490), h.nom_touche("valide")); h.ecris(r.position + Vector2(48 + l, 517), a, 25, Hud.ENCRE)
-		else: h.ecris(r.position + Vector2(0, 517), "Page complète" if n >= int(q.max) else ("Écris d'abord la page du dessus" if not Etat.ouvert(id) else "Gagne un niveau pour écrire"), 22, Color(Hud.ENCRE, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 430)
-	else: texte(r.position + Vector2(34, 100), "Chaque niveau te donne une page blanche. Écris-la où tu veux. Tu peux tout redistribuer quand tu veux, gratuitement.", 362, 25, Hud.ENCRE)
-	_bouton(c[-1], h.choix == c.size() - 1)
+		var id: String = s[4]; var q: Dictionary = Butin.ARBRE[id]; var n := Etat.rang(id); h.ecris(r.position + Vector2(0, 124), q.nom, 32, Color(Butin.BRANCHES[q.b][1]).darkened(0.3), HORIZONTAL_ALIGNMENT_CENTER, 430, 0, true); h.ecris(r.position + Vector2(0, 158), "Rang %d sur %d%s" % [n, q.max, ", %d pages par rang" % q.prix if q.has("prix") else ""], 22, Color("#b8703c"), HORIZONTAL_ALIGNMENT_CENTER, 430); texte(r.position + Vector2(34, 180), q.desc, 362, 26, Hud.ENCRE)
+		var a := "Écrire cette page" if Etat.peut_ecrire(id) else ""
+		if a != "": var l := h.touche(r.position + Vector2(34, 432), h.nom_touche("valide")); h.ecris(r.position + Vector2(48 + l, 459), a, 25, Hud.ENCRE)
+		else: h.ecris(r.position + Vector2(0, 459), "Page complète" if n >= int(q.max) else (_avant(id) if not Etat.ouvert(id) else "Il te manque %d page%s" % [Etat.prix_page(id) - Etat.points(), "s" if Etat.prix_page(id) - Etat.points() > 1 else ""]), 22, Color(Hud.ENCRE, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 430)
+	else: texte(r.position + Vector2(34, 100), "Chaque niveau te donne une page blanche. Écris-la où tu veux. Tu peux tout redistribuer quand tu veux, gratuitement." if feuillet == 0 else "Les maîtrises coûtent plusieurs pages. Chaque branche s'ouvre quand tu as fini la même sur le premier feuillet. Choisis selon ta façon de jouer : tu peux tout redistribuer, gratuitement.", 362, 25, Hud.ENCRE)
+	for i in [c.size() - 2, c.size() - 1]: _bouton(c[i], h.choix == i)
+func _avant(id: String) -> String: return "Finis d'abord cette branche, feuillet 1" if int(Butin.ARBRE[id].l) == 5 else "Écris d'abord la page du dessus"
 func _bouton(b: Array, choisi: bool) -> void: h.cadre(b[2], Color("#ff5b3e") if choisi else Hud.ENCRE, Hud.PAPIER if choisi else Hud.OR, 25, 2); h.ecris(b[2].position + Vector2(0, 34), b[0], 24, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, b[2].size.x)
 func _signe(m: Vector2, id: String, c: Color) -> void: # un petit dessin par page
 	var li := func(a: Array, e := 6.0) -> void:
@@ -196,6 +201,26 @@ func _signe(m: Vector2, id: String, c: Color) -> void: # un petit dessin par pag
 		for q: Vector2 in a: v.append(m + q)
 		h.draw_polyline(v, c, e, true)
 	match id:
+		"l6": li.call([Vector2(-20, 20), Vector2(20, -20)], 7.0); li.call([Vector2(6, -20), Vector2(20, -20), Vector2(20, -6)], 5.0)
+		"l7": li.call([Vector2(-18, 14), Vector2(-4, 0)], 8.0); h.draw_arc(m - Vector2(4, -2), 20, -1.3, 0.6, 20, c, 7, true)
+		"l8": h.draw_arc(m, 18, 0, TAU, 30, c, 5, true); li.call([Vector2(0, -11), Vector2(0, 0), Vector2(9, 5)], 5.0)
+		"l9": li.call([Vector2(0, -22), Vector2(0, 14)], 8.0); li.call([Vector2(-12, 4), Vector2(0, 18), Vector2(12, 4)], 7.0)
+		"l10": li.call([Vector2(-18, 14), Vector2(0, -4), Vector2(18, 14)], 7.0); li.call([Vector2(-18, -2), Vector2(0, -20), Vector2(18, -2)], 7.0)
+		"e6": h.draw_circle(m + Vector2(-6, 8), 11, c); h.draw_circle(m + Vector2(9, -2), 8, c); h.draw_circle(m + Vector2(-4, -15), 5, c)
+		"e7": li.call([Vector2(-13, -20), Vector2(13, -20), Vector2(-13, 20), Vector2(13, 20), Vector2(-13, -20)], 5.0)
+		"e8": li.call([Vector2(-18, 18), Vector2(-8, -4), Vector2(16, -20), Vector2(4, 6), Vector2(-14, 14)], 5.0)
+		"e9": h.draw_arc(m - Vector2(8, 0), 20, -1.4, 1.4, 24, c, 12, true)
+		"e10": for k in 6: li.call([Vector2(8, 0).rotated(k * TAU / 6), Vector2(22, 0).rotated(k * TAU / 6)], 7.0 if k % 2 == 0 else 4.0)
+		"c6": for k in [-1, 1]: h.draw_circle(m + Vector2(k * 11, -8), 13, c); if k == 1: h.draw_colored_polygon(PackedVector2Array([m + Vector2(-23, -2), m + Vector2(23, -2), m + Vector2(0, 25)]), c)
+		"c7": h.draw_arc(m, 18, -0.9, 4.2, 30, c, 5, true); li.call([Vector2(-9, 0), Vector2(9, 0)], 6.0); li.call([Vector2(0, -9), Vector2(0, 9)], 6.0)
+		"c8": h.draw_colored_polygon(PackedVector2Array([m + Vector2(-17, -18), m + Vector2(17, -18), m + Vector2(15, 6), m + Vector2(0, 21), m + Vector2(-15, 6)]), c)
+		"c9": for k in 3: var u := m + Vector2(0, -13).rotated(k * TAU / 3); h.draw_circle(u, 7, c); h.draw_line(u, m + Vector2(0, -13).rotated((k + 1) * TAU / 3), c, 4)
+		"c10": h.draw_arc(m, 18, 0.3, 2.7, 20, c, 6, true); h.draw_arc(m, 18, 3.4, 5.9, 20, c, 6, true); h.draw_circle(m, 6, c)
+		"n6": for k in 3: li.call([Vector2(-12 + k * 12, 18), Vector2(-12 + k * 12, -14)], 4.0); li.call([Vector2(-17 + k * 12, -8), Vector2(-12 + k * 12, -17), Vector2(-7 + k * 12, -8)], 4.0)
+		"n7": li.call([Vector2(-18, 18), Vector2(2, -2)], 5.0); h.draw_circle(m + Vector2(8, -8), 11, c); h.draw_circle(m + Vector2(16, 6), 5, c)
+		"n8": h.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -21), m + Vector2(13, 0), m + Vector2(0, 21), m + Vector2(-13, 0)]), c)
+		"n9": h.draw_arc(m - Vector2(8, 0), 13, 0, TAU, 26, c, 5, true); h.draw_arc(m + Vector2(8, 0), 13, 0, TAU, 26, c, 5, true)
+		"n10": for k in 5: h.draw_colored_polygon(PackedVector2Array([m + Vector2(0, -22).rotated(k * TAU / 5), m + Vector2(7, -4).rotated(k * TAU / 5), m + Vector2(-7, -4).rotated(k * TAU / 5)]), c); h.draw_circle(m, 8, c)
 		"l1": li.call([Vector2(-16, 16), Vector2(16, -18)], 9.0); li.call([Vector2(-18, 4), Vector2(-4, 18)])
 		"l2": for k in 4: h.draw_arc(m, 8.0 + k * 6, -2.2 + k * 0.5, 0.4 + k * 0.5, 16, c, 4, true)
 		"l3": li.call([Vector2(-18, 10), Vector2(-4, -12), Vector2(4, 8), Vector2(18, -14)]); li.call([Vector2(8, -16), Vector2(18, -14), Vector2(16, -4)], 5.0)

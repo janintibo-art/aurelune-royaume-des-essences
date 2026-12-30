@@ -26,7 +26,7 @@ func neuf() -> void: croquis = []; trait_ = 0; essences = []; choisi = 0; niveau
 func fait(id: String) -> bool: return faits.has(id)
 func faire(id: String) -> void:
 	if not faits.has(id): faits[id] = true; change.emit()
-func vie_max() -> float: return 60.0 + (niveau - 1) * 12.0 + (30.0 if fait("bati_auberge") else 0.0) + 12.0 * niv("potager") + (4.0 * total() if equip.charme == "couronne" else 0.0) + 10.0 * rang("c1") + _tenue("vie")
+func vie_max() -> float: return 60.0 + (niveau - 1) * 12.0 + (30.0 if fait("bati_auberge") else 0.0) + 12.0 * niv("potager") + (4.0 * total() if equip.charme == "couronne" else 0.0) + 10.0 * rang("c1") + 20.0 * rang("c6") + _tenue("vie")
 func niv(b: String) -> int: return int(royaume.get(b, {}).get("n", 0))   # niveau d'un batiment des Terrasses, 0 : pas bati
 func total() -> int: # tous les niveaux du royaume, de 0 a 18
 	var n := 0; for b: String in royaume: n += int(royaume[b].n)
@@ -35,9 +35,9 @@ func magie_max() -> float: return 20.0 + (niveau - 1) * 3.0 + (12.0 if fait("bat
 func force() -> float: return (10.0 + (niveau - 1) * 2.0 + (5.0 if fait("bati_forge") else 0.0) + force_arme(equip.arme)) * (1.0 + 0.06 * rang("l1")) * (1.2 if festin > 0.0 else 1.0) * (1.0 + 0.01 * total() if equip.charme == "couronne" else 1.0)
 func force_arme(id: String) -> float: return float(Butin.OBJETS[id].force) + 2.0 * int(affut.get(id, 0))
 func _tenue(q: String) -> float: return float(Butin.OBJETS[equip.tenue][q])
-func garde() -> float: return _tenue("garde") + (0.10 if equip.charme == "broche" else 0.0)
+func garde() -> float: return _tenue("garde") + (0.10 if equip.charme == "broche" else 0.0) + 0.10 * rang("c8")
 func souffle() -> float: return 1.2 * (1.0 + 0.6 * rang("e4")) * (1.5 if equip.charme == "anneau" else 1.0)   # magie rendue par seconde
-func cout_croissant() -> float: return 5.0 if equip.arme == "aube" else 7.0
+func cout_croissant() -> float: return (5.0 if equip.arme == "aube" else 7.0) - 2.0 * rang("e8")
 func sceaux() -> int: return 2 + rang("e5")
 func delai_ronde() -> float: return (15.0 if rang("c3") > 0 else 22.0) * (0.65 if equip.charme == "montre" else 1.0)
 # ---------------- le sac
@@ -58,15 +58,19 @@ func equiper(id: String) -> void: # reprendre un charme deja porte le retire
 func prix_affut(id: String) -> Dictionary: var n := int(affut.get(id, 0)); return {} if n >= 3 + niv("fabrique") else {"minerai": n + 1, "encre": 2 * (n + 1)}
 # ---------------- l'evolution
 func rang(id: String) -> int: return int(arbre.get(id, 0))
+func premier_feuillet() -> bool: return Butin.ARBRE.keys().all(func(k: String) -> bool: return int(Butin.ARBRE[k].l) > 4 or rang(k) >= int(Butin.ARBRE[k].max)) # tout y est ecrit
+func prix_page(id: String) -> int: return int(Butin.ARBRE[id].get("prix", 1))
+func a_ecrire() -> bool: return Butin.ARBRE.keys().any(func(k: String) -> bool: return peut_ecrire(k)) # une page au moins est a sa portee
+func peut_ecrire(id: String) -> bool: return points() >= prix_page(id) and ouvert(id) and rang(id) < int(Butin.ARBRE[id].max)
 func depense() -> int:
 	var n := 0
-	for k: String in arbre: n += int(arbre[k])
+	for k: String in arbre: n += int(arbre[k]) * prix_page(k)
 	return n
 func points() -> int: return niveau - 1 + a("page") - depense()
 func ouvert(id: String) -> bool: # la page du dessus est ecrite
 	var q: Dictionary = Butin.ARBRE[id]; return q.l == 0 or rang(id.left(1) + str(int(q.l))) > 0
 func apprendre(id: String) -> bool:
-	if points() < 1 or not ouvert(id) or rang(id) >= int(Butin.ARBRE[id].max): return false
+	if not peut_ecrire(id): return false
 	var v := vie_max(); var m := magie_max(); arbre[id] = rang(id) + 1; vie += vie_max() - v; magie += magie_max() - m; change.emit(); return true
 func oublier() -> void: arbre = {}; vie = minf(vie, vie_max()); magie = minf(magie, magie_max()); change.emit()
 func _rattraper() -> void: # une partie d'avant le sac : on rend ce que les coffres et le gardien auraient donne

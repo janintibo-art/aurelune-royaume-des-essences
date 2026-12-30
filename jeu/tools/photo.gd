@@ -456,3 +456,7 @@ func s_lu_veillee() -> void: partie(T, ["leger", "lourd"]); lums(["meche", "gout
 func bagarre(n: int) -> void:
 	ici(Vector3(4, 0.1, 38), 0.1, -0.3); j._lancer_combat({"id": "essai", "c": Vector3(4, 0, 36), "r": 10.0, "niv": 12, "vagues": [["gobelin", "garde", "encrier", "gobelin"]]}); await im(80); for i in j.ennemis.size(): if j.ennemis[i] is Ennemi: j.ennemis[i].global_position = Vector3(4, 0.1, 38) + Vector3([-3.0, 3.0, 0.4, -1.4][i % 4], 0, [-2.0, -2.4, -3.6, -4.2][i % 4])
 	j.heros.invincible = 5.0; Etat.vie *= 0.6; j.heros.ronde = 0.0; j.heros.e.coup("lumignons"); await im(n)
+func s_mai_page() -> void:
+	await plein(); lums(["meche", "goutte", "brin"], 23); Etat.sac.page = 20; for k: String in Butin.ARBRE: if int(Butin.ARBRE[k].l) < 5: Etat.arbre[k] = int(Butin.ARBRE[k].max)
+	Etat.arbre.merge({"l6": 2, "e6": 1}); j.hud.carnet.aller("arbre"); j.hud.choix = Carnet.N + 1; await im(5)
+func s_mai_un() -> void: await plein(); j.hud.ouvrir("carnet:arbre"); j.hud.choix = Carnet.N + 2; await im(5)

@@ -105,7 +105,7 @@ func _physics_process(dt: float) -> void:
 	if sage or not jeu.en_combat() or h.bloque or not jeu.hud.lignes.is_empty(): return
 	for i in 3:
 		att[i] -= dt; if att[i] > 0.0: continue
-		var id: String = Etat.equipe[i]; att[i] = 0.6; if agir(id, i): att[i] = L[id].cd * randf_range(0.9, 1.1)
+		var id: String = Etat.equipe[i]; att[i] = 0.6; if agir(id, i): att[i] = L[id].cd * randf_range(0.9, 1.1) / (1.0 + 0.15 * Etat.rang("c9"))
 func bouger(dt: float) -> void:
 	var h: Heros = jeu.heros
 	for i in 3:

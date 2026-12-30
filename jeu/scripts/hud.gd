@@ -27,7 +27,7 @@ func suite() -> void:
 	else: parle = lignes[0][0]
 var avis := ""
 func avertir(s: String) -> void: avis = s; ouvrir("avis")
-func ouvrir(e: String) -> void: ecran = e; choix = 0; zones = []; sur_neuf = false; if Carnet.est(e): choix = carnet.debut(); carnet.dit_t = 0.0
+func ouvrir(e: String) -> void: ecran = e; choix = 0; zones = []; sur_neuf = false; if Carnet.est(e): carnet.feuillet = int(Etat.premier_feuillet()); choix = carnet.debut(); carnet.dit_t = 0.0
 func fermer() -> void: ecran = ""
 func options() -> Array:
 	if Carnet.est(ecran): return carnet.cases()
@@ -133,7 +133,7 @@ func _jauges(W: float, H: float) -> void:
 	draw_arc(o + Vector2(58, 58), 64, PI / 2, PI / 2 + TAU * k, 48, Color("#8ff6ff"), 5, true); draw_circle(o + Vector2(104, 104), 21, ENCRE); draw_arc(o + Vector2(104, 104), 20, 0, TAU, 30, OR, 3, true); ecris(o + Vector2(84, 113), str(Etat.niveau), 25, PAPIER, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
 	var lv := 230.0 + Etat.vie_max() * 0.9; barre(Rect2(o + Vector2(134, 26), Vector2(lv, 25)), Etat.vie / Etat.vie_max(), clampf(vie_vue / Etat.vie_max(), 0, 1), Color("#5fd66b") if Etat.vie > Etat.vie_max() * 0.3 else Color("#ff5a55"), Color(1, 1, 1, 0.35)); barre(Rect2(o + Vector2(134, 64), Vector2(170 + Etat.magie_max() * 2, 15)), Etat.magie / Etat.magie_max(), 0, Color("#4aa8ff"), Color(1, 1, 1, 0.35)); ecris(o + Vector2(134 + lv + 14, 47), "%d / %d" % [ceili(Etat.vie), Etat.vie_max()], 20, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
 	var e := o + Vector2(148, 104); draw_colored_polygon(PackedVector2Array([e + Vector2(0, -15), e + Vector2(10, -2), e + Vector2(0, 15), e + Vector2(-10, -2)]), Color("#fff3a8")); draw_polyline(PackedVector2Array([e + Vector2(0, -15), e + Vector2(10, -2), e + Vector2(0, 15), e + Vector2(-10, -2), e + Vector2(0, -15)]), ENCRE, 3, true); ecris(e + Vector2(20, 9), str(Etat.eclats), 25, PAPIER, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
-	if Etat.points() > 0 and Etat.fait("carnet_dit"): var w := e + Vector2(96, 0); cadre(Rect2(w + Vector2(-10, -19), Vector2(150, 38)), Color(ENCRE, 0.85), OR, 19, 2); ecris(w + Vector2(-10, 8), "%d page%s" % [Etat.points(), "s" if Etat.points() > 1 else ""], 21, OR, HORIZONTAL_ALIGNMENT_CENTER, 150, 0, true)
+	if Etat.a_ecrire() and Etat.fait("carnet_dit"): var w := e + Vector2(96, 0); cadre(Rect2(w + Vector2(-10, -19), Vector2(150, 38)), Color(ENCRE, 0.85), OR, 19, 2); ecris(w + Vector2(-10, 8), "%d page%s" % [Etat.points(), "s" if Etat.points() > 1 else ""], 21, OR, HORIZONTAL_ALIGNMENT_CENTER, 150, 0, true)
 	if Etat.festin > 0.0: ecris(e + Vector2(-10, 44), "Force +20 %% : %d s" % ceili(Etat.festin), 20, OR, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
 	if ecran != "" or not lignes.is_empty(): return
 	# objectif et boussole

@@ -297,7 +297,8 @@ func fleche(p: Vector3, c: Node3D, f: float, genre := "fleche") -> void:
 	w.tween_callback(func() -> void:
 		var c2: Node3D = instance_from_id(id); m.queue_free()
 		if c2 and c2.vivant:
-			c2.recevoir(f, p, false); if genre == "fleche" and Etat.rang("n2") > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + 1.0))
+			c2.recevoir(f, p, false); if genre == "fleche" and Etat.rang("n2") > 0: Etat.magie = minf(Etat.magie_max(), Etat.magie + 1.0)
+			if genre == "fleche" and Etat.rang("n7") > 0 and c2 is Ennemi and c2.vivant and randf() < 0.25: c2.englue = maxf(c2.englue, 2.5); Fx.gerbe(self, c2.centre(), Chose.COULEURS.collant, 10, 2.0, 0.08))
 func naitre(g: String, p: Vector3) -> void: var e := Ennemi.new(); e.jeu = self; e.genre = g; e.rang = int(combat.rang) + 2 if combat.has("rang") else 0; e.niv = int(combat.get("niv", 1)); e.position = Vector3(p.x, monde.sol(p.x, p.z) + 0.1, p.z); e.process_mode = PROCESS_MODE_PAUSABLE; add_child(e); ennemis.append(e)
 func appeler_encriers(p: Vector3) -> void: if vivants().size() < 4: naitre("encrier", p + Vector3(4, 0, 2)); naitre("encrier", p + Vector3(-4, 0, 2))
 func vaincu(e: Node3D) -> void:
@@ -309,7 +310,7 @@ func vaincu(e: Node3D) -> void:
 	if e is Maree: cote.abysse.sceau(); return
 	if e is Commissaire: bazar.reserve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
-	ennemis.erase(e); semer_eclats(e.centre(), int(e.q0.get("eclats", {"encrier": 1, "souchard": 4}.get(e.sorte, 2))) + (1 if Etat.equip.charme == "grelot" else 0)); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
+	ennemis.erase(e); semer_eclats(e.centre(), int(e.q0.get("eclats", {"encrier": 1, "souchard": 4}.get(e.sorte, 2))) + (1 if Etat.equip.charme == "grelot" else 0) + Etat.rang("n8")); heros.victoire(); _xp(prime(e)); quetes.tue(e.genre); if Etat.rang("l5") > 0: Etat.vie = minf(Etat.vie_max(), Etat.vie + 6)
 	if Etat.a(e.q0.butin) == 0 or randf() < 0.6 + (0.3 if Etat.rang("n4") > 0 else 0.0): Etat.ajouter(e.q0.butin)
 	if not e.camp.is_empty(): camps.mort(e); return
 	if e.genre == "pilier" and combat.has("piliers") and not vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o.genre == "pilier"): # le dernier pilier tombe, tout s'efface
@@ -522,6 +523,7 @@ func _histoire() -> void:
 		if not Etat.fait("lumignons") and p.distance_to(pnj.dagna.global_position) < 6.0: _arrivee(); return
 		if not Etat.fait("sceau") and p.z < -100.0 and p.y > 3.0: combat = {"id": "gardien"}; _clore(Vector3(12, 4, -110), 14.0); ennemis.append(gardien); gardien.reveil(); Sons.musique("gardien"); hud.banniere("LA SENTINELLE"); secouer(0.3); garder(); return
 		if not Etat.fait("rocher_dit") and Etat.essences.has("leger") and p.z < 22: Etat.faire("rocher_dit"); Sons.jouer("resolu", p); garder()
+		if Etat.fait("carnet_dit") and not Etat.fait("maitrises_dit") and Etat.rang("l5") + Etat.rang("e5") + Etat.rang("c5") + Etat.rang("n5") > 0: Etat.faire("maitrises_dit"); hud.toast("Un second feuillet s'ouvre dans ton carnet, à l'Évolution : les maîtrises.")
 		if not Etat.fait("carnet_dit") and Etat.fait("lumignons") and Etat.points() > 0: Etat.faire("carnet_dit"); hud.dire([["haru", "Mon carnet... Il a une page blanche de plus. Et elle brille !"], ["nilwen", "Un Relieur grandit en écrivant. Chaque niveau te donne une page : la Lame, l'Essence, le Cœur ou les Liens. À toi de choisir ce que tu deviens."]], func() -> void: hud.aide("carnet"); garder()); return
 		if not Etat.fait("faille_dit") and failles.any(func(f: Dictionary) -> bool: return f.n.visible and p.distance_to(f.n.position) < 9.0): Etat.faire("faille_dit"); hud.dire([["nilwen", "Une faille d'encre ! Si on la referme, elle se rouvrira plus tard, plus forte. Mais ce qu'elle a volé, elle le rend."]]); return
 		Sons.musique(_air())
@@ -589,7 +591,7 @@ func _commandes(dt: float) -> void:
 		heros.e.dir = Vector2.ZERO; return
 	if not joue: return
 	if Input.is_action_just_pressed("pause"): pause(); return
-	if Input.is_action_just_pressed("carnet"): carnet("sac" if Etat.points() < 1 else "arbre"); return
+	if Input.is_action_just_pressed("carnet"): carnet("sac" if not Etat.a_ecrire() else "arbre"); return
 	if Input.is_action_just_pressed("carte"): carnet("carte"); return
 	if Input.is_action_just_pressed("monde"): avant.changer(); return
 	if Input.is_action_just_pressed("potion") and not consommer("rosee") and not consommer("pain"): Sons.jouer("non", heros.global_position); hud.toast("Plus de Rosée de lune : cuisine-en à l'auberge, ou vois Pik." if Etat.a("rosee") == 0 else "Ta vie est déjà pleine.")

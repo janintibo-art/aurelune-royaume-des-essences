@@ -85,6 +85,7 @@ func _briser() -> void:
 	if bouclier == null: return
 	var p := bouclier.global_position; bouclier.queue_free(); bouclier = null; Fx.gerbe(jeu, p, Color("#a8683c"), 20, 5.0, 0.10); Fx.chiffre(jeu, centre() + Vector3.UP * 0.7, "Bouclier brisé !", Color("#ffd27f"), 1.0); Sons.jouer("clang", p); jeu.heros.gagner_unisson(8.0)
 func _blesser(x: float, c: Color) -> void: # degats d'une reaction
+	if Etat.rang("e10") > 0: x *= 1.5
 	if not vivant: return
 	jeu.fil.coup(self, x)
 	pv -= x; Fx.chiffre(jeu, centre() + Vector3.UP * 0.5, str(maxi(1, roundi(x))), c, 1.2); Fx.eclair(jeu, centre(), c, 1.0); fache = true
@@ -173,7 +174,7 @@ func sceller(e: String) -> void:
 	if apres_r > 0.0 and e != "": Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "...", Color("#cfc6e8"), 0.8); return
 	if essence != "" and e != "" and essence != e: _reaction(essence, e); return
 	fache = true; if e == "brulant": voile = 0
-	essence = e; ess_t = {"leger": 4.2, "lourd": 7.0, "rebond": 7.0, "brulant": 6.0, "collant": 8.0 if Etat.equip.charme == "caillou_zita" else 5.0, "froid": 5.4 if Etat.equip.charme == "sifflet" else 3.6}.get(e, 0.0) * (1.4 if Etat.rang("e2") > 0 else 1.0); param("teinte", _teinte()); Sons.jouer("sceau", global_position)
+	essence = e; ess_t = {"leger": 4.2, "lourd": 7.0, "rebond": 7.0, "brulant": 6.0, "collant": 8.0 if Etat.equip.charme == "caillou_zita" else 5.0, "froid": 5.4 if Etat.equip.charme == "sifflet" else 3.6}.get(e, 0.0) * (1.4 if Etat.rang("e2") > 0 else 1.0) * (1.5 if Etat.rang("e7") > 0 else 1.0); param("teinte", _teinte()); Sons.jouer("sceau", global_position)
 	if e == "brulant":
 		brule = 0.5; Fx.gerbe(jeu, centre(), Chose.COULEURS.brulant, 14, 3.5, 0.08); if armure: armure = false; M.armure.visible = false; Fx.gerbe(jeu, centre(), Color("#d8f7ff"), 26, 5.0, 0.11); Sons.jouer("fonte", global_position); _jeton(); aller("sonne")
 	if genre == "gluau" and e == "brulant": _jeton(); aller("sonne"); sonne_r = 4.5; fendu = 4.5; Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Cuit !", Color("#ffb84a"), 1.1)
@@ -498,7 +499,7 @@ func recevoir(f: float, de: Vector3, gros: bool) -> void:
 	if cache: _demasquer()
 	if mode in ["flane", "rentre"]: aller("approche")
 	if vole > 0: _rendre(1)
-	var x := f * randf_range(0.9, 1.1) * (1.5 if mode in ["vole", "sonne"] else 1.0) * (0.25 if armure else (0.45 if dur else 1.0)) * (0.2 if voile > 0 else 1.0) * (1.6 if fendu > 0.0 else 1.0) * (1.25 if essence != "" and Etat.rang("e2") > 0 else 1.0) * (1.35 if Etat.equip.arme == "braise" and q0.get("butin") == "minerai" else 1.0); jeu.fil.coup(self, x); pv -= x; if genre == "gomme": Fx.gerbe(jeu, centre(), Color("#ffc2d2"), 9, 3.5, 0.07); Fx.chiffre(jeu, centre() + Vector3.UP * 0.5, str(maxi(1, roundi(x))), Color("#fff4c8") if not gros else Color("#ffc34a"), 1.0 if not gros else 1.35); Fx.eclair(jeu, centre(), Color("#fff6d8"), 0.7 if not gros else 1.1); Fx.gerbe(jeu, centre(), Color("#7a55d8"), 9, 4.0, 0.07); Sons.jouer("touche" if not dur else "clang", global_position)
+	var x := f * randf_range(0.9, 1.1) * (1.5 + 0.15 * Etat.rang("l9") if mode in ["vole", "sonne"] else 1.0) * (0.25 if armure else (0.45 if dur else 1.0)) * (0.2 if voile > 0 else 1.0) * (1.6 if fendu > 0.0 else 1.0) * (1.25 if essence != "" and Etat.rang("e2") > 0 else 1.0) * (1.35 if Etat.equip.arme == "braise" and q0.get("butin") == "minerai" else 1.0); jeu.fil.coup(self, x); pv -= x; if genre == "gomme": Fx.gerbe(jeu, centre(), Color("#ffc2d2"), 9, 3.5, 0.07); Fx.chiffre(jeu, centre() + Vector3.UP * 0.5, str(maxi(1, roundi(x))), Color("#fff4c8") if not gros else Color("#ffc34a"), 1.0 if not gros else 1.35); Fx.eclair(jeu, centre(), Color("#fff6d8"), 0.7 if not gros else 1.1); Fx.gerbe(jeu, centre(), Color("#7a55d8"), 9, 4.0, 0.07); Sons.jouer("touche" if not dur else "clang", global_position)
 	if voile > 0: voile -= 1; if voile == 0: Fx.gerbe(jeu, centre(), Color("#c04fff"), 18, 4.0, 0.08)
 	param("teinte", Color(1, 1, 1, 1)); create_tween().tween_callback(func() -> void: param("teinte", _teinte() if vivant else Color(0, 0, 0, 0))).set_delay(0.12)
 	if pv <= 0.0: _fin(); return

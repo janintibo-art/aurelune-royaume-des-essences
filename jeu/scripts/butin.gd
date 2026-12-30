@@ -102,7 +102,28 @@ const ARBRE := {
 	"n2": {"b": 3, "l": 1, "nom": "Flèche-source", "max": 1, "desc": "Chaque flèche de Nilwen qui touche te rend 1 point de magie."},
 	"n3": {"b": 3, "l": 2, "nom": "Tir jumeau", "max": 1, "desc": "Nilwen tire deux flèches à la suite."},
 	"n4": {"b": 3, "l": 3, "nom": "Œil de Pik", "max": 1, "desc": "Les ennemis laissent plus souvent des matières."},
-	"n5": {"b": 3, "l": 4, "nom": "Entraide", "max": 1, "desc": "Quand ta vie passe sous un quart, Nilwen t'en rend 30 %. Une fois toutes les 45 secondes."}}
+	"n5": {"b": 3, "l": 4, "nom": "Entraide", "max": 1, "desc": "Quand ta vie passe sous un quart, Nilwen t'en rend 30 %. Une fois toutes les 45 secondes."},
+	# second feuillet, les maitrises : plus cheres (« prix » en pages), a choisir selon sa facon de jouer
+	"l6": {"b": 0, "l": 5, "nom": "Allonge", "max": 2, "prix": 2, "desc": "Ta lame touche plus loin : 35 centimètres de plus par rang."},
+	"l7": {"b": 0, "l": 6, "nom": "Lame de vent", "max": 1, "prix": 3, "desc": "Le dernier coup de l'enchaînement envoie un croissant devant toi, sans dépenser de magie."},
+	"l8": {"b": 0, "l": 7, "nom": "Contretemps", "max": 1, "prix": 3, "desc": "Une esquive parfaite étourdit les ennemis tout proches."},
+	"l9": {"b": 0, "l": 8, "nom": "Coup de grâce", "max": 2, "prix": 2, "desc": "Les ennemis en l'air ou sonnés reçoivent encore 15 % de dégâts en plus par rang."},
+	"l10": {"b": 0, "l": 9, "nom": "Élan de victoire", "max": 1, "prix": 5, "desc": "Chaque ennemi vaincu te donne 25 % de force en plus pendant 5 secondes."},
+	"e6": {"b": 1, "l": 5, "nom": "Encre vive", "max": 2, "prix": 2, "desc": "Tes coups d'épée rendent 40 % de magie en plus par rang."},
+	"e7": {"b": 1, "l": 6, "nom": "Mots tenaces", "max": 1, "prix": 3, "desc": "Les Essences posées sur les ennemis durent moitié plus longtemps."},
+	"e8": {"b": 1, "l": 7, "nom": "Main légère", "max": 1, "prix": 3, "desc": "Le Croissant d'aube coûte 2 points de magie de moins."},
+	"e9": {"b": 1, "l": 8, "nom": "Croissant plein", "max": 2, "prix": 2, "desc": "Le Croissant d'aube frappe 15 % plus fort par rang."},
+	"e10": {"b": 1, "l": 9, "nom": "Grandes réactions", "max": 1, "prix": 5, "desc": "Quand deux Essences se rencontrent sur un ennemi, la réaction blesse moitié plus."},
+	"c6": {"b": 2, "l": 5, "nom": "Cœur immense", "max": 2, "prix": 2, "desc": "+20 points de vie par rang."},
+	"c7": {"b": 2, "l": 6, "nom": "Second souffle", "max": 1, "prix": 3, "desc": "Hors des combats, ta vie remonte toute seule, doucement."},
+	"c8": {"b": 2, "l": 7, "nom": "Cuir de livre", "max": 1, "prix": 3, "desc": "Tu reçois 10 % de dégâts en moins."},
+	"c9": {"b": 2, "l": 8, "nom": "Équipe soudée", "max": 2, "prix": 2, "desc": "Tes Lumignons agissent 15 % plus souvent par rang."},
+	"c10": {"b": 2, "l": 9, "nom": "Ronde sans fin", "max": 1, "prix": 5, "desc": "Chaque ennemi vaincu rapproche la prochaine Ronde de 2 secondes."},
+	"n6": {"b": 3, "l": 5, "nom": "Carquois plein", "max": 2, "prix": 2, "desc": "Nilwen tire 15 % plus souvent par rang."},
+	"n7": {"b": 3, "l": 6, "nom": "Flèche de glu", "max": 1, "prix": 3, "desc": "Une flèche de Nilwen sur quatre ralentit l'ennemi touché."},
+	"n8": {"b": 3, "l": 7, "nom": "Poches de Pik", "max": 1, "prix": 3, "desc": "Chaque ennemi vaincu laisse un éclat de plus."},
+	"n9": {"b": 3, "l": 8, "nom": "Complicité", "max": 2, "prix": 2, "desc": "L'unisson se remplit 20 % plus vite par rang."},
+	"n10": {"b": 3, "l": 9, "nom": "Unisson parfait", "max": 1, "prix": 5, "desc": "L'unisson te rend aussi 30 % de ta vie et de ta magie."}}
 # pierres de lune : nom, place, arrivee, et le fait qui les reveille dans une vieille partie
 const PIERRES := {
 	"seuil": {"nom": "Ruines du Seuil", "p": Vector3(-4.6, 0, 57.2), "a": Vector3(-4.6, 0, 53.8), "vieux": "c_prairie", "t": 0.7}, "prairie": {"nom": "Prairie des Encriers", "p": Vector3(11.2, 0, 35.0), "a": Vector3(8.9, 0, 35.4), "vieux": "c_prairie", "t": -1.3},
