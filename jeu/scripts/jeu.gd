@@ -7,7 +7,7 @@ var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
 var lune: Lune; var cote: Cote; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
-const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree"]
+const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre"]
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
 	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "garde", "gobelin"]]},
@@ -426,6 +426,7 @@ func objectif() -> String:
 	return histoire_principale()
 func histoire_principale() -> String:
 	if avant.monde == 1: return avant.objectif()
+	if royaume.guerre.actif: return "Vague %d sur %d" % [royaume.guerre.vague + 1, royaume.guerre.q().vagues.size()]
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.objectif()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.objectif()
 	if Lune.ici(heros.global_position) or Etat.fait("b_fin"): return lune.objectif()
@@ -443,6 +444,7 @@ func but() -> Vector3: # ou va la fleche de la boussole
 	if avant.monde == 2 or avant.monde == 1 and quetes.suivie != "lettre": return avant.but()
 	if quetes.suivie != "": return quetes.but()
 	if avant.monde == 1: return avant.but()
+	if royaume.guerre.actif: return royaume.guerre.but()
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.but()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.but()
 	if Lune.ici(heros.global_position) or Etat.fait("b_fin"): return lune.but()

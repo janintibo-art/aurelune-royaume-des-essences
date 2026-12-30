@@ -1074,3 +1074,26 @@ func e_batir() -> void: # tout batir, produire, recolter, sauver, recharger
 	for b: String in Royaume.L: ok(K.reserve(b) == K.plafond(b), "reserve pleine : %s %d" % [b, K.reserve(b)])
 	var m0 := Etat.a("minerai"); K.ouvrir("fabrique"); await im(4); ok(Etat.a("minerai") == m0 + 12 and K.reserve("fabrique") == 0, "douze minerais"); j.fermer(); j.garder(); j.quitter_titre(); await im(20); j.continuer(); await im(60); ok(Etat.niv("caserne") == 3 and K.reserve("vivier") == 9 and Royaume.ici(j.pnj.pepin.global_position), "le royaume est garde")
 	j.quitter_titre(); await im(20); await partie(T, ["leger"], Vector3(3, 0.2, 38)); ok(Etat.royaume.is_empty() and not Royaume.ici(j.pnj.pepin.global_position) and not K.R.mat.visible and not K.R.caserne.visible, "une partie neuve n'a pas de royaume")
+const RB := ["w_lettre", "r_appel", "r_terre", "r_moitie", "r_tilia", "r_pepin", "r_grumo", "r_brume", "r_clapot", "r_orwen"]
+func bataille(id: String, malin: bool, s := 120.0) -> bool: # joue une bataille deja commencee ; malin : tourne, assaut, ralliement, esquive les cercles
+	var g: Guerre = j.royaume.guerre; var h := j.heros; var n := 0; var t0 := j.t
+	while g.actif and not g.fini and j.t - t0 < s:
+		n += 1; h.e.dir = Vector2.ZERO; var pr := g._proche(h.global_position, g.E); if malin and not pr.is_empty() and pr.c.distance_to(h.global_position) > 4.2: h.e.dir = Vector2(pr.c.x - h.global_position.x, pr.c.z - h.global_position.z).normalized() * 0.7
+		if malin:
+			for r in g.ronds: if h.global_position.distance_to(r.p) < r.r + 2.0: var d: Vector3 = h.global_position - r.p; var c: Vector3 = g.q().c - h.global_position; h.e.dir = Vector2(d.x + c.x * 0.2, d.z + c.z * 0.2).normalized() if d.length() > 0.1 else Vector2(1, 0)
+			if n % 22 == 0:
+				var m := g._proche(h.global_position, g.E); if m.is_empty(): await im(1); continue
+				var bas: int = g.A.map(func(a: Dictionary) -> int: return a.n0 - a.u.size()).reduce(func(a: int, b: int) -> int: return a + b)
+				if bas >= 4 and g.elan >= 60.0: h.e.coup("croissant")
+				elif Guerre.contre(g.A[g.ordre[0]].type, m.type) <= 1.0 and g.A.any(func(a: Dictionary) -> bool: return not a.u.is_empty() and Guerre.contre(a.type, m.type) > 1.0): h.e.coup("lourd")
+				elif bas < 4 and g.elan >= 40.0 and m.c.distance_to(h.global_position) < 5.0: h.e.coup("coup")
+		await im(1)
+	h.e.dir = Vector2.ZERO; var v: bool = g.fini and not g.E.any(func(a: Dictionary) -> bool: return not a.u.is_empty()); print("   %s %s : %s en %d s, %d pertes, reste %s" % [id, "malin" if malin else "passif", "gagne" if v else "perdu", j.t - t0, g.pertes, g.A.map(func(a: Dictionary) -> int: return a.u.size())]); return v
+func _mesure(malin: bool) -> void:
+	for id: String in Guerre.L:
+		await roi(RB, Vector3(38, 0.2, 20)); Etat.royaume["caserne"] = {"n": Guerre.L[id].niv, "s": 0.0}; var K := Guerre.L.keys(); for i in K.find(id): Etat.faits[K[i]] = true
+		j.royaume.placer(); j.royaume.ouvrir("caserne"); await im(4); var o: Array = j.hud.options(); j.hud.choix = o.size() - 2; j.hud.valider(); await im(4); ok(j.hud.ecran == "batailles", "le menu des batailles"); j.hud.choix = K.find(id); j.hud.valider(); await im(130); await parler(20); await im(10); ok(j.royaume.guerre.actif, id + " commence")
+		var v := await bataille(id, malin); if malin: ok(v, id + " gagnee"); await im(420); await parler(10); ok(Etat.fait(id) and Royaume.ici(j.heros.global_position) and j.arene.is_empty() and not j.royaume.guerre.actif, "retour a la Caserne")
+		else: await im(420); await parler(10); ok(Royaume.ici(j.heros.global_position) and not j.royaume.guerre.actif, "rentre")
+func e_batailles() -> void: await _mesure(true)
+func e_passif() -> void: await _mesure(false)

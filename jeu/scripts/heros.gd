@@ -120,6 +120,11 @@ func _pose(d: Vector2, sol: bool, dt: float) -> void:
 func _actions(d: Vector2, sol: bool) -> void:
 	if e.prendre("saut") and (sol or air < 0.12): velocity.y = (8.1 if Etat.equip.charme != "trefle" else 9.4) * (0.75 if mot == "lourd" else 1.0); saute = 0.32; air = 0.2; Sons.jouer("saut", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 6, 2.0, 0.07, 0.35, -2.0)
 	if e.prendre("esquive") and sol: _esquiver(d); return
+	if jeu.royaume.guerre.actif: # en bataille, Haru donne des ordres
+		if e.prendre("coup"): jeu.royaume.guerre.assaut()
+		if e.prendre("lourd"): jeu.royaume.guerre.tourner()
+		if e.prendre("croissant"): jeu.royaume.guerre.rallier()
+		e.coups.clear(); return
 	if epee.visible:
 		if e.prendre("coup"): _frapper("coup1"); return
 		if not sol and air > 0.28 and e.prendre("lourd"): _plonger(); return

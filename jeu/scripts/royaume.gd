@@ -11,7 +11,7 @@ const L := { # a : l'angle autour de la place ; prix : par niveau ; donne : ce q
 const ENGRENAGES := [Vector3(-512.6, 0, 40.0), Vector3(-543.4, 0, 24.2), Vector3(-571.6, 0, -11.4), Vector3(-624.4, 0, -8.6)]
 const SEMIS := [Vector3(36.9, 0, 20.6), Vector3(41.3, 0, 22.65), Vector3(39.2, 0, 27.4), Vector3(34.5, 0, 24.9)]
 const EPREUVE := {"id": "r_duel", "c": Vector3(-128, 2, 40), "r": 9.6, "niv": 21, "vagues": [["archer", "archer", "garde"], ["garde", "brute", "archer"]]}
-var jeu; var m: Monde; var R := {}; var murs := {}; var t := 0.0
+var jeu; var guerre: Guerre; var m: Monde; var R := {}; var murs := {}; var t := 0.0
 static func ici(p: Vector3) -> bool: return Vector2(p.x - C0.x, p.z - C0.z).length() < 13.0
 static func lieu(b: String) -> Vector3: var a := deg_to_rad(L[b].a); return Vector3(C0.x + cos(a) * RAYON, 0, C0.z + sin(a) * RAYON)
 static func cap(b: String) -> float: var p := lieu(b); return atan2(C0.x - p.x, C0.z - p.z)
@@ -23,6 +23,7 @@ func parti(e: String) -> bool: return de(e) != "" and Etat.fait("r_" + e)
 func batis() -> int: return L.keys().filter(func(b: String) -> bool: return Etat.niv(b) > 0).size()
 func _dire(id: String, l: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, l, fin)
 func monter() -> void:
+	guerre = Guerre.new(); guerre.jeu = jeu; jeu.add_child(guerre)
 	m = jeu.monde; var inter: Array = jeu.inter
 	R.barriere = [m.poser("cloture", 35.2, 8.8, 0.25), m.poser("cloture", 37.4, 8.4, 0.12), m.poser("panneau", 33.6, 6.4, -2.6)]; murs.barriere = m.boite(Vector3(35.6, 1.0, 9.6), Vector3(9.0, 3.0, 0.4), 0.2)
 	inter.append({"p": Vector3(34.4, 0, 7.0), "r": 2.4, "txt": "Lire la pancarte", "si": func() -> bool: return not Etat.fait("r_appel"), "f": func() -> void: jeu.hud.dire([["", "« Terrain à bâtir. Plus tard. Quand on sera plus que quatre. Signé : Dagna. »"]])})
@@ -35,7 +36,7 @@ func monter() -> void:
 	inter.append({"p": m.au_sol(EPREUVE.c), "r": 3.0, "txt": "Commencer l'épreuve d'Orwen", "si": func() -> bool: return jeu.quetes.etat("r_q_orwen") == 1 and not Etat.fait("r_duel"), "f": func() -> void: jeu._lancer_combat(EPREUVE)})
 	placer()
 func remettre() -> void:
-	t = 0.0; placer()
+	guerre.arreter(); t = 0.0; placer()
 	for e: String in ["orwen", "tilia"]: if not parti(e): _ramener(e, Sylve.ELFES[e])
 	if not parti("pepin"): _ramener("pepin", Mines.NAINS.pepin)
 	if not parti("grumo"): _ramener("grumo", Bazar.GENS.grumo)
@@ -89,7 +90,24 @@ func options(b: String) -> Array:
 	if n < 3: o.append([("Bâtir" if n == 0 else "Agrandir : niveau %d" % (n + 1)), func() -> void: batir(b)])
 	if b == "potager" and n > 0: o.append(["Acheter à Tilia", func() -> void: jeu.hud.ouvrir("etabli:tilia")])
 	if b == "fabrique" and n > 0: o.append(["Travailler à l'établi", func() -> void: jeu.hud.ouvrir("etabli:forge")])
+	if b == "caserne" and n > 0: o.append(["Partir en bataille (%d sur 5)" % Guerre.gagnees(), func() -> void: jeu.hud.ouvrir("batailles")])
 	o.append(["Plus tard", func() -> void: jeu.fermer()]); return o
+func batailles() -> Array: # le menu des champs de bataille, dans l'ordre
+	var o := []; var K := Guerre.L.keys()
+	for i in K.size():
+		var id: String = K[i]; var libre: bool = _ouverte(id); o.append([Guerre.L[id].nom if libre else "?", func() -> void: _partir(id)])
+	o.append(["Plus tard", func() -> void: jeu.fermer()]); return o
+func _ouverte(id: String) -> bool: var K := Guerre.L.keys(); var i := K.find(id); return Etat.niv("caserne") >= Guerre.L[id].niv and (i == 0 or Etat.fait(K[i - 1]))
+func _partir(id: String) -> void:
+	if not _ouverte(id): Sons.jouer("non", jeu.heros.global_position); jeu.hud.toast("Il faut une Caserne de niveau %d." % Guerre.L[id].niv if Etat.niv("caserne") < Guerre.L[id].niv else "Gagne d'abord la bataille précédente."); return
+	guerre.partir(id)
+func dessiner_batailles(h: Hud, r: Rect2) -> void:
+	var K := Guerre.L.keys(); var MI := HORIZONTAL_ALIGNMENT_CENTER; if h.choix >= K.size(): return
+	var id: String = K[h.choix]; var q: Dictionary = Guerre.L[id]; var s: String = q.txt if _ouverte(id) else ("Demande une Caserne de niveau %d." % q.niv if Etat.niv("caserne") < q.niv else "Gagne d'abord la bataille précédente.")
+	h.draw_multiline_string(h.f, r.position + Vector2(60, 90), s, MI, r.size.x - 120, 26, -1, Hud.ENCRE); h.ecris(r.position + Vector2(0, 176), "Déjà gagnée" if Etat.fait(id) else ("%d soldats par troupe" % Guerre.par_troupe()), 24, Color("#2f8a5a"), MI, r.size.x)
+func retour_bataille(n: int) -> void:
+	var a := {1: [["orwen", "Aucun blessé grave. Un seul chapeau perdu. C'est presque une victoire."], ["pik", "On a GAGNÉ ! Vous avez vu mes cousins ? Ils couraient dans le bon sens !"]], 2: [["orwen", "Une embuscade, et personne n'a couru. Même pas les gobelins. ...Surtout pas les gobelins."]], 3: [["pepin", "Je peux garder un morceau de la tourelle ? Un petit. Non. Un moyen."]], 4: [["grumo", "J'ai retrouvé sept masques, et trois amis dessous. Ils demandent s'il y a de la soupe."]], 5: [["orwen", "Le Général a laissé son plumet. Pik dort avec."]]}
+	if a.has(n) and not Etat.fait("r_retour%d" % n): Etat.faire("r_retour%d" % n); jeu.hud.dire(a[n])
 func batir(b: String) -> void:
 	var n := Etat.niv(b); if n >= 3: return
 	var p: Dictionary = L[b].prix[n]; if not Etat.peut(p): Sons.jouer("non", jeu.heros.global_position); jeu.hud.toast("Il te manque : " + ", ".join(p.keys().filter(func(k: String) -> bool: return Etat.a(k) < int(p[k])).map(func(k: String) -> String: return "%d %s" % [int(p[k]) - Etat.a(k), _nom(k).to_lower()])) + "."); return
