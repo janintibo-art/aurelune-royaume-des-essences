@@ -371,7 +371,8 @@ const CI := ["y_point", "y_siege", "y_final", "y_fete", "v_appel", "v_vu"]
 func ile(f: Array, p: Vector3, l: float, h := -0.2) -> void:
 	await partie(RO + CI + f, ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie"]); j._aller_region(p.x); j.ciel.placer(); j.camps.vider(); ici(p, l, h); await im(70)
 func s_v_quai() -> void: await ile([], Vector3(688.6, 8.2, 46.8), -1.2)
-func s_v_village() -> void: await ile([], Vector3(717.4, 9.2, 34.0), -1.3)
+func s_v_village() -> void: await ile(["v_port"], Vector3(720.6, 9.2, 36.4), -0.75)
+func s_v_gens() -> void: await ile(["v_port", "v_bobine"], Vector3(727.4, 9.2, 31.4), 0.5, -0.12); j.hud.dire([["bobine", "Je recouds. Un point devant, un point derrière. Le secret, c'est de ne pas trop serrer."]]); j.hud.ecrit = 999; await im(40)
 func s_v_pages() -> void: await ile(["v_p1", "v_p2", "v_p3", "v_ruban"], Vector3(748.4, 10.2, 20.0), 0.35 - 0.75)
 func s_v_moulin() -> void: await ile(["v_moulin"], Vector3(730.0, 12.2, 1.4), 0.5)
 func s_v_reliure() -> void: await ile(["v_ruban"], Vector3(770.0, 17.2, -45.6), -0.1, -0.05)

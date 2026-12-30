@@ -119,3 +119,12 @@ def boutons(): # une touffe de fleurs-boutons
 def aiguille_plantee(): # une aiguille haute comme un reverbere, avec son fil et sa lampe
     p = Piece(); p.tube([(0, 0, -.2), (0, 0, 1.6), (.02, 0, 3.0)], [.05, .075, .07], '#dfe6f0', bas='#8f9ab4', n=8, sub=1); p.tube([(.02 + cos(a) * .10, 0, 3.22 + sin(a) * .24) for a in (2 * pi * i / 10 - pi / 2 for i in range(11))], [.035] * 11, '#dfe6f0', n=6, sub=1)
     p.tube([(.02, 0, 3.25), (.35, 0, 3.1), (.55, 0, 2.7)], [.02] * 3, CI_F, n=5, sub=3); p.boule((.55, 0, 2.52), (.17, .17, .20), '#ffe9a8', m='lueur', sub=2); p.tour((.55, 0, 2.66), [(.20, 0), (.12, .08), (.02, .12)], CI_B, n=12); return [p]
+@modele
+def epee_ciel(): # l'Aiguille du ciel : une aiguille longue comme le bras, enfilee
+    p = Piece(); p.tube([(0, .13, 0), (0, -.05, 0)], [.020, .023], '#5a3f80', n=10); p.boule((0, .155, 0), .036, CI_F, m='lueur', sub=2); p.tour((0, -.05, 0), [(.030, 0), (.085, .008), (.085, .022), (.030, .030)], '#ffd98a', bas='#c98a3a', rot=(pi / 2, 0, 0), n=16)
+    p.tube([(0, -.08, 0), (0, -.60, 0), (0, -1.12, 0)], [(.030, .022), (.026, .020), (.002, .002)], '#f4f0ff', bas='#a9b4d8', haut=(1, 0, 0), n=9, sub=3); p.tube([(cos(a) * .030, -.20 + sin(a) * .07, 0) for a in (2 * pi * i / 10 for i in range(11))], [.012] * 11, '#dfe6f0', n=6, sub=1)
+    p.tube([(.10 * sin(i * 1.15) * (1 - i / 16), -.20 - i * .055, .10 * cos(i * 1.15) * (1 - i / 16)) for i in range(15)], [.008] * 15, CI_F, m='lueur', n=6, sub=3); return [p]
+@modele
+def lettre_vol(): # une lettre perdue, prise dans l'herbe
+    p = Piece(); p.bloc((0, 0, .30), (.52, .05, .36), '#fffaf0', bas='#e8d8c0', rot=(.25, .12, 0), biseau=.015); p.tube([(-.25, -.045, .47), (0, -.055, .30), (.25, .015, .50)], [.012] * 3, '#cbb090', n=5, sub=1); p.boule((0, -.06, .29), (.05, .025, .05), '#e8455a', sub=2)
+    [p.tube([(k * .27, .02, .34), (k * .42, .08, .52), (k * .62, .10, .50)], [(.09, .015), (.08, .012), (.01, .005)], '#ffffff', bas='#c3d4f0', haut=(0, 1, 0), n=7, sub=3) for k in (-1, 1)]; return [p]

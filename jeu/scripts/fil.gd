@@ -23,15 +23,19 @@ func autre(c: Chose) -> Chose: return C[1 - C.find(c)] if C.size() == 2 and C.ha
 func lier(e: Ennemi) -> void:
 	if E.has(e): return
 	E.append(e); if E.size() > 2: E.pop_front()
-	reste = DUREE; Sons.jouer("sceau", e.global_position); Fx.gerbe(jeu, e.centre(), Chose.COULEURS.lie, 14, 3.0)
+	reste = DUREE + (8.0 if Etat.equip.charme == "noeud" else 0.0); Sons.jouer("sceau", e.global_position); Fx.gerbe(jeu, e.centre(), Chose.COULEURS.lie, 14, 3.0)
 	if E.size() < 2: jeu.astuce("lie_e", "Un ennemi lié attend son jumeau. Pose LIÉ sur un deuxième : ils partageront tout."); return
 	if E[0].centre().distance_to(E[1].centre()) > PORTEE: E.pop_front(); return
 	_eclat(E[0].centre(), E[1].centre()); Fx.chiffre(jeu, e.centre() + Vector3.UP, "Liés !", Chose.COULEURS.lie, 1.1)
+func voisin(e: Ennemi) -> void: # l'Aiguille du ciel : un point de couture entre lui et le plus proche
+	if jumeau(e) != null: return
+	var b: Ennemi = null; for o in jeu.vivants(): if o is Ennemi and o != e and o.vivant and (b == null or o.global_position.distance_to(e.global_position) < b.global_position.distance_to(e.global_position)): b = o
+	if b != null and b.centre().distance_to(e.centre()) < PORTEE - 1.0: E.clear(); lier(e); lier(b)
 func jumeau(e: Ennemi) -> Ennemi: return E[1 - E.find(e)] if E.size() == 2 and E.has(e) and is_instance_valid(E[0]) and is_instance_valid(E[1]) else null
 func coup(e: Ennemi, x: float) -> void: # la moitie des degats passe par le fil
 	if partage: return
 	var o := jumeau(e); if o == null or not o.vivant: return
-	partage = true; o._blesser(x * 0.5, Chose.COULEURS.lie); partage = false
+	partage = true; o._blesser(x * (1.0 if Etat.equip.charme == "noeud" else 0.5), Chose.COULEURS.lie); partage = false
 func mot(e: Ennemi, s: String) -> void: # une Essence posee sur l'un prend aussi sur l'autre
 	if partage or s == "": return
 	var o := jumeau(e); if o == null or not o.vivant: return

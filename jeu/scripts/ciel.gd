@@ -2,6 +2,8 @@ class_name Ciel extends Node
 # Chapitre 8 : les Iles Decousues. Le ballon de Pepin, Ourlebrume et ses Plumins, les pages a ranger, le Moulin sans vent, la Reliure.
 const NID := Vector3(42.0, 0, 13.6); const POSE := Vector3(684.6, 8, 50.6); const ARRIVEE := Vector3(687.4, 8, 48.0); const BOUT := Vector3(692.6, 8, 40.6); const VILLAGE := Vector3(726, 9, 32); const MOULIN := Vector3(724, 12, -9.0); const PARVIS := Vector3(772, 17, -54); const PORTE := Vector3(772, 17, -64.2)
 const I := {"quai": Vector4(690, 46, 11, 8), "village": Vector4(726, 32, 14, 9), "p1": Vector4(749.5, 18.5, 6, 10), "moulin": Vector4(727, -5.5, 10, 12), "p2": Vector4(760.5, -3.3, 6, 12), "caillou": Vector4(776, -5, 3, 12), "p3": Vector4(765, -24.9, 7, 14), "reliure": Vector4(772, -56, 13, 17), "perdue": Vector4(704.5, 0, 4.5, 11)} # x, z, rayon, hauteur
+const GENS := {"bobine": [Vector3(726.0, 9, 28.6), 0.0], "ravel": [Vector3(719.4, 9, 32.0), 1.5], "duvet": [Vector3(732.6, 9, 34.4), -2.0]}
+const LETTRES := [Vector3(683.4, 8, 39.2), Vector3(753.4, 10, 16.4), Vector3(719.6, 12, -10.6), Vector3(770.6, 14, -26.6), Vector3(707.4, 11, 2.0)]
 const BACS := {"b1": ["quai", "village"], "b2": ["village", "moulin"], "b3": ["p3", "reliure"]}   # une ile qui va et vient entre deux bornes
 const MAISONS := [["bobine_rose", 719.4, 39.4, 2.02], ["bobine_bleue", 735.4, 36.6, 2.02], ["bobine_menthe", 722.2, 22.6, 2.02], ["nid_haut", 731.4, 41.6, 1.0], ["nid_haut", 715.6, 30.4, 1.0], ["nid_haut", 735.0, 24.6, 1.0]]
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var t := 0.0
@@ -46,6 +48,10 @@ func monter() -> void:
 	m.boite(Vector3(PORTE.x, 18.8, PORTE.z + 0.95), Vector3(2.4, 3.6, 1.8))
 	jeu._coffre("coffre39", 703.2, -1.0, 1.4, 40); jeu._coffre("coffre40", 696.6, 52.4, -2.4, 25); jeu._coffre("coffre41", 768.4, -21.4, 2.4, 30)
 	for q: Vector2 in [Vector2(682.6, 42.4), Vector2(699.0, 50.6), Vector2(716.6, 25.8), Vector2(737.0, 31.4), Vector2(752.4, 21.6), Vector2(731.6, -11.8), Vector2(734.0, -1.6), Vector2(757.0, -5.4), Vector2(769.4, -27.6), Vector2(781.4, -52.0), Vector2(763.0, -58.4)]: jeu.recolte(q, "boutons", "bouton", "Cueillir les boutons")
+	for e: String in GENS:
+		var x := Acteur.new(e); x.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(x); jeu.pnj[e] = x; x.position = m.au_sol(GENS[e][0]); x.rotation.y = GENS[e][1]
+		inter.append({"qui": e, "r": 2.4, "txt": "Parler à " + Hud.QUI[e][0], "si": func() -> bool: return x.visible, "f": _parler.bind(e)})
+	for i in LETTRES.size(): var p1 := m.au_sol(LETTRES[i]); var n := m.poser("lettre_vol", p1.x, p1.z, i * 1.3); R["lettre%d" % i] = n; inter.append({"p": p1, "r": 2.0, "txt": "Ramasser la lettre", "si": func() -> bool: return n.visible, "f": _lettre.bind(i)})
 	_nuees()
 func _coussin(id: String, p: Vector3) -> Chose: var c := Chose.new(); c.jeu = jeu; c.genre = "caisse"; c.id = id; c.forme = "caisse_cousue"; c.cousu = true; c.position = p; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); C[id] = c; return c
 func _ruban(id: String, a: Vector3, b: Vector3) -> void: # un pont qui se deroule, metre par metre
@@ -70,7 +76,7 @@ func _nuees() -> void: # des pages qui derivent, et la mer de nuages
 	for i in mm.instance_count: var a := g.randf() * TAU; var r := g.randf_range(20, 190); var e := g.randf_range(1.6, 4.6) * (0.7 + r / 150.0); mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(e, e * 0.8, e)), Vector3(730 + cos(a) * r, -8.6 + g.randf_range(-1, 2.0), -7 + sin(a) * r)))
 	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ou.add_child(mi)
 # ------------------------------------------------------------------ l'etat du monde
-func remettre() -> void: dit = {}; placer()
+func remettre() -> void: dit = {}; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
 func placer() -> void:
 	var o := Etat.fait("v_appel") or Etat.fait("y_fete"); R.ballon.visible = o; R.mur.set_deferred("disabled", not o); for id: String in ["v_ruban", "v_moulin"]: _tendre(id, Etat.fait(id))
 	if Etat.fait("v_ruban"): C.v_c2.position.z = -3.6; C.v_c1.position.z = -2.6
@@ -78,10 +84,18 @@ func _rangee(id: String) -> void: Etat.faire(id); jeu._xp(150); jeu.secouer(0.1)
 func _indice(id: String, s: String) -> void: if not dit.has(id): dit[id] = true; jeu.hud.toast(s)
 func mecanismes(dt: float) -> void:
 	t += dt; var p: Vector3 = jeu.heros.global_position; if not ici(p): return
+	var li: bool = jeu.quetes.etat("courrier") == 1; for i in LETTRES.size(): var n: Node3D = R["lettre%d" % i]; n.visible = li and not Etat.fait("lcl_%d" % i); n.rotation.y += dt * 0.6
 	if Etat.fait("v_moulin"): R.ailes.rotate_object_local(Vector3.BACK, dt * 0.8)
 	for q: Array in nuees: var a: float = q[2] + t * q[4]; q[0].position = q[1] + Vector3(cos(a) * q[3], sin(a * 2.3) * 1.2, sin(a) * q[3]); q[0].rotation = Vector3(sin(a * 5.0) * 0.6, -a, cos(a * 4.0) * 0.5)
 	if not Etat.fait("v_ruban") and C.v_c2.position.z > -3.75: Etat.faire("v_ruban"); jeu._xp(250); Sons.jouer("resolu", p); derouler("v_ruban"); jeu.hud.toast("Le coussin a décroché le ruban !"); jeu.garder()
 	if Etat.essences.has("lie") and jeu.visee is Chose and jeu.visee.genre == "ile" and jeu.visee.tient == false: _indice("bac", "Une île et une borne : le fil les rapproche. Une autre borne, et l'île repart.")
+func _lettre(i: int) -> void:
+	Etat.faire("lcl_%d" % i); var n: int = jeu.quetes._compte("lcl_"); Fx.gerbe(jeu, R["lettre%d" % i].global_position + Vector3.UP * 0.4, Color("#fff8e6"), 18, 4.0, 0.08, 0.9); Sons.jouer("eclat", jeu.heros.global_position); jeu._xp(70); jeu.hud.toast("Une lettre ! (%d sur 5)%s" % [n, " Rends-les à Ravel." if n == 5 else ""]); jeu.garder()
+func lettre_suivante() -> Vector3:
+	var p: Vector3 = jeu.heros.global_position; if not ici(p): return NID
+	var b := GENS.ravel[0] as Vector3; var d := 1e9
+	for i in LETTRES.size(): if not Etat.fait("lcl_%d" % i) and p.distance_to(LETTRES[i]) < d: d = p.distance_to(LETTRES[i]); b = LETTRES[i]
+	return b
 func air() -> String: return "ciel"
 func refuge() -> Vector3: # le bord d'ile deja atteint le plus proche
 	var p: Vector3 = jeu.heros.sur; var b := ARRIVEE
@@ -99,13 +113,27 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if jeu.avant.monde != 0: return false
 	if not ici(p): return Etat.fait("y_fete") and not Etat.fait("v_appel") and Royaume.ici(p) and not jeu.lune.fete and _appel()
 	if not Etat.fait("v_vu"): return _dire("v_vu", [["haru", "On est... au-dessus de tout."], ["nilwen", "Ne regarde pas en bas. Moi, je regarde en bas pour deux."], ["haru", "Ce sont des pages. Des îles entières, sur des pages. Et entre elles, il n'y a plus rien."], ["nilwen", "Il y avait quelque chose. Là, au bord : un bout de fil."]], func() -> void: jeu.hud.banniere("LES ÎLES DÉCOUSUES"))
+	if not Etat.fait("v_port") and Vector2(p.x - VILLAGE.x, p.z - VILLAGE.z).length() < 11.0: return _dire("v_port", [["duvet", "MAMIE ! Y A DES GENS ! Des gens SANS PLUMES !"], ["bobine", "Eh bien, tricote-leur quelque chose, mon poussin."], ["ravel", "Vous avez une adresse ?"], ["haru", "Euh... Aubeclaire. En bas."], ["ravel", "En bas ! Personne n'a jamais répondu, en bas !"],
+		["nilwen", "Le fil entre les îles a cassé ?"], ["bobine", "Cassé, non. Coupé. Je vous raconterai. Venez plus près, que je vous voie. Vous êtes très grand, jeune homme."], ["duvet", "Mamie, ça, c'est l'aiguille du réverbère."]], func() -> void: jeu.hud.banniere("OURLEBRUME"))
 	return false
+func _parler(e: String) -> void:
+	if e == "bobine" and not Etat.fait("v_bobine"):
+		_dire("v_bobine", [["bobine", "Avant, le ciel tenait. Une île, un fil, une île. Je recousais les nuages le mardi."], ["haru", "Qui a coupé le fil ?"], ["bobine", "Mon meilleur outil. Le Grand Ciseau. Je l'ai affûté quarante ans."], ["nilwen", "Il s'est retourné contre vous ?"],
+			["bobine", "Non. Il a voulu m'aider. Il a vu que le livre s'arrêtait, alors il s'est dit : ce qui dépasse, on le coupe. C'est tout ce qu'il sait faire. Il a coupé, bien droit. C'était très soigné."], ["haru", "Et maintenant ?"], ["bobine", "Il est à la Reliure, tout au nord, là où le fil part. Il coupe encore. Il attend que je lui dise que c'est bien."],
+			["nilwen", "On va lui parler."], ["bobine", "Rangez les îles en chemin, voulez-vous ? Vous avez de bons yeux, à deux."]]); return
+	if jeu.quetes.parler(e): return
+	var f := Etat.fait("v_fin"); var L: Array = {"bobine": [["bobine", "Je recouds. Un point devant, un point derrière. Le secret, c'est de ne pas trop serrer."]] if not f else [["bobine", "Il coupe les fils qui dépassent, maintenant. Seulement ceux-là. Je lui dis que c'est bien. Il fait clic."]],
+		"ravel": [["ravel", "Rue du Nuage, trois. Le nuage a déménagé. Ça arrive tout le temps."]] if not Etat.fait("q_ravel") else [["ravel", "J'ai répondu à ma mère. Quatre pages. Il y a surtout la météo, mais c'est un début."]],
+		"duvet": [["duvet", "Tu ne t'approches pas du bord, hein ? Tu me le dirais, si tu t'approchais du bord ?"]] if not Etat.fait("q_duvet") else [["duvet", "Hier, j'ai volé ! De la chaise à la table !"]]}[e]
+	jeu.hud.dire(L, func() -> void: if e == "bobine": jeu.hud.ouvrir("etabli:bobine"))
 func objectif() -> String:
 	var p: Vector3 = jeu.heros.global_position
 	if not Etat.fait("v_appel"): return "Pépin crie quelque chose, aux Terrasses"
 	if not ici(p): return "Monte dans le ballon de Pépin, aux Terrasses"
 	if not Etat.essences.has("lie"): return "Lis le fil cassé, au bord du Débarcadère"
 	if p.x < 708.0 and p.z > 30.0: return "LIÉ sur l'île, LIÉ sur la borne : passe à Ourlebrume"
+	if not Etat.fait("v_port"): return "Entre dans le village"
+	if not Etat.fait("v_bobine"): return "Parle à Bobine, au milieu d'Ourlebrume"
 	if not Etat.fait("v_p1"): return "Range l'île, à l'est du village"
 	if not Etat.fait("v_p2") or not Etat.fait("v_p3"): return "Range les deux îles vers la page suivante"
 	if not Etat.fait("v_ruban"): return "Deux coussins jumeaux : pousse l'un, l'autre suit"
@@ -116,6 +144,8 @@ func but() -> Vector3:
 	if not ici(p): return NID
 	if not Etat.essences.has("lie"): return BOUT
 	if p.x < 708.0 and p.z > 30.0: return rive("quai", "village", -1.0)
+	if not Etat.fait("v_port"): return VILLAGE
+	if not Etat.fait("v_bobine"): return GENS.bobine[0]
 	if not Etat.fait("v_p1"): return rive("village", "p1", -1.0)
 	if not Etat.fait("v_p2"): return rive("p1", "p2", -1.0)
 	if not Etat.fait("v_p3"): return C.v_p2.position
