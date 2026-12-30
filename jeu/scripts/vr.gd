@@ -46,7 +46,7 @@ func _voulu() -> Vector3:
 	var h: Vector3 = jeu.heros.global_position
 	if jeu.cine: var s: Vector4 = jeu.cine.siege(); return Vector3(s.x, s.y, s.z)
 	if peau: return h + Vector3.UP * YEUX
-	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce", "sorel", "maree"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
+	var gr: bool = jeu.combat.get("id", "") in ["gardien", "ronce", "sorel", "maree", "point"]; return h + Vector3(sin(cap), 0, cos(cap)) * (loin + (1.6 if gr else 0.0)) + Vector3.UP * (HAUT + haut + (0.8 if gr else 0.0))
 func _process(dt: float) -> void:
 	if jeu.heros == null: return
 	var h: Heros = jeu.heros; var menu: bool = hud.ecran != ""; var hp := h.global_position

@@ -11,7 +11,7 @@ const L := { # a : l'angle autour de la place ; prix : par niveau ; donne : ce q
 const ENGRENAGES := [Vector3(-512.6, 0, 40.0), Vector3(-543.4, 0, 24.2), Vector3(-571.6, 0, -11.4), Vector3(-624.4, 0, -8.6)]
 const SEMIS := [Vector3(36.9, 0, 20.6), Vector3(41.3, 0, 22.65), Vector3(39.2, 0, 27.4), Vector3(34.5, 0, 24.9)]
 const EPREUVE := {"id": "r_duel", "c": Vector3(-128, 2, 40), "r": 9.6, "niv": 21, "vagues": [["archer", "archer", "garde"], ["garde", "brute", "archer"]]}
-var jeu; var guerre: Guerre; var m: Monde; var R := {}; var murs := {}; var t := 0.0
+var jeu; var guerre: Guerre; var siege: Siege; var m: Monde; var R := {}; var murs := {}; var t := 0.0
 static func ici(p: Vector3) -> bool: return Vector2(p.x - C0.x, p.z - C0.z).length() < 13.0
 static func lieu(b: String) -> Vector3: var a := deg_to_rad(L[b].a); return Vector3(C0.x + cos(a) * RAYON, 0, C0.z + sin(a) * RAYON)
 static func cap(b: String) -> float: var p := lieu(b); return atan2(C0.x - p.x, C0.z - p.z)
@@ -23,7 +23,7 @@ func parti(e: String) -> bool: return de(e) != "" and Etat.fait("r_" + e)
 func batis() -> int: return L.keys().filter(func(b: String) -> bool: return Etat.niv(b) > 0).size()
 func _dire(id: String, l: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, l, fin)
 func monter() -> void:
-	guerre = Guerre.new(); guerre.jeu = jeu; jeu.add_child(guerre)
+	guerre = Guerre.new(); guerre.jeu = jeu; jeu.add_child(guerre); siege = Siege.new(); siege.jeu = jeu; jeu.add_child(siege); siege.monter()
 	m = jeu.monde; var inter: Array = jeu.inter
 	R.barriere = [m.poser("cloture", 35.2, 8.8, 0.25), m.poser("cloture", 37.4, 8.4, 0.12), m.poser("panneau", 33.6, 6.4, -2.6)]; murs.barriere = m.boite(Vector3(35.6, 1.0, 9.6), Vector3(9.0, 3.0, 0.4), 0.2)
 	inter.append({"p": Vector3(34.4, 0, 7.0), "r": 2.4, "txt": "Lire la pancarte", "si": func() -> bool: return not Etat.fait("r_appel"), "f": func() -> void: jeu.hud.dire([["", "« Terrain à bâtir. Plus tard. Quand on sera plus que quatre. Signé : Dagna. »"]])})
@@ -36,7 +36,7 @@ func monter() -> void:
 	inter.append({"p": m.au_sol(EPREUVE.c), "r": 3.0, "txt": "Commencer l'épreuve d'Orwen", "si": func() -> bool: return jeu.quetes.etat("r_q_orwen") == 1 and not Etat.fait("r_duel"), "f": func() -> void: jeu._lancer_combat(EPREUVE)})
 	placer()
 func remettre() -> void:
-	guerre.arreter(); t = 0.0; placer()
+	guerre.arreter(); siege.remettre(); t = 0.0; placer()
 	for e: String in ["orwen", "tilia"]: if not parti(e): _ramener(e, Sylve.ELFES[e])
 	if not parti("pepin"): _ramener("pepin", Mines.NAINS.pepin)
 	if not parti("grumo"): _ramener("grumo", Bazar.GENS.grumo)
@@ -149,7 +149,7 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("r_appel"): return p.distance_to(PLACE) < 13.0 and not jeu.lune.fete and _appel()
 	if not Etat.fait("r_terre"): return ici(p) and _terre()
 	if not Etat.fait("r_moitie") and batis() >= 3: return ici(p) and _moitie()
-	return false
+	return siege.histoire(p)
 func _appel() -> bool: return _dire("r_appel", [["dagna", "Ah, te voilà. On a un problème."], ["haru", "L'Encre ?"], ["dagna", "Pire. Du courrier."], ["pik", "Trente et une lettres ! Et une carotte ! Ils veulent tous savoir la même chose !"],
 	["nilwen", "« Cher Relieur. On dit qu'à Aubeclaire, une naine, une elfe, un gobelin et un humain dînent à la même table. Reste-t-il des chaises ? »"], ["haru", "On a trois maisons."], ["dagna", "Trois maisons et demie. J'ai compté l'étal."], ["pik", "Il est très confortable, l'étal."],
 	["nilwen", "Il y a le grand terrain, derrière la Lanterne. Celui avec ta pancarte, Dagna. « Quand on sera plus que quatre. »"], ["dagna", "...Je l'avais mise pour qu'on me fiche la paix."], ["haru", "On est plus que quatre."], ["dagna", "Oui. Bon. J'enlève la barrière. Mais ce n'est plus un village que tu bâtis, petit. Il va falloir trouver un autre mot."]], func() -> void: placer(); Sons.jouer("bati", ENTREE); jeu.hud.banniere("CHAPITRE 7 : LE ROYAUME"); jeu.hud.toast("Le terrain des Terrasses est ouvert, derrière la Grande Lanterne."))
@@ -160,6 +160,9 @@ func objectif() -> String:
 	if not Etat.fait("r_terre"): return "Va voir le terrain des Terrasses, derrière la Grande Lanterne"
 	var inv := _a_inviter(); if inv != "": return "Convaincs %s de venir à Aubeclaire (%d sur 6)" % [Hud.QUI[inv][0], L.keys().filter(func(b: String) -> bool: return parti(L[b].qui)).size()]
 	var b := _a_batir(); if b != "": return "Bâtis : %s, aux Terrasses" % L[b].nom
+	if Guerre.gagnees() < 3: return "Gagne trois batailles depuis la Caserne (%d sur 3)" % Guerre.gagnees() if Etat.niv("caserne") > 1 or Guerre.gagnees() < 2 else "Agrandis la Caserne pour partir plus loin"
+	if not Etat.fait("y_fete"): return siege.objectif()
+	if Guerre.gagnees() < 5: return "Gagne les dernières batailles depuis la Caserne (%d sur 5)" % Guerre.gagnees()
 	return "Agrandis ton royaume : chaque bâtiment a trois niveaux"
 func _a_inviter() -> String: # le plus proche, pour ne pas faire courir
 	var p: Vector3 = jeu.heros.global_position; var r := ""; var d := 1e9
@@ -172,4 +175,6 @@ func but() -> Vector3:
 	if not Etat.fait("r_appel"): return PLACE
 	if not Etat.fait("r_terre"): return ENTREE
 	var inv := _a_inviter(); if inv != "": return jeu.pnj[inv].global_position
-	var b := _a_batir(); return devant(b) if b != "" else C0
+	var b := _a_batir(); if b != "": return devant(b)
+	if Guerre.gagnees() < 3: return devant("caserne")
+	return siege.but() if not Etat.fait("y_fete") else devant("caserne")

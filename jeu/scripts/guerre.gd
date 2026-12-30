@@ -51,6 +51,8 @@ func _lever() -> void: # une vague sort du sol
 	var x := q(); var V0: Array = x.vagues[vague]
 	for v: Array in V0:
 		var p := _autour(deg_to_rad(v[2]), x.r - 1.7); E.append(_troupe(v[0], 1, v[1], p)); Fx.gerbe(jeu, p + Vector3.UP * 0.4, Color("#5a3aa8"), 26, 4.5, 0.13, 0.7)
+	if x.has("renfort") and x.renfort.has(vague): _grand(x.renfort[vague][0], x.renfort[vague][1], _autour(0.0, 5.5), x.renfort[vague][2])
+	if x.has("aide"): jeu.royaume.siege.aide(vague)
 	Sons.jouer("encre", _autour(deg_to_rad(V0[0][2]), 5.0)); if vague > 0: jeu.hud.toast("Renforts : vague %d sur %d." % [vague + 1, x.vagues.size()])
 func arreter() -> void:
 	for s: Dictionary in E: if s.has("grand") and is_instance_valid(s.u[0].n): s.u[0].n.queue_free()
