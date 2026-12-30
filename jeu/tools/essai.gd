@@ -1187,6 +1187,79 @@ func e_iles() -> void: # l'appel, le ballon, LIE, les trois bacs, les pages, les
 	ok(await bac("v_b3", "v_b3a"), "le dernier bac"); await aller(Ciel.rive("p3", "reliure", -0.8), 0.5, 8); ok(await bondir8(K.C.v_b3.position), "dessus"); ok(await bac("v_b3", "v_b3b"), "il monte"); ok(await bondir8(Ciel.rive("reliure", "p3", -3.0)), "la Reliure")
 	var v := Etat.vie; h.global_position = Vector3(790, 17.5, -30); h.velocity = Vector3.ZERO; await im(150); ok(h.global_position.distance_to(h.sur) < 1.0 and Etat.vie < v and Etat.vie > 0, "tomber ramene au bord (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
 	await partir(Vector3(727, 12.2, 1.0)); ok(await bac("v_b2", "v_b2a", 0.1, 10.0), "le bac du moulin descend"); await bac("v_p4", "v_bo4", 0.05); ok(K.C.v_p4.amarre, "l'ile perdue"); await aller(Ciel.rive("moulin", "perdue", -0.9), 0.5, 8); ok(await bondir8(K.C.v_p4.position), "dessus"); ok(await bondir8(Ciel.rive("perdue", "moulin", -1.5)), "le coffre de l'ile perdue")
+func e_papier() -> void: # Gomme, Compas et Copie
+	await page9(["p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois", "p_marge", "p_parvis_c", "p_porte0"], Vector3(1004, 12.1, -27)); var h := j.heros; Etat.vie = 99999.0; Etat.niveau = 31; Etat.croquis = ["caisse", "planche", "bolet", "lanterne", "encrier"]; await net()
+	# la Gomme court au croquis, l'efface, et reste sonnee
+	Etat.trait_ = 0; await im(3); var c: Echo = j.croquis.dessiner(); ok(c != null, "une caisse en appat"); await im(20)
+	var e := await bete("gomme", 4.5); e.pause = 0.0; await attendre(func() -> bool: return j.croquis.L.is_empty(), 900); ok(j.croquis.L.is_empty(), "la Gomme efface la caisse"); await im(3); ok(e.mode == "sonne", "et reste sonnee (%s)" % e.mode)
+	await im(30); var u0: float = e.corps.get_child(0).scale.x; e.pv = e.pv0 * 0.3; await im(60); ok(e.corps.get_child(0).scale.x < u0 - 0.1, "elle s'use (%.2f puis %.2f)" % [u0, e.corps.get_child(0).scale.x]); await net()
+	# le Compas : son cercle blesse au bord, pas contre la pointe ; LOURD la plante
+	e = await bete("compas", 2.4); e.pause = 0.0; var v0 := Etat.vie; await attendre(func() -> bool: return e.mode == "coup", 600); ok(e.mode == "coup", "le Compas tourne"); await attendre(func() -> bool: return e.mode == "sonne", 260); ok(Etat.vie < v0, "le bord du cercle blesse"); ok(e.mode == "sonne", "il a le tournis"); await net()
+	e = await bete("compas", 2.4); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 600); h.global_position = e.global_position + Vector3(0.95, 0.1, 0); v0 = Etat.vie; await im(100); ok(Etat.vie >= v0, "contre la pointe, rien"); await net()
+	e = await bete("compas", 2.4); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "elan", 600); e.sceller("lourd"); await im(4); ok(e.mode == "sonne" and e.sonne_r > 4.0, "LOURD plante la pointe"); await net()
+	# la Copie : elle change avec le croquis, et s'y perd
+	e = await bete("copie", 6.0); fige(e); ok(e.forme == "", "rien a copier"); await im(40); Etat.trait_ = 2; c = j.croquis.dessiner(); await im(3); ok(c != null and e.forme == "bolet" and e.mode == "sonne", "elle copie le bolet, sonnee (%s %s)" % [e.forme, e.mode])
+	j.croquis.vider(); await im(5); Etat.trait_ = 0; c = j.croquis.dessiner(); await im(3); ok(e.forme == "caisse", "puis la caisse"); await net()
+	j.croquis.vider(); await im(5)
+	for k: String in Ennemi.FORMES: e = await bete("copie", 3.0); e.copier(k); await im(5); e.aller("approche"); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 900); ok(e.mode == "coup", "la Copie attaque en " + k); await net()
+	ok(Ennemi.G.copie.portee == 2.5, "le modele de base reste intact")
+const PP := ["p_appel", "p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois", "p_marge", "p_parvis_c", "p_porte0", "p_dedans"]
+func pose9(k: String, p: Vector3) -> Echo: # il se place a 1,75 m et dessine vers p
+	var h := j.heros; var d := ((h.global_position - p) * Vector3(1, 0, 1)).normalized(); if d == Vector3.ZERO: d = Vector3.BACK
+	await aller(p + d * 1.75, 0.12, 6); return await dessine(k, -d)
+func e_plumes() -> void: # les trois salles de l'Encrier
+	await page9(PP.filter(func(x: String) -> bool: return x != "p_dedans"), Blanc.PORTE + Vector3(-3.0, 0.3, 4.6)); var h := j.heros; Etat.vie = 99999.0; Etat.croquis = Echo.ORDRE.duplicate(); var K: Plumes = j.blanc.plumes; await im(20); await parler(20)
+	await cap(Blanc.PORTE + (Vector3(1005, 12, -31) - Blanc.PORTE).normalized() * 2.0, 3.0); await agir(); await im(260); ok(Plumes.ici(h.global_position), "dedans (%s)" % h.global_position.snapped(Vector3.ONE)); await parler(20); ok(Etat.fait("p_dedans") and "0 sur 3" in j.objectif(), j.objectif())
+	await aller(Vector3(-1580, 0, 6), 1.0, 12); await tuer8(); await im(60); ok(Etat.fait("p_e_hall"), "la grande salle")
+	# les Caisses
+	await partir(Vector3(-1553, 0.3, 2)); await im(20); await parler(20); ok(Etat.fait("p_e1") and not K.R.cage_mur.disabled, "la cage est fermee")
+	for i in 3: ok(await pose9("caisse", Plumes.DALLES[i]) != null, "caisse %d" % i); await im(20); ok(K.appui[i], "la dalle %d tient" % i)
+	await im(60); ok(K.R.cage_mur.disabled, "la cage s'ouvre"); await aller(Vector3(-1538.2, 0, 2), 0.2, 8); var b := await dessine("bolet", Vector3(1, 0, 0)); ok(b != null and j.croquis.L.size() == 4, "le bolet, et quatre croquis (%d)" % j.croquis.L.size()); if b == null: return
+	await aller(b.position, 0.3, 4)
+	for i in 200:
+		if h.global_position.y > 3.6: break
+		await im(1)
+	await aller(Plumes.PLUME[0] + Vector3(-0.6, 0, 0), 0.8, 6); ok(h.global_position.y > 3.0, "sur la corniche (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir(); ok(Etat.fait("p_pl1"), "la plume doree"); await agir(); await im(240); ok(h.global_position.distance_to(Vector3(-1580, 0, 7)) < 3.0, "retour a la grande salle")
+	# le Vide
+	j.croquis.vider(); await partir(Vector3(-1605.0, 0.3, -29.0)); await im(20); await parler(20); ok(Etat.fait("p_e2"), "les gommes geantes"); var t := trace_croquis("caisse", K.VIDE + Vector3(6.4, 0, 0)); await im(900); ok(not is_instance_valid(t) or not j.croquis.L.has(t), "elles effacent"); await vide9(); ok(Etat.fait("p_pl2"), "la plume bleue"); await agir(); await im(240)
+	# la salle Noire
+	await partir(Vector3(-1605.4, 0.3, 2.8)); await im(20); await parler(20); ok(Etat.fait("p_e3"), "la salle Noire"); h.e.dir = Vector2.ZERO; ok(await dessine("planche", Vector3(-1, 0, 0)) == null or not Plumes.noire(h.global_position), "pas de planche ici"); j.croquis.vider(); await noir9(); ok(Etat.fait("p_pl3"), "la plume noire (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir(); await im(260); await parler(20); ok(Etat.fait("p_plumes") and K.R.grille_col.disabled, "le bouchon se leve"); print("   ", j.objectif())
+func trace_croquis(k: String, p: Vector3) -> Echo: var c := Echo.new(); c.jeu = j; c.quoi = k; c.id = "echo"; c.position = p + Vector3.UP * float(Echo.L[k].haut); c.process_mode = Node.PROCESS_MODE_PAUSABLE; j.add_child(c); j.choses.append(c); j.croquis.L.append(c); return c
+func vide9() -> void: # attendre qu'une gomme passe, puis courir
+	var h := j.heros; var K: Plumes = j.blanc.plumes; var but := Plumes.VIDE
+	for essai in 4:
+		j.croquis.vider(); var d := Vector3(sin(0.9), 0, cos(0.9)); await partir(but + d * 13.0 + Vector3.UP * 0.3); await aller(but + d * 12.75, 0.15, 3)
+		for i in 1500:
+			var pire := K.geantes.map(func(g: Node3D) -> float: return wrapf(atan2(d.x, d.z) - atan2(g.position.x - but.x, g.position.z - but.z), -PI, PI)); if pire.any(func(a: float) -> bool: return a > 0.42 and a < 0.62): break
+			await im(1)
+		await dessine("planche", -d); await aller(h.global_position - d * 3.8, 0.25, 3, false); trace9d("un"); await dessine("planche", -d); await aller(h.global_position - d * 3.8, 0.25, 3, false); trace9d("deux"); await dessine("planche", -d); await aller(but + d * 0.9, 0.5, 4, false); trace9d("trois"); await im(5)
+		if h.global_position.distance_to(but) < 2.4: break
+	ok(h.global_position.distance_to(but) < 2.4, "sur l'ile du Vide (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir()
+func noir9() -> void: # une lanterne apres l'autre, de pas en pas
+	var h := j.heros; var L: Array = Plumes.PAS.slice(0, 14).map(func(q: Array) -> Vector3: return Vector3(-1609.0 - 2.2 * q[0], 0, 3.0 + 2.2 * q[1])); L.append(Plumes.PLUME[2])
+	for i in L.size():
+		if i == 0 or i % 2 == 1: var u: Vector3 = ((L[i] - h.global_position) * Vector3(1, 0, 1)).normalized(); await dessine("lanterne", (u + Vector3(-u.z, 0, u.x) * 0.45).normalized() if i > 0 else Vector3(0.3, 0, -1).normalized()); await im(12)
+		await aller(L[i] + (Vector3.ZERO if i < L.size() - 1 else Vector3(0.8, 0, 0)), 0.3, 4, i > 13); trace9d("pas %d %s" % [i, L[i]])
+	await agir()
+func e_pagevide() -> void: await page9(PP + ["p_e_hall", "p_e1", "p_e2", "p_e3"], Vector3(-1603.0, 0.3, -27.0)); Etat.croquis = Echo.ORDRE.duplicate(); Etat.vie = 99999.0; await im(20); await vide9(); ok(Etat.fait("p_pl2"), "la plume bleue")
+func e_pagenoire() -> void: await page9(PP + ["p_e_hall", "p_e1", "p_e2", "p_e3"], Vector3(-1605.4, 0.3, 2.8)); Etat.croquis = Echo.ORDRE.duplicate(); Etat.vie = 99999.0; await im(20); await noir9(); ok(Etat.fait("p_pl3"), "la plume noire (%s)" % j.heros.global_position.snapped(Vector3.ONE * 0.1))
+func trace9d(s: String) -> void: print("   .. ", s, " ", j.heros.global_position.snapped(Vector3.ONE * 0.1), " croquis ", j.croquis.L.size(), " ", j.hud.toasts, " ", j.heros.mode, j.heros.bloque, j.croquis.L.map(func(c: Echo) -> Variant: return [c.position.snapped(Vector3.ONE * 0.1), c.rotation_degrees.snapped(Vector3.ONE)]), j.hud.lignes.size(), j.visee)
+func e_rature() -> void: # la gardienne, puis Plume
+	await page9(PP + ["p_e_hall", "p_e1", "p_e2", "p_e3", "p_pl1", "p_pl2", "p_pl3", "p_plumes", "p_e_fond"], Vector3(-1580, 0.3, -55)); var h := j.heros; var K: Plumes = j.blanc.plumes; K.remettre(); Etat.croquis = ["caisse", "planche", "lanterne", "encrier"]; Etat.niveau = 32
+	for tour in 2:
+		await cap(Vector3(-1580, 0, -64), 2.0); await parler(20); await im(30); ok(j.combat.get("id", "") == "la_rature", "le combat commence"); await im(220); Etat.vie = 99999.0; h.invincible = 9999.0; var c := K.chef
+		trace_croquis("caisse", Plumes.SALLE + Vector3(5, 0, 2)); await attendre(func() -> bool: return c.ouvert > 0.0, 900); ok(c.ouvert > 0.0 and j.croquis.L.is_empty(), "elle raye la caisse, et s'oublie"); await im(700); ok(c.ouvert <= 0.0, "elle se reprend")
+		if tour == 0: trace_croquis("caisse", Plumes.SALLE + Vector3(-5, 0, 2)); await attendre(func() -> bool: return j.croquis.L.is_empty(), 1200); ok(c.ouvert <= 0.0, "deja raye : pas deux fois")
+		c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(5); ok(c.phase == 2 and c.doubles.size() == 4 and not c.modele.visible, "quatre silhouettes")
+		trace_croquis("lanterne", Plumes.SALLE + Vector3(8, 0, 0)); await attendre(func() -> bool: return c.ouvert > 0.0, 1800); ok(c.ouvert > 0.0 and c.doubles.is_empty() and c.modele.visible, "la lanterne montre la vraie")
+		c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(5); await parler(20); ok(c.phase == 3 and c.places.size() == 3 and Etat.croquis.has("bolet"), "il lui manque trois traits, et le bolet est retenu")
+		if tour == 0:
+			Etat.vie = 1.0; h.invincible = 0; h.mode = "libre"; h.recevoir(99999, h.global_position + Vector3.RIGHT, true); await im(420); ok(j.arene.is_empty() and h.global_position.z > -57 and not h.bloque and K.chef.phase == 1 and K.chef.places.is_empty(), "tombe au bout : on reprend devant la salle"); Etat.croquis.erase("bolet"); continue
+		var L := c.places.duplicate(); trace_croquis("lanterne", L[0].p); await im(20); ok(c.points == 0, "le mauvais trait ne prend pas"); j.croquis.vider()
+		for i in 3: h.global_position = L[i].p + Vector3(0, 0.2, 2.6); await im(10); ok(await pose9(L[i].quoi, L[i].p) != null or c.points > i, "dessine %s" % L[i].quoi); await im(20); ok(c.points == i + 1, "%d sur 3" % c.points)
+	ok(Etat.fait("p_rature"), "elle est finie"); await im(300); await parler(40); ok(j.arene.is_empty() and j.combat.is_empty() and K.chef == null, "Plume est partie devant"); print("   ", j.objectif())
+	await partir(Vector3(-1580, 0.3, 36.4)); await agir(); await im(260); ok(h.global_position.x > 900, "sur le parvis (%s)" % h.global_position.snapped(Vector3.ONE)); await partir(Blanc.PLUME + Vector3(-1.2, 0.3, 1.0)); await agir(); await parler(60); ok(Etat.fait("p_fin") and j.blanc.R.plume.visible, "chapitre 9 termine"); print("   ", j.objectif())
+	j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(120); ok(Etat.fait("p_fin") and K.chef == null and Etat.croquis.has("bolet"), "tout est garde")
 func e_ciseaux() -> void: # les trois creatures du ciel
 	await partie(T, SIX + ["lie"], Vector3(3, 0.2, 38)); Etat.niveau = 25; Etat.vie = 99999.0; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
 	j.camps.vider(); await net(); var h := j.heros
@@ -1203,7 +1276,7 @@ func e_ciseaux() -> void: # les trois creatures du ciel
 	e = await bete("jumeau", 3.0); b = await bete("jumeau", 4.0, 0.9); e.pause = 99.0; b.pause = 99.0; j.fil.lier(e); j.fil.lier(b); await im(3); e.recevoir(99999.0, h.global_position, false); await im(40); ok(j.vivants().is_empty(), "lies, un seul coup suffit"); await net()
 	e = await bete("jumeau", 3.0); e.recevoir(99999.0, h.global_position, false); await im(40); ok(j.vivants().is_empty(), "un jumeau seul tombe"); await net()
 	# l'Aiguille du ciel et le Noeud
-	Etat.equip.arme = "ciel"; h.habiller(); e = await bete("encrier", 2.0); b = await bete("encrier", 4.0, 0.7); fige(e); fige(b); j.fil.voisin(e); await im(2); ok(j.fil.E.size() == 2, "l'Aiguille coud deux ennemis"); await net(); j.nature = ""
+	Etat.equip.arme = "ciel"; h.habiller(); e = await bete("encrier", 2.0); e.pv = 9999.0; fige(e); b = await bete("encrier", 4.0, 0.7); fige(b); j.fil.voisin(e); await im(2); ok(j.fil.E.size() == 2, "l'Aiguille coud deux ennemis"); await net(); j.nature = ""
 func e_moulin() -> void: # le parvis, le livre ferme, les voleuses de vent, le ruban
 	var K: Ciel = j.ciel; j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await roi(RB + VI + ["v_appel", "v_vu", "v_port", "v_bobine", "v_p1", "v_p2", "v_p3", "v_ruban"], Vector3(727, 12.2, 1.6)); Etat.essences.append("lie"); Etat.niveau = 25; Etat.vie = 99999.0
 	await im(20); await parler(30); ok(Etat.fait("v_moulin0") and j.combat.is_empty(), "le moulin ne tourne pas"); await partir(Ciel.PARVIS + Vector3(0, 0.3, 6)); await im(20); ok(j.combat.get("id", "") == "v_parvis_c", "les guillemets gardent le parvis"); await tuer8(); await parler(60); ok(Etat.fait("v_porte0"), "le livre est ferme")
@@ -1339,7 +1412,7 @@ func e_musique() -> void: # les airs s'enchainent, le combat repart, la promenad
 	for n in DirAccess.get_files_at("res://sons"): if n.begins_with("m_") and n.ends_with(".import"): ok(Sons.flux(n.get_slice(".", 0)) != null, "%s se charge" % n.get_slice(".", 0))
 func e_lutte() -> void: # chaque region a son air de combat, et le royaume le sien
 	await partie(T, ["leger"], Vector3(3, 0.2, 38)); var W := {}
-	for q: Array in [["combat", Vector3(3, 0, 38)], ["combat_foret", Vector3(-100, 0, -13)], ["combat_mines", Vector3(-540, 0, 24)], ["combat_bazar", Vector3(90, 0, -12)], ["combat_lune", Vector3(354, 0, 15)], ["combat_cote", Vector3(546, 0, -33)], ["combat_ciel", Vector3(728, 12, 0)]]:
+	for q: Array in [["combat", Vector3(3, 0, 38)], ["combat_foret", Vector3(-100, 0, -13)], ["combat_mines", Vector3(-540, 0, 24)], ["combat_bazar", Vector3(90, 0, -12)], ["combat_lune", Vector3(354, 0, 15)], ["combat_cote", Vector3(546, 0, -33)], ["combat_ciel", Vector3(728, 12, 0)], ["combat_blanc", Vector3(946, 11, -14)]]:
 		j.heros.position = q[1]; var n: String = j._lutte(); W[n] = 1; ok(n == q[0] and Sons.flux("m_" + n) is AudioStreamOggVorbis, "%s : %s" % [q[0], n])
 	ok(W.size() == 7, "sept combats differents"); j.heros.position = Vector3(38, 0, 24); ok(j._air() == "prairie", "avant le royaume, la prairie"); Etat.faire("r_appel"); ok(j._air() == "royaume", "le royaume a son air"); j.heros.position = Vector3(3, 0, 38); ok(j._air() == "prairie", "et la prairie dehors")
 # ---------------------------------------------------------------- chapitre 9 : ENCORE

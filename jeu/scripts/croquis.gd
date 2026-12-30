@@ -23,6 +23,7 @@ func viser(id: String) -> Dictionary: # {ok, p, b, dit}
 	if h.e.vise != null: # au laser : la ou il touche, sans aller trop loin
 		var r := _rayon(h.e.vise[0], h.e.vise[0] + h.e.vise[1] * 30.0); if not r.is_empty(): var v: Vector3 = (r.position - pied) * Vector3(1, 0, 1); if v.length() > 0.3: av = v.normalized(); loin = clampf(v.length(), 1.45, 6.0)
 	var b := Basis(Vector3.UP, atan2(av.x, av.z))
+	if id == "planche" and Plumes.noire(pied): return {"ok": false, "p": pied + av * 2.4 + Vector3.UP * 0.1, "b": b, "dit": "L'encre d'ici boit les planches. Il faut trouver le chemin."}
 	if id == "planche": return _planche(pied, av, b)
 	var p := pied + av * loin; var r := _rayon(Vector3(p.x, pied.y + 3.4, p.z), Vector3(p.x, pied.y - 6.0, p.z))
 	if r.is_empty(): return {"ok": false, "p": p + Vector3.UP * d.haut, "b": b, "dit": "Il n'y a rien dessous pour la porter."}
@@ -30,7 +31,8 @@ func viser(id: String) -> Dictionary: # {ok, p, b, dit}
 	if r.normal.y < 0.7 or not _libre(p + Vector3.UP * (0.10 if id != "encrier" else 0.55), b, d.demi): return {"ok": false, "p": p, "b": b, "dit": "Pas la place, ici."}
 	return {"ok": true, "p": p, "b": b, "dit": ""}
 func _planche(pied: Vector3, av: Vector3, b: Basis) -> Dictionary: # elle part des pieds de Haru ; si l'autre bout trouve plus haut, elle fait rampe
-	var a := pied + av * 0.55; var f := pied + av * 4.45; var y := pied.y - 0.06; var r := _rayon(Vector3(f.x, pied.y + 2.3, f.z), Vector3(f.x, pied.y - 0.5, f.z)); var y2 := y
+	var k := 0.55; var ra := _rayon(pied + av * k + Vector3.UP * 0.3, pied + av * k + Vector3.DOWN * 0.12); if ra.is_empty() and pied.x < 650.0: k = 0.12 # au bord d'une berge qui plonge, elle part de sous ses pieds
+	var a := pied + av * k; var f := pied + av * (k + 3.9); var y := pied.y - 0.06; var r := _rayon(Vector3(f.x, pied.y + 2.3, f.z), Vector3(f.x, pied.y - 0.5, f.z)); var y2 := y
 	if not r.is_empty() and r.normal.y > 0.7: y2 = clampf(float(r.position.y) + 0.02, y - 0.4, y + 2.1)
 	if f.x > 650.0 and jeu.monde.terre(f.x, f.z).x > 11.0: return {"ok": false, "p": (a + f) / 2.0, "b": b, "dit": "Trop loin de tout : la page s'arrête là."}
 	var p := Vector3((a.x + f.x) / 2.0, (y + y2) / 2.0 - 0.03, (a.z + f.z) / 2.0); var pente := atan2(y2 - y, 3.9); var c := b * Basis(Vector3.RIGHT, -pente)
@@ -41,7 +43,7 @@ func dessiner() -> Echo:
 	if not v.ok: Sons.jouer("non", v.p); jeu.hud.toast(v.dit); return null
 	var tenus := L.filter(func(c: Echo) -> bool: return c.porte_heros()) # celui qui porte Haru part en dernier
 	while depense() + int(Echo.L[id].prix) > encre(): var w := L.filter(func(c: Echo) -> bool: return not tenus.has(c)); retirer(w[0] if not w.is_empty() else L[0])
-	var c := Echo.new(); c.jeu = jeu; c.quoi = id; c.id = "echo"; c.position = v.p; c.basis = v.b; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); L.append(c)
+	var c := Echo.new(); c.jeu = jeu; c.quoi = id; c.id = "echo"; c.position = v.p; c.basis = v.b; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); L.append(c); for e in jeu.vivants(): if e is Ennemi and e.genre == "copie" and e.global_position.distance_to(v.p) < 16.0: e.copier(id)
 	jeu.heros.geste_sceller(v.p); Sons.jouer("sceau", v.p); Fx.gerbe(jeu, v.p, Chose.COULEURS.encore, 20, 3.5, 0.09, 0.7); return c
 func eclaire(p: Vector3) -> bool: return L.any(func(c: Echo) -> bool: return c.quoi == "lanterne" and c.global_position.distance_to(p) < Echo.LUEUR)
 # ------------------------------------------------------------------ le fantome

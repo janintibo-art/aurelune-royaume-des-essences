@@ -7,7 +7,7 @@ const COMBATS := [
 const FILS := [Vector3(-1362.6, 8, -4.8), Vector3(-1443.0, 0, -4.6), Vector3(-1444, 0, -38)]
 const NACELLE := Vector3(-1362.2, -0.05, 1.0); const PAN := Vector3(-1443.4, 0, 4.4); const PAN2 := Vector3(-1456.0, 0, 0.5); const MILIEU := Vector3(-1444, 0, -38)
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var chef: GrandCiseau; var t := 0.0; var oeils: Array[Chose] = []
-static func ici(p: Vector3) -> bool: return p.x < -1330.0
+static func ici(p: Vector3) -> bool: return p.x < -1330.0 and p.x > -1490.0
 func ou(p: Vector3) -> String:
 	if p.x > -1396.0: return "balances"
 	if p.x < -1424.0: return "jumeaux" if p.z > -14.0 else "marges"

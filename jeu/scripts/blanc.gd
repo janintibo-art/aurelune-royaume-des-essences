@@ -1,14 +1,15 @@
 class_name Blanc extends Node
 # Chapitre 9 : les Pages Blanches. Le premier trait, Raturville et ses Brouillons, le Bois au crayon, la Marge noire, l'Encrier renverse.
 const I := {"ligne": Vector4(920, 50, 10, 4), "marche": Vector4(920, 34.6, 6, 6.4), "trait": Vector4(920, 17.5, 5.5, 6.8), "village": Vector4(946, 10, 14, 6.8), "bois": Vector4(946, -15.5, 11, 10.8), "marge": Vector4(980, -20, 6, 10.8), "parvis": Vector4(1006, -32, 13, 12)} # x, z, rayon, hauteur
-const PAGE := Vector3(730.4, 9, 27.4); const ARRIVEE := Vector3(915.4, 4, 54.4); const RETOUR := Vector3(912.6, 4, 55.6); const TRAIT := Vector3(920.6, 4, 49.0); const PLACE := Vector3(946, 6.8, 10); const PORTE := Vector3(1009.4, 12, -38.6)
+const PAGE := Vector3(730.4, 9, 27.4); const ARRIVEE := Vector3(915.4, 4, 54.4); const RETOUR := Vector3(912.6, 4, 55.6); const TRAIT := Vector3(920.6, 4, 49.0); const PLACE := Vector3(946, 6.8, 10); const PORTE := Vector3(1009.4, 12, -38.6); const PLUME := Vector3(950.6, 6.8, 14.8)
 const GENS := {"gribouille": [Vector3(944.6, 6.8, 6.4), 0.3], "ebauche": [Vector3(953.4, 6.8, 13.2), -1.9], "pate": [Vector3(938.4, 6.8, 14.0), 2.2]}
 const MODELES := {"caisse": Vector3(916.4, 4, 44.6), "planche": Vector3(922.4, 6.4, 32.4), "bolet": Vector3(951.6, 6.8, 1.8), "encrier": Vector3(942.4, 10.8, -20.6), "lanterne": Vector3(953.6, 10.8, -14.2)}
 const TRAITS := [Vector3(913.6, 4, 47.0), Vector3(917.4, 6.8, 14.8), Vector3(941.0, 10.8, -11.0), Vector3(981.8, 10.8, -23.2)]
 const CHAPEAUX := [["chapeau_b", Vector3(923.2, 6.4, 36.8)], ["chapeau_a", Vector3(955.8, 6.8, 6.0)], ["chapeau_c", Vector3(949.6, 10.8, -21.6)]]
 const COULEUR := {"ligne": "p_marche", "marche": "p_trait", "trait": "p_port", "village": "p_gribouille", "bois": "p_bois_c", "marge": "p_marge", "parvis": "p_parvis_c"} # ce qui rend ses couleurs a chaque page
-var jeu; var m: Monde; var R := {}; var C := {}; var dit := {}; var t := 0.0; var rayons := {}; var dalles: Array = []; var coiffes: Array = []; var tete := 0; var phrase := 0
+var plumes: Plumes; var jeu; var m: Monde; var R := {}; var C := {}; var dit := {}; var t := 0.0; var rayons := {}; var dalles: Array = []; var coiffes: Array = []; var tete := 0; var phrase := 0
 static func ici(p: Vector3) -> bool: return p.x > 880.0
+static func chez(p: Vector3) -> bool: return ici(p) or Plumes.ici(p)
 static func de(n: String) -> Vector3: var q: Vector4 = I[n]; return Vector3(q.x, q.w, q.y)
 static func rive(a: String, b: String, l := 0.0) -> Vector3: return de(a) + ((de(b) - de(a)) * Vector3(1, 0, 1)).normalized() * (I[a].z + l)
 static func sur(p: Vector3, n: String, l := 0.0) -> bool: return Vector2(p.x - I[n].x, p.z - I[n].y).length() < I[n].z + l and p.y > I[n].w - 1.0
@@ -42,6 +43,10 @@ func monter() -> void:
 	for i in CHAPEAUX.size(): _ramasser("chapeau%d" % i, CHAPEAUX[i][0], CHAPEAUX[i][1], "Ramasser le chapeau", "chp_%d" % i, 1.4)
 	_fond()
 	for id: String in I: rayons[id] = -30.0
+	inter.append({"p": PORTE + (Vector3(1005, 12, -31) - PORTE).normalized() * 1.6, "r": 2.6, "txt": "Entrer dans l'encrier", "si": func() -> bool: return Etat.fait("p_porte0"), "f": func() -> void: jeu.sylve._aller(Plumes.ENTREE, PI)})
+	R.plume = m.poser("la_rature_finie", PLUME.x, PLUME.z, -2.4, 0.42); R.plume_mur = m._cyl(m.au_sol(PLUME), 0.5, 2.0); inter.append({"p": m.au_sol(PLUME), "r": 2.4, "txt": "Parler à Plume", "si": func() -> bool: return R.plume.visible, "f": _plume})
+	jeu._coffre("coffre44", 923.4, 19.6, -2.2, 30); jeu._coffre("coffre45", 983.4, -17.2, -2.0, 34); jeu._coffre("coffre46", 1015.0, -26.6, -2.0, 40)
+	plumes = Plumes.new(); plumes.jeu = jeu; jeu.add_child(plumes); plumes.monter()
 func _modele(k: String, p: Vector3) -> void: # une chose au trait dore : ENCORE la retient
 	var c := ModeleOr.new(); c.jeu = jeu; c.quoi = k; c.modele = k; c.id = "mo_" + k; c.position = m.au_sol(p) + Vector3.UP * Echo.L[k].haut; c.process_mode = PROCESS_MODE_PAUSABLE; jeu.add_child(c); jeu.choses.append(c); C[k] = c
 func _ramasser(id: String, mod: String, p: Vector3, txt: String, fait: String, e: float) -> void:
@@ -57,9 +62,10 @@ func _chemin(a: Vector3, b: Vector3, vague: float) -> void: # des dalles tous le
 func _fond() -> void: # une page de cahier, tres loin dessous ; des feuilles qui derivent
 	var me := PlaneMesh.new(); me.size = Vector2(1100, 1100); var s := MeshInstance3D.new(); s.mesh = me; s.position = Vector3(960, -16, 0); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/lignes.gdshader"); s.material_override = ma; m.noeuds.blanc.add_child(s)
 # ------------------------------------------------------------------ l'etat du monde
-func remettre() -> void: dit = {}; placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
+func remettre() -> void: dit = {}; plumes.remettre(); placer(); for e: String in GENS: jeu.pnj[e].jouer("repos")
 func placer() -> void:
 	var o := Etat.fait("p_appel"); R.page.visible = o; R.mur.set_deferred("disabled", not o)
+	var pl := Etat.fait("p_rature"); R.plume.visible = pl; R.plume_mur.set_deferred("disabled", not pl)
 	var ch: bool = jeu.quetes.etat("cheval") == 2; R.cheval.visible = ch; R.cheval_mur.set_deferred("disabled", not ch)
 	for id: String in I: rayons[id] = I[id].z + 3.0 if Etat.fait(COULEUR[id]) else -30.0
 	_encrer()
@@ -68,7 +74,7 @@ func _encrer() -> void: # le shader recoit les ronds colories
 	L.append(Vector4(PAGE.x, PAGE.z, -30, 0)); RenderingServer.global_shader_parameter_set("encres_a", Projection(L[0], L[1], L[2], L[3])); RenderingServer.global_shader_parameter_set("encres_b", Projection(L[4], L[5], L[6], L[7]))
 func _indice(id: String, s: String) -> void: if not dit.has(id): dit[id] = true; jeu.hud.toast(s)
 func mecanismes(dt: float) -> void:
-	t += dt; var p: Vector3 = jeu.heros.global_position; if not ici(p): return
+	t += dt; plumes.mecanismes(dt); var p: Vector3 = jeu.heros.global_position; if not ici(p): return
 	# les couleurs coulent depuis le centre de la page
 	var bouge := false
 	for id: String in I:
@@ -96,8 +102,9 @@ func suivant(q: String) -> Vector3:
 	var b := PLACE; var d := 1e9; var L: Array = TRAITS if q == "cheval" else CHAPEAUX.map(func(x: Array) -> Vector3: return x[1])
 	for i in L.size(): if not Etat.fait(("trp_%d" if q == "cheval" else "chp_%d") % i) and p.distance_to(L[i]) < d: d = p.distance_to(L[i]); b = L[i]
 	return b
-func air() -> String: return "ciel"
+func air() -> String: return "plumes" if Plumes.ici(jeu.heros.global_position) else "blanc"
 func refuge() -> Vector3:
+	if Plumes.ici(jeu.heros.global_position): return plumes.refuge()
 	var p: Vector3 = jeu.heros.sur; var b := "ligne"
 	for id: String in I: if Vector2(I[id].x - p.x, I[id].y - p.z).length() < Vector2(I[b].x - p.x, I[b].y - p.z).length(): b = id
 	return ARRIVEE if b == "ligne" else m.au_sol(de(b) + (Vector3(0, 0, 3.4) if b != "parvis" else Vector3(-5, 0, 3))) + Vector3.UP * 0.3
@@ -107,12 +114,13 @@ func _appel() -> bool: return _dire("p_appel", [["bobine", "Ah, vous voilà. Il 
 	func() -> void: placer(); Etat.ajouter("encre_claire", 2); jeu.hud.banniere("CHAPITRE 9 : LES PAGES BLANCHES"))
 func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	if jeu.avant.monde != 0: return false
+	if Plumes.ici(p): return plumes.histoire(p)
 	if not ici(p): return Etat.fait("v_fin") and not Etat.fait("p_appel") and Ciel.ici(p) and p.x > 0.0 and Vector2(p.x - Ciel.VILLAGE.x, p.z - Ciel.VILLAGE.z).length() < 11.0 and _appel()
 	if not Etat.fait("p_vu"): return _dire("p_vu", [["nilwen", "Oh. ...Où est le reste ?"], ["haru", "Il n'y a pas de reste. Il n'a pas été dessiné."], ["nilwen", "Mes mains sont en couleur. Le sol, non. Ça me donne l'impression de dépasser."], ["haru", "Regarde, là : un trait d'or. Il s'arrête net."]], func() -> void: jeu.hud.banniere("LES PAGES BLANCHES"))
 	if not Etat.fait("p_port") and sur(p, "village", -1.0): return _dire("p_port", [["pate", "Pardon ! Pardon, pardon. Je suis dans le chemin. Je suis toujours dans le chemin."], ["haru", "Mais non, tout va bien."], ["pate", "Je suis une tache. Je suis tombé d'une plume. Je m'excuse."], ["ebauche", "HALTE ! Qui va là ? Je descendrais bien de cheval, mais je n'en ai pas."],
 		["gribouille", "Des gens finis ! Avec des contours ! Entrez, entrez, ne touchez pas aux murs, ils sont à moitié là."], ["nilwen", "Haru. Il vient de changer de chapeau."], ["gribouille", "Jamais, mademoiselle."]], func() -> void: jeu.hud.banniere("RATURVILLE"))
-	if Etat.fait("p_gribouille") and not Etat.fait("p_bois_c") and sur(p, "bois", -3.0): jeu._lancer_combat({"id": "p_bois_c", "c": de("bois"), "r": 9.4, "niv": 29, "vagues": [["rature", "rature", "encrier"], ["rature", "reflet", "rature"]]}); return true
-	if not Etat.fait("p_parvis_c") and sur(p, "parvis", -4.0): jeu._lancer_combat({"id": "p_parvis_c", "c": de("parvis"), "r": 10.4, "niv": 31, "vagues": [["reflet", "reflet"], ["rature", "reflet", "rature", "astre"]]}); return true
+	if Etat.fait("p_gribouille") and not Etat.fait("p_bois_c") and sur(p, "bois", -3.0): jeu._lancer_combat({"id": "p_bois_c", "c": de("bois"), "r": 9.4, "niv": 29, "vagues": [["gomme", "gomme"], ["gomme", "rature", "copie"]]}); return true
+	if not Etat.fait("p_parvis_c") and sur(p, "parvis", -4.0): jeu._lancer_combat({"id": "p_parvis_c", "c": de("parvis"), "r": 10.4, "niv": 31, "vagues": [["compas", "gomme"], ["copie", "compas", "copie"]]}); return true
 	if Etat.fait("p_parvis_c") and not Etat.fait("p_porte0") and sur(p, "parvis", -3.0): return _porte()
 	return false
 func apres(id: String) -> void:
@@ -128,8 +136,13 @@ func _parler(e: String) -> void:
 	var L: Array = {"gribouille": [["gribouille", "Aujourd'hui, je suis plutôt maire. Demain, on verra. C'est l'avantage de ne pas être fini."]], "ebauche": [["ebauche", "Une chevalière sans cheval, c'est une dame très bien habillée."]] if jeu.quetes.etat("cheval") != 2 else [["ebauche", "Il s'appelle Encore. Il a une jambe plus courte. C'est la plus belle."]],
 		"pate": [["pate", "Je ne tache pas. Enfin si. Mais je fais attention."]] if jeu.quetes.etat("gommes") != 2 else [["pate", "Pardon de... non. Rien. Bonjour. Voilà, je dis juste bonjour."]]}[e]
 	jeu.hud.dire(L)
+func _plume() -> void:
+	if Etat.fait("p_fin"): jeu.hud.dire([["plume", "J'ai dessiné un oiseau, ce matin. Il est raté. Je l'ai gardé."]]); return
+	_dire("p_retour", [["pate", "Pardon, madame, je... Oh. Vous êtes très jolie."], ["plume", "Toi, je t'ai repassé trois fois dessus. Je te demande pardon."], ["pate", "Ah non ! C'est MOI qui demande pardon. C'est mon mot."], ["gribouille", "Mesdames, messieurs, en ma qualité de maire, ou de boulanger : bienvenue à Plume !"], ["ebauche", "Elle peut dormir chez moi. Il y a une demi-chambre."],
+		["plume", "Haru. Avant de me rayer, ton grand-père avait écrit autre chose. Sous l'encre, je l'ai gardé. C'est une adresse."], ["haru", "...C'est l'atelier. Chez nous."], ["plume", "Il l'a écrite à l'envers. Comme s'il l'avait lue d'ici."], ["nilwen", "D'ici ? Haru. Ton grand-père est revenu dans le livre."], ["haru", "Quand ?"], ["plume", "L'encre n'est pas sèche."]], func() -> void:
+			Etat.faire("p_fin"); jeu._xp(1500); Etat.ajouter("page"); Etat.ajouter("encre_claire", 4); Etat.ajouter("coeur", 1); jeu.hud.banniere("CHAPITRE 9 TERMINÉ"); Sons.jouer("niveau", jeu.heros.global_position); Fx.gerbe(jeu, jeu.heros.global_position + Vector3.UP * 2.0, Chose.COULEURS.encore, 50, 7.0, 0.12, 1.4); jeu.garder())
 func objectif() -> String:
-	var p: Vector3 = jeu.heros.global_position
+	var p: Vector3 = jeu.heros.global_position; if Plumes.ici(p): return plumes.objectif()
 	if not Etat.fait("p_appel"): return "Retourne voir Bobine, à Ourlebrume"
 	if not ici(p): return "Tourne la dernière page, derrière chez Bobine"
 	if not Etat.essences.has("encore"): return "Lis le premier trait"
@@ -143,8 +156,10 @@ func objectif() -> String:
 	if not Etat.croquis.has("lanterne") and not Etat.fait("p_marge"): return "Retiens la lanterne, au bord est du bois"
 	if not Etat.fait("p_marge"): return "La lanterne montre des pas dans le vide. Suis-les"
 	if not Etat.fait("p_porte0"): return "Rejoins l'Encrier renversé"
-	return "L'Encrier renversé attend"
+	if not Etat.fait("p_rature"): return "Entre dans l'Encrier renversé"
+	return "Parle à Plume, à Raturville" if not Etat.fait("p_fin") else "Il reste des pages blanches. Elles sont à toi"
 func but() -> Vector3:
+	if Plumes.ici(jeu.heros.global_position): return plumes.but()
 	if not Etat.fait("p_appel"): return Ciel.GENS.bobine[0] if Ciel.ici(jeu.heros.global_position) else Ciel.NID
 	if not ici(jeu.heros.global_position): return PAGE if Ciel.ici(jeu.heros.global_position) else Ciel.NID
 	if not Etat.essences.has("encore"): return TRAIT
@@ -156,4 +171,5 @@ func but() -> Vector3:
 	if not Etat.fait("p_gribouille"): return GENS.gribouille[0]
 	if not Etat.fait("p_bois_c"): return MODELES.bolet if not Etat.croquis.has("bolet") else de("bois")
 	if not Etat.croquis.has("lanterne") and not Etat.fait("p_marge"): return MODELES.lanterne
+	if Etat.fait("p_rature"): return PLUME
 	return de("marge") if not Etat.fait("p_marge") else PORTE

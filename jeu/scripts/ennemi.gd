@@ -27,7 +27,10 @@ const G := { # vie, vitesse, portee, temps d'elan, force, elan du coup, carrure,
 	"harponneur": {"nom": "Harponneur", "pv": 120.0, "vit": 3.4, "portee": 8.5, "elan": 0.95, "force": 19.0, "bond": 6.0, "large": 0.05, "xp": 56, "butin": "masque", "haut": 1.85, "comme": "gobelin"},
 	"ciseau": {"nom": "Ciseau", "pv": 128.0, "vit": 3.2, "portee": 4.2, "elan": 0.9, "force": 21.0, "bond": 13.0, "large": 0.15, "xp": 60, "butin": "bouton", "haut": 2.4},
 	"bourrasque": {"nom": "Bourrasque", "pv": 112.0, "vit": 3.0, "portee": 7.0, "elan": 1.0, "force": 14.0, "bond": 0.0, "large": 0.35, "xp": 62, "butin": "encre", "haut": 2.9},
-	"jumeau": {"nom": "Jumeau d'encre", "pv": 118.0, "vit": 3.3, "portee": 2.7, "elan": 0.8, "force": 19.0, "bond": 8.0, "large": 0.15, "xp": 50, "butin": "encre", "haut": 1.75}}
+	"jumeau": {"nom": "Jumeau d'encre", "pv": 118.0, "vit": 3.3, "portee": 2.7, "elan": 0.8, "force": 19.0, "bond": 8.0, "large": 0.15, "xp": 50, "butin": "encre", "haut": 1.75},
+	"gomme": {"nom": "Gomme", "pv": 122.0, "vit": 3.1, "portee": 4.4, "elan": 0.75, "force": 20.0, "bond": 11.0, "large": 0.2, "xp": 58, "butin": "encre_claire", "haut": 1.6},
+	"compas": {"nom": "Compas", "pv": 158.0, "vit": 3.0, "portee": 2.5, "elan": 1.05, "force": 23.0, "bond": 0.0, "large": 0.1, "xp": 74, "butin": "minerai", "haut": 2.9},
+	"copie": {"nom": "Copie", "pv": 146.0, "vit": 3.3, "portee": 2.5, "elan": 0.8, "force": 21.0, "bond": 9.0, "large": 0.15, "xp": 72, "butin": "encre_claire", "haut": 1.7}}
 const REACTIONS := {"leger+lourd": "Météore", "brulant+leger": "Feu d'artifice", "leger+rebond": "Toupie", "brulant+lourd": "Fusion", "lourd+rebond": "Boulet", "brulant+rebond": "Gerbe d'étincelles", "collant+leger": "Grappe", "collant+lourd": "Ancre", "collant+rebond": "Élastique", "brulant+collant": "Caramel",
 	"brulant+froid": "Choc thermique", "froid+lourd": "Bris", "froid+leger": "Grêle", "froid+rebond": "Palet", "collant+froid": "Banquise"}
 var vu: Array = []   # le Reflet se souvient des trois derniers gestes
@@ -42,9 +45,10 @@ func _ready() -> void:
 	if sorte == "gobelin" and genre != "reflet": masque = a.tenir("masque", "tete", Vector3(0, 0.245, 0.012)); masque.scale = Vector3.ONE * 1.10; a.param("encre", 1.0)
 	if sorte != "gobelin":
 		corps = Node3D.new(); var m := Modele.creer(q0.get("modele", genre)); corps.add_child(m)
-		for n in ["aileG", "aileD", "coeur", "corps", "brasG", "brasD", "piedG", "piedD", "armure", "couvercle"]: var x := m.find_child(n, true, false); if x: M[n] = x
+		for n in ["aileG", "aileD", "coeur", "corps", "brasG", "brasD", "piedG", "piedD", "armure", "couvercle", "yeux"]: var x := m.find_child(n, true, false); if x: M[n] = x
 	pv = q0.pv * (1.0 + 0.28 * rang) * (1.0 + 0.17 * (niv - 1)); pv0 = pv; add_child(corps); corps.scale = Vector3.ONE * 0.01; create_tween().tween_property(corps, "scale", Vector3.ONE * float(q0.get("taille", 1.0)), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if sorte == "noctuelle": leve = 1.35
+	if genre == "copie": q0 = q0.duplicate(); M.yeux.position = Vector3(0, 0.72, 0.52); if not jeu.croquis.L.is_empty(): copier(jeu.croquis.L[-1].quoi)
 	armure = q0.has("armure")
 	if camp.is_empty(): fache = true; Fx.gerbe(jeu, global_position + Vector3.UP * 0.3, Color("#5a3aa8"), 16, 3.5); Sons.jouer("encre", global_position, 0.6)
 	else: aller("flane"); flane = global_position; _plaque(); if sorte == "coffre": cache = true; M.vrai = Modele.creer("coffre"); corps.add_child(M.vrai); corps.get_child(0).visible = false
@@ -155,7 +159,7 @@ func aller(m: String) -> void:
 	mode = m; t = 0.0; if cercle: cercle.queue_free(); cercle = null
 func restituer() -> void:
 	if vole > 0: Etat.eclats += vole; vole = 0; Etat.change.emit()
-func _teinte() -> Color: return Color(Chose.COULEURS[essence], 0.5) if essence != "" else (Color(0.62, 0.2, 1.0, 0.55) if voile > 0 else (Color(1.0, 0.45, 0.1, 0.4) if fendu > 0.0 else (Color(0.42, 0.40, 0.95, 0.72) if genre == "reflet" else (Color(0.10, 0.55, 0.62, 0.45) if genre == "harponneur" else Color(0, 0, 0, 0)))))
+func _teinte() -> Color: return Color(Chose.COULEURS[essence], 0.5) if essence != "" else (Color(0.62, 0.2, 1.0, 0.55) if voile > 0 else (Color(1.0, 0.45, 0.1, 0.4) if fendu > 0.0 else (Color(0.42, 0.40, 0.95, 0.72) if genre == "reflet" else (Color(0.95, 0.90, 1.0, 0.45) if genre == "copie" else (Color(0.10, 0.55, 0.62, 0.45) if genre == "harponneur" else Color(0, 0, 0, 0))))))
 func sceller(e: String) -> void:
 	if not vivant or mode == "couche": return
 	if e == "lie": jeu.fil.lier(self); return
@@ -176,6 +180,7 @@ func sceller(e: String) -> void:
 	if e == "leger" and sorte == "bernicle": _jeton(); aller("sonne"); sonne_r = 4.6; elan = Vector3.ZERO; Sons.jouer("clang", global_position); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 14, 4.0); jeu.astuce("bernicle_l", "Retournée ! Elle bat des pieds : profites-en.")
 	elif e == "leger":
 		_briser(); _jeton(); aller("vole"); if a: a.jouer("chute", 1.4)
+	elif genre == "compas" and e in ["lourd", "collant"] and mode in ["elan", "coup"]: _jeton(); aller("sonne"); sonne_r = 4.5; Fx.chiffre(jeu, centre() + Vector3.UP * 0.9, "Pointe plantée !", Chose.COULEURS[e], 1.1); Sons.jouer("dalle", global_position); jeu.astuce("compas_l", "Sa pointe est coincée : il ne peut plus tourner. Profites-en !")
 	elif sorte in ["noctuelle", "astre", "voilette", "bourrasque"] and e == "lourd": _jeton(); aller("sonne"); if sorte in ["astre", "bourrasque"]: sonne_r = 3.8; Sons.jouer("boum", global_position); Fx.onde(jeu, global_position, 2.0, Chose.COULEURS.lourd, 0.35)
 func _jeton() -> void: if mode in ["elan", "coup"]: jeu.jetons = maxi(0, jeu.jetons - 1)
 func tourner(p: Vector3, k: float) -> void:
@@ -188,6 +193,10 @@ func _physics_process(dt: float) -> void:
 	apres_r -= dt; if fendu > 0.0: fendu -= dt; if fendu <= 0.0: param("teinte", _teinte())
 	englue -= dt; var lent := (0.42 if essence == "lourd" else (0.7 if fendu > 0.0 else 1.0)) * (0.5 if englue > 0.0 else 1.0); t += dt * lent; phase += dt * lent; var h: Vector3 = jeu.heros.global_position; sur_lanterne = false
 	if jeu.combat.has("lanterne") and not genre in ["archer", "noctuelle", "chaman"]: var la: Vector3 = jeu.combat.lanterne; sur_lanterne = la.distance_to(global_position) < h.distance_to(global_position) + 1.5; if sur_lanterne: h = la
+	proie = null
+	if genre == "gomme": # elle court d'abord aux croquis
+		for c: Echo in jeu.croquis.L: if is_instance_valid(c) and c.quoi != "planche" and absf(c.global_position.y - global_position.y) < 2.4 and c.global_position.distance_to(global_position) < (11.0 if proie == null else proie.global_position.distance_to(global_position)): proie = c
+		if proie != null: h = proie.global_position
 	var d := (h - global_position) * Vector3(1, 0, 1); var l := d.length(); var v := Vector3.ZERO
 	if ess_t > 0.0:
 		ess_t -= dt
@@ -205,7 +214,7 @@ func _physics_process(dt: float) -> void:
 	if sorte == "astre" and mode != "vole": haut = {"elan": 4.4, "coup": 0.0, "sonne": 0.0}.get(mode, 1.5 + 0.12 * sin(phase * 2.2)) # il monte, il vise une ombre, il tombe
 	if sorte == "voilette" and mode != "vole": haut = {"elan": 0.55, "coup": 0.45, "sonne": 0.0}.get(mode, 1.15 + 0.16 * sin(phase * 1.8)) # elle descend pour toucher l'eau, ou le sable
 	if sorte == "bourrasque" and mode != "vole": haut = 0.0 if mode == "sonne" else 0.55 + 0.14 * sin(phase * 2.4)
-	leve = lerpf(leve, haut, 1 - exp(-(5.0 if haut > 0.0 else (12.0 if sorte != "astre" else 20.0)) * dt)); corps.position.y = leve; var vit: float = q0.vit * lent; var portee: float = q0.portee
+	leve = lerpf(leve, haut, 1 - exp(-(5.0 if haut > 0.0 else (12.0 if sorte != "astre" else 20.0)) * dt)); corps.position.y = leve; var vit: float = q0.vit * lent * (1.0 if genre != "gomme" else 1.7 - 0.7 * pv / pv0); var portee: float = q0.portee
 	if global_position.y < -14.0: global_position.y = jeu.monde.sol(global_position.x, global_position.z) + 0.3; velocity = Vector3.ZERO # passee sous le sol : on la remonte
 	if not camp.is_empty(): _chez_soi(h, l)
 	match mode:
@@ -237,10 +246,10 @@ func _physics_process(dt: float) -> void:
 			if sorte == "astre" and t < prep * 0.72: v = (d * 5.0).limit_length(8.5)
 			tourner(h, 1 - exp(-5 * dt) if not sorte in ["bogue", "rature"] or t < prep * 0.8 else 0.0); var q: float = t / prep; var bon: bool = parable() and t > prep - 0.30; var tire: bool = genre in ["archer", "chaman"]
 			if cercle == null and not vol and not tire: cercle = Fx.cercle(jeu, global_position, 1.0, Color("#ff4a5a") if geste != 2 else Color("#b04aff"))
-			if cercle: cercle.set_instance_shader_parameter("couleur", Color("#ffd23a") if bon else (Color("#ff4a5a") if geste != 2 else Color("#b04aff"))); var ra: float = {"souchard": 2.3, "astre": 1.75, "voilette": 3.1, "bernicle": 1.5, "ciseau": 1.35}.get(sorte, 1.15) if genre != "brute" else [1.5, 1.4, 3.0][geste]; cercle.global_position = global_position + devant() * ({"gobelin": 1.2, "souchard": 1.7, "bogue": 0.0, "astre": 0.0, "voilette": 0.0, "ciseau": 2.4}.get(sorte, 1.7) if geste == 0 else [0.0, 3.2, 0.0, 0.0][geste]) + Vector3.UP * 0.08; cercle.scale = Vector3(ra, 1, ra); cercle.set_instance_shader_parameter("plein", q); if sorte == "rature" or geste == 3: cercle.global_position = global_position + devant() * 5.2 + Vector3.UP * 0.08; cercle.scale = Vector3(0.85, 1, 5.2); cercle.rotation.y = corps.rotation.y
+			if cercle: cercle.set_instance_shader_parameter("couleur", Color("#ffd23a") if bon else (Color("#ff4a5a") if geste != 2 else Color("#b04aff"))); var ra: float = {"souchard": 2.3, "astre": 1.75, "voilette": 3.1, "bernicle": 1.5, "ciseau": 1.35, "compas": 3.0}.get(sorte, 1.15) if genre != "brute" else [1.5, 1.4, 3.0][geste]; cercle.global_position = global_position + devant() * ({"gobelin": 1.2, "souchard": 1.7, "bogue": 0.0, "astre": 0.0, "voilette": 0.0, "ciseau": 2.4, "compas": 0.0}.get(sorte, 1.7) if geste == 0 else [0.0, 3.2, 0.0, 0.0][geste]) + Vector3.UP * 0.08; cercle.scale = Vector3(ra, 1, ra); cercle.set_instance_shader_parameter("plein", q); if sorte == "rature" or geste == 3: cercle.global_position = global_position + devant() * 5.2 + Vector3.UP * 0.08; cercle.scale = Vector3(0.85, 1, 5.2); cercle.rotation.y = corps.rotation.y
 			param("teinte", Color(1, 0.3, 0.3, 0.6 * q) if not bon else Color(1, 0.85, 0.3, 0.75))
 			if q >= 1.0: aller("coup"); touche = false; elan = devant() * (q0.bond if geste != 1 else 13.0) * (1.0 if geste < 2 else 0.0); param("teinte", _teinte()); Sons.jouer("gobelin" if gob else ("golem_poing" if sorte == "souchard" else "encre"), global_position); if gob and not tire: a.jouer("coup3" if serie != 1 else "coup1", 1.15, 0.05, true)
-		"coup": _coup(d, l, h); v = elan if t < ({"bogue": 0.85, "rature": 0.62, "noctuelle": 0.0}.get(sorte, 0.26) if geste != 1 else 0.5) else Vector3.ZERO
+		"coup": _coup(d, l, h); v = elan if t < ({"bogue": 0.85, "gomme": 0.75, "rature": 0.62, "noctuelle": 0.0}.get(sorte, 0.26) if geste != 1 else 0.5) else Vector3.ZERO
 		"chant":
 			tourner(h, 1 - exp(-6 * dt)); if fmod(t, 0.3) < dt * lent: Fx.gerbe(jeu, centre() + Vector3.UP * 0.6, Color("#c04fff"), 4, 2.0, 0.07, 0.6, 2.0)
 			if t > 1.7: _chanter(); aller("approche"); pause = 1.6
@@ -316,6 +325,22 @@ func _coup(d: Vector3, l: float, h: Vector3) -> void:
 		"bogue":
 			if not touche and l < 0.95 and absf(h.y - global_position.y) < 1.1: touche = _toucher(f, global_position)
 			if t > 0.85 or (is_on_wall() and t > 0.15): _jeton(); jeu.jetons += 0; aller("sonne"); pause = randf_range(0.6, 1.6); Fx.gerbe(jeu, global_position, Color("#cbbba6"), 8, 2.5)
+		"gomme": # elle roule ; un croquis touche est un croquis efface
+			for c: Echo in jeu.croquis.L.duplicate():
+				if is_instance_valid(c) and c.global_position.distance_to(centre()) < 1.75: jeu.croquis.retirer(c); _jeton(); aller("sonne"); sonne_r = 3.2; pause = 1.0; Fx.chiffre(jeu, centre() + Vector3.UP * 0.9, "Effacé !", Color("#ffb3cf"), 1.1); Fx.gerbe(jeu, centre(), Color("#ffc2d2"), 20, 4.0); jeu.astuce("gomme", "Une Gomme efface tes croquis, puis reprend son souffle. Dessine un appât, et frappe pendant qu'elle est sonnée !"); return
+			if not touche and proie == null and l < 1.05 and absf(h.y - global_position.y) < 1.2: touche = _toucher(f, global_position)
+			if t > 0.75 or (is_on_wall() and t > 0.15): _jeton(); aller("sonne"); sonne_r = 1.5; pause = randf_range(0.6, 1.4); Fx.gerbe(jeu, global_position, Color("#ffc2d2"), 10, 3.0)
+		"compas": # il plante sa pointe et tourne : tout pres de la pointe, ou loin, on ne risque rien
+			var br: float = corps.rotation.y + corps.get_child(0).rotation.y; var u := Vector3(sin(br), 0, cos(br)); var bout := global_position + u * 2.5
+			if fmod(t, 0.05) < get_physics_process_delta_time(): Fx.gerbe(jeu, bout + Vector3.UP * 0.1, Color("#6a5aa0"), 3, 1.2, 0.07, 0.7, 0.0)
+			if not touche and t > 0.08 and l > 1.25 and l < 3.1 and h.y < global_position.y + 0.7 and d.normalized().dot(u) > 0.86: touche = _toucher(f, global_position)
+			if t > 1.5: _jeton(); aller("sonne"); sonne_r = 1.9; pause = randf_range(0.6, 1.4); jeu.astuce("compas", "Un Compas trace un cercle. Colle-toi à sa pointe, saute, ou plante-le avec LOURD.")
+		"copie":
+			var po := {"planche": 3.4, "caisse": 1.9}.get(forme, 1.5) as float
+			if forme == "lanterne":
+				if not touche: touche = true; var p := centre() + devant() * 0.6; for k: float in [-0.22, 0.22]: jeu.tirs.tirer(p, (h + Vector3.UP * 0.75 - p).normalized().rotated(Vector3.UP, k) * 9.0, f, self, false, true)
+			elif not touche and t > 0.05 and t < 0.38 and l < po and absf(h.y - global_position.y) < 1.5 and (d.normalized().dot(devant()) > 0.5 or l < 0.8): touche = true; _toucher(f, global_position, forme == "caisse")
+			if t > 0.6: _souffler(1.0, 2.2)
 		"rature": # tout droit, puis elle reste plantee dans le sol
 			if not touche and l < 1.05 and absf(h.y - global_position.y) < 1.5: touche = _toucher(f, global_position)
 			if t > 0.62 or (is_on_wall() and t > 0.12): _jeton(); aller("sonne"); sonne_r = 2.3; pause = randf_range(0.5, 1.4); Sons.jouer("dalle", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#5a3aa8"), 12, 3.5, 0.1)
@@ -366,6 +391,17 @@ func _coup(d: Vector3, l: float, h: Vector3) -> void:
 			if not touche and t > (0.12 if gob else 0.02) and t < (0.32 if geste != 1 else 0.55) and l < (bras if gob else 1.05 + maxf(0.0, large)) and absf(h.y - global_position.y) < 1.5 and (d.normalized().dot(devant()) > 0.35 or l < 0.6): touche = true; var mord := _toucher(f, global_position, genre == "brute" and geste == 1); if genre == "chapardeur" and mord and not sur_lanterne and vivant and vole == 0 and Etat.eclats > 0: _chaparder(); return
 			if serie > 0 and t > 0.38: serie -= 1; _armer_suite(); return
 			if t > (0.6 if geste != 1 else 1.0): _souffler(1.2, 2.6)
+const FORMES := {"caisse": [2.4, 7.0, 2.2], "planche": [3.6, 3.0, 2.9], "bolet": [4.4, 15.0, 4.2], "lanterne": [7.5, 0.0, 3.0], "encrier": [2.6, 9.0, 4.4]} # portee, bond, vitesse
+var forme := ""; var proie: Echo
+func copier(id: String) -> void: # elle prend l'allure du dernier croquis ; changer la deroute
+	if id == forme or not vivant: return
+	var neuve := forme == ""; forme = id; q0.portee = FORMES[id][0]; q0.bond = FORMES[id][1]; q0.vit = FORMES[id][2]; if M.has("forme"): M.forme.queue_free()
+	var n := Modele.creer(Echo.L[id].modele); M.corps.visible = false; M.corps.get_parent().add_child(n); M.forme = n; var de: Vector3 = Echo.L[id].demi
+	if id == "planche": n.rotation.x = -PI / 2; n.position = Vector3(0, 1.3, 0); n.scale = Vector3(0.85, 1.0, 0.65)
+	elif id == "caisse": n.position.y = 0.67
+	M.yeux.position = {"caisse": Vector3(0, 0.80, 0.72), "planche": Vector3(0, 1.75, 0.14), "bolet": Vector3(0, 0.30, 0.34), "lanterne": Vector3(0, 0.75, 0.22), "encrier": Vector3(0, 0.62, 0.60)}[id]
+	param("teinte", _teinte()); Fx.gerbe(jeu, centre(), Color("#fbf6ea"), 24, 4.0, 0.11); Sons.jouer("effacer", global_position)
+	if not neuve or mode != "naitre": _jeton(); aller("sonne"); sonne_r = 2.6; Fx.chiffre(jeu, centre() + Vector3.UP * 0.9, "Copié... de travers !", Color("#ffe27a"), 1.0); jeu.astuce("copie", "Une Copie imite ton dernier croquis. Dessine autre chose : elle s'emmêle, et tu peux frapper.")
 func _demasquer() -> void: cache = false; M.vrai.queue_free(); corps.get_child(0).visible = true; Fx.gerbe(jeu, global_position + Vector3.UP * 0.6, Color("#efe6cf"), 14, 3.5)
 const dt_lance := 0.05
 func _filin() -> void: # le trait du harpon, le temps d'un eclair
@@ -400,6 +436,21 @@ func _animer(v: Vector3, dt: float) -> void:
 			elif mode == "sonne": c.rotation.x = lerp_angle(c.rotation.x, PI, 1 - exp(-12 * dt)); c.rotation.z = 0.15 * sin(phase * 14)
 			else: c.rotation.x = lerp_angle(c.rotation.x, 0.0, 1 - exp(-10 * dt)); c.rotation.z = (0.12 * sin(phase * 45) if mode == "elan" else 0.10 * sin(phase * 9) * minf(1, v.length()))
 			c.position = Vector3(0, pivot, 0) - c.basis * Vector3(0, pivot, 0) + Vector3.UP * absf(sin(phase * 9)) * 0.10 * minf(1, v.length()) * float(mode in ["approche", "flane"])
+		"gomme":
+			var u := 0.62 + 0.38 * pv / pv0; c.scale = c.scale.lerp(Vector3.ONE * u, 1 - exp(-10 * dt)); var pivot := 0.55 * u
+			if mode in ["coup", "ricoche"]: c.rotation.x += dt * 17.0
+			else: c.rotation.x = lerp_angle(c.rotation.x, 0.0 if mode != "sonne" else 0.35, 1 - exp(-10 * dt)); c.rotation.z = 0.10 * sin(phase * (42 if mode == "elan" else 9)) * (1.0 if mode == "elan" else minf(1.0, v.length()))
+			c.position = Vector3(0, pivot, 0) - c.basis * Vector3(0, 0.55, 0) + Vector3.UP * absf(sin(phase * 9)) * 0.14 * minf(1, v.length()) * float(mode in ["approche", "flane"])
+		"compas": # il marche sur ses deux pointes
+			var ec := {"elan": 0.65 * minf(1.0, t / prep), "coup": 0.65, "sonne": 0.40}.get(mode, 0.22 * sin(phase * 7.0) * minf(1.0, v.length())) as float; var k := 1 - exp(-14 * dt)
+			M.brasG.rotation.x = lerpf(M.brasG.rotation.x, ec, k); M.brasD.rotation.x = lerpf(M.brasD.rotation.x, -ec, k)
+			if mode == "coup": c.rotation.y += dt * 9.4
+			else: c.rotation.y = lerp_angle(c.rotation.y, 0.0, 1 - exp(-6 * dt))
+			c.rotation.z = (0.18 * sin(phase * 15.0)) if mode == "sonne" else 0.05 * sin(phase * 7.0) * minf(1.0, v.length()); var ag: float = M.brasG.rotation.x; var pi_ := clampf(t * 3.0, 0.0, 1.0) if mode == "elan" else float(mode == "coup")
+			c.position = Vector3.DOWN * 2.05 * (1.0 - cos(ag)) + c.basis * Vector3(0, 0, 2.05 * sin(ag)) * pi_ # la pointe reste plantee
+		"copie":
+			var y := 1.0 + 0.06 * sin(phase * 6.0); if mode == "elan": y = 1.0 - 0.25 * minf(1.0, t * 2.0)
+			c.scale = Vector3(1.0 / sqrt(y), y, 1.0 / sqrt(y)); c.position.y = (0.75 if forme != "bolet" else 1.5) * sin(PI * minf(1.0, t / 0.38)) if mode == "coup" and forme != "lanterne" else 0.20 * absf(sin(phase * 6.0)) * minf(1.0, v.length()); c.rotation.z = 0.10 * sin(phase * (6.0 if mode != "sonne" else 24.0)) * (minf(1.0, v.length()) if mode != "sonne" else 1.0)
 		"rature": # un trait qui penche
 			var k := 1 - exp((-20.0 if mode == "coup" else -8.0) * dt); c.rotation.x = lerpf(c.rotation.x, {"elan": -0.55, "coup": 1.25, "sonne": 0.8}.get(mode, 0.12) as float, k); c.rotation.z = 0.10 * sin(phase * 40.0) * float(mode in ["elan", "sonne"]) + 0.14 * sin(phase * 5.0) * float(mode == "approche"); c.position.y = 0.25 * absf(sin(phase * 6.0)) * minf(1.0, v.length()) if mode == "approche" else 0.0
 		"ciseau": # il trottine sur ses anneaux, puis se couche et claque
@@ -439,11 +490,11 @@ func recevoir(f: float, de: Vector3, gros: bool) -> void:
 	elif bouclier and face and not mode in ["sonne", "touche", "vole", "ricoche", "tombe"]:
 		if gros and na != "": _briser(); _jeton(); aller("sonne"); reste = true
 		else: Fx.eclair(jeu, bouclier.global_position, Color("#ffe9b0"), 0.5); Sons.jouer("clang", global_position, 0.7); jeu.astuce("bouclier", "Son bouclier arrête la lame. Passe derrière, saute dessus, ou finis par un coup lourd."); return
-	var dur := sorte == "bogue" and mode in ["elan", "coup"] or armure; fache = true; if armure and not dit_givre: dit_givre = true; jeu.hud.toast("Sa carapace de glace arrête la lame. BRÛLANT la ferait fondre.")
+	var dur := (sorte == "bogue" and mode in ["elan", "coup"] or forme == "caisse" and mode != "sonne") or armure; fache = true; if armure and not dit_givre: dit_givre = true; jeu.hud.toast("Sa carapace de glace arrête la lame. BRÛLANT la ferait fondre.")
 	if cache: _demasquer()
 	if mode in ["flane", "rentre"]: aller("approche")
 	if vole > 0: _rendre(1)
-	var x := f * randf_range(0.9, 1.1) * (1.5 if mode in ["vole", "sonne"] else 1.0) * (0.25 if armure else (0.45 if dur else 1.0)) * (0.2 if voile > 0 else 1.0) * (1.6 if fendu > 0.0 else 1.0) * (1.25 if essence != "" and Etat.rang("e2") > 0 else 1.0) * (1.35 if Etat.equip.arme == "braise" and q0.get("butin") == "minerai" else 1.0); jeu.fil.coup(self, x); pv -= x; Fx.chiffre(jeu, centre() + Vector3.UP * 0.5, str(maxi(1, roundi(x))), Color("#fff4c8") if not gros else Color("#ffc34a"), 1.0 if not gros else 1.35); Fx.eclair(jeu, centre(), Color("#fff6d8"), 0.7 if not gros else 1.1); Fx.gerbe(jeu, centre(), Color("#7a55d8"), 9, 4.0, 0.07); Sons.jouer("touche" if not dur else "clang", global_position)
+	var x := f * randf_range(0.9, 1.1) * (1.5 if mode in ["vole", "sonne"] else 1.0) * (0.25 if armure else (0.45 if dur else 1.0)) * (0.2 if voile > 0 else 1.0) * (1.6 if fendu > 0.0 else 1.0) * (1.25 if essence != "" and Etat.rang("e2") > 0 else 1.0) * (1.35 if Etat.equip.arme == "braise" and q0.get("butin") == "minerai" else 1.0); jeu.fil.coup(self, x); pv -= x; if genre == "gomme": Fx.gerbe(jeu, centre(), Color("#ffc2d2"), 9, 3.5, 0.07); Fx.chiffre(jeu, centre() + Vector3.UP * 0.5, str(maxi(1, roundi(x))), Color("#fff4c8") if not gros else Color("#ffc34a"), 1.0 if not gros else 1.35); Fx.eclair(jeu, centre(), Color("#fff6d8"), 0.7 if not gros else 1.1); Fx.gerbe(jeu, centre(), Color("#7a55d8"), 9, 4.0, 0.07); Sons.jouer("touche" if not dur else "clang", global_position)
 	if voile > 0: voile -= 1; if voile == 0: Fx.gerbe(jeu, centre(), Color("#c04fff"), 18, 4.0, 0.08)
 	param("teinte", Color(1, 1, 1, 1)); create_tween().tween_callback(func() -> void: param("teinte", _teinte() if vivant else Color(0, 0, 0, 0))).set_delay(0.12)
 	if pv <= 0.0: _fin(); return

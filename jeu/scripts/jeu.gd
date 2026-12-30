@@ -7,7 +7,7 @@ var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
 var lune: Lune; var cote: Cote; var ciel: Ciel; var blanc: Blanc; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
-const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre", "point", "grand_ciseau"]
+const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre", "point", "grand_ciseau", "la_rature"]
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
 	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "garde", "gobelin"]]},
@@ -86,7 +86,7 @@ func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, 
 			for w in Modele.maillages(m): w.visibility_range_end = 55.0
 			inter.append({"p": m.position, "r": 1.6 if k == 0 else 1.9, "txt": "Cueillir la fleur de lune" if k == 0 else "Casser la roche étoilée", "si": func() -> bool: return r.t <= 0.0 and (k == 0 or Etat.fait("epee")), "f": _recolter.bind(r)})
 	phare = Node3D.new(); add_child(phare); var lan := Modele.creer("lanterne"); lan.scale = Vector3.ONE * 1.25; phare.add_child(lan); phare.visible = false
-	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"], ["lune", Vector3(321.6, 1, -29.4), {"c": Vector3(328, 1, -22), "r": 10.4}, "miroir"], ["cote", Vector3(499.0, 0.6, -6.0), {"c": Vector3(505, 0.6, -3), "r": 9.6}, "w_fin"], ["ciel", Vector3(696.0, 8, 46.0), {"c": Vector3(690, 8, 46), "r": 9.0}, "v_moulin"]]:
+	for q: Array in [["prairie", Vector3(-1.5, 0, 33.0), COMBATS[0], "aubeclaire"], ["clairiere", Vector3(17, 0, -29), COMBATS[1], "porte"], ["rive", Vector3(17.2, 0, -82.0), COMBATS[2], "sceau"], ["sylve", Vector3(-88.5, 0, 45.5), {"c": Vector3(-83, 0, 40), "r": 8.5}, "s_elowen"], ["mines", Vector3(-551.5, 0, 34.5), {"c": Vector3(-546, 0, 28), "r": 10.5}, "m_braseval"], ["halte", Vector3(96.6, 0, -18.4), {"c": Vector3(88, 1, -12), "r": 10.0}, "b_vu"], ["lune", Vector3(321.6, 1, -29.4), {"c": Vector3(328, 1, -22), "r": 10.4}, "miroir"], ["cote", Vector3(499.0, 0.6, -6.0), {"c": Vector3(505, 0.6, -3), "r": 9.6}, "w_fin"], ["ciel", Vector3(696.0, 8, 46.0), {"c": Vector3(690, 8, 46), "r": 9.0}, "v_moulin"], ["blanc", Vector3(951.4, 10.8, -8.6), {"c": Vector3(946, 10.8, -15.5), "r": 9.4}, "p_porte0"]]:
 		var m := monde.poser("faille", q[1].x, q[1].z, 0.0); var f := {"id": q[0], "n": m, "c": q[2].c, "r": q[2].r, "si": q[3], "t": 0.0}; failles.append(f)
 		inter.append({"p": m.position, "r": 2.4, "txt": "", "faille": f, "si": func() -> bool: return m.visible, "f": _ouvrir_faille.bind(f)})
 func recolte(q: Vector2, modele: String, id: String, txt: String) -> void: # ce qu'une region offre a cueillir
@@ -98,6 +98,7 @@ const FAILLES := { # par region : niveau, creatures ordinaires, renforts
 	"prairie": [1, ["encrier", "gobelin", "encrier"], ["gobelin", "garde", "gobelin"]], "clairiere": [1, ["encrier", "gobelin", "encrier"], ["archer", "garde", "gobelin"]], "rive": [2, ["gobelin", "encrier", "gobelin"], ["archer", "garde", "chaman"]],
 	"sylve": [6, ["bogue", "noctuelle", "bogue"], ["garde", "chaman", "archer"]], "mines": [9, ["givrelin", "grelon", "givrelin"], ["colosse", "chaman"]],
 	"ciel": [26, ["ciseau", "bourrasque", "ciseau"], ["jumeau", "jumeau", "bourrasque", "chaman"]],
+	"blanc": [30, ["gomme", "compas", "gomme"], ["copie", "compas", "copie", "chaman"]],
 	"cote": [20, ["bernicle", "harponneur", "bernicle"], ["voilette", "harponneur", "chaman"]],
 	"lune": [16, ["rature", "astre", "rature"], ["reflet", "astre", "chaman"]],
 	"halte": [12, ["gluau", "chapardeur", "gluau"], ["faux_coffre", "chaman", "archer"]]}
@@ -230,7 +231,7 @@ func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q =
 func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
 func _air() -> String:
 	if avant.monde != 0: return "avant" if avant.monde == 1 else "encre"
-	if Blanc.ici(heros.global_position): return blanc.air()
+	if Blanc.chez(heros.global_position): return blanc.air()
 	if Ciel.ici(heros.global_position): return ciel.air()
 	if Cote.ici(heros.global_position): return cote.air()
 	if Lune.ici(heros.global_position): return lune.air()
@@ -240,7 +241,7 @@ func _air() -> String:
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
 func _lutte() -> String: # chaque region se bat a sa facon
 	var p := heros.global_position; if avant.monde != 0 or Lune.ici(p): return "combat_lune"
-	return "combat_ciel" if Ciel.ici(p) or Blanc.ici(p) else "combat_cote" if Cote.ici(p) else "combat_bazar" if Bazar.ici(p) else "combat_mines" if Mines.ici(p) else "combat_foret" if p.x < -46.0 else "combat"
+	return "combat_blanc" if Blanc.chez(p) else "combat_ciel" if Ciel.ici(p) else "combat_cote" if Cote.ici(p) else "combat_bazar" if Bazar.ici(p) else "combat_mines" if Mines.ici(p) else "combat_foret" if p.x < -46.0 else "combat"
 # ------------------------------------------------------------------ combats
 var nature := ""; var touches: Array = []; var phare: Node3D   # le geste de Haru en cours, ce qu'il vient de toucher, la lanterne a proteger
 func astuce(id: String, s: String) -> void: if hud.toast_t <= 0.0 and not Etat.fait("astuce_" + id): Etat.faire("astuce_" + id); hud.toast(s)
@@ -293,6 +294,7 @@ func vaincu(e: Node3D) -> void:
 	if e is Ronce: sylve.sceau(); return
 	if e is SansNom: lune.felure.sceau(); return
 	if e is GrandCiseau: ciel.reliure.sceau(); return
+	if e is LaRature: blanc.plumes.sceau(); return
 	if e is Maree: cote.abysse.sceau(); return
 	if e is Commissaire: bazar.reserve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
@@ -343,19 +345,20 @@ func _apres(id: String) -> void:
 		"w_greve_c", "w_parvis_c", "w_hall", "w_fond": cote.apres(id)
 		_: sylve.apres(id)
 func defaite() -> void:
-	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position) and not Ciel.ici(heros.global_position) and not Blanc.ici(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
+	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position) and not Ciel.ici(heros.global_position) and not Blanc.chez(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
 	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: rendre_vole(e); e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
 	if combat.get("id", "") == "commissaire": bazar.reserve.naitre()
 	if combat.get("id", "") == "sorel": lune.felure.naitre()
 	if combat.get("id", "") == "grand_ciseau": ciel.reliure.naitre()
+	if combat.get("id", "") == "la_rature": blanc.plumes.naitre()
 	if combat.get("id", "") == "maree": cote.abysse.naitre()
 	if combat.get("id", "") == "point": royaume.siege.rate()
 	ennemis.clear(); croquis.vider(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
 	if g: gardien.queue_free(); gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); heros.global_position = Vector3(12, 4.2, -92.6)
 	elif bois: heros.global_position = sylve.refuge()
-	elif Blanc.ici(heros.global_position): heros.global_position = blanc.refuge()
+	elif Blanc.chez(heros.global_position): heros.global_position = blanc.refuge()
 	elif Ciel.ici(heros.global_position): heros.global_position = ciel.refuge()
 	elif Cote.ici(heros.global_position): heros.global_position = cote.refuge()
 	elif Lune.ici(heros.global_position): heros.global_position = lune.refuge()
@@ -449,7 +452,7 @@ func objectif() -> String:
 func histoire_principale() -> String:
 	if avant.monde == 1: return avant.objectif()
 	if royaume.guerre.actif: return "Vague %d sur %d" % [royaume.guerre.vague + 1, royaume.guerre.q().vagues.size()]
-	if Blanc.ici(heros.global_position) or Etat.fait("v_fin") and not Etat.fait("p_fin"): return blanc.objectif()
+	if Blanc.chez(heros.global_position) or Etat.fait("v_fin") and not Etat.fait("p_fin"): return blanc.objectif()
 	if Ciel.ici(heros.global_position) or Etat.fait("y_fete") and not Etat.fait("v_fin"): return ciel.objectif()
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.objectif()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.objectif()
@@ -469,7 +472,7 @@ func but() -> Vector3: # ou va la fleche de la boussole
 	if quetes.suivie != "": return quetes.but()
 	if avant.monde == 1: return avant.but()
 	if royaume.guerre.actif: return royaume.guerre.but()
-	if Blanc.ici(heros.global_position) or Etat.fait("v_fin") and not Etat.fait("p_fin"): return blanc.but()
+	if Blanc.chez(heros.global_position) or Etat.fait("v_fin") and not Etat.fait("p_fin"): return blanc.but()
 	if Ciel.ici(heros.global_position) or Etat.fait("y_fete") and not Etat.fait("v_fin"): return ciel.but()
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.but()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.but()
@@ -487,7 +490,7 @@ func _histoire() -> void:
 	var p := heros.global_position
 	if arene.is_empty() and heros.mode != "ko" and not heros.bloque and hud.lignes.is_empty():
 		if avant.histoire(p) or blanc.histoire(p) or ciel.histoire(p) or royaume.histoire(p) or cote.histoire(p) or lune.histoire(p) or bazar.histoire(p): return
-		if Bazar.ici(p) or Lune.ici(p) or Cote.ici(p) or Ciel.ici(p) or Blanc.ici(p): Sons.musique(_air()); return
+		if Bazar.ici(p) or Lune.ici(p) or Cote.ici(p) or Ciel.ici(p) or Blanc.chez(p): Sons.musique(_air()); return
 		if p.x < -20.0:
 			if sylve.histoire(p): return
 			Sons.musique(_air()); return

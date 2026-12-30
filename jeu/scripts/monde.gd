@@ -94,7 +94,7 @@ func dallage(x: float, z: float) -> float:
 func _init() -> void: bruit.seed = 7; bruit.frequency = 0.07; bruit.fractal_octaves = 3; _ranger()
 func _ready() -> void:
 	matiere = ShaderMaterial.new(); matiere.shader = load("res://shaders/sol.gdshader"); matiere.set_shader_parameter("bruits", load("res://images/bruits.png")); mat_eau = ShaderMaterial.new(); mat_eau.shader = load("res://shaders/eau.gdshader"); mat_eau.set_shader_parameter("bruits", load("res://images/bruits.png"))
-	for q: Array in [["bazar", "#8a4308", "#d98518", "#ffe08a", 0.95], ["reserve", "#0b0616", "#241240", "#7a5ad0", 0.97], ["lune", "#0b0616", "#2a1450", "#9a7af0", 0.97], ["cote", "#0f5f86", "#2aa3b4", "#e9fbff", 0.90], ["abysse", "#0c4a78", "#2192b8", "#dff8ff", 0.86], ["livre", "#1a0f3a", "#3a2478", "#b08cff", 0.96]]: # la glu, et l'encre des fosses
+	for q: Array in [["bazar", "#8a4308", "#d98518", "#ffe08a", 0.95], ["reserve", "#0b0616", "#241240", "#7a5ad0", 0.97], ["lune", "#0b0616", "#2a1450", "#9a7af0", 0.97], ["cote", "#0f5f86", "#2aa3b4", "#e9fbff", 0.90], ["abysse", "#0c4a78", "#2192b8", "#dff8ff", 0.86], ["livre", "#1a0f3a", "#3a2478", "#b08cff", 0.96], ["plumes", "#0b0626", "#241a5a", "#8a7ae8", 0.98]]: # la glu, et l'encre des fosses
 		var e: ShaderMaterial = mat_eau.duplicate(); e.set_shader_parameter("plein", q[4]); mats_eau[q[0]] = e
 		for i in 3: var l := Color(q[i + 1]).srgb_to_linear(); e.set_shader_parameter(["sombre", "clair", "ecume"][i], Vector3(l.r, l.g, l.b))
 	for id: String in Regions.L: var n := Node3D.new(); n.name = id; add_child(n); noeuds[id] = n; var s := StaticBody3D.new(); s.collision_layer = 1; n.add_child(s); murs[id] = s
@@ -117,7 +117,7 @@ func voir(p: Vector3) -> void: # on ne dessine que les regions proches
 		var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
 	if Regions.L[id].has("vide"): return _iles(id)
-	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3, "planches": 0.6, "ocre": 0.06, "craie": 0.02, "livres": 0.42, "sable": 0.12, "nacre": 0.17, "cahiers": 0.34}.get(R.mur, 0.0)
+	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3, "planches": 0.6, "ocre": 0.06, "craie": 0.02, "livres": 0.42, "sable": 0.12, "nacre": 0.17, "cahiers": 0.34, "encrier": 0.42}.get(R.mur, 0.0)
 	for j in p + 2: for i in W: H[j * W + i] = hauteur(X0 + i - 1, Z0 + j - 1)
 	var S := PackedFloat32Array(); S.resize(l * p); var T := 26; var tuiles := []
 	for j in p: for i in l: S[j * l + i] = H[(j + 1) * W + i + 1]

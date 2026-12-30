@@ -27,7 +27,10 @@ const L := {
 	"page_est": {"c": Vector3(750.4, 10, 18.8), "r": 3.4, "qui": [["ciseau", 25], ["ciseau", 25]], "si": "v_p1"},
 	"page_nord": {"c": Vector3(765, 14, -25.4), "r": 3.8, "qui": [["ciseau", 26], ["bourrasque", 26], ["ciseau", 26]], "si": "v_ruban"},
 	"page_perdue": {"c": Vector3(704.5, 11, 0), "r": 2.2, "qui": [["jumeau", 27], ["jumeau", 27]], "si": "v_p4"},
-	"parvis_ciel": {"c": Vector3(774, 17, -50), "r": 6.0, "qui": [["bourrasque", 27], ["jumeau", 27], ["jumeau", 27], ["ciseau", 27]], "si": "v_moulin"}}
+	"parvis_ciel": {"c": Vector3(774, 17, -50), "r": 6.0, "qui": [["bourrasque", 27], ["jumeau", 27], ["jumeau", 27], ["ciseau", 27]], "si": "v_moulin"},
+	"bois_crayon": {"c": Vector3(945, 10.8, -15.5), "r": 5.5, "qui": [["gomme", 29], ["gomme", 29], ["gomme", 30]], "si": "p_bois"},
+	"marge": {"c": Vector3(980, 10.8, -20), "r": 3.2, "qui": [["gomme", 30], ["gomme", 30]], "si": "p_porte0"},
+	"parvis_blanc": {"c": Vector3(1003, 12, -29), "r": 5.5, "qui": [["compas", 31], ["copie", 31], ["compas", 31]], "si": "p_porte0"}}
 var jeu; var etat := {}; var t := 0.0
 func _ready() -> void: for id: String in L: etat[id] = {"la": [], "repos": 0.0, "morts": 0}
 func vider(oublier := false) -> void:

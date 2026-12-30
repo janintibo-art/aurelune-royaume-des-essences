@@ -58,6 +58,10 @@ const L := {
 		"cercles": [[-1410, 34, 8, 0], [-1410, 0, 13, 0], [-1374, 2, 13, 0], [-1361.97, 6.38, 5.0, 4], [-1362.9, -4.4, 5.0, 8], [-1448, 4, 13, 0], [-1444, -38, 15, 0], [-1410, -37, 9, 0], [-1410, -76, 17, 0]],
 		"couloirs": [[-1410, 28, -1410, 10, 3, 0, 0], [-1398, 1, -1386, 2, 2.6, 0, 0], [-1422, 1, -1435, 3, 2.6, 0, 0], [-1419, -8, -1434, -26, 2.6, 0, 0], [-1410, -10, -1410, -62, 5, 0, 0]],
 		"eaux": [["rond", -1444.0, -38.0, 12.2]], "chemins": [[Vector2(-1410, 36), Vector2(-1410, 12)], [Vector2(-1410, -14), Vector2(-1410, -60)]], "places": [[-1410, 0, 5.0], [-1410, -76, 7.0]], "dalles": []},
+	"plumes": {"x0": -1640, "x1": -1520, "z0": -104, "z1": 56, "mur": "encrier", "dedans": true, # l'interieur de l'Encrier renverse
+		"cercles": [[-1580, 34, 8, 0], [-1580, 0, 13, 0], [-1544, 2, 13, 0], [-1533.0, 2.0, 4.6, 3.4], [-1618, 4, 13, 0], [-1614, -38, 15, 0], [-1580, -37, 9, 0], [-1580, -76, 17, 0]],
+		"couloirs": [[-1580, 28, -1580, 10, 3, 0, 0], [-1568, 1, -1556, 2, 2.6, 0, 0], [-1592, 1, -1605, 3, 2.6, 0, 0], [-1589, -8, -1604, -26, 2.6, 0, 0], [-1580, -10, -1580, -62, 5, 0, 0]],
+		"eaux": [["rond", -1614.0, -38.0, 12.2], ["rond", -1621.0, 4.0, 13.6]], "chemins": [[Vector2(-1580, 36), Vector2(-1580, 12)], [Vector2(-1580, -14), Vector2(-1580, -60)]], "places": [[-1580, 0, 5.0], [-1580, -76, 7.0]], "dalles": []},
 	"ciel": {"x0": 664, "x1": 796, "z0": -84, "z1": 70, "mur": "page", "vide": true, # des iles : hors des cercles, il n'y a que du ciel
 		"cercles": [[690, 46, 11, 8], [726, 32, 14, 9], [749.5, 18.5, 6, 10], [727, -5.5, 10, 12], [760.5, -3.3, 6, 12], [776, -5, 3, 12], [765, -24.9, 7, 14], [772, -56, 13, 17], [704.5, 0, 4.5, 11]],
 		"couloirs": [], "eaux": [],
@@ -66,4 +70,4 @@ const L := {
 		"cercles": [[920, 50, 10, 4], [920, 34.6, 6, 6.4], [920, 17.5, 5.5, 6.8], [946, 10, 14, 6.8], [946, -15.5, 11, 10.8], [980, -20, 6, 10.8], [1006, -32, 13, 12]],
 		"couloirs": [], "eaux": [],
 		"chemins": [[Vector2(914, 54), Vector2(920, 48), Vector2(920, 44)], [Vector2(920, 37.8), Vector2(920, 29.6)], [Vector2(920, 21), Vector2(923, 16)], [Vector2(934, 12), Vector2(946, 10), Vector2(946, -3)], [Vector2(946, -6), Vector2(947, -15), Vector2(955, -17)], [Vector2(996, -28), Vector2(1008, -34)]], "places": [[946, 10, 5]], "dalles": [[1008, -34, 6.0]]}}
-static func de(x: float) -> String: return "blanc" if x > 880.0 else "ciel" if x > 650.0 else "cote" if x > 460.0 else "lune" if x > 250.0 else "bazar" if x >= 58.0 else "val" if x > -46.0 else ("sylve" if x > -300.0 else ("racines" if x > -484.0 else ("mines" if x > -684.0 else ("fourneau" if x > -830.0 else ("reserve" if x > -985.0 else ("felure" if x > -1150.0 else ("abysse" if x > -1330.0 else "livre")))))))
+static func de(x: float) -> String: return "blanc" if x > 880.0 else "ciel" if x > 650.0 else "cote" if x > 460.0 else "lune" if x > 250.0 else "bazar" if x >= 58.0 else "val" if x > -46.0 else ("sylve" if x > -300.0 else ("racines" if x > -484.0 else ("mines" if x > -684.0 else ("fourneau" if x > -830.0 else ("reserve" if x > -985.0 else ("felure" if x > -1150.0 else ("abysse" if x > -1330.0 else ("livre" if x > -1490.0 else "plumes"))))))))
