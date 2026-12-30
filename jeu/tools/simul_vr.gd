@@ -3,7 +3,7 @@ extends Node
 var j: Jeu; var v; var tr := {}; var rates := 0; var tete := Vector3(0.2, 1.62, 0.3); var regard := 0.5; var incl := -0.50; var photos := false; var mainD := Vector3(0.25, -0.35, -0.35); var dirD := Vector3(0, -0.3, -1)
 const T := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik"]
 func _ready() -> void:
-	Etat.fichier = "user://essai_vr.json"; Etat.reglages.vr_peau = false; Etat.reglages.vr_tourne = false; photos = DisplayServer.get_name() != "headless"
+	Etat.fichier = "user://essai_vr.json"; Etat.reglages.vr_peau = false; Etat.reglages.vr_tourne = false; Etat.reglages.vr_halo = false; photos = DisplayServer.get_name() != "headless"
 	if FileAccess.file_exists(Etat.fichier): DirAccess.remove_absolute(ProjectSettings.globalize_path(Etat.fichier))
 	for n in [["head", XRServer.TRACKER_HEAD], ["left_hand", XRServer.TRACKER_CONTROLLER], ["right_hand", XRServer.TRACKER_CONTROLLER]]:
 		var t: XRPositionalTracker = XRPositionalTracker.new() if n[0] == "head" else XRControllerTracker.new(); t.name = n[0]; t.type = n[1]; XRServer.add_tracker(t); tr[n[0]] = t
@@ -30,8 +30,8 @@ func _ready() -> void:
 	var c0: float = v.cap
 	for x: float in [1.0, 1.0, 1.0, -1.0]: entree("right_hand", "primary", Vector2(x, 0)); await im(8); entree("right_hand", "primary", Vector2.ZERO); await im(8)
 	verif("trois crans a droite, un a gauche (%.2f)" % (c0 - v.cap), absf(c0 - v.cap - PI / 3) < 0.02); Etat.reglages.vr_tourne = true; c0 = v.cap; entree("right_hand", "primary", Vector2(0.9, 0.1)); await im(60); entree("right_hand", "primary", Vector2.ZERO); await im(5); verif("rotation continue (%.2f)" % (c0 - v.cap), c0 - v.cap > 0.6); Etat.reglages.vr_tourne = false
-	await bouton("left_hand", "menu_button"); await im(20); verif("pause", get_tree().paused and j.hud.ecran == "pause"); await photo("vr_pause"); await cliquer("Vue"); await bouton("right_hand", "by_button"); await im(20); verif("vue par les yeux de Haru", v.peau and not get_tree().paused); incl = -0.1; _poser(); await im(40); d = v.cam.global_position - h.global_position; print("  ", h.global_position, v.ancre, v.cam.global_position, v.haut); verif("yeux a %.2f m" % d.y, absf(d.y - 1.3) < 0.1 and Vector2(d.x, d.z).length() < 0.15 and not h.corps.visible)
-	var p0 := h.global_position; var a: float = v.regard(); entree("left_hand", "primary", Vector2(0, 1)); await im(40); entree("left_hand", "primary", Vector2.ZERO); await im(20); var dp := h.global_position - p0; verif("on avance ou l'on regarde", dp.length() > 1.0 and dp.normalized().dot(Vector3(-sin(a), 0, -cos(a))) > 0.95); await photo("vr_yeux")
+	var sans_mains: bool = not v.gants[0].visible and not v.gants[1].visible and not v.lame.visible and h.epee.visible; await bouton("left_hand", "menu_button"); await im(20); verif("pause", get_tree().paused and j.hud.ecran == "pause"); await photo("vr_pause"); await cliquer("Halo"); verif("le halo se met en route", Etat.reglages.vr_halo); await cliquer("Halo"); verif("et se coupe", not Etat.reglages.vr_halo); await cliquer("Vue"); await bouton("right_hand", "by_button"); await im(20); verif("de haut, ni mains ni epee", sans_mains); verif("vue par les yeux de Haru", v.peau and not get_tree().paused); incl = -0.1; _poser(); await im(40); d = v.cam.global_position - h.global_position; print("  ", h.global_position, v.ancre, v.cam.global_position, v.haut); verif("yeux a %.2f m" % d.y, absf(d.y - 1.3) < 0.1 and Vector2(d.x, d.z).length() < 0.15 and not h.corps.visible)
+	var p0 := h.global_position; var a: float = v.regard(); entree("left_hand", "primary", Vector2(0, 1)); await im(40); entree("left_hand", "primary", Vector2.ZERO); await im(20); var dp := h.global_position - p0; await _epee_vr(h); verif("on avance ou l'on regarde", dp.length() > 1.0 and dp.normalized().dot(Vector3(-sin(a), 0, -cos(a))) > 0.95); await photo("vr_yeux")
 	p0 = h.global_position; await bouton("right_hand", "by_button"); await im(60); verif("esquive (%.1f m)" % p0.distance_to(h.global_position), p0.distance_to(h.global_position) > 1.5)
 	await partie(T.slice(0, 6), ["leger", "lourd"], Vector3(12, 0.1, -20)); await im(60); await photo("vr_yeux2"); verif("combat vu de l'interieur", not j.arene.is_empty()); var tot := 0.0
 	for e in j.ennemis: tot += e.pv
@@ -158,3 +158,11 @@ func ciel() -> void: # chapitre 8 : les iles, un fil tendu au laser, la nacelle 
 		verif("laser sur une lame", j.visee == l); await gach("right_hand", "grip"); await im(10)
 	await im(120); verif("un fil au laser les reunit", c.ouvert > 0.0); h.global_position = Reliure.SALLE + Vector3(0, 0.1, 7.5); c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(30); await lire(); await im(60); await photo("vr_dechiree"); voir("vr_dechiree")
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
+func _epee_vr(h: Heros) -> void: # la lame part devant la main, jamais vers la tete ; aucun halo en tournant ni en esquivant
+	verif("mains et epee par les yeux", v.gants[0].visible and v.lame.visible and h.epee.visible)
+	for n: String in Heros.LAMES.values():
+		v.forger(n); await im(2); var l: Node3D = v.lame.get_child(v.lame.get_child_count() - 1); var garde: Vector3 = l.global_position; var pointe: Vector3 = l.global_transform * Vector3(0, 0, 0.8); var devant: Vector3 = -v.D.global_basis.z.normalized()
+		verif("%s pointe devant (%.2f)" % [n, (pointe - garde).normalized().dot(devant)], (pointe - garde).normalized().dot(devant) > 0.7 and pointe.distance_to(v.cam.global_position) > garde.distance_to(v.cam.global_position))
+	v.forger("epee"); await im(2); await photo("vr_epee"); Etat.reglages.vr_tourne = true; entree("right_hand", "primary", Vector2(0.9, 0.0)); var mx := 0.0
+	for k in 30: await im(1); mx = maxf(mx, maxf(v.tunnel, v.noir))
+	verif("pas de halo en tournant (%.2f)" % mx, mx < 0.01); Etat.reglages.vr_halo = true; await im(30); verif("halo si on le demande (%.2f)" % v.tunnel, v.tunnel > 0.9); Etat.reglages.vr_halo = false; entree("right_hand", "primary", Vector2.ZERO); Etat.reglages.vr_tourne = false; await im(20); verif("il s'en va (%.2f)" % v.tunnel, v.tunnel < 0.01)

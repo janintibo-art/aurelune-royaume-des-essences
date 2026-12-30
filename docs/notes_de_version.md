@@ -11,8 +11,10 @@
 
 - Toutes les musiques sont réécrites et jouées par de vrais instruments enregistrés : violons, violoncelles, cors, trompettes, flûtes, harpe, piano et percussions, dans une salle qui résonne.
 - 40 morceaux au lieu de 23, plus longs pour la plupart, avec plusieurs parties.
-- Un air de combat pour chacune des sept régions, un thème pour chacun des neuf gardiens, et une musique pour les batailles à trois troupes.
+- Un air de combat pour chacune des sept régions, un thème pour chacun des huit gardiens, et une musique pour les batailles à trois troupes.
 - Une mélodie de Haru, à l'écran-titre, sur la route, au Royaume et au dernier affrontement.
+- **Au casque** : le halo noir quand on tourne ou qu'on esquive est coupé par défaut. On peut le remettre dans le menu pause (« Halo noir en bougeant »).
+- **Au casque**, par les yeux de Haru : l'épée est tenue dans le bon sens, pointe devant. Vu de haut, les mains et l'épée de la vue par les yeux ne s'affichent plus.
 - Les musiques se fondent l'une dans l'autre. Après un combat, l'air de la région reprend où il en était.
 
 **Déjà là**

@@ -8,7 +8,7 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; process_priority = 10; cam = XRCamera3D.new(); cam.near = 0.05; cam.far = 500; add_child(cam)
 	G = XRController3D.new(); G.tracker = "left_hand"; G.pose = "aim"; D = XRController3D.new(); D.tracker = "right_hand"; D.pose = "aim"; add_child(G); add_child(D)
 	for c: XRController3D in [G, D]: var n := Node3D.new(); _piece(n, SphereMesh.new(), Vector3(0.062, 0.062, 0.085), Vector3.ZERO, Color("#f6c9a4")); _piece(n, CylinderMesh.new(), Vector3(0.072, 0.030, 0.072), Vector3(0, 0, 0.055), Color("#2f62d8")); _piece(n, CylinderMesh.new(), Vector3(0.078, 0.008, 0.078), Vector3(0, 0, 0.040), Color("#ffc94a")); c.add_child(n); gants.append(n)
-	lame = Node3D.new(); var ep := Modele.creer("epee"); ep.rotation.x = -PI / 2 + 0.55; lame.add_child(ep); D.add_child(lame)
+	lame = Node3D.new(); lame.add_child(_lame("epee")); D.add_child(lame)
 	vue = SubViewport.new(); vue.size = Vector2i(1600, 900); vue.transparent_bg = true; vue.render_target_update_mode = SubViewport.UPDATE_ALWAYS; add_child(vue); vue.add_child(hud)
 	ecran = MeshInstance3D.new(); ecran.top_level = true; var q := QuadMesh.new(); q.size = Vector2(1.6, 0.9); ecran.mesh = q; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = vue.get_texture(); m.no_depth_test = true; m.render_priority = 20; m.disable_fog = true; ecran.material_override = m; add_child(ecran)
 	rayon = MeshInstance3D.new(); rayon.top_level = true; var cy := CylinderMesh.new(); cy.top_radius = 0.02; cy.bottom_radius = 0.02; cy.height = 1.0; cy.radial_segments = 6; rayon.mesh = cy; var mr := StandardMaterial3D.new(); mr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mr.albedo_color = Color("#8ff6ff"); mr.no_depth_test = true; mr.render_priority = 21; mr.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; rayon.material_override = mr; rayon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rayon)
@@ -24,7 +24,9 @@ func _ready() -> void:
 	peau = Etat.reglages.vr_peau; world_scale = PEAU if peau else MAQUETTE
 func forger(n: String) -> void: # la lame dans la main suit celle de Haru
 	for m in lame.get_children(): m.queue_free()
-	var ep := Modele.creer(n); ep.rotation.x = -PI / 2 + 0.55; lame.add_child(ep)
+	lame.add_child(_lame(n))
+func _lame(n: String) -> Node3D: # dans le fichier la lame part vers +Z ; la manette vise vers -Z : on la retourne, pointe devant et un peu levee
+	var ep := Modele.creer(n); ep.rotation.x = PI + 0.62; return ep
 func _piece(n: Node3D, m: Mesh, t: Vector3, p: Vector3, c: Color) -> void:
 	var i := MeshInstance3D.new(); i.mesh = m; i.scale = t; i.position = p; if m is CylinderMesh: i.rotation.x = PI / 2
 	var ma := StandardMaterial3D.new(); ma.albedo_color = c; ma.roughness = 1.0; ma.metallic_specular = 0.0; i.material_override = ma; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(i)
@@ -56,14 +58,14 @@ func _process(dt: float) -> void:
 	# relief derriere Haru : on monte au-dessus
 	loin = lerpf(loin, _recul(hp), 1 - exp(-3.0 * dt))
 	var p := hp + Vector3(sin(cap), 0, cos(cap)) * loin; var sol: float = maxf(jeu.monde.sol(p.x, p.z), jeu.monde.sol((p.x + hp.x) / 2, (p.z + hp.z) / 2) - 1.0) - hp.y; haut = 0.0 if jeu.cine else lerpf(haut, clampf(sol + 1.6 - HAUT, 0.0, 6.0), 1 - exp(-2.5 * dt))
-	var v := _voulu(); var ancre0 := ancre; var vif: bool = tourne or (peau and h.mode in ["esquive", "touche"]); tunnel = move_toward(tunnel, 0.0 if menu else (1.0 if vif and peau else (0.6 if tourne else 0.0)), dt * 5.0)
+	var v := _voulu(); var ancre0 := ancre; var vif: bool = tourne or (peau and h.mode in ["esquive", "touche"]); tunnel = move_toward(tunnel, 0.0 if menu or not Etat.reglages.vr_halo else (1.0 if vif and peau else (0.6 if tourne else 0.0)), dt * 5.0)
 	if ancre.distance_to(v) > (2.0 if peau or jeu.cine else 14.0): ancre = v; noir = 1.0
 	elif peau: ancre = Vector3(v.x, lerpf(ancre.y, v.y, 1 - exp(-12 * dt)), v.z)
 	else: ancre = ancre.lerp(v, 1 - exp(-3.2 * dt))
 	basis = Basis(Vector3.UP, cap - cap0); global_position = ancre - basis * (tete0 * world_scale)   # la tete recentree se trouve en « ancre », tournee vers cap
 	noir = maxf(0.0, noir - dt * 4.0); var cache := maxf(noir, maxf(hud.voile, hud.noir)); voile.material_override.set_shader_parameter("noir", cache); voile.material_override.set_shader_parameter("tunnel", tunnel); voile.visible = maxf(cache, tunnel) > 0.01; voile.scale = Vector3.ONE * world_scale
-	for g in gants: g.scale = Vector3.ONE * world_scale * 0.8
-	lame.visible = h.epee.visible and jeu.joue and not menu and hud.lignes.is_empty(); lame.scale = Vector3.ONE * (0.72 if peau else world_scale * 0.42); h.corps.visible = not (peau and jeu.joue); h.doux = peau
+	for g in gants: g.visible = peau and jeu.joue and not jeu.cine; g.scale = Vector3.ONE * world_scale * 0.8
+	lame.visible = peau and not jeu.cine and h.epee.visible and jeu.joue and not menu and hud.lignes.is_empty(); lame.scale = Vector3.ONE * (0.72 if peau else world_scale * 0.42); h.corps.visible = not (peau and jeu.joue); h.doux = peau
 	for e in jeu.esprits: e.visible = Etat.fait("lumignons") and not peau
 	if peau and h.mode == "libre" and not h.bloque: h.corps.rotation.y = regard() + PI
 	# panneau : pres du regard, sans y etre colle
@@ -106,7 +108,7 @@ func _commandes(dt: float, h: Heros, menu: bool) -> void:
 		var r := sd.x if absf(sd.x) > 0.2 and absf(sd.x) > absf(sd.y) else 0.0; tourne = r != 0.0
 		if tourne: var q := -r * dt * 1.7; cap += q; ancre = h.global_position + (ancre - h.global_position).rotated(Vector3.UP, q)
 	elif absf(sd.x) > 0.7 and absf(sd.x) > absf(sd.y):
-		if not cran: cran = true; cap -= signf(sd.x) * PI / 6; ancre = _voulu(); noir = 0.6
+		if not cran: cran = true; cap -= signf(sd.x) * PI / 6; ancre = _voulu(); noir = 0.6 if Etat.reglages.vr_halo else 0.0
 	elif absf(sd.x) < 0.3: cran = false
 	if A: h.e.coup("saut" if jeu.proche.is_empty() else "agir")
 	if B: h.e.coup("esquive")

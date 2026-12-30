@@ -39,6 +39,7 @@ func options() -> Array:
 		"pause":
 			var L := [["Reprendre", func() -> void: jeu.fermer()], ["Carnet : sac, évolution, carte", func() -> void: ouvrir("carnet:sac")], ["Commandes", func() -> void: ouvrir("commandes")], ["Bruitages : %d" % roundi(Etat.reglages.son * 10), _regle.bind("son")], ["Musique : %d" % roundi(Etat.reglages.musique * 10), _regle.bind("musique")], ["Tourner : " + ("en continu" if Etat.reglages.vr_tourne else "par crans"), func() -> void: Etat.reglages.vr_tourne = not Etat.reglages.vr_tourne; Etat.garder_reglages()] if vr else ["Souris : %d" % roundi(Etat.reglages.souris * 10), _regle.bind("souris")], ["Vue : " + ("par les yeux de Haru" if vr and jeu.vr.peau else "au-dessus de Haru"), func() -> void: if vr: jeu.vr.changer_vue()], ["Sauver et revenir au titre", func() -> void: jeu.quitter_titre()]]
 			if not vr: L.remove_at(6)
+			else: L.insert(6, ["Halo noir en bougeant : " + ("oui" if Etat.reglages.vr_halo else "non"), func() -> void: Etat.reglages.vr_halo = not Etat.reglages.vr_halo; Etat.garder_reglages()])
 			return L
 		"commandes": return [["Coups et réactions", func() -> void: ouvrir("coups")], ["Retour", func() -> void: ouvrir("pause" if jeu.joue else "titre")]]
 		"coups": return [["Retour", func() -> void: ouvrir("commandes")]]
