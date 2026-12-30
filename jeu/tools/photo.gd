@@ -397,6 +397,6 @@ func s_l_page() -> void:
 func s_l_bobine() -> void: await ile(["v_port", "v_bobine", "v_ciseau", "v_fin"], Vector3(727.6, 9.2, 31.6), 0.2, -0.12); await im(20)
 func s_v_fil() -> void: # vu de cote : Haru, l'ile, la borne et le fil
 	await ile(["v_port", "v_bobine"], Ciel.rive("village", "p1", -1.6), 0.0, -0.15); Etat.niveau = 25; Etat.vie = Etat.vie_max(); var K: Ciel = j.ciel; var a: Vector3 = K.C.v_p1.position; var b: Vector3 = K.C.v_bo1.position; var h: Vector3 = j.heros.global_position; print("   ", a, b, h)
-	j.heros.corps.rotation.y = atan2(a.x - h.x, a.z - h.z); K.C.v_p1.sceller("lie"); K.C.v_bo1.sceller("lie"); await im(45); j.set_process(false); var d := (a - b) * Vector3(1, 0, 1); var n := Vector3(-d.z, 0, d.x).normalized(); var c := (K.C.v_p1.position + b) / 2.0
+	j.heros.corps.rotation.y = atan2(a.x - h.x, a.z - h.z); K.C.v_p1.sceller("lie"); K.C.v_bo1.sceller("lie"); await im(45); j.set_process(false); var d := (a - b) * Vector3(1, 0, 1); var n := Vector3(-d.z, 0, d.x).normalized(); var c: Vector3 = (K.C.v_p1.position + b) / 2.0
 	if n.z < 0.0: n = -n
 	j.cam.fov = 55; j.cam.look_at_from_position(c + n * 13.0 + Vector3.UP * 4.5 - d.normalized() * 2.0, c); await im(20)
