@@ -18,6 +18,7 @@ def lire(p): # un wav, 16, 24 ou 32 bits, en deux voies
     y = np.asarray(y, np.float32).reshape(-1, ch); y = y[:, :2] if ch > 1 else np.repeat(y, 2, 1)
     if sr != SR: t = np.arange(int(len(y) * SR / sr)) * sr / SR; y = np.stack([np.interp(t, np.arange(len(y)), y[:, c]) for c in (0, 1)], 1).astype(np.float32)
     return y
+def chemin(dos): return dos if ':' in dos else f'{ORCHESTRE}/{dos}'   # les autres bibliotheques ont leur chemin entier (studio.py)
 def enveloppe(y, n=441): m = np.abs(y).max(1); k = len(m) // n; return m[:k * n].reshape(k, n).max(1)
 # nom : (dossier, tenu, place -1..1, eloignement 0..1, volume, relache en secondes)
 I = {
@@ -42,14 +43,27 @@ def hauteur(y, m0): # verifie la note jouee : l'octave ecrite dans le nom n'est 
             for h in (1, 3, 5): i = min(len(s) - 5, int(f * h / 2 * n / SR)); q -= .55 * s[max(0, i - 3):i + 4].max() ** .5 if h == 1 else .35 * s[max(0, i - 3):i + 4].max() ** .5
             if q > best[0]: best = (q, m0 + k + c)
     return best[1]
+def lire_sfz(p): # les banques au format SFZ : [note, nuance, fichier]
+    t = re.sub(r'//[^\n]*', '', open(p, encoding='utf-8', errors='replace').read()); L = []; E = {}; base = ''
+    def note(x): g = re.match(r'^([a-gA-G])([#b]?)(-?\d+)$', x); return 12 * (int(g.group(3)) + 1) + NOMS[g.group(1).lower()] + (g.group(2) == '#') - (g.group(2) == 'b') if g else int(float(x))
+    for tete, corps in re.findall(r'<(\w+)>([^<]*)', t):
+        o = {k: v.strip() for k, v in re.findall(r'(\w+)=(.*?)(?=\s+\w+=|\s*\n|\s*$)', corps)}; base = o.get('default_path', base)
+        rang = {'control': 0, 'global': 1, 'master': 2, 'group': 3, 'region': 4}.get(tete, 9); E = {k: v for k, v in E.items() if k < rang}; E[rang] = o; r = {}
+        if tete != 'region': continue
+        for k in sorted(E): r.update(E[k])
+        if 'sample' not in r or r.get('trigger', 'attack') != 'attack': continue
+        m = r.get('pitch_keycenter') or r.get('key') or r.get('lokey'); f = os.path.dirname(p) + '/' + (base + r['sample']).replace(chr(92), '/')
+        if m and os.path.exists(f): L.append([note(m), int(r.get('hivel', 127)), f])
+    vus = set(); return [x for x in L if not (x[2] in vus or vus.add(x[2]))]
 def charger(nom): # toutes les notes d'un instrument : [(note vraie, nuance, prise, son, montee)]
     if nom in _cache: return _cache[nom]
     dos, tenu, *_ = I[nom]; L = []
-    for f in sorted(os.listdir(f'{ORCHESTRE}/{dos}')):
-        g = re.search(r'_([A-Ga-g])([#b]?)(-?\d)(?=[_.])', f)
+    if dos.endswith('.sfz'): L = lire_sfz(chemin(dos))
+    for f in sorted(os.listdir(chemin(dos))) if not L else []:
+        g = re.search(r'(?:^|_)([A-Ga-g])([#b]?)(-?\d)(?=[_.])', f)
         if not g or not f.endswith('.wav'): continue
-        v = re.search(r'_v(\d)', f); v = int(v.group(1)) if v else {'pp': 1, 'mf': 2, 'medium': 2, 'f': 3, 'ff': 4}.get((re.search(r'_(pp|mf|ff|f|medium)[_.]', f) or [0, 'mf'])[1], 1)
-        L.append([12 * (int(g.group(3)) + 1) + NOMS[g.group(1).lower()] + (g.group(2) == '#') - (g.group(2) == 'b'), v, f'{ORCHESTRE}/{dos}/{f}'])
+        v = re.search(r'_vl?(\d)', f); v = int(v.group(1)) if v else {'pp': 1, 'mf': 2, 'medium': 2, 'f': 3, 'ff': 4}.get((re.search(r'_(pp|mf|ff|f|medium)[_.]', f) or [0, 'mf'])[1], 1)
+        L.append([12 * (int(g.group(3)) + 1) + NOMS[g.group(1).lower()] + (g.group(2) == '#') - (g.group(2) == 'b'), v, f'{chemin(dos)}/{f}'])
     memo = f'{ORCHESTRE}/.hauteurs_{nom}.json'
     if os.path.exists(memo): H = json.load(open(memo))
     else:
@@ -73,14 +87,20 @@ def allonger(y, n): # une note plus longue que la prise : on recolle le milieu, 
     while len(r) < n and len(mil) > f: r[-f:] = r[-f:] * np.cos(k * np.pi / 2) + mil[:f] * np.sin(k * np.pi / 2); r = np.concatenate([r, mil[f:]])
     return r
 class Scene:
-    def __init__(s, nom, bpm, mesure, graine=1): s.nom, s.b, s.mes, s.R, s.o, s.N, s.tour, s.fautes = nom, 60 / bpm, mesure, np.random.default_rng(graine), 0.0, [], {}, []
+    def __init__(s, nom, bpm, mesure, graine=1): s.nom, s.b, s.mes, s.R, s.o, s.N, s.tour, s.fautes, s.balance, s.effets, s.fort = nom, 60 / bpm, mesure, np.random.default_rng(graine), 0.0, [], {}, [], 0.0, {}, 0
     def note(s, ins, m, t, d, v): s.N.append((ins, m, t, d, min(1.0, max(.05, v))))   # t et d en temps, depuis le debut
     def rendre(s, gain_salle=1.0, t60=2.3, fort=1.0):
         n = max(1, int(round(s.o * s.b * SR / 8192))) * 8192; s.b = n / SR / s.o; sec = np.zeros((n, 2), np.float32); env = np.zeros((n, 2), np.float32)
+        bacs = {}
         def poser(y, t, pan, loin, g):
+            if ins in s.effets: poser_dans(y, t, g); return
             i = int(t * SR) % n; m = y.mean(1, keepdims=True); y = m + (y - m) * .7; a = (pan + 1) * np.pi / 4; y = y * np.array([np.cos(a), np.sin(a)], np.float32) * 1.414 * g; k = 0
             while k < len(y): c = min(len(y) - k, n - i); sec[i:i + c] += y[k:k + c] * (1 - .55 * loin); env[i:i + c] += y[k:k + c] * (.25 + .75 * loin); k += c; i = 0
+        def poser_dans(y, t, g):
+            b = bacs.setdefault(ins, np.zeros((n, 2), np.float32)); i = int(t * SR) % n; k = 0
+            while k < len(y): c = min(len(y) - k, n - i); b[i:i + c] += y[k:k + c] * g; k += c; i = 0
         for ins, m, t, d, v in s.N:
+            u = t % 1; t = t - u + (u * (1 + 2 * s.balance) if u < .5 else 1 - (1 - u) * (1 - 2 * s.balance))   # le balancement : la deuxieme croche en retard
             tt = t * s.b + s.R.normal() * .006; v = min(1, v * (1 + .07 * s.R.normal()))
             if ins in P: poser(s.coup(ins, v), tt, P[ins][1], P[ins][2], P[ins][3] * v ** 1.3); continue
             if ins == 'timbales' or ins == 'timb_r': poser(s.timbale(m, v, ins == 'timb_r', d * s.b), tt, .05, .6, .9 * v ** 1.3); continue
@@ -95,6 +115,10 @@ class Scene:
             y = _res[cle]; L = int((d * s.b + (.05 if tenu else 0) + at) * SR); R_ = int(rel * SR); need = L + R_
             if tenu and len(y) < need: y = allonger(y, need)
             y = y[:need].copy(); R_ = min(R_, len(y)); fin = np.cos(np.linspace(0, np.pi / 2, R_)) ** 1.6 if tenu or len(y) == need else np.linspace(1, 0, R_); y[-R_:] *= fin[:, None].astype(np.float32); poser(y, tt - at * .8, pan, loin, g * v ** 1.45)
+        for q, b in bacs.items():
+            _p = P[q] if q in P else SYNTH[q] if q in SYNTH else I[q]; pan, loin = _p[1:3] if q in P or q in SYNTH else _p[2:4]
+            for fx in s.effets[q]: b = fx(b, s.b)
+            a = (pan + 1) * np.pi / 4; b = b * np.array([np.cos(a), np.sin(a)]) * 1.414; sec += (b * (1 - .55 * loin)).astype(np.float32); env += (b * (.25 + .75 * loin)).astype(np.float32)
         # la salle
         k = int(min(t60 * 1.3, n / SR) * SR); t = np.arange(k) / SR; R2 = np.random.default_rng(7); h = R2.normal(size=(k, 2)); F = np.fft.rfftfreq(k, 1 / SR); ir = np.zeros((k, 2))
         for fc, l, tq in ((160, 1.0, 1.15), (500, .9, 1.05), (1400, .9, 1.0), (3600, .8, .68), (8500, .8, .36)): w = np.exp(-.5 * (np.log2(np.maximum(F, 1) / fc) / l) ** 2)[:, None]; ir += np.fft.irfft(np.fft.rfft(h, axis=0) * w, k, axis=0) * np.exp(-6.9 * t / (t60 * tq))[:, None] * (.8 if fc < 300 else 1)
@@ -105,11 +129,11 @@ class Scene:
         w = np.fft.irfft(Y * ((f / 700) ** 2 / (1 + (f / 700) ** 2))[:, None] ** .5, n, axis=0); w = np.sqrt((w[:n // 2048 * 2048] ** 2).reshape(-1, 2048, 2).mean((1, 2))); s.brut = 20 * np.log10(w.max() + 1e-9)   # force ressentie de la note la plus forte, pour regler les pupitres entre eux
         # un ingenieur du son prudent : les crescendos restent, les cretes sont rabotees
         c = 2048; m = np.sqrt(np.add.reduceat((y ** 2).mean(1), np.arange(0, n, c)) / c); m = np.array([np.roll(m, q) for q in range(-6, 7)]).mean(0); moy = np.sqrt((m ** 2).mean()); g = (np.maximum(m, moy * .25) / moy) ** -.35; y *= np.interp(np.arange(n), np.arange(len(g)) * c + c / 2, g, period=n)[:, None]
-        y *= .115 * fort / np.sqrt((y ** 2).mean()); y = np.where(np.abs(y) > .55, np.sign(y) * (.55 + .4 * np.tanh((np.abs(y) - .55) / .4)), y); return y.astype(np.float32)
+        y *= .115 * (s.fort or fort) / np.sqrt((y ** 2).mean()); y = np.where(np.abs(y) > .55, np.sign(y) * (.55 + .4 * np.tanh((np.abs(y) - .55) / .4)), y); return y.astype(np.float32)
     def coup(s, ins, v):
         if ins not in _cache:
-            L = [f for f in sorted(os.listdir(f'{ORCHESTRE}/Percussion')) if f.startswith(P[ins][0])]; N = {'pp': 0, 'p': 1, 'mp': 2, 'mf': 3, 'f': 4, 'fff': 5}; K = {}
-            for f in L: g = re.search(r'_v(\d)', f) or re.search(r'_(pp|p|mp|mf|fff|f)[_.]', f); K.setdefault((int(g.group(1)) if g.group(1).isdigit() else N[g.group(1)]) if g else 0, []).append(f'{ORCHESTRE}/Percussion/{f}')
+            dos, _, deb = P[ins][0].rpartition('/'); dos = chemin(dos or 'Percussion'); L = [f for f in sorted(os.listdir(dos)) if f.startswith(deb)]; N = {'pp': 0, 'p': 1, 'mp': 2, 'mf': 3, 'f': 4, 'ff': 5, 'fff': 6}; K = {}
+            for f in L: g = re.search(r'_vl?(\d)', f) or re.search(r'_(pp|p|mp|mf|fff|ff|f)\d?[_.]', f); K.setdefault((int(g.group(1)) if g.group(1).isdigit() else N[g.group(1)]) if g else 0, []).append(f'{dos}/{f}')
             _cache[ins] = [K[k] for k in sorted(K)]
         K = _cache[ins]; C = K[min(len(K) - 1, int(v * len(K)))]; z = s.tour.get(ins, 0); s.tour[ins] = z + 1; p = C[z % len(C)]
         if p not in _res: y = lire(p); e = enveloppe(y); a = 0 if 'cresc' in ins else max(0, int(np.argmax(e > e.max() * .04)) - 1) * 441; y = y[a:a + 7 * SR]; _res[p] = (y / np.abs(y).max() * .8).astype(np.float32)
