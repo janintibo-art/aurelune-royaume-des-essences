@@ -1158,3 +1158,32 @@ func _duo() -> void:
 	for e: Ennemi in L: e.pv = 4000.0
 	await im(80); for e: Ennemi in L: e.sceller("lie")
 	var v0: float = L[0].pv; var v1: float = L[1].pv; L[0].recevoir(20.0, h.global_position, false); ok(L[0].pv < v0 and absf((v1 - L[1].pv) - (v0 - L[0].pv) * 0.5) < 0.5, "la moitie passe par le fil"); L[0].sceller("lourd"); await im(3); ok(L[1].essence == "lourd", "le mot passe aussi"); v1 = L[1].pv; L[0].sceller("brulant"); await im(3); ok(L[1].essence == "" and L[1].pv < v1, "la reaction aussi"); await im(1200); L[0].recevoir(1.0, h.global_position, false); ok(j.fil.E.is_empty(), "le fil des ennemis s'use")
+# ---------------------------------------------------------------- chapitre 8 : les Iles Decousues
+const VI := ["y_point", "y_siege", "y_final", "y_fete"]
+func lier(a: Node3D, b: Node3D) -> void: poser_mot(a, "lie"); poser_mot(b, "lie"); await im(3)
+func bac(id: String, vers: String, tol := 0.1, s := 9.0) -> bool: # tire l'ile jusqu'a une borne
+	var c: Chose = j.ciel.C[id]; await lier(c, j.ciel.C[vers]); var o: Vector3 = c.buts[vers]
+	for i in int(s * 60):
+		if c.position.distance_to(o) < tol: await im(20); return true
+		await im(1)
+	return false
+func bondir8(p: Vector3, tol := 0.9) -> bool: # vers une ile : on court, on saute au bord
+	var h := j.heros; var d0 := h.global_position.y
+	for i in 300:
+		var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z); if d.length() < tol and h.is_on_floor(): h.e.dir = Vector2.ZERO; return true
+		h.e.dir = d.normalized() * minf(1.0, 0.3 + d.length()); if h.is_on_floor() and (d.length() > 2.6 or h.global_position.y < p.y - 0.25): h.e.coup("saut")
+		await im(1)
+	h.e.dir = Vector2.ZERO; print("   bond rate : ", h.global_position, " vers ", p, " depuis y ", d0); return false
+func e_iles() -> void: # l'appel, le ballon, LIE, les trois bacs, les pages, les coussins, la chute
+	var h := j.heros; var K: Ciel = j.ciel; j.camps.process_mode = Node.PROCESS_MODE_DISABLED
+	await roi(RB + VI, Vector3(38, 0.2, 21)); await im(30); await parler(30); ok(Etat.fait("v_appel") and K.R.ballon.visible, "il pleut des pages"); await aller(Ciel.NID + Vector3(-1.8, 0, 1.6), 0.6, 8); ok(j.objectif().contains("ballon"), j.objectif()); await agir(); await im(130); ok(Ciel.ici(h.global_position), "le ballon monte"); await parler(20); ok(Etat.fait("v_vu"), "les iles sont vues")
+	await aller(Ciel.BOUT + Vector3(-0.8, 0, 1.4), 0.6, 8); await agir(); await parler(20); await im(30); ok(Etat.essences.has("lie"), "LIE est appris")
+	ok(await bac("v_b1", "v_b1a"), "le bac vient"); await aller(Ciel.rive("quai", "village", -0.8), 0.5, 8); ok(await bondir8(K.C.v_b1.position), "Haru monte sur le bac"); ok(await bac("v_b1", "v_b1b"), "le bac repart"); ok(h.global_position.distance_to(K.C.v_b1.position) < 2.0, "avec Haru dessus"); ok(await bondir8(Ciel.rive("village", "quai", -3.0)), "a Ourlebrume"); print("   ", j.objectif())
+	ok(await bac("v_p1", "v_bo1", 0.05) or K.C.v_p1.amarre, "l'ile de l'est se range"); await im(10); ok(Etat.fait("v_p1") and j.posees.is_empty(), "et le fil est rendu"); await aller(Ciel.rive("village", "p1", -1.0), 0.5, 10); ok(await bondir8(K.C.v_p1.position), "sur la page"); ok(await bondir8(Ciel.rive("p1", "village", -2.0)), "premiere page")
+	await bac("v_p2", "v_bo2", 0.05); ok(K.C.v_p2.amarre, "deuxieme ile"); await aller(Ciel.rive("p1", "p2", -0.9), 0.5, 8); ok(await bondir8(K.C.v_p2.position), "dessus"); ok(h.global_position.distance_to(K.C.v_bo3.centre()) < 15.0 and K.C.v_p3.centre().distance_to(K.C.v_bo3.centre()) < Fil.PORTEE, "la borne d'en face est a portee"); await bac("v_p3", "v_bo3", 0.05); ok(K.C.v_p3.amarre, "troisieme ile"); ok(await bondir8(K.C.v_p3.position), "dessus"); ok(await bondir8(Ciel.rive("p2", "p1", -2.0)), "deuxieme page")
+	var c: Chose = K.C.v_c1; ok(not Etat.fait("v_ruban"), "le ruban est roule"); await lier(c, K.C.v_c2); ok(j.fil.C.size() == 2, "les coussins sont a portee"); await aller(Vector3(761.0, 0, -7.0), 0.4, 6); await aller(Vector3(763.2, 0, -7.4), 0.35, 5)
+	for i in 420: h.e.dir = Vector2(0, 1); await im(1); if Etat.fait("v_ruban"): break
+	h.e.dir = Vector2.ZERO; ok(Etat.fait("v_ruban"), "le crochet saute"); await im(120); await aller(Ciel.rive("p2", "p3", -1.0), 0.6, 8); ok(await aller(Ciel.rive("p3", "p2", -2.0), 0.6, 8), "le ruban porte Haru (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await im(60); ok(j.nilwen.global_position.distance_to(h.global_position) < 6.0, "Nilwen suit")
+	ok(await bac("v_b3", "v_b3a"), "le dernier bac"); await aller(Ciel.rive("p3", "reliure", -0.8), 0.5, 8); ok(await bondir8(K.C.v_b3.position), "dessus"); ok(await bac("v_b3", "v_b3b"), "il monte"); ok(await bondir8(Ciel.rive("reliure", "p3", -3.0)), "la Reliure")
+	var v := Etat.vie; h.global_position = Vector3(790, 17.5, -30); h.velocity = Vector3.ZERO; await im(150); ok(h.global_position.distance_to(h.sur) < 1.0 and Etat.vie < v and Etat.vie > 0, "tomber ramene au bord (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+	await partir(Vector3(727, 12.2, 1.0)); ok(await bac("v_b2", "v_b2a", 0.1, 10.0), "le bac du moulin descend"); await bac("v_p4", "v_bo4", 0.05); ok(K.C.v_p4.amarre, "l'ile perdue"); await aller(Ciel.rive("moulin", "perdue", -0.9), 0.5, 8); ok(await bondir8(K.C.v_p4.position), "dessus"); ok(await bondir8(Ciel.rive("perdue", "moulin", -1.5)), "le coffre de l'ile perdue")

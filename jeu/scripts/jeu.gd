@@ -6,7 +6,7 @@ var joue := false; var auto := false; var manette := false; var lacet := 0.0; va
 var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array[Dictionary] = []; var pnj := {}; var arene: Array = []; var jetons := 0; var combat: Dictionary = {}; var fil: Fil; var posees: Array = []; var proche: Dictionary = {}; var visee: Node3D = null; var marque: MeshInstance3D; var rideau: MeshInstance3D; var gardien: Sentinelle
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
-var lune: Lune; var cote: Cote; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
+var lune: Lune; var cote: Cote; var ciel: Ciel; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
 const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre", "point"]
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
@@ -72,7 +72,7 @@ func _monter() -> void:
 	inter.append({"p": BATIS.forge.pos + Vector3(sin(BATIS.forge.a), 0, cos(BATIS.forge.a)) * 2.9, "r": 2.2, "txt": "Travailler à la forge", "si": func() -> bool: return Etat.fait("bati_forge"), "f": func() -> void: hud.ouvrir("etabli:forge")}); inter.append({"p": BATIS.auberge.pos + Vector3(sin(BATIS.auberge.a), 0, cos(BATIS.auberge.a)) * 2.9, "r": 2.2, "txt": "Cuisiner à l'auberge", "si": func() -> bool: return Etat.fait("bati_auberge"), "f": func() -> void: hud.ouvrir("etabli:auberge")})
 	inter.append({"qui": "dagna", "r": 2.2, "txt": "Parler à Dagna", "si": func() -> bool: return pnj.dagna.visible, "f": _parler_dagna}); inter.append({"qui": "pik", "r": 2.2, "txt": "Parler à Pik", "si": func() -> bool: return pnj.pik.visible, "f": _parler_pik})
 	fil = Fil.new(); fil.jeu = self; add_child(fil)
-	var m := CylinderMesh.new(); m.top_radius = 1; m.bottom_radius = 1; m.height = 1; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 48; rideau = MeshInstance3D.new(); rideau.mesh = m; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/rideau.gdshader"); ma.set_shader_parameter("bruits", load("res://images/bruits.png")); rideau.material_override = ma; rideau.visible = false; rideau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rideau); tirs = Tirs.new(); tirs.jeu = self; tirs.process_mode = PROCESS_MODE_PAUSABLE; add_child(tirs); quetes = Quetes.new(); quetes.jeu = self; add_child(quetes); sylve = Sylve.new(); sylve.jeu = self; add_child(sylve); sylve.monter(); mines = Mines.new(); mines.jeu = self; add_child(mines); mines.monter(); fourneau = Fourneau.new(); fourneau.jeu = self; add_child(fourneau); fourneau.monter(); avant = Avant.new(); avant.jeu = self; add_child(avant); avant.monter(); bazar = Bazar.new(); bazar.jeu = self; add_child(bazar); bazar.monter(); lune = Lune.new(); lune.jeu = self; add_child(lune); lune.monter(); cote = Cote.new(); cote.jeu = self; add_child(cote); cote.monter(); royaume = Royaume.new(); royaume.jeu = self; add_child(royaume); royaume.monter(); camps = Camps.new(); camps.jeu = self; add_child(camps)
+	var m := CylinderMesh.new(); m.top_radius = 1; m.bottom_radius = 1; m.height = 1; m.cap_top = false; m.cap_bottom = false; m.radial_segments = 48; rideau = MeshInstance3D.new(); rideau.mesh = m; var ma := ShaderMaterial.new(); ma.shader = load("res://shaders/rideau.gdshader"); ma.set_shader_parameter("bruits", load("res://images/bruits.png")); rideau.material_override = ma; rideau.visible = false; rideau.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(rideau); tirs = Tirs.new(); tirs.jeu = self; tirs.process_mode = PROCESS_MODE_PAUSABLE; add_child(tirs); quetes = Quetes.new(); quetes.jeu = self; add_child(quetes); sylve = Sylve.new(); sylve.jeu = self; add_child(sylve); sylve.monter(); mines = Mines.new(); mines.jeu = self; add_child(mines); mines.monter(); fourneau = Fourneau.new(); fourneau.jeu = self; add_child(fourneau); fourneau.monter(); avant = Avant.new(); avant.jeu = self; add_child(avant); avant.monter(); bazar = Bazar.new(); bazar.jeu = self; add_child(bazar); bazar.monter(); lune = Lune.new(); lune.jeu = self; add_child(lune); lune.monter(); cote = Cote.new(); cote.jeu = self; add_child(cote); cote.monter(); ciel = Ciel.new(); ciel.jeu = self; add_child(ciel); ciel.monter(); royaume = Royaume.new(); royaume.jeu = self; add_child(royaume); royaume.monter(); camps = Camps.new(); camps.jeu = self; add_child(camps)
 	for i in 3: var l := Modele.creer("lumignon"); l.visible = false; add_child(l); esprits.append(l)
 	gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); _remettre()
 func _butins() -> void: # pierres de lune, plantes a cueillir, roches etoilees, failles d'encre
@@ -194,7 +194,7 @@ func _remettre() -> void: # place tout selon ce qui est deja fait (nouvelle part
 	for l in esprits: l.visible = Etat.fait("lumignons")
 	for r in recoltes: r.t = 0.0; r.n.visible = true
 	for f in failles: f.t = 0.0; f.n.visible = false
-	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; heros.unisson = 0.0; heros.derniers = ["", ""]; heros.riposte = 0.0; _lune(); sylve.remettre(); mines.remettre(); fourneau.remettre(); avant.remettre(); bazar.remettre(); lune.remettre(); cote.remettre(); royaume.remettre(); quetes.remettre()
+	voyage = false; heros.habiller(); heros.epee.visible = Etat.fait("epee"); heros.lueur = 0.0; heros.aide = 0.0; heros.unisson = 0.0; heros.derniers = ["", ""]; heros.riposte = 0.0; _lune(); sylve.remettre(); mines.remettre(); fourneau.remettre(); avant.remettre(); bazar.remettre(); lune.remettre(); cote.remettre(); ciel.remettre(); royaume.remettre(); quetes.remettre()
 func _lune() -> void:
 	for n in ambiance.get_children():
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
@@ -229,6 +229,7 @@ func _notification(q: int) -> void: if q == NOTIFICATION_WM_CLOSE_REQUEST or q =
 func jouer_vr() -> void: OS.create_instance(["--xr-mode", "on"]); get_tree().quit()
 func _air() -> String:
 	if avant.monde != 0: return "avant" if avant.monde == 1 else "encre"
+	if Ciel.ici(heros.global_position): return ciel.air()
 	if Cote.ici(heros.global_position): return cote.air()
 	if Lune.ici(heros.global_position): return lune.air()
 	if Bazar.ici(heros.global_position): return bazar.air()
@@ -344,6 +345,7 @@ func defaite() -> void:
 	ennemis.clear(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
 	if g: gardien.queue_free(); gardien = Sentinelle.new(); gardien.jeu = self; gardien.process_mode = PROCESS_MODE_PAUSABLE; gardien.position = Vector3(12, 4, -114); add_child(gardien); heros.global_position = Vector3(12, 4.2, -92.6)
 	elif bois: heros.global_position = sylve.refuge()
+	elif Ciel.ici(heros.global_position): heros.global_position = ciel.refuge()
 	elif Cote.ici(heros.global_position): heros.global_position = cote.refuge()
 	elif Lune.ici(heros.global_position): heros.global_position = lune.refuge()
 	elif Bazar.ici(heros.global_position): heros.global_position = bazar.refuge()
@@ -351,7 +353,8 @@ func defaite() -> void:
 	pivot = heros.global_position; heros.relever(); nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.6), false); Sons.musique(_air()); hud.fondu(0.0); hud.toast("Nilwen t'a tiré de là. On recommence, sans rien perdre."); garder()
 func noyade() -> void:
 	if noye: return
-	noye = true; Sons.jouer("plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, monde.eau(heros.global_position), heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
+	noye = true; var v := Ciel.ici(heros.global_position); if v: fil.vider_choses()
+	Sons.jouer("souffle" if v else "plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, heros.global_position.y if v else monde.eau(heros.global_position), heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
 func choc(d: float, s: float) -> void:
 	if vr: vr.vibrer(s)
 	gel = maxf(gel, d); secousse = maxf(secousse, s)
@@ -429,6 +432,7 @@ func objectif() -> String:
 func histoire_principale() -> String:
 	if avant.monde == 1: return avant.objectif()
 	if royaume.guerre.actif: return "Vague %d sur %d" % [royaume.guerre.vague + 1, royaume.guerre.q().vagues.size()]
+	if Ciel.ici(heros.global_position) or Etat.fait("y_fete") and not Etat.fait("v_fin"): return ciel.objectif()
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.objectif()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.objectif()
 	if Lune.ici(heros.global_position) or Etat.fait("b_fin"): return lune.objectif()
@@ -447,6 +451,7 @@ func but() -> Vector3: # ou va la fleche de la boussole
 	if quetes.suivie != "": return quetes.but()
 	if avant.monde == 1: return avant.but()
 	if royaume.guerre.actif: return royaume.guerre.but()
+	if Ciel.ici(heros.global_position) or Etat.fait("y_fete") and not Etat.fait("v_fin"): return ciel.but()
 	if Etat.fait("w_lettre") and not Cote.ici(heros.global_position): return royaume.but()
 	if Cote.ici(heros.global_position) or Etat.fait("l_fin"): return cote.but()
 	if Lune.ici(heros.global_position) or Etat.fait("b_fin"): return lune.but()
@@ -462,8 +467,8 @@ func but() -> Vector3: # ou va la fleche de la boussole
 func _histoire() -> void:
 	var p := heros.global_position
 	if arene.is_empty() and heros.mode != "ko" and not heros.bloque and hud.lignes.is_empty():
-		if avant.histoire(p) or royaume.histoire(p) or cote.histoire(p) or lune.histoire(p) or bazar.histoire(p): return
-		if Bazar.ici(p) or Lune.ici(p) or Cote.ici(p): Sons.musique(_air()); return
+		if avant.histoire(p) or ciel.histoire(p) or royaume.histoire(p) or cote.histoire(p) or lune.histoire(p) or bazar.histoire(p): return
+		if Bazar.ici(p) or Lune.ici(p) or Cote.ici(p) or Ciel.ici(p): Sons.musique(_air()); return
 		if p.x < -20.0:
 			if sylve.histoire(p): return
 			Sons.musique(_air()); return
@@ -511,7 +516,7 @@ func _process(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	if get_tree().paused: return
 	libre_t += dt; if cine == null: monde.voir(heros.global_position); if joue and not voyage: ambiance.profil(avant.profil(heros.global_position.x))
-	_mecanismes(dt); sylve.mecanismes(dt); mines.mecanismes(dt); avant.mecanismes(dt); bazar.mecanismes(dt); lune.mecanismes(dt); cote.mecanismes(dt); royaume.mecanismes(dt); _eclats(dt); _vivre(dt); if joue: _histoire()
+	_mecanismes(dt); sylve.mecanismes(dt); mines.mecanismes(dt); avant.mecanismes(dt); bazar.mecanismes(dt); lune.mecanismes(dt); cote.mecanismes(dt); ciel.mecanismes(dt); royaume.mecanismes(dt); _eclats(dt); _vivre(dt); if joue: _histoire()
 func _interactions() -> void:
 	proche = {}; var b := 1e9
 	if not joue or not hud.lignes.is_empty() or not arene.is_empty(): return

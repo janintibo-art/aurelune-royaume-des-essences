@@ -15,7 +15,7 @@ func _physics_process(dt: float) -> void:
 	var v := Vector3.ZERO; var but: float = 2.2 if cible == null else 3.6
 	if l > but: v = d.normalized() * clampf((l - but) * 3.0, 0.0, 6.0)
 	elif cible and l < 2.0: v = -d.normalized() * 2.0
-	var p := global_position + v * dt; var q: Vector2 = jeu.monde.zone(p.x, p.z)
+	var p := global_position + v * dt; var q: Vector2 = jeu.monde.bord(p.x, p.z)
 	if (jeu.monde.pres_eau(p.x, p.z, 1.0) and not jeu.monde.sur_pont(p.x, p.z)) or q.x > -0.3 or absf(jeu.monde.sol(p.x, p.z) - jeu.monde.sol(global_position.x, global_position.z)) > 0.5 or jeu.bouche(p): v = Vector3.ZERO; p = global_position
 	loin = loin + dt if l > 5.0 and v == Vector3.ZERO or l > 9.0 else 0.0; global_position = Vector3(p.x, lerpf(global_position.y, jeu.monde.sol(p.x, p.z), 1 - exp(-14 * dt)), p.z)
 	if loin > 1.0 and h.is_on_floor() and absf(h.global_position.y - jeu.monde.sol(h.global_position.x, h.global_position.z)) < 0.3: rejoindre(h.global_position - h.devant() * 1.3)

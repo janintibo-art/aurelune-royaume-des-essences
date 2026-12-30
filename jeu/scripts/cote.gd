@@ -11,8 +11,8 @@ const REMOUS := { # une place : il reste la ; deux places : le courant l'emporte
 const CASIERS := [Vector3(512.6, 0.6, -9.0), Vector3(525.6, 0.6, -24.0), Vector3(568.0, 0.6, 23.0), Vector3(572.0, 0.6, -10.4), Vector3(608.4, 0.8, -31.6)]
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}
 var abysse: Abysse
-static func ici(p: Vector3) -> bool: return p.x > 460.0 or Abysse.ici(p)
-static func dehors(p: Vector3) -> bool: return p.x > 460.0
+static func ici(p: Vector3) -> bool: return p.x > 460.0 and p.x < 650.0 or Abysse.ici(p)
+static func dehors(p: Vector3) -> bool: return p.x > 460.0 and p.x < 650.0
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 func _vers(x: float, z: float) -> float: return atan2(PORT.x - x, PORT.z - z)
 func _bute(x: float, z: float, r: float, h: float) -> void: m._cyl(m.au_sol(Vector3(x, 0, z)), r, h)

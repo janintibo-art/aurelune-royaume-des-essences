@@ -68,7 +68,7 @@ func _physics_process(dt: float) -> void:
 	if mode == "coup" and not sol and jeu.plus_proche(global_position, 7.0, Vector3.ZERO) != null: velocity.y = maxf(velocity.y, -1.5) # on ne plane que face a un ennemi
 	move_and_slide(); _pousser(d, dt); _limites()
 	if sol and absf(global_position.y - jeu.monde.sol(global_position.x, global_position.z)) < 0.3 and not jeu.monde.pres_eau(global_position.x, global_position.z, 1.4): sur = global_position
-	if global_position.y < jeu.monde.eau(global_position) - 0.65: jeu.noyade()
+	if global_position.y < (sur.y - 7.0 if global_position.x > 650.0 else jeu.monde.eau(global_position) - 0.65): jeu.noyade()
 # --- un mot sur soi (chapitre 5) : pose par un miroir de lune, il change le corps de Haru
 var mot := ""; var mot_t := 0.0; var mot_saut := 0; var souffle := Vector3.ZERO; const MOT_DUREE := 20.0; const BONDS := [9.0, 11.0, 13.0, 15.0]
 func duree_mot() -> float: return MOT_DUREE + (10.0 if Etat.equip.charme == "lunettes" else 0.0)

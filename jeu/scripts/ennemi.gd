@@ -263,7 +263,7 @@ func _physics_process(dt: float) -> void:
 		var q := Vector2(global_position.x - jeu.arene[0].x, global_position.z - jeu.arene[0].z); if q.length() > jeu.arene[1] - 0.8: q = q.normalized() * (jeu.arene[1] - 0.8); global_position.x = jeu.arene[0].x + q.x; global_position.z = jeu.arene[0].z + q.y
 		if sorte != "noctuelle" and jeu.monde.pres_eau(global_position.x, global_position.z, 1.0) and not jeu.monde.sur_pont(global_position.x, global_position.z): # pas de bain pendant un combat
 			global_position += ((jeu.arene[0] - global_position) * Vector3(1, 0, 1)).normalized() * 0.3; global_position.y = maxf(global_position.y, jeu.monde.sol(global_position.x, global_position.z) + 0.05)
-	else: var b: Vector2 = jeu.monde.zone(global_position.x, global_position.z); if b.x > -0.3: var g: Vector3 = ((camp.c if not camp.is_empty() else h) - global_position) * Vector3(1, 0, 1); global_position += g.normalized() * minf(0.3, b.x + 0.3)
+	else: var b: Vector2 = jeu.monde.bord(global_position.x, global_position.z); if b.x > -0.3: var g: Vector3 = ((camp.c if not camp.is_empty() else h) - global_position) * Vector3(1, 0, 1); global_position += g.normalized() * minf(0.3, b.x + 0.3)
 func _pilier(dt: float) -> void: # il ne bouge pas : il appelle
 	pouvoir -= dt; var k := clampf(1.0 - pouvoir / 1.2, 0.0, 1.0); if M.has("coeur"): M.coeur.scale = Vector3.ONE * (1.0 + 0.10 * sin(phase * 4.0) + 0.5 * k)
 	if mode == "naitre" and t > 0.5: aller("approche")

@@ -5,12 +5,14 @@ var jeu; var C: Array[Chose] = []; var E: Array[Ennemi] = []; var reste := 0.0; 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
 	for i in 2: var b := MeshInstance3D.new(); b.mesh = ImmediateMesh.new(); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Chose.COULEURS.lie; m.cull_mode = BaseMaterial3D.CULL_DISABLED; b.material_override = m; b.visible = false; add_child(b); brins.append(b)
+func vider_choses() -> void: for c: Chose in C.duplicate(): _rendre(c)
 func vider() -> void: C.clear(); E.clear(); reste = 0.0
 # ------------------------------------------------------------------ les choses
 func nouer(c: Chose) -> void: # la chose vient de recevoir le mot
 	if C.has(c): return
 	C.append(c)
-	if C.size() > 2: _rendre(C[0])
+	if C.size() > 2: # la nouvelle borne remplace l'ancienne, et l'ile garde son bout de fil
+		var v := C.slice(0, 2).filter(func(o: Chose) -> bool: return o.genre == c.genre); _rendre(C[0] if v.size() != 1 else v[0])
 	if C.size() == 2 and C[0].centre().distance_to(C[1].centre()) > PORTEE: _rendre(C[0]); jeu.hud.toast("Trop loin : le fil ne fait que quatorze pas. Le premier bout est revenu.")
 	if C.size() == 2: Sons.jouer("resolu", c.global_position, 0.5); _eclat(C[0].centre(), C[1].centre())
 	else: jeu.astuce("lie", "Le fil attend son autre bout. Pose LIÉ sur une deuxième chose.")

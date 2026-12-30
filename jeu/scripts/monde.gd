@@ -28,7 +28,8 @@ func large(x: float, z: float) -> float: # distance au bord de la mer ouverte : 
 	var m := 1e3; for c: Array in Regions.L.cote.mer: m = minf(m, Vector2(x - c[0], z - c[1]).length() - c[2])
 	return m
 func zone(x: float, z: float) -> Vector2: # la ou l'on peut aller : la terre, et l'eau si quelque chose nous porte
-	var q := terre(x, z); if x > 460.0: q.x = minf(q.x, large(x, z))
+	var q := terre(x, z); if x > 650.0: q.x = -5.0
+	elif x > 460.0: q.x = minf(q.x, large(x, z))
 	return q
 func terre(x: float, z: float) -> Vector2: # (distance au bord : negatif dedans, hauteur du sol)
 	var G: Array = cases.get(Vector2i(floori(x / 16.0), floori(z / 16.0)), []); var m := Vector2(1e3, 0)
@@ -36,7 +37,11 @@ func terre(x: float, z: float) -> Vector2: # (distance au bord : negatif dedans,
 	if x > -46.0 and x < 40.0:
 		if z < -91.0: m.y = 4.0
 		elif z > -90.0 and z < -60.0: m.y = 0.0
+	if x > 650.0: # les rubans tendus entre deux iles portent aussi
+		for q: Array in rubans.values(): var s := _forme(PackedFloat32Array([1, q[0].x, q[0].z, q[1].x, q[1].z, q[2], q[0].y, q[1].y]), x, z); if s.x < m.x: m = s
 	return m
+var rubans := {}   # nom : [depart, arrivee, demi-largeur]
+func bord(x: float, z: float) -> Vector2: return terre(x, z) if x > 650.0 else zone(x, z) # ce qu'un pied ne depasse pas : la rive, ou le bord du vide
 func fond(x: float, z: float) -> Vector2: # (0 a 1 : creuse par l'eau, distance hors du lit)
 	var R: Dictionary = Regions.L[Regions.de(x)]
 	for e: Array in R.eaux:
@@ -47,6 +52,7 @@ func fond(x: float, z: float) -> Vector2: # (0 a 1 : creuse par l'eau, distance 
 		if u < e[2] + 0.7: return Vector2(smoothstep(e[2] + 0.7, e[2], u) * smoothstep(h + 6.0, h, l), maxf(0.0, l - h))
 	return Vector2.ZERO
 func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du bord
+	if x > 650.0: return terre(x, z).x > 0.4 - m
 	if x > 460.0: return terre(x, z).x > 0.4 - m and large(x, z) < m
 	for e: Array in Regions.L[Regions.de(x)].eaux:
 		if e[0] == "rond":
@@ -54,6 +60,7 @@ func pres_eau(x: float, z: float, m: float) -> bool: # l'eau est a moins de m du
 		elif absf((x if e[0] != "z" else z) - e[1]) < e[2] + m and (x > e[3] - m and x < e[4] + m if e[0] == "z" and x < -830.0 else (e[0] == "z" or (z > e[3] - 7.0 and z < e[4] + 7.0))): return true
 	return false
 func hauteur(x: float, z: float) -> float:
+	if x > 650.0: var i := terre(x, z); return _dessus(x, z, i) if i.x < 0.05 else -60.0
 	if x > 460.0: return _rivage(x, z)
 	var q := zone(x, z); var n := bruit.get_noise_2d(x, z); var d := q.x + n * 1.1; var y := q.y
 	if x < -300.0: y += smoothstep(0.1, 1.5, q.x) * (9.0 + n * 2.0) if q.x > 0.1 else n * 0.05; var f := fond(x, z); return lerpf(y, -2.6 + f.y * 0.6, f.x) if f.x > 0.0 and q.x < 0.3 else y
@@ -66,6 +73,7 @@ func _rivage(x: float, z: float) -> float: # la plage descend dans l'eau ; a l'o
 	var c := maxf(smoothstep(520.0, 500.0, x), smoothstep(30.0, 44.0, z)); var m := smoothstep(2.0, -3.5, b); y = lerpf(y, -2.6 + bruit.get_noise_2d(x * 0.6, z * 0.6) * 0.5, smoothstep(-0.2, 2.2 + q.y * 0.5, t) * maxf(m, 1.0 - c))
 	var d := minf(t, b + n * 1.5); if d > 0.0 and c > 0.0: y += c * (smoothstep(0.0, 4.0, d) * (8.0 + n * 4.0) + smoothstep(5.0, 24.0, d) * (6.0 + n * 8.0))
 	return y
+func _dessus(x: float, z: float, i: Vector2) -> float: return i.y + (bruit.get_noise_2d(x * 1.4, z * 1.4 + 50) * 0.30 * smoothstep(0.0, -3.0, i.x) * (1.0 - dallage(x, z)) if i.x > -1e3 else 0.0)
 var ponts := {}   # nom : [Rect2, hauteur] : ce qui porte au-dessus de l'eau
 func sur_pont(x: float, z: float) -> bool:
 	for q: Array in ponts.values(): if q[0].has_point(Vector2(x, z)): return true
@@ -81,7 +89,7 @@ func chemin(x: float, z: float) -> float:
 func dallage(x: float, z: float) -> float:
 	var m := smoothstep(-40.5, -42.0, z) if x > -14.0 and x < 40.0 else 0.0; var p := Vector2(x, z)
 	for q: Array in Regions.L[Regions.de(x)].dalles: m = maxf(m, smoothstep(q[2] + 0.5, q[2] - 0.5, p.distance_to(Vector2(q[0], q[1]))))
-	return m * smoothstep(1.5, 0.0, zone(x, z).x)
+	return m * smoothstep(1.5, 0.0, bord(x, z).x)
 # ------------------------------------------------------------------ fabrication
 func _init() -> void: bruit.seed = 7; bruit.frequency = 0.07; bruit.fractal_octaves = 3; _ranger()
 func _ready() -> void:
@@ -104,8 +112,11 @@ func attendre(id: String) -> void: # tout de suite, quitte a figer un instant
 	while not file.is_empty(): file.pop_front().call()
 	pretes[id] = true
 func voir(p: Vector3) -> void: # on ne dessine que les regions proches
-	for id: String in Regions.L: var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
+	for id: String in Regions.L:
+		if p.x > 650.0 or id == "ciel": noeuds[id].visible = id == "ciel" and p.x > 650.0; continue # d'en haut on ne voit que le ciel, et d'en bas pas les iles
+		var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
+	if Regions.L[id].has("vide"): return _iles(id)
 	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3, "planches": 0.6, "ocre": 0.06, "craie": 0.02, "livres": 0.42, "sable": 0.12, "nacre": 0.17}.get(R.mur, 0.0)
 	for j in p + 2: for i in W: H[j * W + i] = hauteur(X0 + i - 1, Z0 + j - 1)
 	var S := PackedFloat32Array(); S.resize(l * p); var T := 26; var tuiles := []
@@ -120,6 +131,25 @@ func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourn
 			var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; tuiles.append(A)
 	var P := Flore.semer(self, id); var lots := {}; for n: String in P: lots[n] = _paquets(P[n])
 	return {"H": S, "l": l, "p": p, "tuiles": tuiles, "plantes": P, "lots": lots, "eaux": _eaux(id)}
+func _iles(id: String) -> Dictionary: # le dessus, decoupe au bord juste ; dessous, un cone de pages empilees
+	var R: Dictionary = Regions.L[id]; var tuiles := []; var F := PackedVector3Array(); var bois := 0.008
+	for c: Array in R.cercles:
+		var V := PackedVector3Array(); var N := PackedVector3Array(); var C := PackedColorArray(); var I := PackedInt32Array(); var n := int(c[2] * 5.0) + 8; var k := int(c[2]) + 1
+		for a in k + 1: # des anneaux, du centre au bord
+			for b in n + 1:
+				var an := TAU * b / n; var ra: float = c[2] * a / k; var x: float = c[0] + cos(an) * ra; var z: float = c[1] + sin(an) * ra; var y := _dessus(x, z, Vector2(ra - c[2], c[3])); V.append(Vector3(x, y, z)); C.append(Color(chemin(x, z), dallage(x, z), bois))
+				var g := Vector2(_dessus(x + 0.5, z, Vector2(ra - c[2], c[3])) - _dessus(x - 0.5, z, Vector2(ra - c[2], c[3])), _dessus(x, z + 0.5, Vector2(ra - c[2], c[3])) - _dessus(x, z - 0.5, Vector2(ra - c[2], c[3]))); N.append(Vector3(-g.x, 1.0, -g.y).normalized())
+		var e := k; var P := [[1.015, 0.10], [1.03, 0.45], [0.98, 1.1], [0.84, 0.30 * c[2]], [0.62, 0.62 * c[2]], [0.36, 0.92 * c[2]], [0.12, 1.12 * c[2]], [0.0, 1.18 * c[2]]] # [rayon, profondeur]
+		for q: Array in P:
+			for b in n + 1:
+				var an := TAU * b / n; var f: float = q[0] + (0.10 * bruit.get_noise_2d(cos(an) * 14.0 + c[0] * 3.0, sin(an) * 14.0 + q[1] * 5.0) if q[1] > 0.6 else 0.0); var x: float = c[0] + cos(an) * c[2] * maxf(f, 0.0); var z: float = c[1] + sin(an) * c[2] * maxf(f, 0.0)
+				V.append(Vector3(x, c[3] - q[1], z)); N.append(Vector3(cos(an), -0.35 if q[1] > 0.6 else 0.0, sin(an)).normalized()); C.append(Color(0, 0, bois))
+		for a in e + P.size():
+			for b in n: var i := a * (n + 1) + b; I.append_array([i, i + n + 1, i + 1, i + 1, i + n + 1, i + n + 2])
+		for i in I: F.append(V[i])
+		var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_COLOR] = C; A[Mesh.ARRAY_INDEX] = I; tuiles.append(A)
+	var L := Flore.semer(self, id); var lots := {}; for q: String in L: lots[q] = _paquets(L[q])
+	return {"faces": F, "tuiles": tuiles, "plantes": L, "lots": lots, "eaux": []}
 func _paquets(L: Array) -> Dictionary: # une plante, par paquets de 30 m
 	var G := {}
 	for t: Transform3D in L:
@@ -129,6 +159,7 @@ func _paquets(L: Array) -> Dictionary: # une plante, par paquets de 30 m
 func _poser_region(id: String, D: Dictionary) -> void:
 	var n: Node3D = noeuds[id]; var R: Dictionary = Regions.L[id]
 	file.append(func() -> void:
+		if D.has("faces"): var f := StaticBody3D.new(); f.collision_layer = 1; var v := ConcavePolygonShape3D.new(); v.backface_collision = true; v.set_faces(D.faces); var c := CollisionShape3D.new(); c.shape = v; f.add_child(c); n.add_child(f); return
 		var co := StaticBody3D.new(); co.collision_layer = 1; var s := HeightMapShape3D.new(); s.map_width = D.l; s.map_depth = D.p; s.map_data = D.H; var cs := CollisionShape3D.new(); cs.shape = s; co.add_child(cs); co.position = Vector3((R.x0 + R.x1) / 2.0, 0, (R.z0 + R.z1) / 2.0); n.add_child(co))
 	for A: Array in D.tuiles: file.append(func() -> void: var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var mi := MeshInstance3D.new(); mi.mesh = me; mi.material_override = matiere; n.add_child(mi))
 	for A: Array in D.eaux: var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); var mi := MeshInstance3D.new(); mi.mesh = me; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = mats_eau.get(id, mat_eau); n.add_child(mi)
