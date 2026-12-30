@@ -1,18 +1,18 @@
 class_name Fil extends Node3D
 # LIE, la septieme Essence : un fil entre deux choses, ou entre deux ennemis. Un seul de chaque a la fois : le plus recent gagne.
 const PORTEE := 14.0; const DUREE := 12.0
-var jeu; var C: Array[Chose] = []; var E: Array[Ennemi] = []; var reste := 0.0; var t := 0.0; var brins: Array[MeshInstance3D] = []; var partage := false
+var jeu; var C: Array[Chose] = []; var E: Array[Ennemi] = []; var reste := 0.0; var t := 0.0; var brins: Array[MeshInstance3D] = []; var partage := false; var extra: Array = [] # le fil du Grand Ciseau : un ou deux points
 func _ready() -> void:
 	process_mode = PROCESS_MODE_PAUSABLE
-	for i in 2: var b := MeshInstance3D.new(); b.mesh = ImmediateMesh.new(); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Chose.COULEURS.lie; m.cull_mode = BaseMaterial3D.CULL_DISABLED; b.material_override = m; b.visible = false; add_child(b); brins.append(b)
+	for i in 3: var b := MeshInstance3D.new(); b.mesh = ImmediateMesh.new(); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Chose.COULEURS.lie; m.cull_mode = BaseMaterial3D.CULL_DISABLED; b.material_override = m; b.visible = false; add_child(b); brins.append(b)
 func vider_choses() -> void: for c: Chose in C.duplicate(): _rendre(c)
-func vider() -> void: C.clear(); E.clear(); reste = 0.0
+func vider() -> void: C.clear(); E.clear(); extra = []; reste = 0.0
 # ------------------------------------------------------------------ les choses
 func nouer(c: Chose) -> void: # la chose vient de recevoir le mot
 	if C.has(c): return
 	C.append(c)
 	if C.size() > 2: # la nouvelle borne remplace l'ancienne, et l'ile garde son bout de fil
-		var v := C.slice(0, 2).filter(func(o: Chose) -> bool: return o.genre == c.genre); _rendre(C[0] if v.size() != 1 else v[0])
+		var v := C.slice(0, 2).filter(func(o: Chose) -> bool: return o.genre == c.genre); _rendre(v[0] if v.size() == 1 else C[1] if C[0].genre == "plateau" and C[0].porte_heros() else C[0])
 	if C.size() == 2 and C[0].centre().distance_to(C[1].centre()) > PORTEE: _rendre(C[0]); jeu.hud.toast("Trop loin : le fil ne fait que quatorze pas. Le premier bout est revenu.")
 	if C.size() == 2: Sons.jouer("resolu", c.global_position, 0.5); _eclat(C[0].centre(), C[1].centre())
 	else: jeu.astuce("lie", "Le fil attend son autre bout. Pose LIÉ sur une deuxième chose.")
@@ -46,7 +46,7 @@ func _eclat(a: Vector3, b: Vector3) -> void:
 func _process(dt: float) -> void:
 	t += dt; reste -= dt; E = E.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.vivant)
 	if reste <= 0.0 or (E.size() == 2 and E[0].centre().distance_to(E[1].centre()) > PORTEE + 4.0): E.clear()
-	_brin(0, C[0].centre() if C.size() > 0 else Vector3.ZERO, C[1].centre() if C.size() > 1 else Vector3.ZERO, C.size()); _brin(1, E[0].centre() if E.size() > 0 else Vector3.ZERO, E[1].centre() if E.size() > 1 else Vector3.ZERO, E.size())
+	_brin(0, C[0].centre() if C.size() > 0 else Vector3.ZERO, C[1].centre() if C.size() > 1 else Vector3.ZERO, C.size()); _brin(1, E[0].centre() if E.size() > 0 else Vector3.ZERO, E[1].centre() if E.size() > 1 else Vector3.ZERO, E.size()); _brin(2, extra[0] if extra.size() > 0 else Vector3.ZERO, extra[1] if extra.size() > 1 else Vector3.ZERO, extra.size())
 func _brin(i: int, a: Vector3, b: Vector3, n: int) -> void: # un ruban croise, qui pend un peu ; un seul bout : il flotte
 	brins[i].visible = n > 0; if n == 0: return
 	if n == 1: b = a + Vector3(0.5 * sin(t * 1.7), 1.7 + 0.15 * sin(t * 2.3), 0.5 * cos(t * 1.3))

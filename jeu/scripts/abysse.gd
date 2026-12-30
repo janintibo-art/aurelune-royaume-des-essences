@@ -7,7 +7,7 @@ const COMBATS := [
 const CLOCHES := [Vector3(-1204.4, 3, 2.0), Vector3(-1287.5, 0, 4.0), Vector3(-1284, 4.2, -48.6)]; const TONS := [0.8, 1.0, 1.26]; const TEINTES := [Color("#8ff6ff"), Color("#ffd27a"), Color("#ffb0d0")]
 const ILE := Vector3(-1288, 0, 4); const HAUTE := 2.3; const BASSE := Monde.EAU; const ARCHE := -1213.5
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var chef: Maree; var maree_t := 0.0; var evts: Array = []; var cloches: Array = []
-static func ici(p: Vector3) -> bool: return p.x < -1150.0
+static func ici(p: Vector3) -> bool: return p.x < -1150.0 and p.x > -1330.0
 func ou(p: Vector3) -> String:
 	if p.x > -1236.0: return "marees"
 	if p.x < -1270.0: return "courant" if p.z > -14.0 else "vapeurs"

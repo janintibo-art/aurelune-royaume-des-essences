@@ -54,8 +54,12 @@ const L := {
 		"cercles": [[-1250, 34, 8, 0], [-1250, 0, 13, 0], [-1214, 2, 12, 3], [-1288, 4, 13, 0], [-1284, -34, 11, 0], [-1284, -47.4, 4.2, 4.2], [-1250, -37, 9, 0], [-1250, -76, 17, 0]],
 		"couloirs": [[-1250, 28, -1250, 10, 3, 0, 0], [-1238, 1, -1226, 2, 2.6, 0, 3], [-1262, 1, -1275, 3, 2.6, 0, 0], [-1259, -8, -1276, -27, 2.6, 0, 0], [-1250, -10, -1250, -62, 5, 0, 0]],
 		"eaux": [["maree", -1213.5, 6.0, -14.0, 18.0], ["rond", -1288.0, 4.0, 9.9]], "chemins": [], "places": [[-1250, 0, 5.0], [-1250, -76, 7.0]], "dalles": []},
+	"livre": {"x0": -1470, "x1": -1350, "z0": -104, "z1": 56, "mur": "cahiers", "dedans": true,
+		"cercles": [[-1410, 34, 8, 0], [-1410, 0, 13, 0], [-1374, 2, 13, 0], [-1361.97, 6.38, 5.0, 4], [-1362.9, -4.4, 5.0, 8], [-1448, 4, 13, 0], [-1444, -38, 15, 0], [-1410, -37, 9, 0], [-1410, -76, 17, 0]],
+		"couloirs": [[-1410, 28, -1410, 10, 3, 0, 0], [-1398, 1, -1386, 2, 2.6, 0, 0], [-1422, 1, -1435, 3, 2.6, 0, 0], [-1419, -8, -1434, -26, 2.6, 0, 0], [-1410, -10, -1410, -62, 5, 0, 0]],
+		"eaux": [["rond", -1444.0, -38.0, 12.2]], "chemins": [[Vector2(-1410, 36), Vector2(-1410, 12)], [Vector2(-1410, -14), Vector2(-1410, -60)]], "places": [[-1410, 0, 5.0], [-1410, -76, 7.0]], "dalles": []},
 	"ciel": {"x0": 664, "x1": 796, "z0": -84, "z1": 70, "mur": "page", "vide": true, # des iles : hors des cercles, il n'y a que du ciel
 		"cercles": [[690, 46, 11, 8], [726, 32, 14, 9], [749.5, 18.5, 6, 10], [727, -5.5, 10, 12], [760.5, -3.3, 6, 12], [776, -5, 3, 12], [765, -24.9, 7, 14], [772, -56, 13, 17], [704.5, 0, 4.5, 11]],
 		"couloirs": [], "eaux": [],
 		"chemins": [[Vector2(686, 50), Vector2(698, 43)], [Vector2(715, 36), Vector2(726, 32), Vector2(737, 26)], [Vector2(726, 32), Vector2(727, 20)], [Vector2(727, 3), Vector2(727, -8)], [Vector2(770, -46), Vector2(772, -62)]], "places": [[726, 32, 5]], "dalles": [[772, -58, 6.0]]}}
-static func de(x: float) -> String: return "ciel" if x > 650.0 else "cote" if x > 460.0 else "lune" if x > 250.0 else "bazar" if x >= 58.0 else "val" if x > -46.0 else ("sylve" if x > -300.0 else ("racines" if x > -484.0 else ("mines" if x > -684.0 else ("fourneau" if x > -830.0 else ("reserve" if x > -985.0 else ("felure" if x > -1150.0 else "abysse"))))))
+static func de(x: float) -> String: return "ciel" if x > 650.0 else "cote" if x > 460.0 else "lune" if x > 250.0 else "bazar" if x >= 58.0 else "val" if x > -46.0 else ("sylve" if x > -300.0 else ("racines" if x > -484.0 else ("mines" if x > -684.0 else ("fourneau" if x > -830.0 else ("reserve" if x > -985.0 else ("felure" if x > -1150.0 else ("abysse" if x > -1330.0 else "livre")))))))

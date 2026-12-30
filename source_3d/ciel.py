@@ -154,3 +154,90 @@ def jumeau(): # un guillemet d'encre : il en faut toujours deux ; 1,5 m
     p = Piece(); H, B = '#6a48d0', '#241050'; p.boule((0, 0, .46), (.48, .44, .46), H, bas=B, sub=3); p.tube([(.10, .10, .62), (.34, .06, 1.02), (.30, 0, 1.34), (.04, -.06, 1.52)], [.30, .21, .12, .015], H, bas='#4a2f9a', n=12, sub=4)
     ci_yeux(p, -.40, .54, .16, .115); p.tube([(-.13, -.44, .29), (0, -.455, .25), (.15, -.42, .33)], [.022, .026, .018], '#fff3ff', n=6, sub=2); p.tour((0, 0, 0), [(.40, 0), (.54, .03), (.44, .09), (.01, .10)], '#3a2080', bas=B, n=18, bruit=.03)
     [p.boule((x, y, z), (r, r * .5, r), '#a58cff', m='lueur', sub=1) for x, y, z, r in ((-.28, -.30, .74, .05), (-.20, -.36, .80, .03))]; return [p]
+# --- le donjon : l'interieur de la Reliure
+LI_P, LI_P2, LI_C, LI_C2, LI_O = '#fbf1dc', '#cfae90', '#7a3f8f', '#452058', '#e8b850'
+@modele
+def paroi_page(gr=1): # un pan de mur de 2,6 m x 8,6 m : des cahiers cousus, des lignes d'ecriture
+    p = Piece(); g = random.Random(gr); p.bloc((0, .25, 4.2), (2.72, .5, 8.9), LI_P2, bas='#8a6a70', biseau=.04, cuts=1)
+    for i in range(4): z = .95 + i * 2.05; p.bloc((g.uniform(-.05, .05), -.04, z), (2.5, .16, 1.92), LI_P if (i + gr) % 2 else '#f1dfc4', bas='#d9bfa0', rot=(0, g.uniform(-.02, .02), 0), biseau=.05, cuts=2)
+    if gr == 1:
+        for i in range(4):
+            for j in range(4): z = .95 + i * 2.05 + .55 - j * .36; l = g.uniform(1.2, 1.9) if j < 3 else .8; p.bloc((-.98 + l / 2, -.135, z), (l, .03, .07), '#b49ac0', biseau=.01, cuts=1)
+    else: p.tube([(sin(i * 1.3) * .5, -.16, .9 + i * .62) for i in range(12)], [.03] * 12, '#c99adf', n=5, sub=3); p.boule((sin(11 * 1.3) * .5, -.18, .9 + 11 * .62), .13, '#ffe27a', m='lueur', sub=2)
+    for k in (-1, 1):
+        p.tube([(k * 1.32, -.06, -.1), (k * 1.32, -.06, 8.6)], [.13, .13], LI_C, bas=LI_C2, n=8, sub=1); [p.tube([(k * 1.32 - .17, -.17, .8 + i * 1.3), (k * 1.32, -.24, .9 + i * 1.3), (k * 1.32 + .17, -.17, 1.0 + i * 1.3)], [.03] * 3, CI_F, n=5, sub=1) for i in range(6)]
+    return [p]
+@modele
+def paroi_page2(): return paroi_page(2)
+@modele
+def plateau_bouton(): # une balance : un grand bouton pendu a un fil ; dessus a 0,12
+    p = Piece(); p.tour((0, 0, -.14), [(1.10, 0), (1.42, .06), (1.46, .16), (1.40, .24), (1.28, .26), (1.22, .20), (.01, .20)], '#ff9ab8', bas='#a84a7a', n=32)
+    [p.tour((x, y, .055), [(.17, 0), (.16, .03), (.01, .035)], '#5a2350', n=12) for x, y in ((.35, .35), (-.35, .35), (.35, -.35), (-.35, -.35))]; [p.tube([(k * .35, .35 * k, .09), (0, 0, .13), (-k * .35, -.35 * k, .09)], [.05] * 3, CI_F, n=6, sub=2) for k in (-1, 1)]
+    [p.tube([(cos(a) * 1.34, sin(a) * 1.34, .08), (cos(a) * 1.25, sin(a) * 1.25, 3.0), (cos(a) * .35, sin(a) * .35, 5.6), (0, 0, 6.6), (0, 0, 13.0)], [.028] * 5, CI_F, n=5, sub=2) for a in (pi / 4 + i * pi / 2 for i in range(4))]; return [p]
+@modele
+def plateau_plomb(): # le meme, charge d'un plomb de relieur
+    p = plateau_bouton()[0]; p.tour((0, 0, .06), [(.62, 0), (.78, .10), (.74, .55), (.50, .95), (.20, 1.08), (.01, 1.10)], '#6f7896', bas='#383f5e', n=22); p.tour((0, 0, 1.08), [(.10, 0), (.10, .14)], '#4a5274', n=10); p.tube([(cos(a) * .17, 0, 1.36 + sin(a) * .17) for a in (i * pi / 6 for i in range(13))], [.05] * 13, LI_O, n=6, sub=1); p.tour((0, 0, .42), [(.775, 0), (.80, .05), (.765, .11)], LI_O, n=22); return [p]
+def ci_fil(c, c2): # une grosse bobine de fil, sur son socle
+    p = Piece(); [p.tour((0, 0, z), [(.40, 0), (.46, .05), (.42, .12), (.01, .13)], '#e8c08a', bas='#a8743a', n=20) for z in (0, .86)]; p.cyl((0, 0, .10), .33, .33, .78, c, bas=c2, n=20)
+    for i in range(7): p.tour((0, 0, .13 + i * .105), [(.33, 0), (.365, .05), (.33, .10)], c, bas=c2, n=20)
+    p.tube([(.36, 0, .5), (.62, -.10, .42), (.74, .05, .16), (.95, 0, .03)], [.03] * 4, c, m='lueur', n=6, sub=3); return [p]
+@modele
+def fil_rouge(): return ci_fil('#ff5a5a', '#a8243c')
+@modele
+def fil_or(): return ci_fil('#ffcf4a', '#b8742a')
+@modele
+def fil_bleu(): return ci_fil('#5ab4ff', '#2a5aa8')
+@modele
+def grille_livre(): # la couverture du fond : 13 m x 6 m, un fermoir et trois fils
+    p = Piece(); p.bloc((0, 0, 3.0), (13.0, .36, 6.0), LI_C, bas=LI_C2, biseau=.10, cuts=2); [p.bloc((k * 6.1, -.05, 3.0), (.9, .46, 6.05), LI_O, bas='#a8742a', biseau=.10) for k in (-1, 1)]
+    for s, l in ((1.0, 5.2), (.86, 4.8)): [p.tube([(-l, -.20, 3 + k * 2.4 * s), (l, -.20, 3 + k * 2.4 * s)], [.05, .05], LI_O, n=6, sub=1) for k in (-1, 1)]; [p.tube([(k * l, -.20, 3 - 2.4 * s), (k * l, -.20, 3 + 2.4 * s)], [.05, .05], LI_O, n=6, sub=1) for k in (-1, 1)]
+    [p.tour((k * 1.6, -.17, 3.0), [(.62, 0), (.60, .10), (.44, .16), (.01, .16)], '#3a1a4a', rot=(pi / 2, 0, 0), n=22) for k in (-1, 0, 1)]; L = [p]
+    for k in range(3):
+        c = ('#ff5a5a', '#ffcf4a', '#5ab4ff')[k]; q = Piece('tag%d' % k, ((k - 1) * 1.6, 0, 3.0)); x = (k - 1) * 1.6; [q.tube([(x - .55, -.36, 3 + d), (x, -.44, 3 + d * .5), (x + .55, -.36, 3 - d * .2)], [.05] * 3, c, m='lueur', n=6, sub=2) for d in (-.3, 0, .3)]; q.tour((x, -.30, 3.0), [(.30, 0), (.26, .10), (.01, .12)], c, rot=(pi / 2, 0, 0), n=16, m='lueur'); L.append(q)
+    return L
+@modele
+def ilot_livre(): # un tas de livres qui sort de l'encre : 3,4 m, dessus a 0
+    p = Piece(); g = random.Random(6)
+    for i, (t, c) in enumerate(((3.4, LI_P), (3.3, '#8fb8e8'), (3.5, '#e88aa0'), (3.3, LI_C), (3.6, '#8fd0a8'), (3.4, '#e8b850'), (3.6, '#7a6ac8'), (3.5, '#c86a5a'), (3.6, '#5a8ac8'))): z = -.10 - i * .62 if i else -.06; a = (0 if i == 0 else g.uniform(-.25, .25)); p.bloc((0, 0, z - (.31 if i else 0)), (t, t, .12 if i == 0 else .58), c, bas=c if i == 0 else LI_C2, rot=(0, 0, a), biseau=.05, cuts=2)
+    [p.bloc((0, -1.76, -.41 - i * .62), (3.0, .08, .36), LI_P, bas=LI_P2, biseau=.02, cuts=1) for i in range(1, 8)]; return [p]
+@modele
+def epingle(): # une epingle a tete ronde, pointe en bas ; 1,6 m
+    p = Piece(); p.tube([(0, 0, 0), (0, 0, .3), (0, 0, 1.45)], [.004, .045, .05], '#e4ebf8', bas='#8f9cc4', n=8, sub=1); p.boule((0, 0, 1.55), .20, '#ff5a7a', sub=2); return [p]
+@modele
+def agrafe(): # un point de couture qui ferme la page : 5 m en z
+    p = Piece(); [p.tube([(x, -2.4, .06), (x * .4, -1.1, .26), (x * -.4, 1.1, .26), (-x, 2.4, .06)], [.11, .13, .13, .11], CI_F, m='lueur', n=8, sub=3) for x in (-.42, .42)]; [p.tour((0, y, 0), [(.42, 0), (.40, .07), (.01, .08)], '#8a5fd0', n=16) for y in (-2.4, 2.4)]; return [p]
+@modele
+def grand_ciseau(): # le meilleur outil de Bobine : 4,8 m, deux lames, un ruban de couturiere au cou
+    zp = 2.1; c = Piece('corps', (0, 0, zp)); c.tour((0, -.30, zp), [(.46, 0), (.56, .08), (.48, .22), (.01, .26)], LI_O, bas='#a8642a', rot=(pi / 2, 0, 0), n=26); c.tour((0, .30, zp), [(.46, -.30), (.40, .04), (.01, .06)], LI_O, bas='#a8642a', rot=(-pi / 2, 0, 0), n=20)
+    ci_yeux(c, -.66, zp + .10, .26, .20); [c.tube([(k * .52, -.64, zp + .42), (k * .10, -.74, zp + .36)], [.07, .05], '#241040', n=7, sub=1) for k in (-1, 1)]; c.tube([(-.16, -.66, zp - .22), (0, -.68, zp - .18), (.16, -.66, zp - .22)], [.03, .035, .03], '#241040', n=6, sub=2); L = [c]
+    for k, n in ((1, 'lameG'), (-1, 'lameD')):
+        p = Piece(n, (0, 0, zp)); y = .11 * k
+        p.tube([(k * .10, y, zp - .25), (k * .24, y, zp + .60), (k * .30, y, zp + 1.60), (k * .10, y, zp + 2.75)], [(.28, .08), (.36, .08), (.27, .07), (.01, .012)], '#eef3ff', bas='#7f8cb8', haut=(0, 1, 0), n=10, sub=5)
+        p.tube([(-k * .05, y - .05 * k, zp + .2), (-k * .06, y - .05 * k, zp + 1.5), (k * .06, y, zp + 2.6)], [(.07, .05), (.055, .045), (.008, .008)], '#c9a2ff', m='lueur', haut=(0, 1, 0), n=7, sub=4)
+        [p.tour((k * .26, y - .09, zp + .7 + i * .42), [(.07, 0), (.06, .04), (.01, .05)], LI_O, rot=(pi / 2, 0, 0), n=10) for i in range(3)]
+        p.tube([(k * .05, y, zp), (-k * .30, y, zp - .55), (-k * .55, y, zp - 1.05)], [.18, .15, .16], '#5a3a9a', bas='#2f1c60', n=11, sub=4); p.tube([(-k * .72 + cos(a) * .50, y, .58 + sin(a) * .48) for a in (i * pi / 10 for i in range(21))], [.145] * 21, '#7a4fc0', bas='#3a2468', n=10, sub=1)
+        for i in range(5): a = -.6 - i * .45; p.tour((-k * .72 + cos(a) * .50, y, .58 + sin(a) * .48), [(.16, -.05), (.18, 0), (.16, .05)], CI_F, rot=(0, a + pi / 2, 0), n=10)
+        L.append(p)
+    c.tube([(-.55, -.30, zp - .42), (0, -.50, zp - .52), (.55, -.30, zp - .42), (.72, .25, zp - .60), (1.05, .60, zp - 1.10), (1.0, .85, zp - 1.7)], [(.15, .03)] * 5 + [(.16, .02)], '#ffd76a', bas='#c98a3a', haut=(0, 0, 1), n=7, sub=4); return L
+def ci_marge(n): # un morceau de page de 3,4 m, dessus a 0, avec 1, 2 ou 3 boutons
+    p = Piece(); p.bloc((0, 0, -.06), (3.4, 3.4, .12), LI_P, bas=LI_P2, biseau=.04, cuts=2); [p.bloc((d, e, -.18 - i * .11), (3.3, 3.3, .09), '#f1dfc4', bas=LI_P2, rot=(0, 0, r), biseau=.03, cuts=1) for i, (d, e, r) in enumerate(((.05, .03, .02), (-.05, .04, -.03), (.03, -.05, .03)))]
+    p.boule((0, 0, -.9), (1.2, 1.2, .75), '#b9a0d8', bas='#5a4590', sub=3)
+    for k in (-1, 1): p.bloc((k * 1.52, 0, .005), (.05, 3.0, .02), '#d86a78', biseau=.005, cuts=1)
+    for i in range(n): x = (i - (n - 1) / 2) * .98; p.tour((x, 0, -.01), [(.40, 0), (.42, .05), (.36, .09), (.30, .07), (.01, .07)], LI_O, bas='#a8742a', n=22, m='lueur'); [p.tour((x + a, b, .055), [(.055, 0), (.01, .015)], '#5a2350', n=8) for a, b in ((.10, .10), (-.10, .10), (.10, -.10), (-.10, -.10))]
+    return [p]
+@modele
+def marge1(): return ci_marge(1)
+@modele
+def marge2(): return ci_marge(2)
+@modele
+def marge3(): return ci_marge(3)
+@modele
+def couture(): # un point de couture au sol, 0,6 m
+    p = Piece(); p.tube([(-.30, 0, .0), (-.18, 0, .05), (.18, 0, .05), (.30, 0, .0)], [.045, .055, .055, .045], '#c0608a', bas='#6a2f60', n=6, sub=2); return [p]
+@modele
+def dechirure(): # la page fendue : 14 m de long, des bords releves, la nuit dessous
+    p = Piece(); g = random.Random(11); n = 15; X = [-7 + i for i in range(n)]; W = [0 if i in (0, n - 1) else .55 + .35 * (i % 2) + g.uniform(-.1, .15) for i in range(n)]
+    for i in range(n - 1): p.bloc(((X[i] + X[i + 1]) / 2, 0, .0), (1.06, (W[i] + W[i + 1]), .03), '#1a0f3a', bas='#1a0f3a', biseau=.005, cuts=1); p.bloc(((X[i] + X[i + 1]) / 2, 0, .02), (1.0, (W[i] + W[i + 1]) * .5, .02), '#7a4ad8', m='lueur', biseau=.005, cuts=1)
+    for k in (-1, 1):
+        for i in range(n - 1): w = (W[i] + W[i + 1]) / 2; p.bloc(((X[i] + X[i + 1]) / 2, k * (w + .16), .10), (1.04, .42, .05), LI_P, bas=LI_P2, rot=(k * -.55, 0, g.uniform(-.22, .22)), biseau=.02, cuts=1)
+    return [p]

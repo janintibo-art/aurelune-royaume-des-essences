@@ -380,3 +380,18 @@ func s_v_pages() -> void: await ile(["v_p1", "v_p2", "v_p3", "v_ruban"], Vector3
 func s_v_moulin() -> void: await ile(["v_moulin"], Vector3(730.0, 12.2, 1.4), 0.5)
 func s_v_reliure() -> void: await ile(["v_ruban"], Vector3(770.0, 17.2, -45.6), -0.1, -0.05)
 func s_v_nid() -> void: await ile([], Vector3(33.6, 0.2, 19.4), 0.8, 0.05)
+
+func livre(f: Array, p: Vector3, l: float, h := -0.15) -> void: await ile(["v_ruban", "v_porte0", "v_moulin", "v_ouvert", "v_dedans", "v_l1", "v_l2", "v_l3", "v_r_hall"] + f, p, l, h)
+func s_l_hall() -> void: await livre([], Vector3(-1410, 0.2, 8.5), 0.0)
+func s_l_balances() -> void: await livre([], Vector3(-1379, 0.2, 3), -1.45, 0.05)
+func s_l_nacelle() -> void: await livre([], Vector3(-1362.5, 0.6, 1), 1.2, -0.25); var K: Reliure = j.ciel.reliure; j.heros.global_position = K.C.v_nac.position + Vector3.UP * 0.3; await im(10); K.C.v_plo1.sceller("lie"); K.C.v_nac.sceller("lie"); await im(170)
+func s_l_jumeaux() -> void: await livre([], Vector3(-1438.4, 0.2, 6.4), 1.45, -0.3); var K: Reliure = j.ciel.reliure; K.C.v_co1.sceller("lie"); K.C.v_co2.sceller("lie"); await im(20)
+func s_l_marges() -> void: await livre([], Vector3(-1433, 0.2, -27.5), 0.75, -0.3)
+func s_l_marges2() -> void: await livre(["v_marges"], Vector3(-1431.4, 0.2, -37.0), 1.55, -0.25); await im(100)
+func bout8(f := []) -> GrandCiseau: await livre(["v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond", "v_chef"] + f, Vector3(-1410, 0.2, -68), 0.0, -0.1); await im(130); Etat.vie = 9999.0; return j.ciel.reliure.chef
+func s_l_chef() -> void: var c := await bout8(); c.aller("vise"); await im(35)
+func s_l_plante() -> void: var c := await bout8(); c.global_position = Reliure.SALLE + Vector3(1.5, 0, 0); c.vise = c.global_position; c.aller("plante"); await im(16); c.sceller("collant"); await im(20)
+func s_l_lames() -> void: var c := await bout8(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(110); c.lames[0].sceller("lie"); await im(30)
+func s_l_page() -> void:
+	var c := await bout8(); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(3); c.ouvert = 5.0; c.recevoir(9000.0, c.global_position, true); await im(5); j.hud.lignes.clear(); j.hud.parle = ""; j.heros.bloque = false; var K: Reliure = j.ciel.reliure; await im(50); K.oeils[1].sceller("lie"); K.oeils[4].sceller("lie"); await im(40); K.oeils[0].sceller("lie"); await im(25)
+func s_l_bobine() -> void: await ile(["v_port", "v_bobine", "v_ciseau", "v_fin"], Vector3(727.6, 9.2, 31.6), 0.2, -0.12); await im(20)

@@ -1226,3 +1226,107 @@ func e_plumins() -> void: # les quatre quetes d'Ourlebrume
 	Etat.faire("v_moulin"); await voir8("bobine"); ok(j.quetes.etat("lames") == 1, "les ciseaux de Bobine"); for i in 6: j.quetes.tue("ciseau")
 	await voir8("bobine"); ok(j.quetes.etat("lames") == 2, "Crocus s'est sauve"); await voir8("bobine"); ok(j.hud.menu != "" if "menu" in j.hud else true, "la mercerie s'ouvre")
 func voir8(e: String) -> void: j.hud.fermer() if j.hud.has_method("fermer") else null; await partir(Ciel.GENS[e][0] + Vector3(1.2, 0.3, 1.0)); await im(8); await agir(); await parler(40); await im(6)
+const VO := ["v_appel", "v_vu", "v_port", "v_bobine", "v_p1", "v_p2", "v_p3", "v_ruban", "v_moulin0", "v_parvis_c", "v_porte0", "v_vent0", "v_vent_c", "v_moulin", "v_ouvert"]
+const VR := ["v_dedans", "v_r_hall", "v_l1", "v_l2", "v_l3"]
+func livre8(L: Array, p: Vector3, niv := 28) -> void: j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await roi(RB + VI + VO + L, p, niv); Etat.essences = LI.duplicate(); j._aller_region(p.x); await partir(p)
+func e_livre() -> void: # la porte, la grande salle, la salle des Balances
+	await livre8([], Ciel.PORTE + Vector3(0, 0.3, 4.0)); Etat.faits.erase("v_ouvert"); var h := j.heros; await im(20); await parler(20); ok(Etat.fait("v_ouvert"), "la couverture respire"); await aller(Ciel.PORTE + Vector3(0, 0, 3.2), 0.5, 5); await agir(); await im(260); ok(Reliure.ici(h.global_position), "dedans"); await parler(20); ok(Etat.fait("v_dedans"), "premiers mots"); ok(j.objectif().contains("0 sur 3"), j.objectif())
+	await aller(Vector3(-1410, 0, 6), 1.0, 12); await tuer8(); await im(60); ok(Etat.fait("v_r_hall"), "la grande salle est libre"); await _balances()
+func _balances() -> void:
+	var h := j.heros; var K: Reliure = j.ciel.reliure; await partir(Vector3(-1384, 0.3, 2)); await im(20); await parler(20); ok(Etat.fait("v_l1"), "les Balances"); var n: Chose = K.C.v_nac; var a: Chose = K.C.v_plo1; var b: Chose = K.C.v_plo2
+	await aller(Vector3(-1366.5, 0, 1), 0.5, 10); ok(await bondir8(n.position, 0.5), "sur la nacelle (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); ok(b.centre().distance_to(n.centre()) > Fil.PORTEE, "le deuxieme plomb est trop loin d'en bas (%.1f)" % b.centre().distance_to(n.centre()))
+	await lier(a, n); await im(330); ok(n.position.y > 3.9 and h.global_position.y > 3.9, "elle monte (%.2f, Haru %.2f)" % [n.position.y, h.global_position.y]); ok(absf(a.position.y - 1.0) < 0.1, "le plomb est en bas")
+	ok(b.centre().distance_to(n.centre()) < Fil.PORTEE, "le deuxieme est a portee (%.1f)" % b.centre().distance_to(n.centre())); ok(h.global_position.distance_to(b.centre()) < 15.0, "et a portee de mot"); poser_mot(b, "lie"); await im(6); ok(j.fil.autre(n) == b, "le fil change de plomb"); await im(300); ok(h.global_position.y > 7.9, "tout en haut (%.2f)" % h.global_position.y)
+	ok(await bondir8(Reliure.FILS[0], 0.8), "sur la corniche (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir(); ok(Etat.fait("v_f1") and j.posees.is_empty(), "le fil rouge"); await im(660); ok(n.position.y < 0.2 and a.position.y > 4.9, "tout redescend (%.2f, %.2f)" % [n.position.y, a.position.y])
+	await agir(); await im(240); ok(h.global_position.distance_to(Vector3(-1410, 0, 7)) < 3.0, "retour a la grande salle"); print("   ", j.objectif())
+	# le coffre, a mi-hauteur
+	await partir(Vector3(-1366.5, 0.3, 1)); await bondir8(n.position, 0.5); await lier(n, a); await im(330); ok(await bondir8(Vector3(-1361.6, 4, 6.6), 0.8), "la petite corniche (%s)" % h.global_position.snapped(Vector3.ONE * 0.1)); await agir(); await im(60); ok(Etat.fait("coffre42"), "son coffre")
+func e_jumeaux() -> void: # deux coussins, un cliquet
+	await livre8(VR.filter(func(x: String) -> bool: return x != "v_l2") + ["v_f1"], Vector3(-1437, 0.3, 3)); await im(20); await parler(20); ok(Etat.fait("v_l2"), "les Jumeaux"); var h := j.heros; var K: Reliure = j.ciel.reliure; var a: Chose = K.C.v_co1; var b: Chose = K.C.v_co2; ok(not K.R.mur1.disabled, "la cage est fermee")
+	await aller(Vector3(-1445.5, 0, -6), 0.6, 10); h.e.dir = Vector2(-1, 0.1); await im(120); h.e.dir = Vector2.ZERO; ok(h.global_position.x > -1447.4, "les aiguilles arretent Haru (%.1f)" % h.global_position.x)
+	for tour in 4: # vers le nord
+		if b.position.z < 0.75: break
+		await lier(a, b); await pousser8(a, Vector3(0, 0, -1)); print("   nord ", a.position.snapped(Vector3.ONE * 0.1), b.position.snapped(Vector3.ONE * 0.1)); if b.position.z < 0.75: break
+		j.fil.vider_choses(); await pousser8(a, Vector3(0, 0, 1))
+	ok(absf(b.position.z - 0.5) < 0.4, "au bout du premier couloir"); j.fil.vider_choses()
+	for tour in 4: # vers l'ouest
+		await pousser8(a, Vector3(1, 0, 0)); await lier(a, b); ok(j.fil.C.size() == 2, "a portee (%.1f)" % a.position.distance_to(b.position)); await pousser8(a, Vector3(-1, 0, 0)); j.fil.vider_choses(); print("   ouest ", a.position.snapped(Vector3.ONE * 0.1), b.position.snapped(Vector3.ONE * 0.1)); if b.position.x < -1455.6: break
+	ok(b.position.distance_to(Reliure.PAN2 + Vector3.UP * 0.67) < 0.85, "le jumeau est sur sa dalle"); ok(not Etat.fait("v_jumeaux"), "il en manque un")
+	a.position = Vector3(-1444.6, 0.67, 6.2); await im(4); await pousser8(a, Vector3(1, 0, 0), func() -> bool: return a.position.x > Reliure.PAN.x - 0.1); await pousser8(a, Vector3(0, 0, -1), func() -> bool: return a.position.z < Reliure.PAN.z + 0.1); await im(5); ok(Etat.fait("v_jumeaux"), "les deux dalles (%s)" % a.position.snapped(Vector3.ONE * 0.1)); await im(200); ok(K.R.mur1.disabled and K.R.cage1.position.y < -2.0, "la cage s'ouvre")
+	await aller(Reliure.FILS[1] + Vector3(1.2, 0, 0.4), 0.5, 10); await agir(); ok(Etat.fait("v_f2"), "le fil d'or"); await partir(Vector3(-1439.4, 0.3, -1.6)); await agir(); await im(30); ok(a.position.distance_to(a.depart) < 0.1 and b.position.distance_to(b.depart) < 0.1, "la cloche range tout")
+func pousser8(c: Chose, d: Vector3, fin := Callable()) -> void: # a la main, comme un joueur : on se place derriere et on avance
+	var h := j.heros; await partir(c.position - d * 1.5 + Vector3.DOWN * 0.5); var u := c.position; var fixe := 0
+	for i in 600:
+		h.e.dir = Vector2(d.x, d.z); await im(1); if fin.is_valid() and fin.call(): break
+		if i > 30: fixe = fixe + 1 if c.position.distance_to(u) < 0.0005 else 0; u = c.position
+		if fixe > 40: break
+	h.e.dir = Vector2.ZERO; await im(4)
+func e_marges() -> void: # trois pages, trois bornes, un seul ordre
+	await livre8(VR.filter(func(x: String) -> bool: return x != "v_l3") + ["v_f1", "v_f2", "v_jumeaux"], Vector3(-1429, 0.3, -20.5)); await aller(Vector3(-1433, 0, -26.6), 0.7, 8); await im(20); await parler(20); ok(Etat.fait("v_l3"), "les Marges"); var h := j.heros; var K: Reliure = j.ciel.reliure
+	var B := func(i: int) -> Chose: return K.C["v_mb%d" % i]
+	var I := func(i: int) -> Chose: return K.C["v_mg%d" % i]
+	for i in 3:
+		for k in 3: ok(I.call(i).centre().distance_to(B.call(k).centre()) < 13.7, "page %d, borne %d : %.1f" % [i + 1, k, I.call(i).centre().distance_to(B.call(k).centre())])
+	for q: Array in [[0, 0], [1, 2], [2, 1]]: await lier(I.call(q[0]), B.call(q[1])); await attendre(func() -> bool: return I.call(q[0]).amarre, 700)
+	await im(10); ok(not Etat.fait("v_marges") and not I.call(0).amarre, "le desordre les renvoie"); await im(420); ok(I.call(0).position.distance_to(I.call(0).depart) < 0.6, "elles repartent (%.2f)" % I.call(0).position.distance_to(I.call(0).depart))
+	await lier(I.call(0), B.call(1)); await attendre(func() -> bool: return I.call(0).amarre, 700); ok(I.call(0).position.distance_to(Reliure.place(0)) < 0.1, "la page 1 au bord"); await lier(I.call(1), B.call(1)); await im(10); ok(not I.call(1).amarre and j.fil.C.is_empty(), "place prise")
+	await lier(I.call(1), B.call(2)); await attendre(func() -> bool: return I.call(1).amarre, 700); await lier(I.call(2), B.call(0)); await attendre(func() -> bool: return I.call(2).amarre, 700); await im(10); ok(Etat.fait("v_marges"), "le bon ordre"); await im(150)
+	await aller(Vector3(-1430.6, 0, -37.6), 0.5, 10); for i in 3: ok(await bondir8(Reliure.place(i), 0.7), "page %d" % (i + 1))
+	ok(await bondir8(Reliure.MILIEU + Vector3(1.0, 0, 0), 0.6), "au milieu"); await agir(); ok(Etat.fait("v_f3"), "le fil bleu"); await agir(); await im(240); ok(h.global_position.distance_to(Vector3(-1410, 0, 7)) < 3.0, "retour"); await parler(20); ok(Etat.fait("v_fils"), "la couverture s'ouvre"); await im(200); ok(K.R.grille_col.disabled and K.R.grille.position.y < -5.5, "ouverte")
+	await aller(Vector3(-1410, 0, -20), 1.0, 12); await aller(Vector3(-1410, 0, -33), 1.0, 8); await tuer8(); await im(60); ok(Etat.fait("v_r_fond"), "le couloir est libre"); j.garder(); j.quitter_titre(); await im(30); Etat.charger(); j.continuer(); await im(60); ok(I.call(0).amarre and I.call(0).position.distance_to(Reliure.place(0)) < 0.1, "les pages restent rangees")
+	await partir(Vector3(-1433, 0.3, -27)); h.global_position = Vector3(-1444, 0.3, -30); await im(140); ok(h.global_position.distance_to(Vector3(-1433, 0, -27)) < 1.0, "tomber dans l'encre ramene au bord (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
+const VB := ["v_f1", "v_f2", "v_f3", "v_jumeaux", "v_marges", "v_fils", "v_r_fond"]
+func mot8(c: Node3D, e: String) -> bool: # il vise vraiment
+	var h := j.heros; var d: Vector3 = c.global_position - h.global_position; h.corps.rotation.y = atan2(d.x, d.z); j.lacet = atan2(-d.x, -d.z); Etat.choisi = Etat.essences.find(e); await im(3); if j.visee != c: return false
+	h.e.coup("sceller"); return true
+func contre_ciseau(s := 240.0) -> void: # il sait jouer
+	var h := j.heros; var c: GrandCiseau = j.ciel.reliure.chef; var ph := 0; var att := 0; var K: Reliure = j.ciel.reliure
+	for i in int(s * 90):
+		if j.arene.is_empty() or h.mode == "ko" or not is_instance_valid(c) or not c.vivant: break
+		if not j.hud.lignes.is_empty(): await parler(20); continue
+		if c.phase != ph: ph = c.phase; print("   temps ", ph, " a ", roundi(i / 90.0), " s, vie ", roundi(Etat.vie))
+		att -= 1; var p := c.global_position; var d := Vector2(p.x - h.global_position.x, p.z - h.global_position.z); h.e.dir = Vector2.ZERO; h.e.tenir_saut = false
+		if Etat.vie < Etat.vie_max() * 0.5 and h.ronde <= 0.0: h.e.coup("lumignons")
+		if c.onde_r > 0.0 and absf(c.onde_r - d.length()) < 1.4 and h.is_on_floor(): h.e.coup("saut"); h.e.tenir_saut = true
+		if c.ouvert > 0.0:
+			h.e.dir = d.normalized() if d.length() > 2.2 else d.normalized() * 0.2
+			if i % 12 == 0 and d.length() < 3.4: h.e.coup("coup")
+		elif c.mode == "plonge":
+			var r := h.global_position - Reliure.SALLE; h.e.dir = Vector2(-r.z, r.x).normalized() if Vector2(r.x, r.z).length() > 3.0 else Vector2(1, 0)
+			if c.t > 1.05 and h.mode != "esquive": h.e.coup("esquive")
+		elif c.mode in ["vise", "glisse"] and d.length() < 13:
+			h.e.dir = d.orthogonal().normalized()
+			if c.mode == "vise" and c.t > 0.8 and h.mode != "esquive": h.e.coup("esquive")
+		elif c.phase == 1 and c.mode == "plante" and att <= 0:
+			if await mot8(c, "collant"): att = 60
+		elif c.phase == 2:
+			for l in c.lames: if is_instance_valid(l) and l.mode in ["vise", "file"]: var o: Vector3 = l.global_position - h.global_position; h.e.dir = Vector2(o.x, o.z).orthogonal().normalized(); if l.t > 0.8 and l.mode == "vise" and h.mode != "esquive": h.e.coup("esquive")
+			if att <= 0: for l in c.lames.duplicate(): if is_instance_valid(l) and l.fil_t <= 0.0 and l.global_position.distance_to(h.global_position) < 12.0: if await mot8(l, "lie"): att = 45; break
+		elif c.phase == 3:
+			var b := -1; for k in 3: if K.oeils[k].visible: b = k; break
+			if b >= 0:
+				var q := K.oeils[b].position + Vector3(1.6, 0, 2.6); var w := Vector2(q.x - h.global_position.x, q.z - h.global_position.z); if w.length() > 1.0: h.e.dir = w.limit_length(1)
+				elif att <= 0: var but: Chose = K.oeils[b] if K.oeils[b].essence == "" else K.oeils[b + 3]; att = 40 if await mot8(but, "lie") else 5
+		elif d.length() > 7.0: h.e.dir = d.normalized()
+		await im(1)
+	h.e.dir = Vector2.ZERO
+func e_grandciseau() -> void: # le Grand Ciseau, puis Bobine
+	await livre8(VR + VB, Vector3(-1410, 0.3, -55)); var h := j.heros; await cap(Vector3(-1410, 0, -64), 2.0); await parler(20); ok(Etat.fait("v_chef"), "il parle"); await im(30); ok(j.combat.get("id", "") == "grand_ciseau", "le combat commence"); await contre_ciseau()
+	for k in 2:
+		if Etat.fait("v_ciseau"): break
+		ok(true, "battu une fois, vie du chef %d, temps %d" % [j.ciel.reliure.chef.pv, j.ciel.reliure.chef.phase]); await im(420); await cap(Vector3(-1410, 0, -64), 3.0); await parler(20); await contre_ciseau()
+	ok(Etat.fait("v_ciseau"), "la page est recousue, vie %d" % Etat.vie); await im(300); await parler(40); ok(j.arene.is_empty() and j.combat.is_empty() and j.ciel.reliure.chef == null, "il est parti devant"); ok("Bobine" in j.objectif(), j.objectif()); await fin8()
+func fin8() -> void:
+	var h := j.heros; await partir(Vector3(-1410, 0.3, 36.4)); await agir(); await im(260); ok(h.global_position.x > 700, "sur le parvis (%s)" % h.global_position.snapped(Vector3.ONE)); await voir8("bobine"); if not Etat.fait("v_retour"): await agir()
+	await parler(60); ok(Etat.fait("v_fin") and j.ciel.R.vieux.visible, "Bobine a dit que c'etait bien"); print("   ", j.objectif())
+func e_decousu() -> void: # la defaite a chaque temps, les mauvais gestes, et quitter juste apres la victoire
+	await livre8(VR + VB + ["v_chef"], Vector3(-1410, 0.3, -58)); var h := j.heros; var K: Reliure = j.ciel.reliure
+	for ph in [1, 2, 3]:
+		await cap(Vector3(-1410, 0, -64), 2.0); await im(30); var c := K.chef; ok(j.combat.get("id", "") == "grand_ciseau", "le combat commence"); await im(200); Etat.vie = 99999.0; h.invincible = 9999.0
+		if ph == 1: c.sceller("collant"); ok(c.ouvert <= 0.0, "debout, la glu glisse"); await attendre(func() -> bool: return c.mode == "plante", 900); c.sceller("collant"); ok(c.ouvert > 0.0, "plante, elle prend"); await im(60)
+		if ph > 1: c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(5); ok(c.phase == 2 and c.lames.size() == 2, "deux lames")
+		if ph == 2: var v := c.pv; c.recevoir(500.0, h.global_position, true); ok(c.pv == v, "les yeux ne risquent rien"); c.lames[0].sceller("lie"); await im(20); ok(j.fil.extra.size() == 1, "un bout de fil"); c.lames[1].sceller("lie"); await im(120); ok(c.ouvert > 0.0 and c.lames.is_empty(), "reunies"); await im(560); ok(c.lames.size() == 2, "et separees de nouveau")
+		if ph == 3:
+			c.ouvert = 5.0; c.recevoir(9000.0, h.global_position, true); await im(5); await parler(20); ok(c.phase == 3 and K.oeils[0].visible and K.R.fente.visible and c.lames.is_empty(), "la page se dechire"); await lier(K.oeils[0], K.oeils[4]); await im(4); ok(c.points == 0, "de biais : refuse"); j.fil.vider_choses(); poser_mot(K.oeils[1], "lie"); c._couper(K.oeils[1].position); ok(j.fil.C.is_empty(), "il coupe le fil qui attend"); await lier(K.oeils[4], K.oeils[1]); await im(4); ok(c.points == 1 and not K.oeils[1].visible, "un point")
+		Etat.vie = 1.0; h.invincible = 0; h.mode = "libre"; h.recevoir(99999, h.global_position + Vector3.RIGHT, true); await im(420); ok(j.arene.is_empty() and h.global_position.z > -57 and not h.bloque and K.chef.phase == 1 and K.chef.agrafes.is_empty() and not K.oeils[0].visible and not K.R.fente.visible, "tombe au temps %d : on reprend devant la salle" % ph)
+	await cap(Vector3(-1410, 0, -64), 2.0); await im(200); K.chef._fin(); await im(30); j.garder(); j.quitter_titre(); await im(40); ok(Etat.charger(), "partie relue"); j.continuer(); await im(120); await parler(30); ok(Etat.fait("v_ciseau") and K.chef == null and j.ciel.R.vieux.visible, "la victoire reste acquise"); await fin8()

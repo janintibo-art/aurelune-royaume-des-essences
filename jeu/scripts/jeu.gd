@@ -7,7 +7,7 @@ var ennemis: Array[Node3D] = []; var choses: Array[Chose] = []; var inter: Array
 var dalle: Node3D; var dalle_y := 0.0; var porte: Node3D; var porte_col: CollisionShape3D; var fleau: Node3D; var plateaux: Array[AnimatableBody3D] = []; var angle := 0.0; var poids: Chose; var eclats: Array[Node3D] = []; var esprits: Array[Node3D] = []; var batis := {}; var t := 0.0; var intro := false; var noye := false
 var failles: Array[Dictionary] = []; var pierres := {}; var recoltes: Array[Dictionary] = []; var etinc := 0.0; var voyage := false
 var lune: Lune; var cote: Cote; var ciel: Ciel; var royaume: Royaume; var bazar: Bazar; var encre: Encre; var tirs: Tirs; var camps: Camps; var sylve: Sylve; var mines: Mines; var fourneau: Fourneau; var avant: Avant; var quetes: Quetes; var cine: Cinema; var libre_t := 0.0
-const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre", "point"]
+const CHEFS := ["gardien", "ronce", "roi", "commissaire", "sorel", "maree", "guerre", "point", "grand_ciseau"]
 const COMBATS := [
 	{"id": "c_prairie", "niv": 1, "c": Vector3(4, 0, 36), "r": 10.0, "z": 43.0, "vagues": [["encrier", "encrier", "encrier"]]},
 	{"id": "c_gobelins", "niv": 1, "c": Vector3(12, 0, -26), "r": 11.0, "z": -18.5, "vagues": [["gobelin", "encrier", "encrier"], ["gobelin", "garde", "gobelin"]]},
@@ -287,6 +287,7 @@ func vaincu(e: Node3D) -> void:
 	if e is Sentinelle: _sceau(); return
 	if e is Ronce: sylve.sceau(); return
 	if e is SansNom: lune.felure.sceau(); return
+	if e is GrandCiseau: ciel.reliure.sceau(); return
 	if e is Maree: cote.abysse.sceau(); return
 	if e is Commissaire: bazar.reserve.sceau(); return
 	if e is RoiGivre: fourneau.sceau(); return
@@ -332,16 +333,17 @@ func _apres(id: String) -> void:
 		"c_gobelins": hud.dire([["pik", "Par mes oreilles ! Les masques d'encre sont cassés ! Mes cousins sont libres !"], ["nilwen", "Un gobelin. Bien sûr. Qu'as-tu volé, cette fois ?"], ["pik", "Rien du tout ! On accuse toujours les gobelins. C'est l'Encre qui nous met ces masques, madame l'elfe."], ["haru", "Il dit vrai. Son Essence brille : HONNÊTE. Viens à Aubeclaire, Pik. Il y a de la place."], ["pik", "...Personne ne m'avait jamais invité nulle part. J'y monte ma boutique ! Et méfiez-vous du Temple des Poids, au nord : son gardien ne dort que d'un œil."]], func() -> void: Etat.faire("pik"); pnj.pik.jouer("joie"); await get_tree().create_timer(1.2, false).timeout; Fx.gerbe(self, pnj.pik.global_position + Vector3.UP * 0.6, Color("#efe6cf"), 18, 3, 0.12); batis["etal"] = monde.poser("etal", 3.0, 8.0, -1.35); monde.boite(Vector3(3.0, 0.6, 8.0), Vector3(2.7, 1.2, 1.2), -1.35); pnj.pik.position = Vector3(1.8, 0, 7.6); pnj.pik.rotation.y = -1.4; pnj.pik.jouer("repos"); garder())
 		"c_canal": hud.toast("Une balance géante... Le plateau de droite mène à la terrasse.")
 		"l_toile_c", "l_parvis_c", "f_hall": lune.apres(id)
-		"v_parvis_c", "v_vent_c": ciel.apres(id)
+		"v_parvis_c", "v_vent_c", "v_r_hall", "v_r_fond": ciel.apres(id)
 		"w_greve_c", "w_parvis_c", "w_hall", "w_fond": cote.apres(id)
 		_: sylve.apres(id)
 func defaite() -> void:
-	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
+	var bois: bool = heros.global_position.x < -46.0 and not Bazar.ici(heros.global_position) and not Lune.ici(heros.global_position) and not Cote.ici(heros.global_position) and not Ciel.ici(heros.global_position); Sons.jouer("ko", heros.global_position); await get_tree().create_timer(1.6).timeout; hud.fondu(1.0); await get_tree().create_timer(0.7).timeout
 	var g: bool = combat.get("id", "") == "gardien"; camps.vider(); tirs.vider(); for e in ennemis: if is_instance_valid(e) and e != gardien and not e is Ronce and not e is RoiGivre: rendre_vole(e); e.queue_free()
 	if combat.get("id", "") == "ronce": sylve.naitre()
 	if combat.get("id", "") == "roi": fourneau.naitre()
 	if combat.get("id", "") == "commissaire": bazar.reserve.naitre()
 	if combat.get("id", "") == "sorel": lune.felure.naitre()
+	if combat.get("id", "") == "grand_ciseau": ciel.reliure.naitre()
 	if combat.get("id", "") == "maree": cote.abysse.naitre()
 	if combat.get("id", "") == "point": royaume.siege.rate()
 	ennemis.clear(); jetons = 0; combat = {}; arene = []; rideau.visible = false; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max()
@@ -355,7 +357,7 @@ func defaite() -> void:
 	pivot = heros.global_position; heros.relever(); nilwen.rejoindre(heros.global_position + Vector3(1.2, 0, 0.6), false); Sons.musique(_air()); hud.fondu(0.0); hud.toast("Nilwen t'a tiré de là. On recommence, sans rien perdre."); garder()
 func noyade() -> void:
 	if noye: return
-	noye = true; var v := Ciel.ici(heros.global_position); if v: fil.vider_choses()
+	noye = true; var v := heros.global_position.x > 650.0; if v: fil.vider_choses()
 	Sons.jouer("souffle" if v else "plouf", heros.global_position); Fx.gerbe(self, Vector3(heros.global_position.x, heros.global_position.y if v else monde.eau(heros.global_position), heros.global_position.z), Color("#d9f8ff"), 24, 6, 0.12); heros.bloque = true; heros.velocity = Vector3.ZERO; hud.fondu(1.0); await get_tree().create_timer(0.45).timeout; heros.global_position = heros.sur + Vector3.UP * 0.2; heros.velocity = Vector3.ZERO; pivot = heros.global_position; Etat.vie = maxf(1, Etat.vie - (5 if Etat.equip.charme != "bouee_rouge" else 0)); Etat.magie = minf(Etat.magie_max(), Etat.magie + (15 if Etat.equip.charme == "bouee_rouge" else 0)); heros.bloque = false; noye = false; hud.fondu(0.0)
 func choc(d: float, s: float) -> void:
 	if vr: vr.vibrer(s)

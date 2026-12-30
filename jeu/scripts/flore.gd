@@ -2,12 +2,12 @@ class_name Flore extends RefCounted
 # Ce qui pousse dans chaque region. Tout est tire au sort, toujours pareil.
 const PLEINS := {"arbre1": [0.38, 3.0], "arbre2": [0.38, 3.0], "arbre3": [0.38, 3.0], "sapin": [0.38, 3.0], "roche": [0.8, 1.0], "geant1": [0.85, 5.0], "geant2": [1.0, 5.0], "geant3": [0.75, 5.0], "champi_geant": [0.34, 2.0], "stalagmite": [0.55, 2.0], "roche_lune": [0.95, 1.1], "dent_lune": [1.1, 4.0], "arbre_lune": [0.36, 3.0], "cristal_lune": [0.45, 1.3], "rocher_mer": [0.95, 1.2], "pin_mer": [0.34, 3.0]}   # tronc : rayon, hauteur
 const VUE := {"corail": [false, true, 1], "rocher_mer": [true, true, 0], "pin_mer": [true, false, 0], "arbre_page": [true, false, 0], "oyat": [false, false, 1], "coquillage": [false, false, 1], "bois_flotte": [false, false, 1], "touffe_lune": [false, false, 1], "fleur_craie": [false, false, 1], "roche_lune": [true, true, 0], "dent_lune": [true, true, 0], "arbre_lune": [true, false, 0], "cristal_lune": [false, true, 0], "herbe": [false, false, 1], "fleurs": [false, false, 1], "fleurs2": [false, false, 1], "champignon": [false, false, 1], "buisson": [true, false, 1], "fougere": [false, false, 1], "roche": [true, true, 0], "falaise": [true, true, 0], "geant1": [true, false, 2], "geant2": [true, false, 2], "geant3": [true, false, 2], "champi_geant": [true, true, 1], "arbre1": [true, false, 0], "arbre2": [true, false, 0], "arbre3": [true, false, 0], "sapin": [true, false, 0]}   # ombre, contour meme sur Quest 2, distance
-const NUS := {"ciel": [[686, 49, 6], [692.6, 40.6, 3], [726, 32, 8.5], [727, -3, 6], [724, -9, 4], [772, -54, 9], [763.2, -4, 3.5], [776, -5, 4], [765, -24.9, 3], [749.5, 18.5, 2.5], [704, -0.5, 2.5]], "val": [[1, 25, 3], [5.6, 29, 2], [-14, 10, 4.5], [-17, -1, 4.5], [-6, -7, 4.5], [2, 9, 2.5], [0, 60, 4], [-25, 5, 3], [-34.5, 9, 2.5], [38, 24, 11.6], [36, 10, 3]],
+const NUS := {"livre": [], "ciel": [[686, 49, 6], [692.6, 40.6, 3], [726, 32, 8.5], [727, -3, 6], [724, -9, 4], [772, -54, 9], [763.2, -4, 3.5], [776, -5, 4], [765, -24.9, 3], [749.5, 18.5, 2.5], [704, -0.5, 2.5]], "val": [[1, 25, 3], [5.6, 29, 2], [-14, 10, 4.5], [-17, -1, 4.5], [-6, -7, 4.5], [2, 9, 2.5], [0, 60, 4], [-25, 5, 3], [-34.5, 9, 2.5], [38, 24, 11.6], [36, 10, 3]],
 	"sylve": [[-136, -4, 6], [-145, -15, 5], [-126, -15, 4.5], [-149, 1, 4.5], [-127, 7, 4.5], [-141, 9, 4.5], [-146, -8, 3], [-138, -88, 13], [-138, -74, 6], [-92, -70, 4], [-91.5, 38, 6.5]], "racines": [], "mines": [], "fourneau": [], "bazar": [[128, -10, 20], [88, -12, 5], [166, -76, 7], [107, 14, 4], [64, -19.5, 5], [30, -23, 5]], "reserve": [], "felure": [], "abysse": [], "lune": [[320, 30, 6], [356, 10, 13], [396, 2, 9], [372, -36, 8], [372, -60, 11], [372, -90, 15], [406, -13, 5], [411, 9, 5], [328, -22, 8]], "cote": [[500, 42, 6], [528, 22, 13], [506, -4, 7], [592, 14, 7], [586, -62, 10], [524, -21, 3], [546, -34, 5], [568, 20, 3], [570, -8, 3], [606, -30, 3]]}   # places a laisser libres [x, z, r]
 static func libre(id: String, x: float, z: float) -> bool:
 	for c: Array in NUS[id]: if Vector2(x - c[0], z - c[1]).length() < c[2]: return false
 	return true
-static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines, "fourneau": _mines.bind("fourneau"), "bazar": _bazar, "reserve": _reserve, "lune": _lune, "felure": _felure, "cote": _cote, "ciel": _ciel, "abysse": _abysse}[id].call(m)
+static func semer(m: Monde, id: String) -> Dictionary: return {"val": _val, "sylve": _sylve, "racines": _racines, "mines": _mines, "fourneau": _mines.bind("fourneau"), "bazar": _bazar, "reserve": _reserve, "lune": _lune, "felure": _felure, "cote": _cote, "ciel": _ciel, "abysse": _abysse, "livre": _livre}[id].call(m)
 static func _arbres(m: Monde, r: RandomNumberGenerator, R: Dictionary, essais: int, d0: float, e1: float, e2: float, choix: Callable, L: Dictionary, id: String) -> void:
 	var G := {} # cases de 6 m : on ne compare qu'aux voisins
 	for i in essais:
@@ -138,6 +138,12 @@ static func _abysse(m: Monde) -> Dictionary: # murs de nacre et de vagues, corau
 		if m.zone(q[0], q[1]).x < 0.55: continue
 		L["paroi_nacre2" if r.randf() < 0.5 else "paroi_nacre"].append(Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3(0.97, r.randf_range(0.95, 1.12), 0.97)), Vector3(q[0] + sin(q[2]) * 0.95, q[3], q[1] + cos(q[2]) * 0.95)))
 		var p := Vector2(q[0], q[1]) + Vector2(sin(q[2]), cos(q[2])) * r.randf_range(1.2, 1.7); if r.randf() < 0.30 and m.zone(p.x, p.y).x < -0.3 and m.fond(p.x, p.y).x < 0.05: L.corail.append(m.plante(p.x, p.y, r.randf_range(0.6, 1.2), r.randf() * TAU))
+	return L
+static func _livre(m: Monde) -> Dictionary: # des cahiers cousus, du sol au plafond
+	var r := RandomNumberGenerator.new(); r.seed = 53; var L := {"paroi_page": [], "paroi_page2": []}
+	for q: Array in _bords(Regions.L.livre):
+		if m.zone(q[0], q[1]).x < 0.55: continue
+		L["paroi_page2" if r.randf() < 0.3 else "paroi_page"].append(Transform3D(Basis(Vector3.UP, q[2]).scaled(Vector3(0.97, r.randf_range(0.95, 1.12), 0.97)), Vector3(q[0] + sin(q[2]) * 0.8, q[3], q[1] + cos(q[2]) * 0.8)))
 	return L
 static func _bords(R: Dictionary) -> Array: # le tour des salles et des couloirs : place, sens, hauteur
 	var B: Array = []
