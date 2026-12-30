@@ -102,7 +102,7 @@ func histoire(p: Vector3) -> bool:
 	if Etat.fait("r_grille") and not Etat.fait("encre") and p.z < -14.6: return _dire("encre", [["nilwen", "Un gouffre d'encre. Il y avait un pont, ici. On voit encore les crochets."], ["haru", "Il y a une page, là. Toute noire."], ["???", "Trois mondes. Le tien, celui d'avant, et celui où tu n'es jamais venu."], ["haru", "Elle m'attire ! Nilwen !"]], func() -> void: jeu.avant.montrer(); jeu.avant.basculer(2, "n_res"))
 	if chef.vivant and Etat.fait("r_trou") and p.z < -57.5:
 		if not Etat.fait("r_chef"): return _dire("r_chef", [["commissaire", "Approchez, approchez ! Noms d'occasion, souvenirs dépareillés, enfances à peine entamées !"], ["pik", "C'est lui. Le client sans visage. C'est à lui que j'ai vendu les masques."], ["commissaire", "Ah ! Mon fournisseur ! Je vous fais un prix sur votre propre nom ?"], ["haru", "Rien de tout ça n'est à vendre."], ["commissaire", "Tout est à vendre, jeune homme. Une fois !"]])
-		jeu.combat = {"id": "commissaire"}; jeu.camps.vider(); jeu._clore(SALLE, 13.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien"); jeu.hud.banniere("UNE FOIS !"); jeu.secouer(0.3); jeu.garder(); return true
+		jeu.combat = {"id": "commissaire"}; jeu.camps.vider(); jeu._clore(SALLE, 13.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien_commissaire"); jeu.hud.banniere("UNE FOIS !"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
 func sceau() -> void:
 	Etat.faire("r_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)

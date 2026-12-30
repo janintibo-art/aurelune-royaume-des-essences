@@ -201,7 +201,7 @@ func _lune() -> void:
 		var m: Material = n.environment.sky.sky_material if n is WorldEnvironment and n.environment.sky else (n.material_override if n is MeshInstance3D else null)
 		if m is ShaderMaterial: m.set_shader_parameter("fente", 0.0 if avant != null and avant.monde == 1 else 1.0 if avant != null and avant.monde == 2 else 0.0 if Etat.fait("f_fin") else 0.35 if Etat.fait("b_fin") else 0.1 if Etat.fait("m_fin") else 0.25 if Etat.fait("sceau2") else (0.55 if Etat.fait("sceau") else 1.0))
 # ------------------------------------------------------------------ menus et partie
-func titre() -> void: joue = false; heros.bloque = true; heros.position = Vector3(-1.5, 0.1, 12.0); heros.corps.rotation.y = 0.4; heros.epee.visible = true; hud.ouvrir("titre"); ambiance.profil("val", true); Sons.musique("aubeclaire")
+func titre() -> void: joue = false; heros.bloque = true; heros.position = Vector3(-1.5, 0.1, 12.0); heros.corps.rotation.y = 0.4; heros.epee.visible = true; hud.ouvrir("titre"); ambiance.profil("val", true); Sons.musique("titre")
 func ouverture() -> void: # la cinematique, puis la partie
 	if auto: nouvelle(); return
 	hud.fermer(); joue = false; cine = Cinema.new(); cine.jeu = self; cine.fin = func(coupe: bool) -> void: nouvelle(not coupe)
@@ -235,7 +235,11 @@ func _air() -> String:
 	if Lune.ici(heros.global_position): return lune.air()
 	if Bazar.ici(heros.global_position): return bazar.air()
 	if heros.global_position.x < -46.0: return sylve.air()
+	if Etat.fait("r_appel") and Vector2(heros.global_position.x - Royaume.C0.x, heros.global_position.z - Royaume.C0.z).length() < (17.0 if Sons.morceau == "royaume" else 13.0): return "royaume"
 	var z := heros.global_position.z; return "temple" if z < -41 else ("aubeclaire" if z < 17 and z > -12 else "prairie")
+func _lutte() -> String: # chaque region se bat a sa facon
+	var p := heros.global_position; if avant.monde != 0 or Lune.ici(p): return "combat_lune"
+	return "combat_ciel" if Ciel.ici(p) else "combat_cote" if Cote.ici(p) else "combat_bazar" if Bazar.ici(p) else "combat_mines" if Mines.ici(p) else "combat_foret" if p.x < -46.0 else "combat"
 # ------------------------------------------------------------------ combats
 var nature := ""; var touches: Array = []; var phare: Node3D   # le geste de Haru en cours, ce qu'il vient de toucher, la lanterne a proteger
 func astuce(id: String, s: String) -> void: if hud.toast_t <= 0.0 and not Etat.fait("astuce_" + id): Etat.faire("astuce_" + id); hud.toast(s)
@@ -315,7 +319,7 @@ func _lancer_combat(c: Dictionary) -> void:
 	camps.vider(); combat = {"id": c.id, "vagues": c.vagues, "i": 0, "c": c.c, "niv": c.get("niv", 1)}; if c.has("faille"): combat.rang = c.rang; combat.faille = c.faille
 	for k: String in ["piliers", "duel"]: if c.has(k): combat[k] = true
 	if c.has("lanterne"): combat.lum0 = 190.0 * (1.24 + 0.12 * c.get("rang", 0)) * (0.9 + 0.1 * combat.niv); combat.lum = combat.lum0; combat.lanterne = Vector3(c.c.x, monde.sol(c.c.x, c.c.z), c.c.z); phare.position = combat.lanterne
-	_clore(c.c, c.r); Sons.musique("combat"); _vague()
+	_clore(c.c, c.r); Sons.musique(_lutte()); _vague()
 	if Etat.fait("c_prairie") and not combat.id in CHEFS and not combat.has("piliers") and not combat.has("lanterne"): # une lecon par combat, tant qu'il en reste
 		for l: String in (["contre"] if combat.has("duel") else ["envol", "contre", "plonge", "tour"]): if not Etat.fait("lecon_" + l): Etat.faire("lecon_" + l); hud.aide(l); break
 func _clore(c: Vector3, r: float) -> void:

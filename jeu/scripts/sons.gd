@@ -27,7 +27,7 @@ func musique(n: String) -> void: # l'ancien air s'efface pendant que le nouveau 
 	var t := 0.0
 	if not vif and reprises.has(n) and Time.get_ticks_msec() - reprises[n][1] < 240000: t = fmod(reprises[n][0], maxf(f.get_length(), 0.1))
 	mus.stream = f; mus.volume_db = -30.0; mus.play(t); _fondre(mus, 0.0, 0.15 if vif else 1.6, false)
-func _combat(n: String) -> bool: return n.begins_with("combat") or n.begins_with("gardien")
+func _combat(n: String) -> bool: return n == "guerre" or n.begins_with("combat") or n.begins_with("gardien")
 func _fondre(p: AudioStreamPlayer, db: float, d: float, arret: bool) -> void:
 	if fondus.has(p) and fondus[p].is_valid(): fondus[p].kill()
 	var w := create_tween(); fondus[p] = w; w.tween_property(p, "volume_db", db, d); if arret: w.tween_callback(p.stop)

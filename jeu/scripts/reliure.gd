@@ -118,7 +118,7 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("v_fils") and nombre() == 3 and s in ["hall", "couloir"]: return _dire("v_fils", [["haru", "La couverture s'est ouverte."], ["???", "Qui recoud ?"], ["nilwen", "Euh... des gens très soigneux ?"], ["???", "J'ai coupé droit. J'ai TOUT coupé droit. Qui recoud ?"]])
 	if is_instance_valid(chef) and chef.vivant and not Etat.fait("v_ciseau") and Etat.fait("v_r_fond") and p.z < -61.0:
 		if not Etat.fait("v_chef"): return _dire("v_chef", [["ciseau", "Pas de fil ici. Ça dépasse."], ["haru", "Vous êtes le Grand Ciseau de Bobine."], ["ciseau", "Le livre s'arrête. Ce qui vient après dépasse. Je coupe ce qui dépasse. C'est mon travail."], ["nilwen", "Il y a des gens, sur ce qui dépasse !"], ["ciseau", "J'ai coupé. Elle n'a rien dit. J'ai recoupé, plus droit. Elle n'a rien dit. C'est que ce n'est pas encore bien."], ["haru", "Nilwen... il attend qu'on lui dise que c'est bien."], ["ciseau", "Vous dépassez."]], func() -> void: jeu.heros.combat = 4.0)
-		jeu.combat = {"id": "grand_ciseau"}; jeu.camps.vider(); jeu._clore(SALLE, 15.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien"); jeu.hud.banniere("LE GRAND CISEAU"); jeu.secouer(0.3); jeu.garder(); return true
+		jeu.combat = {"id": "grand_ciseau"}; jeu.camps.vider(); jeu._clore(SALLE, 15.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien_ciseau"); jeu.hud.banniere("LE GRAND CISEAU"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
 func sceau() -> void:
 	Etat.faire("v_ciseau"); Etat.ajouter("coeur", 2); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)

@@ -19,7 +19,7 @@ F = lambda n: 440 * 2 ** ((n - 69) / 12)
 def morceau(nom, bpm, mesures, f):
     b = 60 / bpm; L = np.zeros(int(mesures * 4 * b * SR)); Q = L.copy(); f(L, Q, b); e = np.zeros_like(L)
     for d, g in ((.31, .28), (.47, .18)): e += np.roll(L + Q, int(d * SR)) * g
-    ecrire(nom, np.stack([L + Q * .55 + e * .8, L * .8 + Q + np.roll(e, 400)], 1), True, .6)
+    # depuis la 0.11 les musiques viennent de musiques.py et de l'orchestre : on garde le calcul (les bruitages d'apres dependent des tirages), on n'ecrit plus
 def coa(f=150, d=.26, v=1.0): t = T(d); g = np.sin(2 * np.pi * np.cumsum(f * (1 + .5 * t / d)) / SR); return v * np.tanh(2 * g) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 38 * t))) * np.sin(np.pi * t / d) ** .7
 def marimba(f, v=1.0, d=.9): t = T(d); return v * np.minimum(1, t * 700) * (np.sin(2 * np.pi * f * t) * np.exp(-6.5 * t) + .34 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-19 * t) + .10 * np.sin(2 * np.pi * f * 9.1 * t) * np.exp(-45 * t))
 def voix(f, d, v=1.0): # un choeur tres doux

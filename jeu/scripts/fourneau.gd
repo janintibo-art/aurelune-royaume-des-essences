@@ -74,7 +74,7 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("f_dit1") and Etat.fait("f_forge") and p.x > -729.0: return s._dire("f_dit1", [["haru", "Ce gros marteau écrase le tuyau du soufflet. Il faudrait lui donner un bon coup."], ["nilwen", "Pour frapper, il doit d'abord monter. Et la chaudière est froide."]])
 	if not Etat.fait("f_dit2") and p.x < -771.0 and p.y < 3.0: return s._dire("f_dit2", [["haru", "Un monte-charge, sur une bouche de vapeur."], ["nilwen", "La vapeur seule ne lèvera pas tout ce bois. À moins de tricher un peu sur son poids."]])
 	if not Etat.fait("f_dit3") and Etat.fait("f_haut") and p.x < -774.0 and p.z < -15.0: return s._dire("f_dit3", [["haru", "Le dernier soufflet attend le gong, et le gong est pris dans le givre."], ["nilwen", "Cette tuyère crachait des braises, autrefois. Droit devant elle."], ["haru", "Et une caisse en bois. Attention, ça brûle, une caisse en bois."]])
-	if roi.vivant and nombre() == 3 and p.z < -33.5 and p.x > -767.0: jeu.combat = {"id": "roi"}; jeu.camps.vider(); jeu._clore(SALLE, 13.4); jeu.ennemis.append(roi); roi.reveil(); Sons.musique("gardien"); jeu.hud.banniere("LE ROI-GIVRE"); jeu.secouer(0.3); jeu.garder(); return true
+	if roi.vivant and nombre() == 3 and p.z < -33.5 and p.x > -767.0: jeu.combat = {"id": "roi"}; jeu.camps.vider(); jeu._clore(SALLE, 13.4); jeu.ennemis.append(roi); roi.reveil(); Sons.musique("gardien_roi"); jeu.hud.banniere("LE ROI-GIVRE"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
 func sceau() -> void:
 	Etat.faire("sceau3"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)

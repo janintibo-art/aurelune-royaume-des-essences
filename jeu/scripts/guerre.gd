@@ -34,7 +34,7 @@ func partir(id: String) -> void:
 	jeu.fermer(); var x: Dictionary = L[id]; await jeu.sylve._aller(x.c, x.cap); if not jeu.joue: return
 	jeu.hud.dire(x.dire if not Etat.fait(id) else [["orwen", "Encore eux. Montre-leur que rien n'a changé."]], func() -> void: commencer(id))
 func commencer(id: String, neufs := true) -> void:
-	b = id; actif = true; fini = false; visible = true; vague = 0; E.clear(); tirs.clear(); charge = 0.0; elan = 50.0; ordre = [0, 1, 2]; pertes = 0; var x := q(); jeu.camps.vider(); jeu.combat = {"id": "guerre", "c": x.c}; jeu._clore(x.c, x.r); Sons.musique("combat"); front = atan2(-sin(x.cap), -cos(x.cap))
+	b = id; actif = true; fini = false; visible = true; vague = 0; E.clear(); tirs.clear(); charge = 0.0; elan = 50.0; ordre = [0, 1, 2]; pertes = 0; var x := q(); jeu.camps.vider(); jeu.combat = {"id": "guerre", "c": x.c}; jeu._clore(x.c, x.r); Sons.musique("guerre"); front = atan2(-sin(x.cap), -cos(x.cap))
 	_montrer()
 	if Etat.finesse < 2: # sur Quest, les habitants proches se mettent a l'abri : la place est deja bien remplie
 		for e: String in jeu.pnj: if jeu.pnj[e].visible and jeu.pnj[e].global_position.distance_to(x.c) < 40.0: jeu.pnj[e].visible = false; caches.append(jeu.pnj[e])

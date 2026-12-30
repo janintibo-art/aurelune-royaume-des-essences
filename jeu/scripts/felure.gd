@@ -120,7 +120,7 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("f_porte") and nombre() == 3 and salle in ["hall", "couloir"]: return _dire("f_porte", [["nilwen", "Le grand livre s'est ouvert. Il y a quelqu'un, derrière. Il tourne en rond."], ["haru", "Trois marque-pages. C'est lui qui les avait mis, pour ne pas perdre la page."], ["???", "...Je ne sais plus laquelle c'était."]])
 	if chef.vivant and Etat.fait("f_porte") and p.z < -57.0:
 		if not Etat.fait("f_sn"): return _dire("f_sn", [["???", "Tu as rendu leurs noms à tout le monde. À l'arbre. À la forge. Au marchand."], ["???", "Et à moi ?"], ["haru", "Je ne le connais pas. Personne ne le connaît plus."], ["???", "Quelqu'un le connaissait. Il est parti avec. Il a dit : « je reviens »."], ["nilwen", "Haru... il pleure de l'encre."], ["???", "Alors j'ai pris ceux des autres. Ils ne me vont pas. Aucun ne me va."], ["haru", "Rends-les. Et on cherchera le tien."], ["???", "J'ai déjà cherché !"]])
-		jeu.combat = {"id": "sorel"}; jeu.camps.vider(); jeu._clore(SALLE, 14.0); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien"); jeu.hud.banniere("LE SANS-NOM"); jeu.secouer(0.3); jeu.garder(); return true
+		jeu.combat = {"id": "sorel"}; jeu.camps.vider(); jeu._clore(SALLE, 14.0); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien_sorel"); jeu.hud.banniere("LE SANS-NOM"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
 func _garcon() -> void: # dans l'Avant, le petit bibliothecaire. On n'entend plus son nom.
 	if Etat.fait("f_garcon"): jeu.hud.dire([["sorel", "Ça commence comme « soleil », et ça finit comme « ciel ». Tu as entendu, cette fois ?"], ["haru", "Le début, et la fin. Je note."]]); return

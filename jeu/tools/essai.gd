@@ -1337,3 +1337,8 @@ func e_musique() -> void: # les airs s'enchainent, le combat repart, la promenad
 	for n: String in ["combat", "prairie", "aubeclaire", "combat", "prairie"]: Sons.musique(n); await im(2)
 	await get_tree().create_timer(2.5).timeout; ok(Sons.mus.playing and Sons.mus.volume_db > -1.0 and not Sons.autre.playing and Sons.morceau == "prairie", "cinq changements d'affilee : un seul air reste"); Sons.musique("rien_du_tout"); await im(3); ok(not Sons.mus.playing, "un air absent se tait")
 	for n in DirAccess.get_files_at("res://sons"): if n.begins_with("m_") and n.ends_with(".import"): ok(Sons.flux(n.get_slice(".", 0)) != null, "%s se charge" % n.get_slice(".", 0))
+func e_lutte() -> void: # chaque region a son air de combat, et le royaume le sien
+	await partie(T, ["leger"], Vector3(3, 0.2, 38)); var W := {}
+	for q: Array in [["combat", Vector3(3, 0, 38)], ["combat_foret", Vector3(-100, 0, -13)], ["combat_mines", Vector3(-540, 0, 24)], ["combat_bazar", Vector3(90, 0, -12)], ["combat_lune", Vector3(354, 0, 15)], ["combat_cote", Vector3(546, 0, -33)], ["combat_ciel", Vector3(728, 12, 0)]]:
+		j.heros.position = q[1]; var n: String = j._lutte(); W[n] = 1; ok(n == q[0] and Sons.flux("m_" + n) is AudioStreamOggVorbis, "%s : %s" % [q[0], n])
+	ok(W.size() == 7, "sept combats differents"); j.heros.position = Vector3(38, 0, 24); ok(j._air() == "prairie", "avant le royaume, la prairie"); Etat.faire("r_appel"); ok(j._air() == "royaume", "le royaume a son air"); j.heros.position = Vector3(3, 0, 38); ok(j._air() == "prairie", "et la prairie dehors")

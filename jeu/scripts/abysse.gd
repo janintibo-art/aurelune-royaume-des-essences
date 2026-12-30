@@ -102,7 +102,7 @@ func histoire(p: Vector3) -> bool:
 	if not Etat.fait("w_cloches") and nombre() == 3 and s in ["hall", "couloir"]: return _dire("w_cloches", [["haru", "La grille est ouverte."], ["nilwen", "Tu as senti ? Tout le temple a pris une grande inspiration."], ["???", "Qui sonne chez moi ?"]])
 	if chef.vivant and Etat.fait("w_fond") and p.z < -61.0:
 		if not Etat.fait("w_chef"): return _dire("w_chef", [["maree", "Reculez, petits. Reculez. Il y a un trou sous mon ventre, et si je me lève, la mer s'en va."], ["haru", "Un trou ? Comme la fêlure de la lune ?"], ["maree", "Le même. Le même soir. Je me suis couchée dessus. Je ne savais pas que ce serait si long."], ["nilwen", "Mais la lune est guérie ! Vous pouvez vous lever !"], ["maree", "...Je voudrais. J'ai de l'encre dans le dos. Elle décide pour moi."], ["haru", "Son dos... Nilwen, elle ne nous voit déjà plus."]], func() -> void: jeu.heros.combat = 4.0)
-		jeu.combat = {"id": "maree"}; jeu.camps.vider(); jeu._clore(SALLE, 15.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien"); jeu.hud.banniere("LA VIEILLE MARÉE"); jeu.secouer(0.3); jeu.garder(); return true
+		jeu.combat = {"id": "maree"}; jeu.camps.vider(); jeu._clore(SALLE, 15.4); jeu.ennemis.append(chef); chef.reveil(); Sons.musique("gardien_maree"); jeu.hud.banniere("LA VIEILLE MARÉE"); jeu.secouer(0.3); jeu.garder(); return true
 	return false
 func sceau() -> void:
 	Etat.faire("w_maree"); Etat.ajouter("coeur", 2); Etat.ajouter("page"); Etat.ajouter("bouteille"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)

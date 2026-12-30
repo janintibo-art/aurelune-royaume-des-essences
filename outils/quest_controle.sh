@@ -17,7 +17,7 @@ for q in quest2 quest3 quest3s; do contient "\"([a-z0-9]+\|)*$q[|\"]" $J/apk_man
 contient "com.oculus.intent.category.VR" $J/apk_manifeste.txt "application en realite virtuelle"
 if grep "uses-permission" $J/apk_badge.txt | grep -vq "org.khronos.openxr.permission"; then grep "uses-permission" $J/apk_badge.txt; bon 1 "aucune autorisation inutile"; else bon 0 "aucune autorisation inutile"; fi
 for l in libgodot_android libopenxr_loader libgodotopenxrvendors; do contient "lib/arm64-v8a/$l.so" $J/apk_liste.txt "moteur : $l"; done
-N=$(grep -c "assets/modeles/.*glb.import" $J/apk_liste.txt); [ "$N" -ge 48 ]; bon $? "$N modeles"; N=$(grep -c "assets/sons/.*wav.import" $J/apk_liste.txt); [ "$N" -ge 44 ]; bon $? "$N sons"; ! grep -q "assets/tools/" $J/apk_liste.txt; bon $? "outils d essai absents"
+N=$(grep -c "assets/modeles/.*glb.import" $J/apk_liste.txt); [ "$N" -ge 48 ]; bon $? "$N modeles"; N=$(grep -c "assets/sons/.*\(wav\|ogg\).import" $J/apk_liste.txt); [ "$N" -ge 44 ]; bon $? "$N sons"; ! grep -q "assets/tools/" $J/apk_liste.txt; bon $? "outils d essai absents"
 N=$(grep -c "shader_cache/.*\.vulkan\.cache" $J/apk_liste.txt); [ "$N" -ge 30 ]; bon $? "$N shaders prepares d'avance (30 au moins)"
 S=$(stat -c %s "$A"); [ "$S" -gt 60000000 ] && [ "$S" -lt 250000000 ]; bon $? "taille : $((S / 1000000)) Mo"
 if [ $RATE = 0 ]; then echo "APK TOUT BON version=$V code=$CODE"; else echo "ECHEC du controle de l'APK"; exit 1; fi
