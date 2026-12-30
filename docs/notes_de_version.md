@@ -1,4 +1,4 @@
-**Version 0.8.0**, la Côte des Brumes.
+**Version 0.9.0**, le Royaume.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,25 +9,24 @@
 
 **Dans cette version**
 
-- Le chapitre 6, la Côte des Brumes : la lune est guérie, et la mer revient.
-- Port-Brume, le village des Loutrins, avec cinq quêtes et une échoppe. Un phare éteint, une épave et des îlots.
-- Une sixième Essence, FROID : elle gèle les remous pour marcher sur l'eau, fige les geysers et glace les ennemis. Cinq nouvelles réactions avec les autres Essences.
-- Le Temple des Marées, un donjon sous la mer : une salle où l'eau monte et descend, une où les courants tournent, une où les geysers servent de marches.
-- La Vieille Marée, une gardienne en trois phases.
-- Trois nouveaux monstres : la Bernicle, la Voilette et le Harponneur.
-- FROID ouvre aussi un passage caché dans la vallée, à Sylve, dans les mines et au Bazar.
-- Huit coffres, une nouvelle épée, une nouvelle tenue, des charmes et une page de carte de plus.
-- L'eau sous le pont de Sylve se voit enfin.
-- Dans les failles à la lanterne, la lanterne rend de la vie entre deux vagues.
+- Le chapitre 7, le Royaume : trente et une lettres arrivent à Aubeclaire, et une carotte. Tout le monde veut venir y vivre.
+- Les Terrasses, un nouveau quartier à construire : potager, fabrique, épicerie, vivier, observatoire et caserne, chacun sur trois niveaux. Ils produisent des ingrédients et rendent Haru plus fort.
+- Six habitants à convaincre, venus de toutes les régions, chacun avec sa quête.
+- Les batailles : trois petites troupes autour de Haru. Le marteau bat la lance, la lance bat l'arc, l'arc bat le marteau. On les fait tourner, on lance l'assaut, on rallie les blessés. Cinq champs de bataille, avec une tourelle, des masques qui trichent et un Grand Général.
+- Le siège d'Aubeclaire, où chaque bâtiment construit donne un coup de main.
+- Le Point Final, un duel en trois temps.
+- Un couronnement, une couronne en papier et une fin de chapitre.
+- Sur Quest, les habitants et les bâtiments lointains ne sont plus dessinés, pour alléger l'image.
 
 **Déjà là**
 
 - La cinématique d'ouverture, la vallée d'Aubeclaire et le Temple des Poids, la forêt de Sylve et l'Arbre-Mère, les mines des nains et le Grand Fourneau, le Bazar des gobelins et la Grande Réserve, la lune et la Bibliothèque de la Fêlure.
-- Deux mondes parallèles, l'Avant et l'Encre, et cinq autres Essences.
+- La Côte des Brumes, Port-Brume et le Temple des Marées.
+- Deux mondes parallèles, l'Avant et l'Encre, et six Essences.
 - Les combats variés : envol, tourbillon, plongeon, estoc, contre, unisson, et les failles d'encre qui changent de règle.
 - Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique, la carte et les pierres de lune.
 
-Les parties de la version 0.7 continuent : une fois la lune guérie, rentrer à Aubeclaire. Il faut avoir fini le chapitre 5 pour voir la mer.
+Les parties de la version 0.8 continuent : une fois la lettre de la mer reçue, rentrer à Aubeclaire. Il faut avoir fini le chapitre 6.
 
 **Si Windows bloque le jeu** : sur la fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ». Le jeu n'a pas de signature payante.
 

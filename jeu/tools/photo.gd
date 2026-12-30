@@ -307,7 +307,7 @@ func s_a_dos() -> void:
 func s_a_cage() -> void: await aby([], Vector3(-1294.6, 0.2, 2.0), -1.7, -0.3); j.cote.abysse.C.pres.sceller("froid"); await im(6); j.heros.global_position = j.cote.abysse.C.pres.global_position + Vector3.UP * 0.6; await im(40)
 func s_o_ruisseau() -> void: await cot([], Vector3(-37, 0.2, 5), 1.3, -0.35)
 func s_o_ruisseau2() -> void: await cot([], Vector3(-41, 0.2, -10), 3.14, -0.35)
-const RO := ["epee", "aubeclaire", "porte", "sceau", "l_fin", "f_fin", "b_fin", "l_lanterne", "w_lettre", "r_appel", "r_terre", "r_moitie", "bati_forge", "bati_auberge", "bati_arbre", "pik", "c_gobelins", "r_tilia", "r_pepin", "r_grumo", "r_brume", "r_clapot", "r_orwen", "semis_0", "semis_1", "semis_2", "semis_3", "w_phare", "w_fin"]
+const RO := ["c_canal", "sceau2", "sceau3", "pont", "s_fin", "s_orwen", "s_elowen", "m_fin", "m_torvald", "mondes", "b_vu", "b_porte", "l_appel", "l_vu", "f_page", "carnet_dit", "faille_dit", "mamie_libre", "pik_vu", "nilwen", "pierre_village", "w_appel", "w_vu", "lecon_troupe", "pierre_aube", "epee", "aubeclaire", "porte", "sceau", "l_fin", "f_fin", "b_fin", "l_lanterne", "w_lettre", "r_appel", "r_terre", "r_moitie", "bati_forge", "bati_auberge", "bati_arbre", "pik", "c_gobelins", "r_tilia", "r_pepin", "r_grumo", "r_brume", "r_clapot", "r_orwen", "semis_0", "semis_1", "semis_2", "semis_3", "w_phare", "w_fin"]
 func roy(f: Array, n: int, p: Vector3, l: float, h := -0.2) -> void:
 	await partie(RO + f, ["leger", "lourd", "rebond", "brulant", "collant", "froid"])
 	for b: String in Royaume.L: if n > 0: Etat.royaume[b] = {"n": n, "s": 4.0}
@@ -346,6 +346,7 @@ func s_w_trois() -> void: await guer("g_mines", 4.4, 0.9)
 func s_w_quatre() -> void: await guer("g_bazar", 3.4, -1.5)
 func s_w_cinq() -> void: await guer("g_lune", 3.2)
 func s_w_menu() -> void: await roy(["g_clairiere", "g_echos"], 2, Royaume.devant("caserne") + Vector3.UP * 0.2, 2.0); j.royaume.ouvrir("caserne"); j.hud.ouvrir("batailles"); j.hud.choix = 2; await im(20)
+func s_y_carte7() -> void: await roy(["y_point", "y_siege", "y_final", "y_fete", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(37, 0.2, 13.5), PI, -0.25); await im(200)
 func duel7(s: float, ph := 1) -> void:
 	await roy(["y_point", "y_siege", "g_clairiere", "g_echos", "g_mines"], 3, Vector3(-2, 0.2, 6.5), 0.0, -0.3); Etat.niveau = 22; Etat.vie = Etat.vie_max(); j.royaume.siege._duel(); await im(10); var c: PointFinal = j.royaume.siege.chef
 	if ph == 2: c.phase = 2; c.pv = 3000.0; c.aller("parenthese")

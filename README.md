@@ -24,6 +24,8 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![La mer, le ponton et le phare](docs/captures/08_mer.jpg) | ![Port-Brume, le village des Loutrins](docs/captures/08_port.jpg) |
 | ![Le Seuil englouti](docs/captures/08_seuil.jpg) | ![La salle du Courant, dans le Temple des Marées](docs/captures/08_courant.jpg) |
 | ![Sur le dos de la Vieille Marée](docs/captures/08_gardienne.jpg) | ![Un glaçon sur la mer, dans un casque](docs/captures/08_vr.jpg) |
+| ![Les Terrasses, le nouveau quartier d'Aubeclaire](docs/captures/09_terrasses.jpg) | ![Une bataille avec les trois troupes](docs/captures/09_bataille.jpg) |
+| ![Le Point Final](docs/captures/09_point.jpg) | ![Le couronnement](docs/captures/09_couronne.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -42,6 +44,7 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 4, le bazar des gobelins : la route de l'est, le secret de Pik, la Grande Réserve et le Commissaire-Priseur.
 - Chapitre 5, la lune fêlée : le village de Croissant, la Plaine des Miroirs, la Bibliothèque de la Fêlure, le Sans-Nom et la fin de l'histoire de Sorel.
 - Chapitre 6, la Côte des Brumes : Port-Brume et ses Loutrins, le phare, la mer que l'on gèle, le Temple des Marées et la Vieille Marée.
+- Chapitre 7, le Royaume : six bâtiments à construire et à agrandir, six habitants à convaincre, des batailles avec trois petites troupes, le siège d'Aubeclaire et le Point Final.
 - Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
 - Six Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT, COLLANT et FROID. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.

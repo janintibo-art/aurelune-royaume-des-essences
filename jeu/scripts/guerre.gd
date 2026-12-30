@@ -62,7 +62,7 @@ func _montrer() -> void:
 	caches.clear()
 func arreter() -> void:
 	_montrer()
-	for s: Dictionary in E: if s.has("grand") and is_instance_valid(s.u[0].n): s.u[0].n.queue_free()
+	for s: Dictionary in E: if s.has("grand") and not s.u.is_empty() and is_instance_valid(s.u[0].n): s.u[0].n.queue_free()
 	for r: Dictionary in ronds: if is_instance_valid(r.n): r.n.queue_free()
 	for s in signes: s.visible = false
 	for n: String in mm: mm[n].multimesh.visible_instance_count = 0
@@ -200,4 +200,4 @@ func dessiner(h: Hud, W: float, H: float) -> void: # la jauge d'elan, les trois 
 	var ic: Texture2D = load("res://images/troupes.svg"); var c0 := Vector2(W - (130.0 if not h.vr else 210.0), H - (130.0 if not h.vr else 190.0))
 	for i in 3: # la troupe de devant, en grand, puis les deux qui attendent
 		var s: Dictionary = A[ordre[i]]; var r: float = [50.0, 32.0, 32.0][i]; var c: Vector2 = c0 + [Vector2(0, -38), Vector2(56, 46), Vector2(-56, 46)][i]; h.draw_texture_rect_region(ic, Rect2(c - Vector2(r, r), Vector2(r, r) * 2), Rect2(["arc", "marteau", "lance"].find(s.type) * 128, 0, 128, 128), Color(1, 1, 1, 1.0 if not s.u.is_empty() else 0.3)); h.ecris(c + Vector2(-40, r + 16), str(s.u.size()), 24, Hud.PAPIER, HORIZONTAL_ALIGNMENT_CENTER, 80, 9, true)
-	for s: Dictionary in E: if s.has("grand"): var v: float = s.u[0].pv / s.u[0].pv0; h.barre(Rect2(W / 2 - 260, 128, 520, 20), v, 0, Color("#ff5f8f"), Color(1, 1, 1, 0.3)); h.ecris(Vector2(0, 114), s.nom, 24, Hud.PAPIER, HORIZONTAL_ALIGNMENT_CENTER, W, 9, true)
+	for s: Dictionary in E: if s.has("grand") and not s.u.is_empty(): var v: float = s.u[0].pv / s.u[0].pv0; h.barre(Rect2(W / 2 - 260, 84, 520, 20), v, 0, Color("#ff5f8f"), Color(1, 1, 1, 0.3)); h.ecris(Vector2(0, 70), s.nom, 24, Hud.PAPIER, HORIZONTAL_ALIGNMENT_CENTER, W, 9, true)
