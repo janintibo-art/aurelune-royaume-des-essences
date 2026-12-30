@@ -32,13 +32,13 @@ def aubeclaire(S): # la place du village : un bal musette
     section(S, b, *p, chant('accordeon', u, .65), chant('violons_pz', "a4/1 e5/1 c/1 | a4/1 e5/1 c/1 | a4/1 f5/1 d/1 | a4/1 f5/1 d/1 | g#4/1 e5/1 b4/1 | g#/1 e5/1 b4/1 | a/1 e5/1 c/1 | a4/1 e5/1 c/1 | a4/1 f5/1 d/1 | g4/1 f5/1 b4/1 | g/1 e5/1 c/1 | a4/1 f5/1 c/1 | a4/1 f5/1 d/1 | g#4/1 e5/1 b4/1 | a/1 e5/1 c/1 | b4/1 g5/1 d/1", .5), frappe('claire', '..x.x.', .5, .3), dyn=(1.08, 1))
 @air(142, 4, .35, 1.0)
 def combat(S): # le violon sort l'epee : du rock de village
-    S.effets = {'saturee': [ampli(16, .30)], 'saturee2': [ampli(16, .28)]}; r = riff('saturee+saturee2', '0 . m0 0 . m0 0 m0', .5, .7, 40); d = rock('X..xX.x.', '..X...X.', 'xxxxxxxx'); bm = basse('basse_m', '0 0 0 0 0 0 0 5', .5, .7, 28, .8)
+    S.effets = {'saturee': [ampli(16, .13)], 'saturee2': [ampli(16, .12)]}; r = riff('saturee+saturee2', '0 . m0 0 . m0 0 m0', .5, .7, 40); d = rock('X..xX.x.', '..X...X.', 'xxxxxxxx'); bm = basse('basse_m', '0 0 0 0 0 0 0 5', .5, .7, 28, .8)
     a = "Am | G | Am | G Am | F | G | F G | Am"; t = "a4/.5 b/.5 c5/.5 d/.5 e/1 a/1 | g/.5 e/.5 d/.5 b4/.5 g/1 b/1 | a/.5 b/.5 c5/.5 a4/.5 e5/1 c/1 | b4/.5 g/.5 b/1 a/2 | a5/1 g/.5 f/.5 a/1 f/1 | d/.5 e/.5 g/.5 e/.5 d/1 b4/1 | c5/.5 b4/.5 a/.5 c5/.5 b4/.5 a/.5 g/.5 b/.5 | a/3 -/1"
     u = "e5/1 c/.5 d/.5 e/1 g/1 | f/1.5 e/.5 d/2 | c/1 a4/.5 b/.5 c5/1 e/1 | d/4 | e/1 c/.5 d/.5 e/1 a/1 | g/1.5 f#/.5 g/1 b/1 | a/1 f/1 c/1 a4/1 | g#/2 b/2"
     section(S, "Am | Am | F | G", riff('saturee+saturee2', '0 . m0 0 . m0 0 m0', .5, .7, 40), frappe('grosse', 'X...X...', .5, .85), frappe('tom_g', 'x.xxx.xx', .5, .5), effet('crash', 0, .8), dyn=(.9, 1))
     section(S, a, r, bm, *d, broder('violon', t, .85, 12, .9), effet('crash', 0, .9))
     section(S, a, r, bm, *d, chant('violon', t, .8, 12, .9), chant('bec', t, .6, 12, .9), frappe('tambourin', '..x...x.', .5, .5), effet('crash', 0, .9))
-    section(S, "C | Dm | Am | G | C | G | F | E", riff('saturee+saturee2', '0 . . . . . . .', .5, .75, 40), basse('basse_m', '0 0 0 0 0 0 0 0', .5, .7, 28, .8), frappe('grosse', 'X..xX...', .5, .85), frappe('claire', '..X...X.', .5, .85), frappe('ride', 'x.xxx.xx', .5, .6), chant('solo', u, .8), effet('crash', 0, .9), effet('crash', 16, .8), dyn=(1, 1.08)); S.effets['solo'] = [ampli(9, .30, 5200), echo(.75, .3, .25)]
+    section(S, "C | Dm | Am | G | C | G | F | E", riff('saturee+saturee2', '0 . . . . . . .', .5, .75, 40), basse('basse_m', '0 0 0 0 0 0 0 0', .5, .7, 28, .8), frappe('grosse', 'X..xX...', .5, .85), frappe('claire', '..X...X.', .5, .85), frappe('ride', 'x.xxx.xx', .5, .6), chant('solo', u, .8), effet('crash', 0, .9), effet('crash', 16, .8), dyn=(1, 1.08)); S.effets['solo'] = [ampli(9, .11, 5200), echo(.75, .3, .25)]
     section(S, "Am | Am | F | G", frappe('bodhran', 'X..x..xxX.x.x.xx', .25, .8), frappe('mains', '..x...x.', .5, .7), broder('violon', "a4/.5 c5/.5 e/.5 c/.5 a4/.5 c5/.5 e/.5 g/.5 | e/.5 c/.5 a4/.5 c5/.5 e/.5 d/.5 c/.5 e/.5 | f/.5 c/.5 a4/.5 c5/.5 f/.5 g/.5 a/.5 f/.5 | g/.5 d/.5 b4/.5 d5/.5 g/.5 a/.5 b/1", .75, 0, .8), dyn=(.8, 1.05))
     section(S, a, r, bm, *d, chant('violon+bec', t, .85, 12, .9), chant('solo', "a4/2 c5/2 | b4/2 d5/2 | c/2 e/2 | d/2 c/2 | c/2 a4/2 | b/2 d5/2 | c/2 d/2 | e/3 -/1", .6), frappe('tambourin', 'xxxxxxxx', .5, .4), effet('crash', 0, 1), effet('crash', 16, .9), dyn=(1.08, 1.12))
 @air(84, 4, 1.5, 3.6)
@@ -54,13 +54,13 @@ def temple(S): # sous la colline : un clavecin que personne ne joue, un orgue qu
     section(S, "Dm | Gm | A7 | Dm", chant('bec_tenor', "d4/1.5 e/.5 f/1 a/1 | bb/1.5 a/.5 g/2 | a/1 g/.5 f/.5 e/1 c#/1 | d/4", .5), arpege('clavecin', 50, 74, '0 . 2 . 1 . 3 .', .5, .4), effet('cloches', 0, .3, 62), dyn=(.8, .75))
 @air(92, 4, .8, 2.2)
 def gardien(S): # la Sentinelle : des tambours, des hommes qui chantent bas, un mur de guitares
-    S.effets = {'saturee': [ampli(22, .34, 3600)], 'saturee2': [ampli(22, .32, 3600)]}; tk = [frappe('taiko', 'X..x..x.X.x.x.xx', .25, .85), frappe('taiko_g', '......x.......xx', .25, .7), frappe('enclume', '....x.......x...', .25, .5)]
+    S.effets = {'saturee': [ampli(22, .14, 3600)], 'saturee2': [ampli(22, .13, 3600)]}; tk = [frappe('taiko', 'X..x..x.X.x.x.xx', .25, .85), frappe('taiko_g', '......x.......xx', .25, .7), frappe('enclume', '....x.......x...', .25, .5)]
     l = riff('saturee+saturee2', '0 . . . m0 . m0 m0 0 . . . 1 . 0 .', .25, .8, 28); bm = basse('basse_m', '0 . 0 0', 1, .75, 28); a = "Em | F | Em | F | Em | Am | B7 | Em"
     c = "e3/3 g/1 | a/3 f/1 | e/2 b2/2 | c3/3 a2/1 | e3/2 g/1 b/1 | c4/3 a3/1 | b/2 a/1 f#/1 | e/4"
     section(S, "Em | Em | F | F", *tk, effet('gong', 0, .8), dyn=(.85, 1))
     section(S, "Em | Em | F | Em", *tk, l, bm, effet('crash', 0, .9))
     section(S, a, *tk, l, bm, chant('hommes', c, .85), chant('hommes', c, .6, 12), frappe('claire', '....X.......X...', .25, .9), effet('crash', 0, .9))
-    section(S, "Em | Em | F | F", frappe('taiko', 'X.......x.......', .25, .8), chant('guimbarde', "e3/2 -/2 | e/2 -/2 | f/2 -/2 | f/2 -/2", .6), chant('hommes', "e3/4 | -/4 | f/4 | -/4", .8), effet('gong', 0, .6), dyn=(.7, .85))
+    section(S, "Em | Em | F | F", frappe('taiko', 'X.......x.......', .25, .8), chant('guimbarde', "e2/2 -/2 | e/2 -/2 | f/2 -/2 | f/2 -/2", .6), chant('hommes', "e3/4 | -/4 | f/4 | -/4", .8), effet('gong', 0, .6), dyn=(.7, .85))
     section(S, "C | D | Em | Em | C | D | B7 | B7", *tk, riff('saturee+saturee2', '0 . . . . . . . . . . . 0 . 0 .', .25, .8, 28), bm, chant('trombones+cors', "g3/2 e/2 | a/2 f#/2 | b/3 g/1 | e/4 | g/2 c4/2 | d/2 a3/2 | b/2 d#4/2 | f#/4", .8), nappe('hommes hommes', 45, 60, .6), effet('crash', 0, .9), effet('crash', 16, .9))
     section(S, a, *tk, riff('saturee+saturee2', '0 . 0 . m0 m0 0 . 0 . m0 m0 1 . 0 .', .25, .85, 28), basse('basse_m', '0 0 0 0 0 0 0 0', .5, .75, 28), chant('hommes', c, .9), chant('hommes+trombones', c, .75, 12), frappe('claire', '....X.......X..x', .25, .95), frappe('grosse', 'X.xx..X.X.xx..X.', .25, .85), effet('crash', 0, 1), effet('crash', 16, 1), dyn=(1.1, 1.15))
 # ================================================================ la foret : un jardin japonais, des silences
@@ -104,12 +104,12 @@ def combat_foret(S): # des tambours de guerre et des cordes pincees au galop
     section(S, a, *tk, frappe('taiko', '..x...x...x.x.x.', .5, .5), c, chant('bambou', t, .85), chant('violons', t, .65), chant('cors', "d4/4 | a3/4 | bb/4 | a/4 | bb/4 | a/4 | g/4 | a/4", .6), basse('celli_sp+basses_sp', '0 0 0 0 0 0 0 0', .5, .55, 33, .5), effet('crash', 0, .8), effet('crash', 16, .8), dyn=(1.05, 1.15))
 @air(320, 7, .6, 1.8)
 def gardien_ronce(S): # sept temps qui griffent
-    S.effets = {'saturee': [ampli(18, .32, 3800)], 'saturee2': [ampli(18, .30, 3800)]}; r = riff('saturee+saturee2', '0 . m0 m0 0 . m0', 1, .8, 31); d = [frappe('taiko', 'X..xX.x', 1, .85), frappe('claire', '....X..', 1, .8), frappe('grosse', 'X.x.X.x', 1, .8), frappe('charley_f', 'xxxxxxx', 1, .45)]; bm = basse('basse_m', '0 . 0 . 0 0 0', 1, .75, 31)
+    S.effets = {'saturee': [ampli(18, .13, 3800)], 'saturee2': [ampli(18, .13, 3800)]}; r = riff('saturee+saturee2', '0 . m0 m0 0 . m0', 1, .8, 31); d = [frappe('taiko', 'X..xX.x', 1, .85), frappe('claire', '....X..', 1, .8), frappe('grosse', 'X.x.X.x', 1, .8), frappe('charley_f', 'xxxxxxx', 1, .45)]; bm = basse('basse_m', '0 . 0 . 0 0 0', 1, .75, 31)
     a = "Gm | Ab | Gm | Ab | Cm | Gm | Ab | Gm"; t = "g4/2 ab/1 bb/2 d5/2 | c/3 ab4/2 eb/2 | d/2 g/1 bb/2 g/2 | ab/3 eb/4 | c5/2 d/1 eb/2 g/2 | f/2 d/1 bb4/4 | c5/2 ab4/1 eb/2 ab/2 | g/7"
     section(S, "Gm | Gm | Ab | Ab", arpege('cithare', 55, 82, '0 1 2 3 2 1 2', 1, .65), frappe('taiko', 'X...x..', 1, .8), effet('gong', 0, .6), dyn=(.8, 1))
     section(S, a, r, bm, *d, effet('crash', 0, .9), arpege('cithare', 55, 82, '0 1 2 3 2 1 2', 1, .5))
     section(S, a, r, bm, *d, chant('cithare', t, .85, 12), chant('altos+violons', t, .7), effet('crash', 0, .9))
-    section(S, "Eb | Bb | Cm | Gm | Eb | Bb | D7 | D7", riff('saturee+saturee2', '0 . . . . . .', 1, .75, 31), bm, frappe('ride', 'x.xxx.x', 1, .6), frappe('grosse', 'X...x..', 1, .85), frappe('claire', '....X..', 1, .85), chant('solo', "bb4/4 g/3 | d5/4 f/3 | eb/4 c/3 | d/7 | g/4 eb/3 | f/4 bb/3 | a/4 f#/3 | c/7", .8), effet('crash', 0, .9)); S.effets['solo'] = [ampli(9, .32, 5200), echo(1.5, .35, .3)]
+    section(S, "Eb | Bb | Cm | Gm | Eb | Bb | D7 | D7", riff('saturee+saturee2', '0 . . . . . .', 1, .75, 31), bm, frappe('ride', 'x.xxx.x', 1, .6), frappe('grosse', 'X...x..', 1, .85), frappe('claire', '....X..', 1, .85), chant('solo', "bb4/4 g/3 | d5/4 f/3 | eb/4 c/3 | d/7 | g/4 eb/3 | f/4 bb/3 | a/4 f#/3 | c/7", .8), effet('crash', 0, .9)); S.effets['solo'] = [ampli(9, .12, 5200), echo(1.5, .35, .3)]
     section(S, "Gm | Gm | Ab | Ab", frappe('taiko', 'X.x.X.x', 1, .8), frappe('taiko_g', '.x.x.xx', 1, .6), chant('bambou', "g5/7 | f/4 d/3 | eb/7 | c/7", .8), dyn=(.8, 1))
     section(S, a, r, bm, *d, chant('violons+solo', t, .8, 12), arpege('cithare', 55, 82, '0 1 2 3 2 1 2', 1, .6), chant('trombones', "g3/7 | ab/7 | g/7 | eb/7 | c/7 | d/7 | eb/7 | g/7", .6), effet('crash', 0, 1), effet('crash', 28, 1), dyn=(1.1, 1.15))
 # ================================================================ les nains : la poussiere, la taverne, le metal
@@ -117,11 +117,11 @@ def gardien_ronce(S): # sept temps qui griffent
 def mines(S): # un western sous terre : la guitare qui tremble, l'harmonica, quelqu'un qui siffle dans le noir
     S.effets = {'electrique': [ressort, tremolo(4, .45), echo(.5, .3, .2)]}; g = picke('guitare', 'b . 3 2 B . 3 1', .5, .5); ga = frappe('woodblock', 'x.xxx.xx', .5, .28); a = "Em | C | G | D | Em | C | Am | B7"
     t = "e4/1 b4/2 a/1 | g/1.5 f#/.5 e/2 | d/1 g/1 b/2 | a/4 | e4/1 b4/1 e5/2 | d/1 c/.5 b4/.5 g/2 | a/1.5 g/.5 e/1 c4/1 | d#/2 b3/2"
-    section(S, "Em | Em | C | B7", g, chant('guimbarde', "e3/1 -/1 e/1 -/1 | e/1 -/1 e/2 | e/1 -/1 e/2 | d#/1 -/3", .45), effet('cloches', 0, .35, 64), dyn=(.75, .85))
+    section(S, "Em | Em | C | B7", g, chant('guimbarde', "e2/1 -/1 e/1 -/1 | e/1 -/1 e/2 | e/1 -/1 e/2 | d#/1 -/3", .45), effet('cloches', 0, .35, 64), dyn=(.75, .85))
     section(S, a, g, ga, chant('electrique', t, .7), basse('basses_pz', '0 . 5 .', 1, .5))
     section(S, a, g, ga, chant('siffle', t, .6, 12), basse('basses_pz', '0 . 5 .', 1, .5), effet('cloches', 0, .3, 64))
     section(S, "G | D/F# | Em | Bm | C | G/B | Am | B7", gratte('guitare', 'D...d.du', .5, .4), chant('harmonica', "b4/2 d5/1 g/1 | f#/3 d/1 | e/1 g/1 b/2 | f#/4 | e/2 c/1 e/1 | d/3 b4/1 | c5/1 e/1 a/1.5 g/.5 | f#/4", .62), basse('basses_pz', '0 . 5 .', 1, .5), frappe('cadre', 'x..x..x.', .5, .4), dyn=(.95, 1.05))
-    section(S, "Em | Em | Am | B7", effet('vent', 0, .8, 58, 14), chant('harmonica', "e5/3 g/1 | f#/1 e/1 b4/2 | c5/3 a4/1 | b/4", .5), effet('cloches', 0, .35, 64), effet('enclume', 6, .35), effet('enclume', 14, .35), dyn=(.7, .75))
+    section(S, "Em | Em | Am | B7", effet('vent', 0, .45, 58, 14), chant('harmonica', "e5/3 g/1 | f#/1 e/1 b4/2 | c5/3 a4/1 | b/4", .5), effet('cloches', 0, .35, 64), effet('enclume', 6, .35), effet('enclume', 14, .35), dyn=(.7, .75))
     section(S, a, g, ga, chant('electrique', t, .7), chant('siffle', t, .5, 12), nappe('hommes hommes hommes', 43, 62, .5), basse('basses_pz', '0 . 5 .', 1, .55), frappe('cadre', 'x..x..x.', .5, .45), frappe('tambourin', '....x...', .5, .5), dyn=(1.05, .9))
 @air(348, 6, .55, 1.4)
 def braseval(S): # la taverne des nains : une gigue a la cornemuse, tout le monde tape du pied
@@ -145,7 +145,7 @@ def fourneau(S): # la machine : des pistons, des etincelles, une basse qui tourn
     section(S, a + " | " + a, k, ac, *me, frappe('claque_m', '..X...X.', .5, .75), frappe('tom_g', '......xx', .5, .7), arpege('pincee', 59, 86, '0 2 4 1 3 5 2 4', .25, .4), chant('trombones+cors', "e3/3 g/1 | f#/2 e/2 | c/3 e/1 | d/2 a2/2 | e3/3 b3/1 | a/2 g/2 | c4/2 g3/2 | a/2 f#/2", .65), nappe('hommes hommes', 43, 60, .5), dyn=(1.08, 1.05))
 @air(152, 4, .35, 1.0)
 def combat_mines(S): # du rock lourd, et l'enclume fait la cloche
-    S.effets = {'saturee': [ampli(20, .33, 4000)], 'saturee2': [ampli(20, .31, 4000)], 'solo': [ampli(10, .32, 5200), echo(.75, .35, .28)]}; G = 'saturee+saturee2'; d = [frappe('grosse', 'X..XX...', .5, .9), frappe('claire', '..X...X.', .5, .95), frappe('charley_o', 'x.x.x.x.', .5, .55), frappe('enclume', '..x...x.', .5, .45)]
+    S.effets = {'saturee': [ampli(20, .14, 4000)], 'saturee2': [ampli(20, .13, 4000)], 'solo': [ampli(10, .12, 5200), echo(.75, .35, .28)]}; G = 'saturee+saturee2'; d = [frappe('grosse', 'X..XX...', .5, .9), frappe('claire', '..X...X.', .5, .95), frappe('charley_o', 'x.x.x.x.', .5, .55), frappe('enclume', '..x...x.', .5, .45)]
     r = riff(G, '0 m0 m0 3 . m0 5 m0 0 m0 m0 3 . 5 3 .', .5, .85, 28); bm = basse('basse_m', '0 0 0 0 0 0 0 0', .5, .75, 28, .8); a = "Em | Em | Em | Em | G | D | Em | Em"
     t = "e4/1 g/.5 a/.5 b/2 | a/1 g/.5 e/.5 d/1 e/1 | b4/1 d5/.5 b4/.5 e5/2 | d/1 b4/1 a/1 g/1 | b/1.5 d5/.5 g/2 | f#/1 d/1 a4/2 | b/1 a/.5 g/.5 b/1 e5/1 | e/4"
     section(S, "Em | Em | Em | Em", r, effet('crash', 0, .9), frappe('grosse', 'X...X...', .5, .9), dyn=(.95, 1))
@@ -156,7 +156,7 @@ def combat_mines(S): # du rock lourd, et l'enclume fait la cloche
     section(S, a, r, bm, *d, chant('solo', t, .85, 12), chant('trompette+cors', t, .65), frappe('tom_g', '......xx', .5, .7), effet('crash', 0, 1), effet('crash', 16, 1), dyn=(1.08, 1.12))
 @air(150, 3, 1.0, 2.8)
 def gardien_roi(S): # le Roi du Fourneau tient l'orgue, et il joue fort
-    S.effets = {'saturee': [ampli(20, .30, 3800)], 'saturee2': [ampli(20, .28, 3800)]}; o = plaque('orgue orgue orgue', 55, 74, 'xxx', 1, .5, 3, .55); p = basse('pedalier', '0 . .', 1, .7, 29); d = [frappe('grosse', 'X..x..', .5, .85), frappe('claire', '..X.X.', .5, .7), frappe('enclume', '....x.', .5, .4)]; r = riff('saturee+saturee2', '0 . m0 m0 m0 m0', .5, .75, 29)
+    S.effets = {'saturee': [ampli(20, .13, 3800)], 'saturee2': [ampli(20, .12, 3800)]}; o = plaque('orgue orgue orgue', 55, 74, 'xxx', 1, .5, 3, .55); p = basse('pedalier', '0 . .', 1, .7, 29); d = [frappe('grosse', 'X..x..', .5, .85), frappe('claire', '..X.X.', .5, .7), frappe('enclume', '....x.', .5, .4)]; r = riff('saturee+saturee2', '0 . m0 m0 m0 m0', .5, .75, 29)
     a = "Cm | Cm | Fm | Fm | G7 | G7 | Cm | Cm | Ab | Ab | Db | Db | G7 | G7 | Cm | G7"; t = "c5/.5 b4/.5 c5/.5 d/.5 eb/1 | g/3 | f/.5 e/.5 f/.5 g/.5 ab/1 | c6/3 | b5/.5 ab/.5 g/.5 f/.5 d/1 | f/2 b4/1 | c5/.5 eb/.5 g/1 eb/1 | c/3 | eb/1 c/1 ab4/1 | eb5/1 ab/1 c6/1 | ab5/.5 f/.5 db/1 f/1 | ab/3 | g/.5 f/.5 eb/.5 d/.5 b4/1 | d5/1 f/1 g/1 | eb/.5 d/.5 c/2 | g/3"
     section(S, "Cm | Cm | Db | Db | Cm | Cm | G7 | G7", nappe('orgue orgue orgue orgue', 55, 79, .7), p, effet('taiko', 0, .9), effet('taiko', 6, .9), effet('taiko', 12, .9), effet('taiko', 18, 1), dyn=(.9, 1.05))
     section(S, a, o, p, chant('orgue', t, .7))
@@ -189,7 +189,7 @@ def reserve(S): # apres minuit, dans l'entrepot : un petit trio de jazz compte l
 @air(184, 4, .45, 1.2)
 def combat_bazar(S): # le grand orchestre de danse se bat avec le sourire
     S.balance = .13; b = marche('basses_pz', .8); d = [frappe('ride', 'x.xxx.xx', .5, .7), frappe('claire', '..x...x.', .5, .55), frappe('grosse', 'x...x...', .5, .6), frappe('charley_f', '..x...x.', .5, .5)]
-    a = "Dm | Dm | Gm7 | A7 | Dm | Bb7 | Em7b5 A7 | Dm"; br = plaque('trompette_st trompette_st trombones_st trombones_st', 50, 76, '...x....|x..x....', .5, .75, 4, .4)
+    a = "Dm | Dm | Gm7 | A7 | Dm | Bb7 | Em7b5 A7 | Dm"; br = plaque('trompette_st trompette_st trombones_st trombones_st', 50, 70, '...x....|x..x....', .5, .75, 4, .4)
     t = "d4/1 f/.5 g/.5 a/1 f/.5 d/.5 | -/.5 a4/1 g/.5 f/1 d/1 | g/1 bb/.5 d5/.5 -/.5 f/1 d/.5 | c#/1.5 a4/.5 e/2 | -/.5 a/.5 c5/.5 d/.5 f/1 d/1 | ab5/1 f/.5 d/.5 bb4/2 | g/.5 bb/.5 d5/.5 bb4/.5 c#5/.5 e/.5 g/1 | d/1 -/3"
     section(S, "Dm | Dm | Dm | A7", frappe('tom_g', 'x.xxx.xx', .5, .75), frappe('grosse', 'x...x...', .5, .7), frappe('mains', '..x...x.', .5, .7), b, dyn=(.9, 1))
     section(S, a, b, *d, chant('sax', t, .8), br)
@@ -239,7 +239,7 @@ def combat_lune(S): # des lasers et cinq temps
 # ================================================================ la cote : le soleil, puis le fond
 @air(108, 4, .4, 1.1)
 def cote(S): # les pieds dans l'eau : ukulele et tambour d'acier
-    uk = gratte('ukulele', 'D.DU.UDU', .5, .5, 0, 0, .8); b = basse('basse_e', '0 . . 5 . . 8 5', .5, .6); d = [frappe('maracas', 'xxxxxxxx', .5, .4), frappe('bongo', 'x..x..x.', .5, .5), frappe('bongo_g', '....x..x', .5, .5), frappe('grosse', 'x...x...', .5, .45)]; ve = [effet('mer', q * 16, .6, 60, 14) for q in range(2)]
+    uk = gratte('ukulele', 'D.DU.UDU', .5, .5, 0, 0, .8); b = basse('basse_e', '0 . . 5 . . 3 5', .5, .6); d = [frappe('maracas', 'xxxxxxxx', .5, .4), frappe('bongo', 'x..x..x.', .5, .5), frappe('bongo_g', '....x..x', .5, .5), frappe('grosse', 'x...x...', .5, .45)]; ve = [effet('mer', q * 16, .6, 60, 14) for q in range(2)]
     a = "C | F | G7 | C | C | F | G7 | C"; t = "g5/.5 e/.5 g/.5 a/1 g/1.5 | -/.5 f/.5 a/.5 c6/1 a5/1.5 | -/.5 b/.5 a/.5 g/1 f/.5 d/1 | e/1.5 c/.5 e/2 | g/.5 e/.5 g/.5 a/1 c6/1.5 | -/.5 a5/.5 f/.5 a/1 c6/1.5 | b5/.5 a/.5 g/.5 f/1 d/.5 b4/1 | c5/3 -/1"
     section(S, "C | F | G7 | C", uk, *ve[:1], dyn=(.85, .9))
     section(S, a, uk, b, *d[:2], chant('casserole', t, .7), *ve)
@@ -255,21 +255,21 @@ def abysse(S): # tout au fond : presque plus de musique, des lueurs
     section(S, a, nappe('nuage nuage nuage', 47, 71, .65), *w[:2], chant('celli', "b2/4 | g/4 | e3/4 | f#/4", .4), effet('electropiano', 1, .5, 85, 3), effet('electropiano', 7, .45, 83, 3), effet('cloches', 8, .25, 59), dyn=(.9, .7))
 @air(172, 4, .7, 2.0)
 def combat_cote(S): # la vague arrive : du rock de plage, la guitare dans un ressort
-    S.effets = {'electrique': [ressort, echo(.25, .25, .25)]}; d = [frappe('grosse', 'X...X.X.', .5, .85), frappe('claire', '..X.X..X', .5, .8), frappe('ride', 'xxxxxxxx', .5, .5)]; b = basse('basse_m', '0 0 5 5 8 8 5 5', .5, .75, 28, .8); g = gratte('guitare', 'D.xUD.xU', .5, .4, 0, 0, .4)
+    S.effets = {'electrique': [ressort, echo(.25, .25, .25)]}; d = [frappe('grosse', 'X...X.X.', .5, .85), frappe('claire', '..X.X..X', .5, .8), frappe('ride', 'xxxxxxxx', .5, .5)]; b = basse('basse_m', '0 0 3 3 5 5 3 3', .5, .75, 28, .8); g = gratte('guitare', 'D.xUD.xU', .5, .4, 0, 0, .4)
     a = "Em | Em | Am | Em | C | B7 | Em | B7"; t = "e4/.5 e/.5 e/.5 f#/.5 g/.5 g/.5 g/.5 a/.5 | b/.5 b/.5 a/.5 g/.5 f#/.5 g/.5 e/1 | a/.5 a/.5 a/.5 b/.5 c5/.5 c/.5 b4/.5 a/.5 | b/1.5 g/.5 e/2 | c5/.5 c/.5 b4/.5 a/.5 g/.5 a/.5 g/.5 e/.5 | d#/.5 f#/.5 a/.5 c5/.5 b4/1 a/1 | g/.5 f#/.5 e/.5 f#/.5 g/.5 b/.5 e5/1 | d#/2 b4/2"
-    section(S, "Em | Em | Am | B7", frappe('tom_g', 'xxxxxxxx', .5, .7), frappe('grosse', 'X...X...', .5, .85), b, effet('crash', 0, .8), effet('mer', 0, 1, 62, 14), dyn=(.9, 1.05))
-    section(S, a, *d, b, g, chant('electrique', t, .85), effet('crash', 0, .8))
+    section(S, "Em | Em | Am | B7", frappe('tom_g', 'xxxxxxxx', .5, .7), frappe('grosse', 'X...X...', .5, .85), b, effet('crash', 0, .8), effet('mer', 0, .7, 62, 14), dyn=(.9, 1.05))
+    section(S, a, *d, b, g, chant('electrique', t, .68), effet('crash', 0, .8))
     section(S, "G | D | Am | C | G | D | Em | B7", *d, b, g, chant('sax', "b4/1.5 d5/.5 g/2 | f#/1 e/1 d/2 | c/1.5 e/.5 a/2 | g/2 e/2 | d/1.5 b4/.5 g/2 | a/1 b/1 d5/2 | e/1 g/1 b/2 | a/2 f#/2", .8), nappe('orgue_e orgue_e orgue_e', 55, 72, .4), effet('crash', 0, .8))
     section(S, "Em | Em | Am | B7", frappe('tom_g', 'x.xxx.xx', .5, .75), frappe('tom_a', '...x..x.', .5, .7), frappe('main', '..x...x.', .5, .6), b, chant('electrique', "e3/.5 e/.5 g/.5 a/.5 b/1 a/1 | g/.5 f#/.5 e/1 -/2 | a/.5 a/.5 c4/.5 d/.5 e/1 c/1 | b3/.5 a/.5 f#/1 -/2", .8), dyn=(.88, 1.05))
-    section(S, a, *d, b, g, chant('electrique', t, .85, 12), chant('sax', t, .65), nappe('orgue_e orgue_e orgue_e', 55, 72, .4), frappe('tambourin', '..x...x.', .5, .6), effet('crash', 0, .9), effet('crash', 16, .9), dyn=(1.08, 1.12))
+    section(S, a, *d, b, g, chant('electrique', t, .66, 12), chant('sax', t, .65), nappe('orgue_e orgue_e orgue_e', 55, 72, .4), frappe('tambourin', '..x...x.', .5, .6), effet('crash', 0, .9), effet('crash', 16, .9), dyn=(1.08, 1.12))
 @air(100, 4, 1.5, 4.2)
 def gardien_maree(S): # la Vieille Maree : le grand orgue, et la mer qui frappe
-    p = basse('pedalier', '0 . . .', 1, .75, 29); tk = [frappe('taiko', 'X.....x.X...x...', .25, .85), frappe('ouada', 'X.......', .5, .7)]; m = [effet('mer', k * 8, 1, 58, 8) for k in range(4)]; a = "Fm | Fm | Db | C | Fm | Bbm | C7 | Fm"
+    p = basse('pedalier', '0 . . .', 1, .75, 29); tk = [frappe('taiko', 'X.....x.X...x...', .25, .85), frappe('ouada', 'X.......', .5, .7)]; m = [effet('mer', k * 8, .65, 58, 8) for k in range(4)]; a = "Fm | Fm | Db | C | Fm | Bbm | C7 | Fm"
     t = "f4/3 g/1 | ab/2 c5/2 | db/3 ab4/1 | g/4 | c5/2 ab4/2 | db5/2 bb4/2 | c5/1 bb4/1 g/1 e/1 | f/4"
     section(S, "Fm | Fm | Db | C", nappe('orgue orgue orgue', 53, 74, .6), p, *m[:2], effet('gong', 0, .7), dyn=(.8, 1.05))
     section(S, a, chant('orgue', t, .7), nappe('orgue_d orgue_d orgue_d', 48, 66, .45), p, *tk, *m)
     section(S, a, chant('orgue+trombones', t, .75), arpege('orgue_d', 60, 86, '0 1 2 3 4 3 2 1', .25, .45), p, *tk, basse('celli_sp+basses_sp', '0 0 0 0 0 0 0 0', .5, .6, 29, .5), *m, effet('crash', 0, .9))
-    section(S, "Db | Eb | Fm | Fm | Db | Eb | C7sus4 | C7", nappe('choeur choeur choeur choeur', 53, 77, .75), nappe('hommes hommes', 41, 58, .8), p, frappe('taiko', 'X..x..x.', .5, .8), chant('violons', "f5/2 ab/2 | g/2 bb/2 | c6/3 ab5/1 | f/4 | ab/2 f/2 | bb/2 g/2 | f/2 bb/2 | e/4", .7), *m, effet('crash', 0, .8), dyn=(.95, 1.1))
+    section(S, "Db | Eb | Fm | Fm | Db | Eb | C7sus4 | C7", nappe('choeur choeur choeur choeur', 53, 77, .5), nappe('hommes hommes', 41, 58, .8), p, frappe('taiko', 'X..x..x.', .5, .8), chant('violons', "f5/2 ab/2 | g/2 bb/2 | c6/3 ab5/1 | f/4 | ab/2 f/2 | bb/2 g/2 | f/2 bb/2 | e/4", .7), *m, effet('crash', 0, .8), dyn=(.95, 1.1))
     section(S, "Fm | Fm | C | C", p, effet('timb_r', 0, .7, 41, 8), *m[:2], chant('orgue_d', "c5/1 ab4/1 f/1 ab/1 | c5/1 ab4/1 f/1 c/1 | e/1 g/1 c5/1 g4/1 | bb/1 g/1 e/1 c/1", .6), dyn=(.7, .95))
     section(S, a, chant('orgue+trombones+cors', t, .8), nappe('hommes hommes hommes', 41, 62, .8), arpege('orgue_d', 60, 86, '0 1 2 3 4 3 2 1', .25, .45), p, *tk, frappe('taiko_g', '..xx..xx..xx.xxx', .25, .6), *m, effet('crash', 0, 1), effet('crash', 16, 1), dyn=(1.1, 1.15))
 # ================================================================ le ciel et les pages : l'elan, puis le papier
@@ -284,7 +284,7 @@ def livre(S): # dans le vieux livre : flutes a bec, psalterion, un petit tambour
     section(S, a, ps, *c, broder('bec', t, .55, 0), chant('bec_tenor', al, .5), chant('dulcimer', t, .4, -12), frappe('tambourin', '..x...x.', .5, .3), dyn=(1.02, .85))
 @air(178, 4, .4, 1.2)
 def combat_ciel(S): # le generique d'un dessin anime : piano, guitares, on decolle
-    S.effets = {'saturee': [ampli(14, .30)], 'saturee2': [ampli(14, .28)], 'solo': [ampli(9, .30, 5200), echo(.75, .35, .28)]}; G = 'saturee+saturee2'; d = [frappe('grosse', 'X.X..X..', .5, .85), frappe('claire', '..X...X.', .5, .9), frappe('charley_f', 'xxxxxxxx', .5, .5)]; b = basse('basse_m', '0 0 0 0 0 0 0 0', .5, .75, 28, .85); pi = arpege('piano', 62, 88, '0 2 1 3 2 1 2 3', .5, .5)
+    S.effets = {'saturee': [ampli(14, .13)], 'saturee2': [ampli(14, .12)], 'solo': [ampli(9, .11, 5200), echo(.75, .35, .28)]}; G = 'saturee+saturee2'; d = [frappe('grosse', 'X.X..X..', .5, .85), frappe('claire', '..X...X.', .5, .9), frappe('charley_f', 'xxxxxxxx', .5, .5)]; b = basse('basse_m', '0 0 0 0 0 0 0 0', .5, .75, 28, .85); pi = arpege('piano', 62, 88, '0 2 1 3 2 1 2 3', .5, .5)
     a = "Bm | G | A | D | Bm | G | A | F#"; t = "f#5/1.5 e/.5 d/1 b4/1 | d5/1.5 e/.5 g/2 | e/1.5 d/.5 c#/1 e/1 | f#/2 a/2 | b/1.5 a/.5 f#/1 d/1 | g/1 f#/1 d/1 b4/1 | c#5/1 e/1 a/1 g/1 | f#/4"
     r = "G | A | Bm | D | G | A | D | D"; u = "b5/1.5 a/.5 g/1 b/1 | c#6/1.5 b5/.5 a/1 e/1 | f#/1 b/1 d6/1.5 c#/.5 | a5/4 | b/1.5 a/.5 g/1 b/1 | c#6/1 d/1 e/2 | d/3 a5/1 | f#/4"
     section(S, "Bm | G | A | D", pi, chant('piano', "f#5/1.5 e/.5 d/2 | d/1.5 e/.5 g/2 | e/1.5 d/.5 c#/2 | d/4", .6), dyn=(.8, .95))
@@ -308,10 +308,10 @@ def blanc(S): # un trait de crayon : presque rien, puis quelqu'un qui siffle en 
     pi = picke('ukulele', 'b 1 3 1 2 1 3 1', .5, .5); a = "G | Em | C | D7"; t = "d5/1 b4/.5 d5/.5 g/2 | e/1 g/.5 e/.5 b4/2 | c5/1 e/.5 g/.5 e/1 c/1 | a4/1 c5/.5 d/.5 f#/2 | g/1 d/.5 g/.5 b/2 | g/1 e/.5 g/.5 b/2 | a/1 g/.5 e/.5 c/1 e/1 | d/3 -/1"
     cr = frappe('maracas', 'x.o.x.oo', .5, .22)
     section(S, "G | Em", pi, dyn=(.75, .8))
-    section(S, a + " | " + a, pi, chant('glock', t, .42, 12))
+    section(S, a + " | " + a, pi, chant('glock', t, .8, 12))
     section(S, a + " | " + a, pi, cr, chant('siffle', t, .5, 0), effet('triangle', 0, .3))
     section(S, "Em | Bm | C | G | Am7 | G/B | C | D7", gratte('ukulele', 'D.dUxud.', .5, .45, 0, 0, .8), chant('clarinette', "e5/2 g/1 e/1 | d/3 b4/1 | c5/1 e/1 g/2 | b4/4 | c5/1.5 b4/.5 a/1 c5/1 | b4/2 d5/2 | e/1 c/1 e/1 g/1 | f#/2 d/2", .5), basse('basses_pz', '0 . 5 .', 1, .45), cr, dyn=(.9, 1))
-    section(S, a + " | " + a, gratte('ukulele', 'D.dUxudu', .5, .45, 0, 0, .8), chant('siffle', t, .5, 0), chant('glock', t, .35, 12), chant('violons_pz', "b4/1 d5/1 g/1 d/1 | b4/1 e5/1 g/1 e/1 | c/1 e/1 g/1 e/1 | c/1 d/1 f#/1 d/1", .4), basse('basses_pz', '0 . 5 .', 1, .5), frappe('main', '..x...x.', .5, .4), cr, dyn=(1, .85))
+    section(S, a + " | " + a, gratte('ukulele', 'D.dUxudu', .5, .45, 0, 0, .8), chant('siffle', t, .5, 0), chant('glock', t, .55, 12), chant('violons_pz', "b4/1 d5/1 g/1 d/1 | b4/1 e5/1 g/1 e/1 | c/1 e/1 g/1 e/1 | c/1 d/1 f#/1 d/1", .4), basse('basses_pz', '0 . 5 .', 1, .5), frappe('main', '..x...x.', .5, .4), cr, dyn=(1, .85))
 @air(66, 4, 1.0, 2.8)
 def plumes(S): # dans l'Encrier : un saxophone qui fume, des balais, il pleut de l'encre
     S.balance = .14; S.effets = {'electropiano': [tremolo(3, .4), large]}; e = plaque('electropiano', 50, 70, 'x.....x.', .5, .45, 4, 2.4); b = basse('basses_pz', '0 . . 5 0 . 8 .', .5, .6); d = [frappe('ride', 'x.xxx.xx', .5, .35), frappe('bord', '..x...x.', .5, .3), frappe('grosse', 'x....x..', .5, .35)]; a = "Cm9 | Abmaj7 | Fm9 | G7"
@@ -345,5 +345,5 @@ if __name__ == '__main__':
     NEUFS = [x for x in AIRS if AIRS[x][0].__module__ != 'musiques']
     if 'lire' in sys.argv: [print(fabriquer((x, '', True))) for x in ([x for x in sys.argv[1:] if x in AIRS] or NEUFS)]; sys.exit()
     A = [x for x in sys.argv[2:] if x in AIRS] or NEUFS
-    with Pool(min(6, len(A))) as p:
+    with Pool(min(10, len(A))) as p:
         for l in p.imap_unordered(fabriquer, [(x, sys.argv[1], False) for x in A]): print(l, flush=True)

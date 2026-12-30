@@ -1,4 +1,4 @@
-**Version 0.12.1**, des menus VR qui restent en place et une sauvegarde plus sûre.
+**Version 0.13.0**, une musique différente dans chaque lieu.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -9,6 +9,13 @@
 
 **Dans cette version**
 
+- 33 musiques refaites. Avant, le même orchestre jouait partout. Chaque lieu a maintenant ses instruments, son rythme et son style.
+- La vallée joue de la guitare folk, la forêt du koto et de la flûte, les mines un air de western, Braseval une gigue à la cornemuse, le bazar un air de souk, la lune du piano électrique, la côte du ukulélé.
+- Les combats changent aussi : rock dans la vallée, tambours dans la forêt, swing au bazar, rock de plage sur la côte, vieille console de jeu dans les Pages Blanches.
+- Les gardiens ont chacun leur couleur : tango pour le Commissaire, guitare flamenca pour le Grand Ciseau, grand orgue pour la Vieille Marée.
+
+**Depuis la 0.12**
+
 - Au casque, un menu ouvert reste en place : on peut tourner la tête pour lire ses bords. Il ne revient en face que si on lui tourne le dos. En jeu, le panneau suit le regard avec du mou.
 - La sauvegarde garde toujours une copie de secours. Si le PC ou le casque s'éteint pendant l'écriture, la partie reprend un tout petit peu plus tôt au lieu d'être perdue.
 - Une partie illisible n'est plus remplacée par une nouvelle : le jeu prévient, et le fichier est mis de côté.
@@ -16,9 +23,6 @@
 - Quitter juste après la fin d'un combat, ou juste après une défaite, puis reprendre, ne laisse plus rien traîner de l'ancien combat.
 - Au casque : une manette perdue de vue ou un recentrage ne donne plus de coup d'épée tout seul, la gâchette et le geste ne comptent plus deux fois, et les vrais coups d'épée peuvent se couper dans le menu pause.
 - « Jouer en VR » prévient si le mode VR ne démarre pas, au lieu de fermer le jeu.
-
-**Depuis la 0.12**
-
 - Chapitre 9, les Pages Blanches : une région que personne n'a finie de dessiner. Elle est blanche, et chaque page reprend ses couleurs quand on y avance.
 - ENCORE, la huitième Essence : retenir une chose au trait doré, puis la redessiner où l'on veut. Une caisse, une planche, un bolet qui fait rebondir, une lanterne, et même un petit encrier apprivoisé.
 - Raturville, un village à moitié dessiné, et ses trois habitants : Gribouille, Ébauche et Pâté. Trois quêtes.
@@ -33,14 +37,14 @@
 - Les Îles Décousues, Ourlebrume, la Reliure et l'Essence LIÉ.
 - Le Royaume : les Terrasses à bâtir, les habitants à convaincre, les batailles à trois troupes, le siège et le Point Final.
 - Deux mondes parallèles, l'Avant et l'Encre, et six autres Essences.
-- 44 musiques jouées par un orchestre de vrais instruments enregistrés.
+- 44 musiques originales, jouées avec de vrais instruments enregistrés et quelques sons de synthèse.
 - Au casque, le halo noir est coupé par défaut (il se remet dans le menu pause).
 - Les combats variés : envol, tourbillon, plongeon, estoc, contre, unisson, et les failles d'encre qui changent de règle.
 - Le sac, l'équipement, l'arbre d'évolution, la forge, l'auberge, la boutique, la carte et les pierres de lune.
 
 Les parties commencées dans une version précédente continuent.
 
-**Orchestre** : les instruments viennent de VSCO 2 Community Edition, de Versilian Studios (enregistrements de Sam Gossner et Simon Dalzell), sous licence CC0. Les compositions sont originales.
+**Instruments** : ils viennent de VSCO 2 Community Edition et de VCSL, de Versilian Studios, et de la collection FreePats, tous sous licence CC0. Les compositions sont originales.
 
 **Si Windows bloque le jeu** : sur la fenêtre bleue, choisir « Informations complémentaires », puis « Exécuter quand même ». Le jeu n'a pas de signature payante.
 

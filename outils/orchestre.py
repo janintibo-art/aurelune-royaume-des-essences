@@ -31,7 +31,7 @@ I = {
  'harpe': ('Strings/Harp', 0, -.62, .40, 1.15, 1.2), 'piano': ('Keys/Upright Nr1', 0, -.10, .30, .95, .5), 'glock': ('Percussion/Glock', 0, -.40, .5, .55, 1.5), 'marimba': ('Percussion/Marimba', 0, .50, .4, .9, .6), 'xylo': ('Percussion/Xylo', 0, .45, .42, .6, .4)}
 P = { # percussions : (debut du nom de fichier, place, eloignement, volume)
  'caisse': ('BDrumNewhit', .10, .6, 1.35), 'cc': ('Snare2-HitSN', .15, .5, .75), 'cc_doux': ('Snare2-taps', .15, .5, .5), 'cc_roule': ('Snare2-rollSN', .15, .55, .5), 'tom': ('Snare2-HitNS', .2, .5, .7), 'tamb': ('Tamb1-Hit', -.3, .5, .45), 'secoue': ('Tamb1-Shake', -.3, .5, .35), 'triangle': ('Triangle3-Hit_', -.5, .55, .30), 'triangle_d': ('Triangle3-HitFM', -.5, .55, .26), 'grelots': ('Sleighbells_Hit', -.45, .5, .35), 'enclume': ('Anvil_Hit1', .5, .6, .42), 'frein': ('BrakeDrum1', .45, .5, .4), 'bois': ('Claves1', .35, .5, .3), 'log_h': ('LogDrumHi', .3, .4, .6), 'log_b': ('LogDrumLo', -.3, .4, .7), 'conga': ('Conga-HitN', -.35, .4, .85), 'quinto': ('Quinto-HitN', -.2, .4, .75), 'tumba': ('Tumba-HitN', -.4, .4, 1.0), 'conga_t': ('Conga-Tap1', -.35, .4, .4), 'cloche_v': ('Cowbell1', .3, .5, .25), 'cresc': ('susCymb1-cresc-Median', .25, .6, .45), 'cresc_l': ('susCymb1-cresc-Long', .25, .6, .45), 'cresc_c': ('susCymb1-cresc-Short', .25, .6, .45), 'cymbale': ('cymbal-crash1', .2, .6, .5), 'cymb_s': ('susCymb1-hit_', .25, .6, .32), 'charley': ('susCymb1-hitstick', .3, .5, .20), 'gong': ('gongHit', -.1, .7, .5), 'carillon': ('BellTree_Stroke', -.55, .6, .35), 'guiro': ('Guiro-Hit', .4, .45, .35), 'cliquet': ('Ratchet1-Slow', .4, .5, .25)}
-_cache = {}; _res = {}
+_cache = {}; _res = {}; OCTAVE = {}; JUSTE = {}   # l'octave imposee, quand la mesure se trompe
 def hauteur(y, m0): # verifie la note jouee : l'octave ecrite dans le nom n'est pas la meme pour tous les instruments. Rend la note vraie, en fraction de demi-ton
     e = enveloppe(y); a = int(np.argmax(e)) * 441; x = y[a:a + 32768].mean(1); x = x * np.hanning(len(x)); n = 1 << 18; s = np.abs(np.fft.rfft(x, n)); s = s / s.max(); best = (-1, m0)
     for k in (-12, 0, 12, 24):
@@ -65,9 +65,10 @@ def charger(nom): # toutes les notes d'un instrument : [(note vraie, nuance, pri
         v = re.search(r'_vl?(\d)', f); v = int(v.group(1)) if v else {'pp': 1, 'mf': 2, 'medium': 2, 'f': 3, 'ff': 4}.get((re.search(r'_(pp|mf|ff|f|medium)[_.]', f) or [0, 'mf'])[1], 1)
         L.append([12 * (int(g.group(3)) + 1) + NOMS[g.group(1).lower()] + (g.group(2) == '#') - (g.group(2) == 'b'), v, f'{chemin(dos)}/{f}'])
     memo = f'{ORCHESTRE}/.hauteurs_{nom}.json'
-    if os.path.exists(memo): H = json.load(open(memo))
+    if nom in JUSTE: H = {os.path.basename(p): JUSTE[nom](p) for _, _, p in L}
+    elif os.path.exists(memo): H = json.load(open(memo))
     else:
-        V = [hauteur(lire(p), m) for m, _, p in L]; dec = np.round(np.array(V) - np.array([m for m, _, _ in L])); o = 12 * int(np.round(np.median(dec) / 12)); H = {}
+        V = [hauteur(lire(p), m) for m, _, p in L]; dec = np.round(np.array(V) - np.array([m for m, _, _ in L])); o = OCTAVE.get(nom, 12 * int(np.round(np.median(dec) / 12))); H = {}
         for (m, _, p), v in zip(L, V): d = v - m - o; H[os.path.basename(p)] = float(m + o + (d if abs(d) < .65 else 0)) # l'octave se decide a la majorite
         json.dump(H, open(memo, 'w'))
     memo = f'{ORCHESTRE}/.niveaux_{nom}.json'
@@ -91,8 +92,9 @@ class Scene:
     def note(s, ins, m, t, d, v): s.N.append((ins, m, t, d, min(1.0, max(.05, v))))   # t et d en temps, depuis le debut
     def rendre(s, gain_salle=1.0, t60=2.3, fort=1.0):
         n = max(1, int(round(s.o * s.b * SR / 8192))) * 8192; s.b = n / SR / s.o; sec = np.zeros((n, 2), np.float32); env = np.zeros((n, 2), np.float32)
-        bacs = {}
+        bacs = {}; piste = {} if os.environ.get('NIVEAUX') else None
         def poser(y, t, pan, loin, g):
+            if piste is not None: b = piste.setdefault(ins, np.zeros(n, np.float32)); i = int(t * SR) % n; c = min(len(y), n - i); b[i:i + c] += y[:c].mean(1) * g
             if ins in s.effets: poser_dans(y, t, g); return
             i = int(t * SR) % n; m = y.mean(1, keepdims=True); y = m + (y - m) * .7; a = (pan + 1) * np.pi / 4; y = y * np.array([np.cos(a), np.sin(a)], np.float32) * 1.414 * g; k = 0
             while k < len(y): c = min(len(y) - k, n - i); sec[i:i + c] += y[k:k + c] * (1 - .55 * loin); env[i:i + c] += y[k:k + c] * (.25 + .75 * loin); k += c; i = 0
@@ -118,7 +120,11 @@ class Scene:
         for q, b in bacs.items():
             _p = P[q] if q in P else SYNTH[q] if q in SYNTH else I[q]; pan, loin = _p[1:3] if q in P or q in SYNTH else _p[2:4]
             for fx in s.effets[q]: b = fx(b, s.b)
+            if piste is not None: piste[q] = b.mean(1).astype(np.float32)
             a = (pan + 1) * np.pi / 4; b = b * np.array([np.cos(a), np.sin(a)]) * 1.414; sec += (b * (1 - .55 * loin)).astype(np.float32); env += (b * (.25 + .75 * loin)).astype(np.float32)
+        if piste is not None: # la force ressentie de chaque pupitre quand il joue, pour voir qui couvre qui
+            f = np.fft.rfftfreq(n, 1 / SR); w = ((f / 700) ** 2 / (1 + (f / 700) ** 2) / (1 + (f / 9000) ** 4)) ** .5; s.niveaux = {}
+            for q, b in piste.items(): e = np.fft.irfft(np.fft.rfft(b) * w, n)[:n // 8820 * 8820].reshape(-1, 8820); e = 10 * np.log10((e ** 2).mean(1) + 1e-12); s.niveaux[q] = float(np.percentile(e[e > e.max() - 30], 75))
         # la salle
         k = int(min(t60 * 1.3, n / SR) * SR); t = np.arange(k) / SR; R2 = np.random.default_rng(7); h = R2.normal(size=(k, 2)); F = np.fft.rfftfreq(k, 1 / SR); ir = np.zeros((k, 2))
         for fc, l, tq in ((160, 1.0, 1.15), (500, .9, 1.05), (1400, .9, 1.0), (3600, .8, .68), (8500, .8, .36)): w = np.exp(-.5 * (np.log2(np.maximum(F, 1) / fc) / l) ** 2)[:, None]; ir += np.fft.irfft(np.fft.rfft(h, axis=0) * w, k, axis=0) * np.exp(-6.9 * t / (t60 * tq))[:, None] * (.8 if fc < 300 else 1)

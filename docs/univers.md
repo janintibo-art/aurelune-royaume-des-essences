@@ -1,6 +1,6 @@
 # AURELUNE, le Royaume des Essences
 
-Univers, noms, personnages, compositions et modèles originaux. Les instruments de l'orchestre viennent de VSCO 2 Community Edition (CC0).
+Univers, noms, personnages, compositions et modèles originaux. Les instruments viennent de VSCO 2 Community Edition, de VCSL et de FreePats (CC0).
 
 **Le monde.** Aurelune vit sous une lune fêlée. Chaque chose y porte une *Essence*, un mot vrai qui la rend légère, lourde, brûlante. Depuis que la lune s'est fêlée, l'Encre coule de la fissure et efface les Essences. Les elfes accusent les nains, les nains accusent les gobelins, et le royaume s'est défait.
 
