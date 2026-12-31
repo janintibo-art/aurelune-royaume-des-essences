@@ -106,8 +106,7 @@ func histoire(p: Vector3) -> bool:
 	return false
 func sceau() -> void:
 	Etat.faire("w_maree"); Etat.ajouter("coeur", 2); Etat.ajouter("page"); Etat.ajouter("bouteille"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
-	jeu._xp(1500); jeu.semer_eclats(SALLE + Vector3(0, 1, 5), 36); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("abysse"); await get_tree().create_timer(3.4, false).timeout
-	if not jeu.joue: return
+	jeu._xp(1500); jeu.semer_eclats(SALLE + Vector3(0, 1, 5), 36); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("abysse"); if not await jeu.patiente(3.4): return
 	for i in 3: tinter(cloches[i], i)
 	jeu.cote.placer(); jeu.hud.dire([["maree", "Oh. Je ne sens plus rien, là-dessous. Le trou s'est refermé. Depuis longtemps, je crois."], ["haru", "Vous pouvez bouger."], ["maree", "Oui. Attendez. J'ai cinquante ans de fourmis dans les pattes."],
 		["maree", "Le petit aux moustaches... Bouée. Est-ce qu'il siffle encore ?"], ["nilwen", "Il a sifflé un an. Après, il a jeté le sifflet."], ["maree", "Je sais. Je l'ai reçu sur la tête. Je l'ai gardé. Je l'entendais, vous savez. Tous les soirs. Je ne pouvais pas me lever."], ["haru", "Il croit que vous l'avez oublié."], ["maree", "Alors rendez-le-lui. Dites-lui que la mer ne vole rien. Elle garde. Il suffit de redemander."],

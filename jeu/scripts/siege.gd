@@ -29,7 +29,7 @@ func sonner() -> void:
 	Sons.jouer("cloche", CLOCHE); var b: Node3D = R.cloche.find_child("cloche", true, false)
 	var w := b.create_tween(); for a: float in [0.5, -0.4, 0.3, -0.2, 0.0]: w.tween_property(b, "rotation:x", a, 0.25)
 	if Etat.fait("y_final"): jeu.hud.toast("Quelqu'un crie : « La soupe est prête ? »"); return
-	jeu.heros.bloque = true; await get_tree().create_timer(1.2, false).timeout; jeu.heros.bloque = false; if not jeu.joue: return
+	jeu.heros.bloque = true; var la: bool = await jeu.patiente(1.2); jeu.heros.bloque = false; if not la: return
 	if Etat.fait("y_siege"): _duel(); return
 	jeu.hud.dire([["orwen", "Formation. Les nains devant. Non, l'autre devant."], ["tilia", "La soupe est au chaud ! Personne ne meurt, c'est de la bonne !"], ["grumo", "Je me permets de signaler qu'ils sont très nombreux. Et qu'ils n'ont pas fait la queue."], ["haru", "Aubeclaire ! On tient la place !"]], _siege)
 func _siege() -> void:
@@ -57,7 +57,7 @@ func _duel() -> void:
 	jeu.camps.vider(); _naitre(C + Vector3(0, 0, -4.0)); jeu.combat = {"id": "point"}; jeu._clore(C, 8.6); jeu.ennemis.append(chef); chef.aller("suit"); Sons.jouer("golem", chef.position, 1.0, 0.6); Sons.musique("gardien_point"); jeu.hud.banniere("LE POINT FINAL"); jeu.secouer(0.3)
 func rate() -> void: _oter() # Haru est tombe : la cloche attend
 func gagne() -> void:
-	Etat.faire("y_final"); jeu.arene = []; jeu.combat = {}; jeu.rideau.visible = false; jeu.tirs.vider(); jeu.heros.combat = 0.0; Sons.musique("couronne"); jeu._xp(1500); jeu.semer_eclats(C + Vector3.UP, 20); jeu.garder(); await get_tree().create_timer(2.4, false).timeout; if not jeu.joue or not is_instance_valid(chef): return
+	Etat.faire("y_final"); jeu.arene = []; jeu.combat = {}; jeu.rideau.visible = false; jeu.tirs.vider(); jeu.heros.combat = 0.0; Sons.musique("couronne"); jeu._xp(1500); jeu.semer_eclats(C + Vector3.UP, 20); jeu.garder(); if not await jeu.patiente(2.4) or not is_instance_valid(chef): return
 	jeu.hud.dire([["point", "..."], ["point", "Tiens. Je n'avais jamais été trois."], ["nilwen", "Ça veut dire que ça continue."], ["point", "Mais qui racontera la suite ? Personne n'a rien prévu. Il n'y a plus de pages."], ["haru", "On en fera. Il suffit que quelqu'un ait envie de savoir."], ["point", "...J'ai fermé onze mille histoires. On m'a toujours raccompagné à la porte. Personne ne m'a jamais dit ce qui se passait après."],
 		["dagna", "Après, on mange. Vous aimez la soupe ?"], ["point", "Je ne sais pas. Je pars toujours avant le repas."]], func() -> void: Fx.gerbe(jeu, chef.global_position + Vector3.UP * 1.4, Color("#fff6d8"), 40, 5.0, 0.14, 0.9); _oter(); jeu.hud.toast("Tout le monde t'attend aux Terrasses."))
 func _fete() -> bool:
@@ -69,7 +69,7 @@ func _finir() -> void:
 	Etat.ajouter("couronne"); Etat.ajouter("page", 2); Etat.ajouter("eclats", 60); jeu._xp(1200); placer(); Sons.jouer("niveau", jeu.heros.global_position)
 	for b: String in Royaume.L: Fx.gerbe(jeu, Royaume.lieu(b) + Vector3.UP * 4.0, Color.from_hsv(randf(), 0.55, 1.0), 40, 6.0, 0.12, 1.8, -2.0)
 	for e: String in ["tilia", "pepin", "grumo", "clapot", "pik", "dagna"]: jeu.pnj[e].jouer("joie")
-	jeu.garder(); await get_tree().create_timer(3.0, false).timeout; if not jeu.joue: return
+	jeu.garder(); if not await jeu.patiente(3.0): return
 	for e: String in ["tilia", "pepin", "grumo", "clapot", "pik", "dagna"]: jeu.pnj[e].jouer("repos")
 	jeu.pnj.dagna.position = Vector3(-11.5, 0, -1.5); jeu.pnj.dagna.rotation.y = 1.2; jeu.pnj.pik.position = Vector3(1.8, 0, 7.6); jeu.pnj.pik.rotation.y = -1.4; jeu.hud.ouvrir("fin7")
 const MOTS := ["J'ai demandé à Pépin ce que faisait sa machine. Il m'a répondu : « On verra. » J'ai dû m'asseoir...", "Grumo m'a rendu la monnaie sur un sourire. Je ne sais pas comment l'inscrire...", "Le mardi, c'est Dagna qui règne. Elle a interdit les discours. Je n'ai jamais été aussi heureux...", "On me demande parfois si le travail me manque. Je réponds que je suis en pleine phrase...", "Et ensuite ? Non, ne me dites pas. Si. Dites-moi..."]

@@ -44,7 +44,7 @@ func remettre() -> void:
 	if not parti("clapot"): _ramener("clapot", Cote.GENS.clapot)
 func arrive(f: String) -> void: # quelqu'un vient de dire oui
 	if not f.begins_with("r_") or de(f.substr(2)) == "": return
-	await get_tree().create_timer(2.6, false).timeout
+	if not await jeu.patiente(2.6): return
 	if not Etat.fait(f): return
 	var e := f.substr(2); Fx.gerbe(jeu, jeu.pnj[e].global_position + Vector3.UP * 0.8, Color("#fff6d8"), 24, 4.0, 0.12, 0.8); Sons.jouer("tinte", jeu.pnj[e].global_position); placer(); jeu.hud.toast("%s s'installe aux Terrasses d'Aubeclaire." % Hud.QUI[e][0])
 func _ramener(e: String, q: Array) -> void: jeu.pnj[e].position = m.au_sol(q[0]); jeu.pnj[e].rotation.y = q[1]

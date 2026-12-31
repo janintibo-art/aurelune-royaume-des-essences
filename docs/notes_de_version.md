@@ -1,4 +1,4 @@
-**Version 0.18.0**, la Steppe des Cornes, et tout ce qui se lance.
+**Version 0.19.0**, le confort : une roue pour choisir ses mots et un terrain pour s'entraîner.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,18 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- La roue des Essences : garder appuyé le bouton qui change de mot, viser, relâcher. Le temps ralentit pendant le choix. Un appui court passe toujours au mot suivant.
+- Un terrain d'entraînement à Aubeclaire, au sud de l'auberge. Trois mannequins de paille, dont un qui rend les coups sans faire mal, de quoi lancer, et la magie qui se remplit toute seule. Le jeu y propose les réactions que l'on n'a pas encore vues.
+- Au début d'une nouvelle partie, on choisit ses combats : tranquilles, normaux ou corsés. Le choix se change ensuite dans les Réglages.
+- Le carnet des coups explique ce que fait chaque réaction découverte.
+- Quand on vise pour poser un sceau de trop, celui qui va s'effacer est montré.
+- Toutes les quêtes terminées se relisent dans le carnet, page par page.
+- Les renforts de Vieux-Tonnerre tiennent un peu mieux debout, et devant un tambour muet, ce qu'il faut lancer revient toujours.
+- Un seul champion à la fois.
+- Corrigé : quitter une partie juste après une victoire pouvait déclencher la suite dans la partie suivante.
+
+**Depuis la 0.17**
 
 - Une nouvelle région, la Steppe des Cornes, à l'est du Bazar. Un campement d'orcs, un champ de citrouilles, des terriers, un abreuvoir, des pierres dressées. Trois grands tambours n'y sonnent plus, et on ne les réveille pas à l'épée.
 - On peut ramasser des objets dans tout le royaume et les lancer : jarres, cailloux, citrouilles, ruches, tonnelets, pots de glu, géodes, étoiles tombées. Bouton d'attaque pour lancer, esquive pour reposer. Un coup d'épée les casse ou les envoie.

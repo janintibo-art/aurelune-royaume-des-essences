@@ -45,8 +45,8 @@ func _tag(i: int) -> void:
 	var id: String = TAGS[i]; if Etat.fait(id): return
 	Etat.faire(id); var n := nombre(); var e: Node3D = R["mq%d" % i]; Fx.gerbe(jeu, e.global_position + Vector3.UP * 0.6, Color("#ffe27a"), 30, 5.0, 0.09, 1.0); Fx.onde(jeu, e.global_position, 3.0, Color("#ffe27a"), 0.6); Sons.jouer("resolu", e.global_position); jeu._xp(110)
 	jeu.hud.toast("Marque-page retrouvé ! (%d sur 3)" % n if n < 3 else "Les trois marque-pages sont là : le grand livre du fond s'ouvre !")
-	if i == 0: get_tree().create_timer(0.8, false).timeout.connect(func() -> void: if Etat.fait("f_mq1"): for d in dalles: _tomber(d)); get_tree().create_timer(2.4, false).timeout.connect(func() -> void: if salle == "dalles": _indice("remonte", "Le plafond s'est ouvert. REBOND te renverrait en haut."))
-	jeu.garder(); if i == 2: await get_tree().create_timer(1.2, false).timeout; if jeu.joue and jeu.avant.monde == 2 and not jeu.voyage: await jeu.avant.basculer(0, "")
+	if i == 0: jeu.plus_tard(0.8, func() -> void: if Etat.fait("f_mq1"): for d in dalles: _tomber(d)); jeu.plus_tard(2.4, func() -> void: if salle == "dalles": _indice("remonte", "Le plafond s'est ouvert. REBOND te renverrait en haut."))
+	jeu.garder(); if i == 2: if await jeu.patiente(1.2) and jeu.avant.monde == 2 and not jeu.voyage: await jeu.avant.basculer(0, "")
 func naitre() -> void:
 	if is_instance_valid(chef): jeu.ennemis.erase(chef); chef.queue_free()
 	chef = SansNom.new(); chef.jeu = jeu; chef.process_mode = Node.PROCESS_MODE_PAUSABLE; chef.centre_salle = SALLE; chef.position = SALLE + Vector3(0, 0, -8.0); jeu.add_child(chef); chef.vivant = not Etat.fait("f_fin"); chef.visible = chef.vivant; chef.mur(chef.vivant)
@@ -130,8 +130,8 @@ func _sorel() -> void:
 	jeu.hud.dire([["sorel", "J'ai rangé le rayon bleu. Il reste tous les autres. J'ai cinquante ans d'avance sur l'ennui."], ["haru", "Tu veux de l'aide ?"], ["sorel", "Demain. Aujourd'hui, je lis mon nom sur la porte. Il y est toujours."]] if Etat.fait("l_fin") else [["sorel", "Il est vieux, maintenant ? Il a des lunettes ?"], ["haru", "Deux paires. Il cherche toujours l'autre."], ["sorel", "...Rentre. Dis-lui que la porte n'est plus fermée."]])
 func sceau() -> void:
 	attend = true; Etat.faire("f_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
-	jeu.heros.porter_mot(""); jeu._xp(1000); jeu.semer_eclats(chef.global_position + Vector3.UP * 1.5, 34); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("bibliotheque"); await get_tree().create_timer(2.6, false).timeout
-	attend = false; if jeu.joue: fin()
+	jeu.heros.porter_mot(""); jeu._xp(1000); jeu.semer_eclats(chef.global_position + Vector3.UP * 1.5, 34); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("bibliotheque"); var la: bool = await jeu.patiente(2.6)
+	attend = false; if la: fin()
 func fin() -> void: # rejouable : une partie quittee juste avant la reprend
 	if Etat.fait("f_page"): return
 	jeu.hud.dire([["sorel", "Sorel."], ["sorel", "Sorel. Sorel. C'est moi. Je m'appelle Sorel !"], ["nilwen", "Bonjour, Sorel."], ["haru", "C'est le nom de l'atelier. Mon grand-père l'a peint sur la vitrine, en lettres dorées. Il le repeint tous les printemps."], ["sorel", "Il s'en souvient ?"], ["haru", "Il ne dit jamais pourquoi. Il dit juste : « Un nom, c'est quelqu'un qui s'en souvient. »"], ["sorel", "...Il a arraché la page pour rentrer. Il ne savait pas que j'étais écrit dessus."],

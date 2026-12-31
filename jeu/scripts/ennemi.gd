@@ -23,6 +23,8 @@ const G := { # vie, vitesse, portee, temps d'elan, force, elan du coup, carrure,
 	"epouvantail": {"nom": "Épouvantail", "pv": 84.0, "vit": 2.4, "portee": 9.5, "elan": 0.85, "force": 17.0, "bond": 0.0, "large": 0.0, "xp": 36, "butin": "resine", "haut": 2.55},
 	"tambourin": {"nom": "Tambourin", "pv": 96.0, "vit": 2.6, "portee": 3.0, "elan": 1.0, "force": 16.0, "bond": 0.0, "large": 0.25, "xp": 40, "butin": "encre", "haut": 1.7},
 	"fouisseur": {"nom": "Fouisseur", "pv": 78.0, "vit": 3.6, "portee": 5.5, "elan": 1.0, "force": 19.0, "bond": 0.0, "large": 0.1, "xp": 40, "butin": "minerai", "haut": 1.35},
+	"mannequin": {"nom": "Mannequin", "pv": 100000.0, "vit": 2.8, "portee": 0.0, "elan": 1.0, "force": 0.0, "bond": 0.0, "large": 0.3, "xp": 0, "butin": "encre", "haut": 2.0, "eclats": 0},
+	"mannequin_r": {"nom": "Mannequin boxeur", "pv": 100000.0, "vit": 2.8, "portee": 2.3, "elan": 1.15, "force": 0.0, "bond": 4.0, "large": 0.3, "xp": 0, "butin": "encre", "haut": 2.0, "eclats": 0, "comme": "mannequin", "modele": "mannequin_r"},
 	"rature": {"nom": "Rature", "pv": 84.0, "vit": 2.9, "portee": 8.0, "elan": 0.85, "force": 18.0, "bond": 15.0, "large": 0.1, "xp": 38, "butin": "encre", "haut": 2.1},
 	"astre": {"nom": "Astre", "pv": 92.0, "vit": 3.1, "portee": 7.0, "elan": 1.05, "force": 20.0, "bond": 0.0, "large": 0.3, "xp": 42, "butin": "minerai", "haut": 2.9},
 	"reflet": {"nom": "Reflet", "pv": 150.0, "vit": 3.9, "portee": 1.9, "elan": 0.55, "force": 17.0, "bond": 6.5, "large": 0.0, "xp": 60, "butin": "encre", "haut": 1.85, "comme": "gobelin", "acteur": "haru", "eclats": 3},
@@ -35,9 +37,12 @@ const G := { # vie, vitesse, portee, temps d'elan, force, elan du coup, carrure,
 	"gomme": {"nom": "Gomme", "pv": 122.0, "vit": 3.1, "portee": 4.4, "elan": 0.75, "force": 20.0, "bond": 11.0, "large": 0.2, "xp": 58, "butin": "encre_claire", "haut": 1.6},
 	"compas": {"nom": "Compas", "pv": 158.0, "vit": 3.0, "portee": 2.5, "elan": 1.05, "force": 23.0, "bond": 0.0, "large": 0.1, "xp": 74, "butin": "minerai", "haut": 2.9},
 	"copie": {"nom": "Copie", "pv": 146.0, "vit": 3.3, "portee": 2.5, "elan": 0.8, "force": 21.0, "bond": 9.0, "large": 0.15, "xp": 72, "butin": "encre_claire", "haut": 1.7}}
+const EFFETS := {"leger+lourd": "retombe de haut et écrase tout autour", "brulant+leger": "éclate en l'air, enflamme les voisins", "leger+rebond": "tournoie et ricoche partout", "brulant+lourd": "sa défense fond pendant 7 secondes", "lourd+rebond": "part comme un boulet de canon", "brulant+rebond": "des étincelles sur cinq voisins", "collant+leger": "attire trois voisins contre lui", "collant+lourd": "cloué au sol 4 secondes", "collant+rebond": "deux ennemis claquent l'un sur l'autre", "brulant+collant": "laisse une flaque bouillante",
+	"brulant+froid": "fend sa carapace, gros dégâts", "froid+lourd": "le brise : le coup le plus fort", "froid+leger": "des grêlons sur tous les voisins", "froid+rebond": "glisse très loin et renverse tout", "collant+froid": "gèle jusqu'à quatre voisins"}
 const REACTIONS := {"leger+lourd": "Météore", "brulant+leger": "Feu d'artifice", "leger+rebond": "Toupie", "brulant+lourd": "Fusion", "lourd+rebond": "Boulet", "brulant+rebond": "Gerbe d'étincelles", "collant+leger": "Grappe", "collant+lourd": "Ancre", "collant+rebond": "Élastique", "brulant+collant": "Caramel",
 	"brulant+froid": "Choc thermique", "froid+lourd": "Bris", "froid+leger": "Grêle", "froid+rebond": "Palet", "collant+froid": "Banquise"}
 var vu: Array = []   # le Reflet se souvient des trois derniers gestes
+var solide := 1.0; var poste := Vector3.ZERO   # la part de vie d'un renfort ; la place d'un mannequin
 var elite := ""; var rythme := 0.0   # un champion de camp ; le temps que dure la cadence d'un tambourin
 var vole := 0; var cache := false   # ce que le chapardeur a pris ; le faux-coffre fait semblant
 var sonne_r := 1.6; var englue := 0.0   # combien de temps il reste sonne ; le caramel et la glu ralentissent
@@ -52,11 +57,12 @@ func _ready() -> void:
 		corps = Node3D.new(); var m := Modele.creer(q0.get("modele", genre)); corps.add_child(m)
 		for n in ["aileG", "aileD", "coeur", "corps", "brasG", "brasD", "piedG", "piedD", "armure", "couvercle", "yeux"]: var x := m.find_child(n, true, false); if x: M[n] = x
 		if genre == "fouisseur": M.butte = Modele.creer("butte"); corps.add_child(M.butte)
-	pv = q0.pv * {"": 1.0, "muraille": 2.3}.get(elite, 1.5) * (1.0 + 0.28 * rang) * (1.0 + 0.17 * (niv - 1)); pv0 = pv; add_child(corps); corps.scale = Vector3.ONE * 0.01; create_tween().tween_property(corps, "scale", Vector3.ONE * float(q0.get("taille", 1.0)), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pv = q0.pv * {"": 1.0, "muraille": 2.3}.get(elite, 1.5) * (1.0 + 0.28 * rang) * (1.0 + 0.17 * (niv - 1)) * solide; pv0 = pv; add_child(corps); corps.scale = Vector3.ONE * 0.01; create_tween().tween_property(corps, "scale", Vector3.ONE * float(q0.get("taille", 1.0)), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if sorte == "noctuelle": leve = 1.35
 	if genre == "copie": q0 = q0.duplicate(); M.yeux.position = Vector3(0, 0.72, 0.52); if not jeu.croquis.L.is_empty(): copier(jeu.croquis.L[-1].quoi)
 	armure = q0.has("armure")
-	if camp.is_empty(): fache = true; Fx.gerbe(jeu, global_position + Vector3.UP * 0.3, Color("#5a3aa8"), 16, 3.5); Sons.jouer("encre", global_position, 0.6)
+	if sorte == "mannequin": Fx.gerbe(jeu, global_position + Vector3.UP * 0.6, Color("#ecc05a"), 14, 3.0, 0.08)
+	elif camp.is_empty(): fache = true; Fx.gerbe(jeu, global_position + Vector3.UP * 0.3, Color("#5a3aa8"), 16, 3.5); Sons.jouer("encre", global_position, 0.6)
 	else:
 		aller("flane"); flane = global_position; _plaque(); if sorte == "epouvantail": cache = true
 		if sorte == "coffre": cache = true; M.vrai = Modele.creer("coffre"); corps.add_child(M.vrai); corps.get_child(0).visible = false
@@ -76,7 +82,7 @@ func _champion() -> void: # plus grand, plus fort, et il porte un nom
 	q0 = q0.duplicate(); q0.nom = "%s %s" % [q0.nom, TITRES[elite]]; q0.xp = roundi(q0.xp * 2.4); q0.eclats = int(q0.get("eclats", 2)) + 5; q0.taille = float(q0.get("taille", 1.0)) * (1.30 if elite == "muraille" else 1.16); q0.haut *= 1.2; q0.force *= 1.15
 func _sauter() -> void: # le Petard : il emporte ses voisins, et Haru s'il reste la
 	var p := global_position; var j = jeu; var f := Etat.force(); Fx.cercle(j, p + Vector3.UP * 0.08, 3.0, Color("#ff7a2a")).create_tween().tween_interval(0.8); var c: MeshInstance3D = j.get_child(-1); Sons.jouer("flamme", p)
-	j.get_tree().create_timer(0.85, false).timeout.connect(func() -> void:
+	j.plus_tard(0.85, func() -> void:
 		if is_instance_valid(c): c.queue_free()
 		if not j.joue: return
 		Sons.jouer("boum", p); Fx.onde(j, p, 3.0, Color("#ff9a3a"), 0.4); Fx.gerbe(j, p + Vector3.UP * 0.5, Color("#ffb84a"), 36, 8.0, 0.15, 0.8, -3.0); j.choc(0.04, 0.3); if j.heros.global_position.distance_to(p) < 3.0: j.heros.recevoir(Etat.vie_max() * 0.16, p, true)
@@ -179,7 +185,7 @@ func _figer() -> void: # FROID : une statue de glace. Le premier coup lourd la b
 	jeu.astuce("froid", "Gelé ! Un coup lourd le brisera net. Les plus gros sont seulement ralentis.")
 func fonce() -> bool: return mode == "ricoche" or (mode == "coup" and (sorte in ["bogue", "gomme", "rature", "bernicle", "cornu"] or geste == 1)) and v_reel() > 3.0
 func v_reel() -> float: return Vector2(velocity.x, velocity.z).length()
-func saisissable() -> bool: return vivant and mode in ["sonne", "vole", "tombe"] and large < 0.3 and not armure and not genre in ["pilier", "brute"] and sorte != "souchard" # la Poigne ne souleve pas les plus gros
+func saisissable() -> bool: return sorte != "mannequin" and vivant and mode in ["sonne", "vole", "tombe"] and large < 0.3 and not armure and not genre in ["pilier", "brute"] and sorte != "souchard" # la Poigne ne souleve pas les plus gros
 func empoigne() -> void: _jeton(); aller("tenu"); fache = true; velocity = Vector3.ZERO; leve = 0.0; corps.position.y = 0.0; if a: a.jouer("chute", 1.6)
 func lache() -> void: corps.get_child(0).rotation.z = 0.0; aller("sonne"); sonne_r = 0.7
 func projete(u: Vector3, f: float) -> void: # lance comme un sac de noix : il renverse les autres
@@ -194,7 +200,7 @@ func _lancer(v: float, f: float, d: float) -> void: # projete contre les murs et
 func _plaque() -> void: # nom, niveau et vie : rouge si elle est bien plus forte que Haru
 	plaque = Label3D.new(); plaque.text = "Niv. %d  %s" % [niv, q0.nom]; plaque.font_size = 40; plaque.pixel_size = 0.0055; plaque.outline_size = 14; plaque.outline_modulate = Color(0.12, 0.07, 0.24); plaque.billboard = BaseMaterial3D.BILLBOARD_ENABLED; plaque.position.y = q0.haut + 0.32; add_child(plaque)
 	jauge = MeshInstance3D.new(); var b := QuadMesh.new(); b.size = Vector2(1.0, 0.09); jauge.mesh = b; var m := ShaderMaterial.new(); m.shader = load("res://shaders/jauge.gdshader"); jauge.material_override = m; jauge.position.y = q0.haut + 0.10; jauge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(jauge)
-func centre() -> Vector3: return global_position + Vector3.UP * ({"souchard": 1.1, "epouvantail": 1.1}.get(sorte, 0.55) + leve)
+func centre() -> Vector3: return global_position + Vector3.UP * ({"souchard": 1.1, "epouvantail": 1.1, "mannequin": 0.95}.get(sorte, 0.55) + leve)
 func param(p: String, v: Variant) -> void: Modele.param(corps, p, v)
 func aller(m: String) -> void:
 	if cache and m != "flane": _demasquer()
@@ -209,7 +215,7 @@ func sceller(e: String) -> void:
 	jeu.fil.mot(self, e)
 	if genre == "gluau" and e == "collant": Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Même pas mal", Color("#e2f58a"), 0.8); jeu.astuce("gluau", "Un gluau EST de la glu : COLLANT ne lui fait rien. Essaie de le cuire."); return
 	if vole > 0 and e == "collant": _rendre(2); aller("sonne"); sonne_r = 3.0
-	if apres_r > 0.0 and e != "": Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "...", Color("#cfc6e8"), 0.8); return
+	if apres_r > 0.0 and e != "": Fx.chiffre(jeu, centre() + Vector3.UP * 0.8, "Se remet : %d s" % ceili(apres_r), Color("#cfc6e8"), 0.8); return
 	if essence != "" and e != "" and essence != e: _reaction(essence, e); return
 	fache = true; if e == "brulant": voile = 0
 	essence = e; ess_t = {"leger": 4.2, "lourd": 7.0, "rebond": 7.0, "brulant": 6.0, "collant": 8.0 if Etat.equip.charme == "caillou_zita" else 5.0, "froid": 5.4 if Etat.equip.charme == "sifflet" else 3.6}.get(e, 0.0) * (1.4 if Etat.rang("e2") > 0 else 1.0) * (1.5 if Etat.rang("e7") > 0 else 1.0); param("teinte", _teinte()); Sons.jouer("sceau", global_position)
@@ -282,6 +288,9 @@ func _physics_process(dt: float) -> void:
 			if genre in ["archer", "chaman"]: # ils reculent, et tournent autour
 				v = (d.normalized() * vit if l > 9.0 else (-d.normalized() * vit if l < 5.0 else Vector3.ZERO)) + d.normalized().cross(Vector3.UP) * cote * vit * 0.4; if is_on_wall(): cote = -cote if fmod(t, 1.0) < dt else cote
 				if genre == "chaman" and pouvoir <= 0.0 and jeu.vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o != self and o.voile == 0): aller("chant"); a.jouer("joie", 1.3, 0.1, true); Sons.jouer("magie", global_position, 0.6)
+			elif sorte == "mannequin": # il revient toujours a sa place
+				var r := (poste - global_position) * Vector3(1, 0, 1); if r.length() > 0.35: v = r.normalized() * vit; pause = maxf(pause, 0.4)
+				if genre == "mannequin": pause = 1.0
 			elif genre == "epouvantail": v = d.normalized() * vit if l > 9.0 else (-d.normalized() * vit if l < 3.4 else Vector3.ZERO)
 			elif genre == "tambourin": # il reste derriere, et donne la cadence
 				var seul: bool = not jeu.vivants().any(func(o: Node3D) -> bool: return o is Ennemi and o != self and o.genre != "tambourin" and o.global_position.distance_to(global_position) < 13.0)
@@ -536,6 +545,9 @@ func _animer(v: Vector3, dt: float) -> void:
 			var k := 1 - exp((-22.0 if mode == "coup" else -9.0) * dt); var leve_: float = {"elan": 1.3, "coup": -0.3, "sonne": -0.9}.get(mode, 0.12 * sin(phase * 3.0)) as float if not cache else 0.0; var av: float = 1.3 if mode == "coup" else 0.0
 			M.brasD.rotation.z = lerpf(M.brasD.rotation.z, -leve_, k); M.brasD.rotation.y = lerpf(M.brasD.rotation.y, av, k); M.brasG.rotation.z = lerpf(M.brasG.rotation.z, leve_ * 0.8, k); M.brasG.rotation.y = lerpf(M.brasG.rotation.y, -av, k)
 			c.position.y = 0.45 * absf(sin(phase * 6.0)) * minf(1.0, v.length()); c.rotation.z = 0.03 * sin(phase * 1.3) if cache else (0.20 * sin(phase * 11.0) if mode == "sonne" else 0.10 * sin(phase * 6.0) * minf(1.0, v.length())); if M.has("corps"): M.corps.rotation.y = 0.0 if cache else 0.25 * sin(phase * 2.0)
+		"mannequin": # il se balance sur son piquet, et se redresse
+			var k := 1 - exp(-12 * dt); var am := {"sonne": 0.30, "touche": 0.42, "elan": 0.05, "tombe": 0.3}.get(mode, 0.025) as float; M.corps.rotation.z = lerpf(M.corps.rotation.z, am * sin(phase * (16.0 if am > 0.1 else 2.0)) * (exp(-2.0 * t) if mode == "touche" else 1.0), k); M.corps.rotation.x = lerpf(M.corps.rotation.x, -0.5 if mode == "touche" and t < 0.12 else 0.0, k)
+			var tw := {"elan": -1.1 * minf(1.0, t / prep), "coup": 1.9 * clampf(1.0 - t * 1.6, 0.0, 1.0)}.get(mode, 0.0) as float; c.rotation.y = lerp_angle(c.rotation.y, tw if mode != "ricoche" else c.rotation.y + dt * 14.0, 1 - exp(-24 * dt) if mode != "ricoche" else 1.0); var av := {"elan": 0.7, "coup": -1.2}.get(mode, 0.0) as float; M.brasD.rotation.y = lerpf(M.brasD.rotation.y, av, k); M.brasG.rotation.y = lerpf(M.brasG.rotation.y, -av * 0.4, k); c.position.y = 0.16 * absf(sin(phase * 8.0)) * minf(1.0, v.length())
 		"tambourin":
 			var k := 1 - exp(-18 * dt); var bat := {"rythme": 1.0, "elan": 1.4, "coup": 0.4}.get(mode, 0.25 if mode != "sonne" else 0.0) as float; var s := sin(phase * (17.5 if mode in ["rythme", "elan"] else 7.0))
 			M.brasG.rotation.x = lerpf(M.brasG.rotation.x, (-0.5 + 0.7 * s) * bat, k); M.brasD.rotation.x = lerpf(M.brasD.rotation.x, (-0.5 - 0.7 * s) * bat, k); var al := minf(1.0, v.length()); M.piedG.rotation.x = 0.6 * sin(phase * 10.0) * al; M.piedD.rotation.x = -0.6 * sin(phase * 10.0) * al
@@ -614,6 +626,7 @@ func partir() -> void: # le camp se vide sans bruit
 	restituer(); vivant = false; _jeton(); if cercle: cercle.queue_free(); cercle = null
 	jeu.ennemis.erase(self); var w := create_tween(); w.tween_property(corps, "scale", Vector3.ONE * 0.01, 0.3); w.tween_callback(queue_free)
 func _fin() -> void:
+	if sorte == "mannequin": pv = 1.0; return # la paille ne craint rien
 	if _coucher(): return
 	vivant = false; _jeton(); _rendre(2); if cercle: cercle.queue_free(); cercle = null
 	if plaque: plaque.queue_free(); jauge.queue_free()

@@ -296,7 +296,7 @@ func e_quetes() -> void:
 	for id: String in Butin.COFFRES:
 		var q: Array = Butin.COFFRES[id]; await poser(Vector3(q[0] + 1.0, 0, q[1])); await agir(); await im(40); ok(Etat.fait(id), "%s ouvert" % id)
 	j.garder(); Etat.quetes.suivie = "ambre"; j.garder(); var av := JSON.stringify([Etat.quetes, Etat.sac], "", true); Etat.neuf(); Etat.charger(); if JSON.stringify([Etat.quetes, Etat.sac], "", true) != av: print("   ", av, "\n   ", JSON.stringify([Etat.quetes, Etat.sac], "", true))
-	ok(JSON.stringify([Etat.quetes, Etat.sac], "", true) == av, "quetes gardees dans la sauvegarde"); j.hud.ouvrir("carnet:quetes"); await im(3); ok(j.hud.options().size() == Carnet.N + 6, "six quetes dans le carnet"); j.fermer()
+	ok(JSON.stringify([Etat.quetes, Etat.sac], "", true) == av, "quetes gardees dans la sauvegarde"); j.hud.ouvrir("carnet:quetes"); await im(3); var kk: Carnet = j.hud.carnet; kk.finies = false; var nq := kk.liste().size(); kk.finies = true; nq += kk.liste().size(); kk.finies = false; ok(nq == 6 and j.hud.options().size() > Carnet.N, "six quetes dans le carnet (%d)" % nq); j.fermer()
 func e_film() -> void:
 	j.auto = false; j.hud.ecran = ""; j.ouverture(); j.auto = true; await get_tree().create_timer(2.0).timeout; ok(j.cine != null and j.cine.k == 0, "la cinematique commence"); await get_tree().create_timer(42.0).timeout; ok(j.cine == null and j.joue, "elle finit seule"); await parler(); await im(120); await parler(); ok(Etat.fait("epee") and not j.heros.bloque, "et le jeu commence")
 	j.quitter_titre(); await im(20); j.auto = false; j.ouverture(); j.auto = true; await get_tree().create_timer(3.0).timeout; j.cine.passer(); await im(3); ok(j.cine != null, "une seule touche ne coupe pas"); j.cine.passer(); await im(5); ok(j.cine == null and j.joue, "deux touches passent la cinematique")
@@ -702,7 +702,13 @@ func e_fraude() -> void: # les raccourcis et les pieges trouves a la relecture
 	ok(j.plus_proche(h.global_position, 30.0, Vector3.ZERO) != e, "Nilwen ne vise pas un coffre"); e.sceller("leger"); await im(6); ok(not e.cache, "LEGER le demasque")
 	await net(); await colle(TAGS3 + ["encre", "n_vu", "r_trou", "r_fin", "b_fin", "ens_1", "ens_2"], Vector3(112, 3.2, -10)); Etat.quetes["enseignes"] = {"e": 1, "n": 0}; j.quetes.suivie = "enseignes"; ok(j.but().x < -100.0, "la boussole passe a Sylverine")
 	for id in Quetes.L: Etat.quetes[id] = {"e": 1, "n": 0}
-	j.carnet("quetes"); await im(20); var c: Array = j.hud.carnet.cases() if j.hud.get("carnet") != null else []; ok(c.is_empty() or c.size() >= Quetes.L.size(), "toutes les quetes sont dans le carnet (%d)" % c.size()); await fermer()
+	j.carnet("quetes"); await im(20); var kk: Carnet = j.hud.carnet; var c := {}
+	for f in [false, true]:
+		kk.finies = f
+		for g in 6:
+			kk.qpage = g
+			for q: Array in kk.cases(): if q[3] == "quete": c[q[4]] = true
+	var pris := Quetes.L.keys().filter(func(id: String) -> bool: return j.quetes.etat(id) > 0).size(); kk.finies = false; kk.qpage = 0; ok(pris > 0 and c.size() == pris, "toutes les quetes sont dans le carnet (%d sur %d)" % [c.size(), pris]); await fermer()
 # ---------------------------------------------------------------- chapitre 5 : la lune
 const LU0 := ["b_croute", "b_porte", "b_babiole", "b_poisse", "b_enseigne", "b_aveu", "colle_dit", "r_vu", "r_dit0", "r_dit1", "r_dit2", "r_dit3", "r_pik", "r_fin", "b_fin", "m_fin", "mondes", "encre"]
 const LU1 := ["l_appel", "l_toile_c", "l_toile", "l_mamie", "l_deux", "l_braise", "l_filin", "l_plans", "l_lanterne", "l_vu", "l_village", "l_virgule"]; const LU2 := ["miroir", "l_rive", "l_parvis_c", "l_parvis"]; const FE := ["f_vu", "f_hall", "f_dit1", "f_dit2", "f_dit3"]
@@ -1880,3 +1886,69 @@ func e_steppequetes() -> void:
 	print("   ", Etat.quetes); ok(j.quetes.etat("lancer") == 2 and Etat.a("brassard") == 1, "le brassard"); ok(j.quetes.etat("baguettes") == 2 and Etat.a("baguettes") == 0, "les baguettes rendues"); ok(j.quetes.etat("cornus") == 2 and Etat.a("corne") >= 4, "les cornes de Bolo")
 	h.global_position = j.pnj.bolo.global_position + Vector3(1.5, 0.1, 0); await im(6); await agir(); await parler(); await im(10); ok(j.hud.ecran == "etabli:bolo", "la marmite s'ouvre"); j.fermer()
 	await steppe(["t_vu", "t_oumra"], Vector3(262, 0, -3)); paisible(); Etat.equip.charme = ""; await net(); h.global_position = j.monde.au_sol(Vector3(262, 0, -2)); var e: Ennemi = await bete("brute", 6.0); fige(e); await lancer("jarre", e.global_position); var a := 9999.0 - e.pv; e.pv = 9999.0; Etat.equip.charme = "brassard"; await lancer("jarre", e.global_position); var b := 9999.0 - e.pv; ok(b > a * 1.05, "le brassard renforce (%.0f puis %.0f)" % [a, b])
+
+# ---------------------------------------------------------------- 0.19 : le confort
+func e_entrainement() -> void:
+	await partie(T + ["carnet_dit", "faille_dit", "lumi_dit"], ["leger", "lourd", "brulant"], Atelier.ECRITEAU + Vector3(0.4, 0.2, -1.2)); await parler(3); paisible(); var h := j.heros; var A: Atelier = j.atelier; var xp := Etat.xp; var sac := Etat.sac.duplicate(); var ecl := Etat.eclats; await im(20)
+	ok(j.proche.get("txt", "") == "S'entraîner", "l'ecriteau propose de s'entrainer : " + str(j.proche.get("txt", ""))); await agir(); await im(60); ok(A.actif and A.paille.size() == 3 and not A.decor[0].visible, "trois mannequins"); ok(j.objectif().begins_with("À essayer"), "l'objectif : " + j.objectif()); ok(not j.en_combat(), "la musique du village reste")
+	var m := A.paille[0]; h.global_position = m.poste + Vector3(1.6, 0.1, -0.4); h.velocity = Vector3.ZERO; await im(20); for k in 40: h.e.coup("coup"); await im(6)
+	ok(A.mieux > 30.0 and m.vivant and m.pv == m.pv0, "une serie de %d degats, et il tient" % A.mieux); await im(260); ok(m.global_position.distance_to(m.poste) < 0.7, "il revient a sa place (%.2f)" % m.global_position.distance_to(m.poste))
+	for q: Array in [["leger", "lourd"], ["brulant", "leger"], ["brulant", "lourd"]]: m.apres_r = 0.0; m.essence = ""; m.sceller(q[0]); await im(20); m.sceller(q[1]); await im(200); var L := [q[0], q[1]]; L.sort(); ok(Etat.fait("re_" + "+".join(L)) and m.vivant, "reaction " + Ennemi.REACTIONS["+".join(L)])
+	ok(A.a_essayer() == "", "plus rien a essayer avec trois mots : " + j.objectif()); Etat.magie = 0.0; await im(180); ok(Etat.magie > Etat.magie_max() * 0.7, "la magie revient")
+	var b := A.paille[2]; Etat.vie = 40.0; h.global_position = b.poste + Vector3(-1.5, 0.1, 0); h.velocity = Vector3.ZERO; var touches := 0; var vu := false
+	for k in 900:
+		if b.mode == "elan": vu = true
+		if h.mode == "touche": touches += 1
+		await im(1)
+	ok(vu and touches > 0 and Etat.vie >= 40.0, "le boxeur touche sans blesser (vie %d)" % Etat.vie)
+	var contre := false; for k in 1500:
+		if b.mode == "elan" and b.t > b.prep - 0.22 and h.mode == "libre": h.corps.rotation.y = atan2(b.global_position.x - h.global_position.x, b.global_position.z - h.global_position.z); h.e.coup("coup")
+		elif h.global_position.distance_to(b.global_position) > 1.8 and h.mode == "libre": h.global_position = b.global_position + Vector3(-1.5, 0.1, 0)
+		if b.mode == "sonne": contre = true; break
+		await im(1)
+	ok(contre, "on peut s'exercer au contre"); ok(A.a_lancer.size() >= 2, "de quoi lancer : %d" % A.a_lancer.size()); A.a_lancer[0].etat = "casse"; await im(300); ok(A.a_lancer.size() >= 2 and A.a_lancer.all(func(o: Dictionary) -> bool: return o.etat != "casse"), "ca revient")
+	ok(Etat.xp == xp and Etat.eclats == ecl, "ni experience ni eclats"); ok(Etat.sac == sac, "rien dans le sac")
+	h.global_position = Vector3(-7.0, 0.2, 10.9); h.velocity = Vector3.ZERO; await im(20); await agir(); await im(60); ok(not A.actif and A.decor[0].visible and not j.vivants().any(func(e: Node3D) -> bool: return e is Ennemi and e.sorte == "mannequin") and j.objets.L.filter(func(o: Dictionary) -> bool: return o.tmp).is_empty(), "tout est range")
+	A.commencer(); await im(20); h.global_position = Vector3(3, 0.2, 38); await im(60); ok(not A.actif, "partir finit l'entrainement"); A.commencer(); j.heros.global_position = Atelier.CENTRE; j._remettre(); await im(5); ok(not A.actif and j.ennemis.is_empty() and A.decor[2].visible, "une autre partie : tout est remis"); await im(60)
+	h.global_position = Vector3(-8.2, 0.2, 14.9); h.velocity = Vector3.ZERO; await im(20); await aller(Vector3(-8.2, 0, 19.0), 0.4, 3, false); ok(h.global_position.z < 16.6, "on ne traverse pas les mannequins (%.1f)" % h.global_position.z)
+func clavier(k: int, b: bool) -> void: var ev := InputEventKey.new(); ev.physical_keycode = k; ev.pressed = b; Input.parse_input_event(ev)
+func bout(b: int, p: bool) -> void: var ev := InputEventJoypadButton.new(); ev.button_index = b; ev.pressed = p; ev.pressure = float(p); Input.parse_input_event(ev)
+func e_roue() -> void:
+	await partie(T + ["carnet_dit", "faille_dit", "lumi_dit"], MOTS, Vector3(3, 0.2, 38)); await parler(3); paisible(); var h := j.heros; var R: Roue = j.roue; j.auto = false; Etat.choisi = 0; await im(20)
+	clavier(KEY_R, true); await im(5); clavier(KEY_R, false); await im(8); ok(Etat.courante() == "lourd" and not R.ouverte, "un appui court : le mot suivant (%s)" % Etat.courante())
+	clavier(KEY_R, true); await im(40); ok(R.ouverte and Engine.time_scale < 0.5, "garder appuye : la roue, et le temps ralentit"); var la := j.lacet; R.glisser(Vector2(-20, 60)); R.glisser(Vector2(-20, 60)); await im(3); ok(R.entrees()[R.sel][0] == "collant", "la souris vise : " + str(R.entrees()[R.sel][0])); ok(j.lacet == la, "la camera ne tourne pas"); clavier(KEY_R, false); await im(5); ok(Etat.courante() == "collant" and not R.ouverte and Engine.time_scale == 1.0, "relacher choisit : " + Etat.courante())
+	for i in MOTS.size(): # a la manette, chaque mot
+		bout(JOY_BUTTON_LEFT_SHOULDER, true); await im(30); var a := i * TAU / MOTS.size(); axe(JOY_AXIS_RIGHT_X, sin(a)); axe(JOY_AXIS_RIGHT_Y, -cos(a)); await im(6); axe(JOY_AXIS_RIGHT_X, 0.0); axe(JOY_AXIS_RIGHT_Y, 0.0); await im(4); bout(JOY_BUTTON_LEFT_SHOULDER, false); await im(6); ok(Etat.courante() == MOTS[i], "manette : " + MOTS[i])
+	bout(JOY_BUTTON_LEFT_SHOULDER, true); await im(30); axe(JOY_AXIS_LEFT_Y, -1.0); await im(6); var p := h.global_position; await im(40); ok(h.global_position.distance_to(p) < 0.1, "Haru ne court pas pendant le choix"); axe(JOY_AXIS_LEFT_Y, 0.0); bout(JOY_BUTTON_B, true); await im(4); bout(JOY_BUTTON_B, false); await im(4); ok(not R.ouverte and Engine.time_scale == 1.0, "B annule"); bout(JOY_BUTTON_LEFT_SHOULDER, false); await im(6); ok(Etat.courante() == "lie", "et le mot n'a pas change")
+	clavier(KEY_R, true); await im(30); j.hud.dire([["nilwen", "Haru ?"]]); await im(4); ok(not R.ouverte and Engine.time_scale == 1.0, "un dialogue ferme la roue"); clavier(KEY_R, false); j.hud.suite(); j.hud.suite(); await im(10)
+	clavier(KEY_R, true); await im(30); j.pause(); await im(4); ok(not R.ouverte and Engine.time_scale == 1.0, "la pause aussi"); clavier(KEY_R, false); j.fermer(); await im(10)
+	Etat.essences.append("encore"); Etat.croquis = ["caisse", "planche", "bolet"]; ok(R.entrees().size() == 10, "les croquis sont dans la roue"); clavier(KEY_R, true); await im(30); R.sel = 8; clavier(KEY_R, false); await im(6); ok(Etat.courante() == "encore" and Etat.trait_ == 1, "directement la planche"); Etat.essences = ["leger"]; Etat.choisi = 0; Etat.croquis = []; clavier(KEY_R, true); await im(40); ok(not R.ouverte, "un seul mot : pas de roue"); clavier(KEY_R, false); await im(6)
+	h.e.dir = Vector2.ZERO; j.auto = true
+func e_confort() -> void:
+	# le sceau en sursis
+	await partie(T + ["porte", "c_canal", "sceau", "carnet_dit"], ["leger", "lourd"], Vector3(12, 0.2, -50)); await parler(3); paisible(); var h := j.heros; var c := j.choses[1]; var r := j.choses[2]; j.posees.clear(); while j.posees.size() < Etat.sceaux(): j.posees.append(r)
+	r.sceller("leger"); h.global_position = c.global_position + Vector3(0, 0, 2.6); j.lacet = 0.0; h.corps.rotation.y = PI; await im(10); ok(j.visee == c and j.sursis.visible and j.sursis.global_position.distance_to(r.centre()) < 3.0, "on voit lequel va s'effacer"); j.posees.clear(); await im(4); ok(not j.sursis.visible, "sinon rien")
+	# toutes les quetes finies, page par page
+	for id: String in Quetes.L: Etat.quetes[id] = {"e": 2, "n": 9}
+	j.carnet("quetes"); await im(4); var K: Carnet = j.hud.carnet; ok(K.liste().is_empty(), "rien en cours"); await clic("Quêtes terminées"); var vues := {}
+	for k in 5: for q: Array in K.cases(): if q[3] == "quete": vues[q[4]] = q[2]
+	var n0 := K.cases().filter(func(q: Array) -> bool: return q[3] == "quete").size()
+	for k in 4:
+		await clic("Page"); for q: Array in K.cases(): if q[3] == "quete": vues[q[4]] = q[2]
+	ok(n0 == 12 and vues.size() == Quetes.L.size(), "%d quetes finies, toutes visibles" % vues.size()); await clic("Quêtes en cours"); ok(not K.finies, "retour aux quetes en cours"); j.fermer()
+	# le depart, et les champions
+	j.auto = false; j.titre(); await im(5); await clic("Nouvelle partie"); if j.hud.ecran == "titre": await clic("Effacer")
+	ok(j.hud.ecran == "depart", "on choisit ses combats"); await im(4); await clic("Tranquille"); await im(10); ok(Etat.dur() == 0 and j.cine != null, "combats tranquilles, et l'histoire commence"); j.cine.passer(); j.cine.passer(); await im(20); j.auto = true; Etat.reglages.combats = 0.5; await parler(4)
+	await steppe(["t_vu", "t_oumra"], Vector3(240, 0, -28)); paisible(); var s := 0
+	for k in 60: # sans le robot, un seul champion au plus
+		j.auto = false; for id: String in ["pierres", "parvis"]: j.camps._peupler(id)
+		j.auto = true; var n := 0
+		for e in j.ennemis: if e is Ennemi and e.elite != "": n += 1
+		s = maxi(s, n); j.camps.vider(); j.camps.vider()
+	ok(s == 1, "jamais deux champions ensemble (%d)" % s)
+	# les renforts, et ce qui ne doit pas passer dans une autre partie
+	j.combat = {"id": "vieux"}; j.naitre("tambourin", Vector3(240, 0, -28), 15, 0.55); var t: Ennemi = j.ennemis[-1]; await im(4); ok(t.niv == 15 and t.pv0 > 170 and t.pv0 < 190, "un renfort de niveau 15 : %d points de vie" % t.pv0); j.combat = {}; await net()
+	await steppe(["t_vu", "t_oumra", "t_tam1", "t_tam2"], Vector3(262, 0, -47)); j.steppe._frappe({"ess": "", "g": "boulet"}, 2); ok(Etat.fait("t_tam3"), "troisieme tambour"); j.auto = true; j.nouvelle(); await im(400); ok(not Etat.fait("t_cercle"), "le Grand Cercle ne s'ouvre pas dans une autre partie"); await parler(5)
+	# les gros rochers reviennent tant que le tambour est muet
+	await steppe(["t_vu", "t_oumra", "t_tam1", "t_tam2", "poigne"], Vector3(266, 0, -53)); paisible(); for o in j.objets.L: if o.g == "boulet": o.etat = "casse"; o.t = 0.0; o.n.visible = false
+	await im(260); ok(j.objets.L.any(func(o: Dictionary) -> bool: return o.g == "boulet" and o.etat == "pose"), "un rocher est revenu")

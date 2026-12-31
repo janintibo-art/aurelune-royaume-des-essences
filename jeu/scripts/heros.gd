@@ -139,7 +139,8 @@ func _actions(d: Vector2, sol: bool) -> void:
 		if not sol and air > 0.28 and e.prendre("lourd"): _plonger(); return
 		if sol and e.prendre("lourd"): _frapper("lourd"); return
 		if e.prendre("croissant"): _croissant(); return
-	if e.prendre("changer"): Etat.tourner(1); Sons.jouer("nav", global_position, 0.6)
+	if e.prendre("changer"):
+		Etat.tourner(1); Sons.jouer("nav", global_position, 0.6); if Etat.essences.size() > 2: jeu.astuce("roue", "Garde %s appuyé : la roue des Essences s'ouvre, et tu choisis directement ton mot." % jeu.hud.nom_touche("changer"))
 	if e.prendre("sceller") and not Etat.essences.is_empty(): jeu.sceller()
 	if e.prendre("lumignons"): lumignons()
 func _esquiver(d: Vector2) -> void:
@@ -234,7 +235,7 @@ func recevoir(d: float, de: Vector3, gros := false) -> bool:
 		if mode == "esquive" and parfait <= 0.0: parfait = 1.0; Etat.magie = minf(Etat.magie_max(), Etat.magie + 5); Fx.chiffre(jeu, global_position + Vector3.UP * 1.7, "Esquive parfaite !", Color("#8ff6ff"), 0.8); Sons.jouer("parfait", global_position); jeu.ralenti(); gagner_unisson(14.0); riposte = 3.0 if Etat.rang("l3") > 0 else 0.0; _contretemps()
 		return false
 	if jeu.lumi.parer(de): invincible = 0.7; combat = 4.0; return false
-	d = jeu.lumi.adoucir(d * (1.0 - Etat.garde()) * [0.6, 1.0, 1.4][Etat.dur()]); Etat.vie -= d; combat = 4.0; invincible = 0.7; t = 0.0; elan = ((global_position - de) * Vector3(1, 0, 1)).normalized() * (9.0 if gros else 5.0); tourner_vers(de); corps.eclairer(Color(1, 0.25, 0.2, 0.9)); Fx.eclair(jeu, global_position + Vector3.UP * 0.9, Color("#ff6a4a"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 1.5, str(roundi(d)), Color("#ff8a7a"), 0.9); Sons.jouer("aie", global_position); jeu.choc(0.05, 0.22)
+	d = jeu.lumi.adoucir(d * (1.0 - Etat.garde()) * [0.6, 1.0, 1.4][Etat.dur()]); Etat.vie -= d; combat = 4.0; invincible = 0.7; t = 0.0; elan = ((global_position - de) * Vector3(1, 0, 1)).normalized() * (9.0 if gros else 5.0); tourner_vers(de); corps.eclairer(Color(1, 0.25, 0.2, 0.9)); Fx.eclair(jeu, global_position + Vector3.UP * 0.9, Color("#ff6a4a"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 1.5, str(roundi(d)) if d > 0.0 else "Touché !", Color("#ff8a7a"), 0.9); Sons.jouer("aie", global_position); jeu.choc(0.05, 0.22)
 	if Etat.vie <= 0.0 and Etat.rang("c5") > 0 and lueur <= 0.0: lueur = 120.0; Etat.vie = Etat.vie_max() * 0.3; invincible = 1.6; Fx.onde(jeu, global_position, 3.0, Color("#ffe08a"), 0.7); Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Dernière lueur !", Color("#ffe08a"), 1.0); Sons.jouer("ronde", global_position)
 	elif Etat.vie > 0.0 and Etat.vie < Etat.vie_max() * 0.25 and Etat.rang("n5") > 0 and aide <= 0.0 and jeu.nilwen.visible: aide = 45.0; Etat.vie += Etat.vie_max() * 0.3; Fx.onde(jeu, global_position, 2.4, Color("#8fe6a0"), 0.6); Fx.chiffre(jeu, global_position + Vector3.UP * 1.9, "Tiens bon, Haru !", Color("#a8f0b8"), 0.9); Sons.jouer("apprendre", global_position, 0.6)
 	if Etat.vie <= 0.0: Etat.vie = 0.0; mode = "ko"; corps.jouer("ko", 1.0, 0.05, true); corps.mine(1); jeu.defaite()

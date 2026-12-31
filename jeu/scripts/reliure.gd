@@ -122,7 +122,7 @@ func histoire(p: Vector3) -> bool:
 	return false
 func sceau() -> void:
 	Etat.faire("v_ciseau"); Etat.ajouter("coeur", 2); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
-	jeu._xp(1900); jeu.semer_eclats(SALLE + Vector3(0, 1, 6), 40); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique(jeu._air()); await get_tree().create_timer(3.0, false).timeout
+	jeu._xp(1900); jeu.semer_eclats(SALLE + Vector3(0, 1, 6), 40); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique(jeu._air()); if not await jeu.patiente(3.0): return
 	if not jeu.joue or not Etat.fait("v_ciseau"): return
 	jeu.ciel.placer(); jeu.hud.dire([["ciseau", "Ça tient ?"], ["haru", "Ça tient. On a laissé un peu de jeu. Sinon, ça craque."], ["ciseau", "Ce n'est pas droit."], ["haru", "Non."], ["ciseau", "...Et ce n'est pas mal coupé ?"], ["haru", "Ce n'est pas coupé du tout."], ["nilwen", "Clic. Il a fait clic. Je crois qu'il pleure."],
 		["haru", "Viens. Tous les matins, quelqu'un ouvre sa boîte à couture et passe la main au fond. Elle te cherche."], ["ciseau", "Elle a dit que c'était bien ?"], ["haru", "Ça, c'est à elle de te le dire."]], func() -> void:

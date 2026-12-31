@@ -96,7 +96,7 @@ func _presence(la: bool) -> void: actif = la and not (genre in ["brasero", "lamp
 func _refus(s: String) -> void: Sons.jouer("non", global_position); jeu.hud.toast(s); secoue = 0.3
 func _consumer() -> void: # la glace fond pour de bon ; la caisse brule, puis revient a sa place
 	actif = false; Fx.gerbe(jeu, global_position + Vector3.UP * demi.y, COULEURS.brulant, 24, 4.5); var w := create_tween(); w.tween_property(self, "fonte", 1.0, 1.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); w.tween_callback(func() -> void: if not actif: _presence(false))
-	if genre == "caisse": Sons.jouer("flamme", global_position); get_tree().create_timer(5.0, false).timeout.connect(func() -> void: if not actif: sceller_doux(); jeu.posees.erase(self); position = depart; vy = 0.0; fonte = 0.0; _presence(true); Fx.gerbe(jeu, depart, Color("#efe6cf"), 14, 3))
+	if genre == "caisse": Sons.jouer("flamme", global_position); jeu.plus_tard(5.0, func() -> void: if not actif: sceller_doux(); jeu.posees.erase(self); position = depart; vy = 0.0; fonte = 0.0; _presence(true); Fx.gerbe(jeu, depart, Color("#efe6cf"), 14, 3))
 func revenir() -> void: # la cloche : retour au depart, meme pour ce qui roule
 	jeu.posees.erase(self); sceller_doux(); vy = 0.0; attend = 0.0; if position.distance_to(depart) < 0.3: return
 	Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); sync_to_physics = false; position = depart; Fx.gerbe(jeu, global_position, Color("#efe6cf"), 16, 3.0); await get_tree().physics_frame; await get_tree().physics_frame; if not tenu(): sync_to_physics = genre in ["radeau", "wagonnet", "nacelle"]

@@ -84,17 +84,21 @@ func cases() -> Array: # [nom, action, place, genre, id]
 				for i in 3: c.append([Lumi.L[Etat.equipe[i]].nom, _placer.bind(i), Rect2(p + Vector2(46 + i * 148, 84), Vector2(138, 138)), "place", Etat.equipe[i]])
 				var ks: Array = Lumi.L.keys(); for i in ks.size(): c.append([Lumi.L[ks[i]].nom if Etat.lums.has(ks[i]) else "?", _choisir.bind(ks[i]), Rect2(p + Vector2(46 + (i / 3) * 80, 292 + (i % 3) * 102), Vector2(74, 74)), "lumi", ks[i]])
 		"quetes":
-			var li := liste(); var pas := 57.0 if li.size() <= 11 else maxf(27.0, minf(39.0, 624.0 / li.size()))
+			var tout := liste(); var pages := maxi(1, ceili(tout.size() / float(PAR_PAGE))); qpage = clampi(qpage, 0, pages - 1); var li := tout.slice(qpage * PAR_PAGE, (qpage + 1) * PAR_PAGE); var pas := 57.0 if tout.size() <= 9 else 44.0
 			for id: String in li: c.append([Quetes.L[id].titre, _suivre.bind(id), Rect2(p + Vector2(46, 92 + (c.size() - N) * pas), Vector2(700, pas - 6)), "quete", id])
+			c.append([("Quêtes terminées (%d)" % _nombre(2)) if not finies else ("Quêtes en cours (%d)" % _nombre(1)), _finies, Rect2(p + Vector2(46, H - 76), Vector2(400, 50)), "bouton", ""])
+			if pages > 1: c.append(["Page %d sur %d" % [qpage + 1, pages], _qtourner, Rect2(p + Vector2(466, H - 76), Vector2(280, 50)), "bouton", ""])
 		"carte":
 			for id: String in Butin.PIERRES: var q: Vector3 = Butin.PIERRES[id].p; if Etat.fait("vu_%d" % Butin.region(q)): c.append([Butin.PIERRES[id].nom, _partir.bind(id), Rect2(lieu(q) - Vector2(27, 27), Vector2(54, 54)), "pierre", id])
 	return c
-func liste() -> Array: # d'abord celles en cours, puis les finies
+const PAR_PAGE := 12; var finies := false; var qpage := 0
+func _nombre(e: int) -> int: return Quetes.L.keys().filter(func(id: String) -> bool: return jeu.quetes.etat(id) == e).size()
+func _finies() -> void: finies = not finies; qpage = 0; h.choix = cases().size() - 1; Sons.jouer("mot", jeu.heros.global_position, 0.5); if cases()[h.choix][0].begins_with("Page"): h.choix -= 1
+func _qtourner() -> void: var n := maxi(1, ceili(liste().size() / float(PAR_PAGE))); qpage = (qpage + 1) % n; h.choix = cases().size() - 1; Sons.jouer("mot", jeu.heros.global_position, 0.5)
+func liste() -> Array: # celles en cours, ou les finies : toutes, page par page
 	var L := []
-	for e in [1, 2]: for id: String in Quetes.L: if jeu.quetes.etat(id) == e: L.append(id)
-	while L.size() > 16 and L.any(_finie): L.remove_at(L.find_custom(_finie)) # la page en montre seize : les plus anciennes finies laissent la place
+	for id: String in Quetes.L: if jeu.quetes.etat(id) == (2 if finies else 1): L.append(id)
 	return L
-func _finie(id: String) -> bool: return jeu.quetes.etat(id) == 2
 func _suivre(id: String) -> void:
 	if jeu.quetes.etat(id) == 2: dire("Cette quête est terminée.", false); return
 	jeu.quetes.suivre(id); dire("Tu suis cette quête : la boussole t'y mène." if jeu.quetes.suivie == id else "Tu reprends l'histoire principale."); jeu.garder()
@@ -292,8 +296,9 @@ func _lumi(p: Vector2, c: Array, s: Array) -> void:
 	if id in Etat.equipe: h.ecris(r.position + Vector2(0, 589), "Dans ton équipe" if s[3] == "lumi" else "Choisis-le pour le remplacer", 24, Color("#2f8a5a"), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 0, true)
 	else: var l := h.touche(r.position + Vector2(34, 562), h.nom_touche("valide")); h.ecris(r.position + Vector2(48 + l, 589), "À la place de " + Lumi.L[Etat.equipe[jeu.lumi.place]].nom, 25, Hud.ENCRE)
 func _quetes(p: Vector2, c: Array, s: Array) -> void:
-	if c.size() == N: texte(p + Vector2(60, 110), "Pas encore de quête. Les habitants qui ont besoin d'aide ont un « ! » au-dessus de la tête.", 660, 27, Hud.ENCRE)
+	if liste().is_empty(): texte(p + Vector2(60, 110), "Aucune quête terminée pour l'instant." if finies else "Pas encore de quête. Les habitants qui ont besoin d'aide ont un « ! » au-dessus de la tête.", 660, 27, Hud.ENCRE)
 	for i in range(N, c.size()):
+		if c[i][3] == "bouton": _bouton(c[i], i == h.choix); continue
 		var z: Rect2 = c[i][2]; var id: String = c[i][4]; var q: Dictionary = Quetes.L[id]; var fini: bool = jeu.quetes.etat(id) == 2; var ch := i == h.choix; h.cadre(z, Color("#fff") if ch else Color("#ffe9b8"), Color("#ff5b3e") if ch else (Color("#ff8a3a") if jeu.quetes.suivie == id else Color("#d9c08a")), 20, 5 if ch else (4 if jeu.quetes.suivie == id else 2))
 		var bas := -9.0 if z.size.y < 40.0 else 0.0; var m := z.position + Vector2(38, 25 + bas); h.draw_circle(m, 20, Hud.ENCRE); h.draw_circle(m, 16, Color("#4fc98a") if fini else (Color("#8ff6ff") if jeu.quetes.prete(id) else Color("#ffd23a"))); h.ecris(m + Vector2(-20, 10), "✓" if fini else ("?" if jeu.quetes.prete(id) else "!"), 27, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
 		h.ecris(z.position + Vector2(74, 35 + bas), q.titre, 27 if bas == 0.0 else 23, Color(Hud.ENCRE, 0.5 if fini else 1.0)); h.ecris(z.position + Vector2(0, 35 + bas), "Terminée" if fini else "%d / %d" % [jeu.quetes.nombre(id), q.n], 23, Color("#2f8a5a") if fini or jeu.quetes.prete(id) else Color("#b8703c"), HORIZONTAL_ALIGNMENT_RIGHT, z.size.x - 24, 0, true)

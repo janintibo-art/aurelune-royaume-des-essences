@@ -53,8 +53,8 @@ func _frappe(o: Dictionary, i: int) -> void:
 	if i == 1 and ess != "brulant" and not Objets.G[o.g].has("explose"): _sourd(p); jeu.hud.toast("L'encre sèche avale le choc. Et si ce que tu lances était BRÛLANT ?"); return
 	if i == 2 and not Objets.G[o.g].has("fort"): _sourd(p); jeu.hud.toast("À peine un murmure. Il faut quelque chose de vraiment lourd."); return
 	Etat.faire(TAMBOURS[i]); Sons.jouer("tambour", p, 1.0, 0.75); Sons.jouer("resolu", jeu.heros.global_position); jeu.choc(0.05, 0.35); Fx.onde(jeu, p - Vector3.UP * 1.4, 14.0, Color("#ffb84a"), 1.1); Fx.gerbe(jeu, p, Color("#5a3aa8"), 46, 8.0, 0.16, 1.1); Fx.gerbe(jeu, p, Color("#ffe27a"), 30, 6.0, 0.10, 1.2); jeu._xp(90); jeu.hud.banniere("TAMBOUR %d SUR 3" % nombre()); jeu.garder()
-	for k in 3: get_tree().create_timer(0.55 + 0.45 * k, false).timeout.connect(func() -> void: Sons.jouer("tambour", p, 0.7 - 0.12 * k, 0.75 + 0.1 * k); _tremble(R["tam%d" % i]))
-	_tremble(R["tam%d" % i]); if nombre() == 3: get_tree().create_timer(2.6, false).timeout.connect(_ouvrir)
+	for k in 3: jeu.plus_tard(0.55 + 0.45 * k, func() -> void: Sons.jouer("tambour", p, 0.7 - 0.12 * k, 0.75 + 0.1 * k); _tremble(R["tam%d" % i]))
+	_tremble(R["tam%d" % i]); if nombre() == 3: jeu.plus_tard(2.6, _ouvrir)
 func _sourd(p: Vector3) -> void: Sons.jouer("pouf", p); Fx.gerbe(jeu, p, Color("#5a3aa8"), 10, 2.5, 0.10)
 func _tremble(n: Node3D) -> void: var w := n.create_tween(); w.tween_property(n, "scale", Vector3(1.06, 0.97, 1.0), 0.05); w.tween_property(n, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 func _ouvrir() -> void:
@@ -81,9 +81,17 @@ func mecanismes(dt: float) -> void:
 	for i in CIBLES.size(): var c: bool = Etat.fait("gl_%d" % i); R["cib%d" % i].rotation.x = -0.12 if c else 0.0
 	if R.has("lum"): R.lum.light_energy = 1.3 + 0.25 * sin(jeu.t * 9.0) + 0.15 * sin(jeu.t * 23.0)
 	artif -= dt; if artif <= 0.0: artif = 0.35 if not fete else 0.2; if p.distance_to(FEU) < 40.0: Fx.gerbe(jeu, FEU + Vector3.UP * 0.7, Color("#ffb04a"), 2 if not fete else 5, 1.4, 0.07, 1.2, 2.4); if fete and randf() < 0.3: Fx.gerbe(jeu, FEU + Vector3(randf_range(-7, 7), randf_range(3, 6), randf_range(-7, 7)), [Color("#ffcb52"), Color("#ff7a3a"), Color("#35e0c0")].pick_random(), 14, 3.5, 0.10, 1.5, 1.5)
+	garnir -= dt; if garnir <= 0.0: garnir = 2.0; _garnir(p)
 	if nombre() == 3 and not Etat.fait("t_cercle") and jeu.hud.lignes.is_empty(): _ouvrir()
 	if fete: saut += dt; if saut > 0.9: saut = 0.0; Sons.jouer("tambour", FEU, 0.5, randf_range(0.8, 1.2))
 	if fete and p.distance_to(FEU) > 40.0: fete = false; remettre()
+var garnir := 0.0
+func _garnir(p: Vector3) -> void: # devant un tambour muet, ce qu'il faut lancer revient toujours
+	for i in 3:
+		var q: Vector3 = R["tam%d" % i].global_position; if Etat.fait(TAMBOURS[i]) or p.distance_to(q) > 26.0: continue
+		var bons: Array = jeu.objets.L.filter(func(o: Dictionary) -> bool: return o.p0.distance_to(q) < 30.0 and [true, Objets.G[o.g].get("ess", "") == "brulant" or Objets.G[o.g].has("explose"), Objets.G[o.g].has("fort")][i])
+		if bons.is_empty() or bons.any(func(o: Dictionary) -> bool: return o.etat != "casse" and o.n.global_position.distance_to(q) < 34.0): continue
+		bons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.p0.distance_to(q) < b.p0.distance_to(q)); jeu.objets._neuf(bons[0]); Fx.gerbe(jeu, bons[0].p0 + Vector3.UP * 0.4, Color("#ffe27a"), 16, 3.0, 0.08); Sons.jouer("pouf", bons[0].p0)
 func bouche(p: Vector3) -> bool: return not Etat.fait("t_cercle") and absf(p.z - BARRIERE.z) < 1.4 and absf(p.x - BARRIERE.x) < 5.0
 func air() -> String: return "steppe"
 func refuge() -> Vector3:
@@ -109,8 +117,7 @@ func _arrivee() -> bool: return _dire("t_oumra", [["tarak", "Halte ! Qui va là 
 func _poigne() -> bool: return _dire("poigne", [["oumra", "Deux tambours. J'ai entendu, et la marmite de Bolo aussi : elle a dansé."], ["haru", "Le troisième, aux Pierres dressées, ne bouge pas. J'ai besoin de quelque chose de plus lourd."], ["oumra", "Tu as besoin de mains. Donne. ...Petites, mais elles ont recousu des choses, ces mains-là."], ["oumra", "Écoute. On ne soulève pas une pierre. On lui demande de se lever, et on se lève avec elle. Les genoux. Le dos. Le souffle."], ["haru", "Les genoux. Le dos. Le souff... OH !"], ["yulka", "IL A SOULEVÉ TARAK !"], ["tarak", "Je confirme. Je suis en l'air."], ["oumra", "Voilà. C'est la Poigne. Les gros rochers t'obéiront, et les petites bêtes sonnées aussi. Repose mon champion, maintenant."]], func() -> void: Sons.jouer("apprendre", jeu.heros.global_position); jeu.hud.banniere("TU APPRENDS LA POIGNE"); jeu.hud.toast("Tu peux soulever les gros rochers, et empoigner un ennemi sonné pour le lancer sur les autres."); Fx.onde(jeu, jeu.heros.global_position, 4.0, Color("#ffb84a"), 0.9); jeu._xp(120))
 func sceau() -> void:
 	Etat.faire("t_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); for e in jeu.vivants(): if e is Ennemi: e.partir()
-	jeu.ennemis.erase(chef); jeu._xp(620); jeu.semer_eclats(SALLE + Vector3(0, 1, 2), 26); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("steppe"); await get_tree().create_timer(2.6, false).timeout
-	if not jeu.joue: return
+	jeu.ennemis.erase(chef); jeu._xp(620); jeu.semer_eclats(SALLE + Vector3(0, 1, 2), 26); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("steppe"); if not await jeu.patiente(2.6): return
 	jeu.hud.dire([["vieux", "...Il n'y a plus de bruit."], ["haru", "Le tambour est cassé. Tu peux arrêter de courir."], ["vieux", "Des mains. Quelqu'un m'a tenu. On ne m'avait pas tenu depuis que j'étais petit."], ["nilwen", "Il a été petit ?"], ["vieux", "Une fois. Pas longtemps."], ["vieux", "Va dire à Oumra que la chanson est revenue. Toute. Même la partie que je chante faux."]], func() -> void: jeu.garder())
 func _fete() -> void:
 	fete = true; for e: String in GENS: jeu.pnj[e].jouer("joie")

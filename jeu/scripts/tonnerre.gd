@@ -85,7 +85,7 @@ func _physics_process(dt: float) -> void:
 		"souffle": if t > 0.2 and souffle <= 0.0: aller("suit")
 		"rythme": # le tambour appelle les siens
 			if fmod(t, 0.4) < dt: Sons.jouer("tambour", global_position, 0.8, 0.8); Fx.onde(jeu, global_position + Vector3.UP * 3.0, 2.4, Color("#b98aff"), 0.3)
-			if not tape and t > 1.2: tape = true; if jeu.vivants().filter(func(e: Node3D) -> bool: return e is Ennemi).size() < 2: jeu.naitre("tambourin" if suite < 3 else "cornu", jeu.monde.au_sol(centre_salle + Vector3(-6.0 if h.x > centre_salle.x else 6.0, 0, -4.0))); jeu.ennemis[-1].niv = 15
+			if not tape and t > 1.2: tape = true; if jeu.vivants().filter(func(e: Node3D) -> bool: return e is Ennemi).size() < 2: jeu.naitre("tambourin" if suite < 3 else "cornu", jeu.monde.au_sol(centre_salle + Vector3(-6.0 if h.x > centre_salle.x else 6.0, 0, -4.0)), 15, 0.55)
 			if t > 1.7: aller("suit")
 		"rocs":
 			if not tape: tape = true; Sons.jouer("golem", global_position, 0.8); for i in 6: var p := h + (Vector3.ZERO if i == 0 else Vector3(cos(i * 2.1 + temps), 0, sin(i * 2.1 + temps)) * randf_range(1.8, 4.6)); p.y = centre_salle.y; if Vector2(p.x - centre_salle.x, p.z - centre_salle.z).length() < 12.5: _pic(p, 1.0 + 0.15 * i)

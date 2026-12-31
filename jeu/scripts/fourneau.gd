@@ -39,7 +39,7 @@ func _souffler(i: int) -> void:
 	var id := "f_souf%d" % i; if Etat.fait(id): return
 	Etat.faire(id); var n: Node3D = R["s%d" % i]; Sons.jouer("souffle", n.position); Sons.jouer("flamme", n.position); jeu.secouer(0.25); Fx.onde(jeu, n.position + Vector3.UP * 0.4, 4.5, Chose.COULEURS.brulant, 0.8); Fx.gerbe(jeu, n.position + Vector3.UP, Color("#ffd36b"), 36, 6, 0.10, 1.0)
 	if i == 3: var f: Node3D = R.gong.find_child("fleur", true, false); Sons.jouer("cloche", R.gong.position); Fx.gerbe(jeu, R.gong.position + Vector3.UP * 1.7, Color("#d8f7ff"), 26, 5, 0.12); var w := f.create_tween(); for k in 5: w.tween_property(f, "rotation:x", 0.4 * (1 if k % 2 == 0 else -1) / (k + 1.0), 0.16)
-	jeu._xp(60); var c := nombre(); jeu.hud.toast("Le soufflet respire ! (%d sur 3)" % c if c < 3 else "Les trois soufflets respirent : la grande porte s'ouvre !"); get_tree().create_timer(0.8, false).timeout.connect(func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
+	jeu._xp(60); var c := nombre(); jeu.hud.toast("Le soufflet respire ! (%d sur 3)" % c if c < 3 else "Les trois soufflets respirent : la grande porte s'ouvre !"); jeu.plus_tard(0.8, func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
 func nombre() -> int: return int(Etat.fait("f_souf1")) + int(Etat.fait("f_souf2")) + int(Etat.fait("f_souf3"))
 func remettre() -> void: naitre(); _porte(1.0); jeu.pnj.mamie.jouer("repos"); braise_t = 1.0
 func naitre() -> void:
@@ -79,8 +79,8 @@ func histoire(p: Vector3) -> bool:
 func sceau() -> void:
 	Etat.faire("sceau3"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
 	for c: Chose in sources(): c.sceller(""); jeu.posees.erase(c)
-	jeu._xp(520); jeu.semer_eclats(roi.centre(), 24); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("fourneau"); await get_tree().create_timer(2.8, false).timeout
-	Sons.jouer("flamme", R.four.position); jeu.secouer(0.4); Fx.onde(jeu, Vector3(-750, 0.2, -52), 14.0, Chose.COULEURS.brulant, 1.4); Fx.gerbe(jeu, Vector3(-750, 3, -54), Color("#ffd36b"), 80, 9, 0.16, 1.6, -2.0); await get_tree().create_timer(1.2, false).timeout
+	jeu._xp(520); jeu.semer_eclats(roi.centre(), 24); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("fourneau"); if not await jeu.patiente(2.8): return
+	Sons.jouer("flamme", R.four.position); jeu.secouer(0.4); Fx.onde(jeu, Vector3(-750, 0.2, -52), 14.0, Chose.COULEURS.brulant, 1.4); Fx.gerbe(jeu, Vector3(-750, 3, -54), Color("#ffd36b"), 80, 9, 0.16, 1.6, -2.0); if not await jeu.patiente(1.2): return
 	jeu.hud.dire([["nilwen", "Il brûle ! Haru, il brûle !"], ["???", "Encore vous. Vous rallumez tout ce que j'éteins."], ["haru", "Alors arrête d'éteindre."], ["???", "...Je voulais seulement que plus rien ne change."], ["haru", "Il y a une page, dans ses cendres. Elle est chaude. Et l'encre... elle bouge."], ["nilwen", "Garde-la. Allons voir Ambrine."]], func() -> void: jeu.garder())
 func objectif() -> String:
 	if Etat.fait("sceau3"): return jeu.avant.objectif() if not Etat.fait("mamie_libre") else jeu.avant.apres()

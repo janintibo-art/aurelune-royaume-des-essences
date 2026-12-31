@@ -110,7 +110,7 @@ func _tourner(sd: Vector2, dt: float, h: Heros) -> void:
 	elif absf(sd.x) < 0.3: cran = false
 func _pad(dt: float, h: Heros) -> void: # la manette Xbox : les memes boutons qu'a l'ecran ; on vise en regardant
 	jeu.manette = true
-	if jeu.raccourcis(): return
+	if jeu.choisir_mot(dt) or jeu.raccourcis(): return
 	_tourner(Input.get_vector("cx-", "cx+", "cy-", "cy+"), dt, h)
 	jeu.commun((Input.get_vector("ga", "dr", "av", "ar") + Input.get_vector("jx-", "jx+", "jy-", "jy+")).limit_length(1).rotated(-regard()))
 func _commandes(dt: float, h: Heros, menu: bool) -> void:
@@ -143,9 +143,11 @@ func _commandes(dt: float, h: Heros, menu: bool) -> void:
 		h.e.dir = Vector2.ZERO
 		if A or tir or ok_pad: hud.suite()
 		return
+	if M and jeu.roue.ouverte: jeu.roue.fermer(false); return
 	if M or (Input.is_action_just_pressed("pause") and not Etat.reglages.vr_pad): jeu.pause(); return
 	if Etat.reglages.vr_pad: _pad(dt, h); return
 	if not dit_pad and jeu.manette and Input.is_action_just_pressed("saut"): dit_pad = true; hud.toast("Manette Xbox : bouton Menu, puis « Manette », pour jouer avec.")
+	if jeu.tourne_roue(jeu.roue.suivre(G.is_button_pressed("ax_button"), X, Vector2(sd.x, -sd.y) if sd.length() > sg.length() else Vector2(sg.x, -sg.y), dt), B): return
 	if cg or cd: jeu.carnet("sac" if cg else "carte"); return
 	h.e.dir = Vector2(sg.x, -sg.y).rotated(-regard()); h.e.tenir_saut = D.is_button_pressed("ax_button")
 	if sd.y > 0.8 and absf(sd.x) < 0.4: # vers le haut : changer de monde
@@ -158,7 +160,6 @@ func _commandes(dt: float, h: Heros, menu: bool) -> void:
 	if tir: h.e.coup("coup")
 	if tg: h.e.coup("lourd")
 	if pg: h.e.coup("croissant")
-	if X: h.e.coup("changer")
 	if Y: h.e.coup("lumignons")
 	if pr: h.e.coup("sceller")
 	if tir or calme > 0.0: arme = false # la gachette a deja frappe : le meme geste ne compte pas deux fois

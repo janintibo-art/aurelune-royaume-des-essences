@@ -108,7 +108,7 @@ func histoire(p: Vector3) -> bool:
 	return false
 func sceau() -> void:
 	Etat.faire("p_rature"); Etat.ajouter("coeur", 2); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
-	jeu._xp(2300); jeu.semer_eclats(SALLE + Vector3(0, 1, 6), 44); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique(jeu._air()); jeu.blanc.placer(); await get_tree().create_timer(3.0, false).timeout
+	jeu._xp(2300); jeu.semer_eclats(SALLE + Vector3(0, 1, 6), 44); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique(jeu._air()); jeu.blanc.placer(); if not await jeu.patiente(3.0): return
 	if not jeu.joue or not Etat.fait("p_rature"): return
 	jeu.hud.dire([["rature", "Il y a... des couleurs. Sur mes mains."], ["haru", "Ce n'est pas parfait. J'ai raté l'oreille gauche."], ["rature", "Pourquoi est-ce qu'il m'a rayée ?"], ["haru", "Il y a un mot, au dos de la page. « Je n'arrive pas à la finir. Elle mérite mieux que moi. Je reviendrai demain. »"], ["rature", "Demain."],
 		["haru", "Il n'est pas revenu. Il avait peur de te rater encore."], ["nilwen", "Il ne vous a pas rayée parce que vous étiez une erreur. Il vous a rayée parce qu'il tenait à vous."], ["rature", "Alors, je suis quoi ?"], ["haru", "Un brouillon. Comme moi. Comme tout le monde."], ["rature", "Il avait écrit un nom, tout en bas. Je l'ai barré moi-même. Plume."]], func() -> void:

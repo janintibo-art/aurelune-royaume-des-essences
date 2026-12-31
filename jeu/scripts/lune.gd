@@ -87,7 +87,7 @@ func _batir() -> void:
 func _voler() -> void:
 	if jeu.voyage: return
 	if Etat.fait("l_vu"): jeu.sylve._aller(ARRIVEE + Vector3(0, 0, 1), -0.6); return
-	jeu.hud.fondu(1.0); jeu.heros.bloque = true; await get_tree().create_timer(0.8).timeout; if not jeu.joue: return
+	jeu.hud.fondu(1.0); jeu.heros.bloque = true; if not await jeu.patiente(0.8): return
 	Sons.jouer("ronde", jeu.heros.global_position); jeu.hud.dire([["", "La lanterne monte. Aubeclaire devient une lampe, puis une étincelle."], ["nilwen", "Haru ? Si on ne redescendait pas... je suis contente d'être montée."], ["haru", "On redescendra. Quelqu'un tient l'autre bout."], ["", "En bas, dans un monde où personne n'est jamais venu, une petite main verte serre très fort une corde."]], func() -> void: jeu.sylve._aller(ARRIVEE + Vector3(0, 0, 1), -0.6))
 func mamie() -> bool:
 	if not Etat.fait("l_appel") or Etat.fait("l_braise"): return false

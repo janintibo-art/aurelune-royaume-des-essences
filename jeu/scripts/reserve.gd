@@ -107,8 +107,7 @@ func histoire(p: Vector3) -> bool:
 func sceau() -> void:
 	Etat.faire("r_fin"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
 	for c: Chose in lots + [C.lot0, C.lot1]: if c.essence != "": c.sceller(""); jeu.posees.erase(c)
-	jeu._xp(700); jeu.semer_eclats(chef.centre(), 28); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("reserve"); await get_tree().create_timer(3.0, false).timeout
-	if not jeu.joue: return
+	jeu._xp(700); jeu.semer_eclats(chef.centre(), 28); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("reserve"); if not await jeu.patiente(3.0): return
 	for i in 6: Fx.gerbe(jeu, SALLE + Vector3(randf_range(-6, 6), randf_range(1, 5), randf_range(-6, 6)), Color("#fff3dc"), 16, 4.0, 0.12, 2.0, -0.5)
 	jeu.avant.montrer(); jeu.bazar.placer(); jeu.hud.dire([["pik", "Zita. Z, I, T, A. Il est à elle. Je le lui rapporte moi-même."], ["haru", "Et ta boutique ? Tes deux chaussettes ?"], ["pik", "Il est mort avant d'encaisser. C'est la meilleure affaire de ma vie."], ["nilwen", "Tous ces papiers qui volent... ce sont des noms. Ils rentrent chez eux."], ["haru", "Pas tous. Il en manque. Ils sont restés dans l'Encre."], ["pik", "Alors on les cherchera. Mais d'abord, je dois dire quelque chose à quelqu'un. Devant tout le monde."]], func() -> void: jeu.garder())
 func objectif() -> String:

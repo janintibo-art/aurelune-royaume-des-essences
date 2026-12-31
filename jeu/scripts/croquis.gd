@@ -37,6 +37,10 @@ func _planche(pied: Vector3, av: Vector3, b: Basis) -> Dictionary: # elle part d
 	if f.x > 650.0 and jeu.monde.terre(f.x, f.z).x > 11.0: return {"ok": false, "p": (a + f) / 2.0, "b": b, "dit": "Trop loin de tout : la page s'arrête là."}
 	var p := Vector3((a.x + f.x) / 2.0, (y + y2) / 2.0 - 0.03, (a.z + f.z) / 2.0); var pente := atan2(y2 - y, 3.9); var c := b * Basis(Vector3.RIGHT, -pente)
 	var m := _rayon(a + Vector3.UP * 0.45, Vector3(f.x, y2 + 0.45, f.z)); return {"ok": m.is_empty() and jeu.heros.is_on_floor(), "p": p, "b": c, "dit": "Un mur barre le passage." if not m.is_empty() else "Il faut les deux pieds au sol."}
+func condamne(id: String) -> Echo: # celui qui s'effacera si l'on redessine
+	if depense() + int(Echo.L[id].prix) <= encre() or L.is_empty(): return null
+	for c: Echo in L: if not c.porte_heros(): return c
+	return L[0]
 func dessiner() -> Echo:
 	if Etat.croquis.is_empty(): Sons.jouer("non", jeu.heros.global_position); jeu.hud.toast("Le carnet de croquis est vide. Pose ENCORE sur une chose au trait doré."); return null
 	var id: String = Etat.croquis[Etat.trait_ % Etat.croquis.size()]; var v := viser(id)

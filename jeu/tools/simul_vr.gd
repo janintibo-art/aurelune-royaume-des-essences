@@ -12,6 +12,7 @@ func _ready() -> void:
 	if "foret" in OS.get_cmdline_user_args(): await foret(); return
 	if "temples" in OS.get_cmdline_user_args(): await temples(); return
 	if "steppe" in OS.get_cmdline_user_args(): await steppe(); return
+	if "confort" in OS.get_cmdline_user_args(): await confort(); return
 	if "bazar" in OS.get_cmdline_user_args(): await bazar(); return
 	if "manette" in OS.get_cmdline_user_args(): await manette(); return
 	if "lune" in OS.get_cmdline_user_args(): await lune(); return
@@ -268,3 +269,13 @@ func manette() -> void:
 		await bouton("right_hand", "primary_click"); await im(20); entree(cote, "primary", Vector2(0, 1)); await im(20); u0 = K.curseur; await im(30); vit = (u0.y - K.curseur.y) / 0.333; entree(cote, "primary", Vector2.ZERO); await im(20); verif("stick du casque (%s) : la carte monte, %.0f m par seconde" % [cote, vit], K.main and vit > 10 and vit < 63); verif("le rayon se tait", v.muet and not v.rayon.visible); await photo("vrx_carte_casque"); mainD += Vector3(0.12, 0, 0); dirD = Vector3(0.1, 0, -1); _poser(); await im(20); dirD = Vector3(-0.15, 0.1, -1); _poser(); await im(10); verif("la main bouge : il revient", not v.muet); await bouton("right_hand", "by_button"); await im(20)
 	await bouton("right_hand", "ax_button"); await im(30); verif("les manettes du casque commandent encore", h.global_position.y > 0.0)
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
+func confort() -> void: # 0.19 : la roue des Essences et le terrain d'entrainement, dans le casque
+	var E := ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie"]; await partie(["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik", "porte", "sceau", "carnet_dit", "faille_dit", "lumi_dit"], E, Vector3(3, 0.2, 38)); var h := j.heros; var R := j.roue; j.camps.vider(); Etat.choisi = 0; await im(20)
+	await bouton("left_hand", "ax_button"); await im(6); verif("X, court : le mot suivant", Etat.courante() == "lourd" and not R.ouverte)
+	entree("left_hand", "ax_button", true); await im(40); verif("X, long : la roue", R.ouverte and Engine.time_scale < 0.5)
+	var la := j.lacet; entree("right_hand", "primary", Vector2(1, 0)); await im(12); await photo("vr_roue"); verif("le joystick droit vise : %s" % R.entrees()[R.sel][0], R.entrees()[R.sel][0] == "rebond" or R.entrees()[R.sel][0] == "brulant"); verif("la vue ne tourne pas", absf(j.lacet - la) < 0.01)
+	entree("right_hand", "primary", Vector2(0, -1)); await im(8); var vise: String = R.entrees()[R.sel][0]; entree("right_hand", "primary", Vector2.ZERO); await im(6); entree("left_hand", "ax_button", false); await im(6); verif("relacher choisit : " + Etat.courante(), Etat.courante() == vise and Engine.time_scale == 1.0)
+	entree("left_hand", "ax_button", true); await im(40); entree("left_hand", "primary", Vector2(0, 1)); await im(6); var p := h.global_position; await im(30); verif("Haru attend", h.global_position.distance_to(p) < 0.1); entree("left_hand", "primary", Vector2.ZERO); await bouton("right_hand", "by_button"); verif("B annule", not R.ouverte and Engine.time_scale == 1.0); entree("left_hand", "ax_button", false); await im(6); verif("sans changer de mot", Etat.courante() == vise)
+	h.global_position = j.monde.au_sol(Atelier.ECRITEAU + Vector3(0.4, 0, -1.2)) + Vector3.UP * 0.1; h.velocity = Vector3.ZERO; await im(60); verif("l'ecriteau", j.proche.get("txt", "") == "S'entraîner"); await bouton("right_hand", "ax_button"); await im(50); verif("l'entrainement commence", j.atelier.actif); var m: Ennemi = j.atelier.paille[2]; h.global_position = m.poste + Vector3(0.2, 0.1, -1.6); await im(40); h.corps.rotation.y = 0.0
+	for k in 8: await gach("right_hand", "trigger"); await im(14)
+	await photo("vr_paille"); verif("les coups portent : %d" % j.atelier.mieux, j.atelier.mieux > 5.0); j.atelier.finir(); await im(20); print("TOUT BON" if rates == 0 else "RATES %d" % rates); get_tree().quit()

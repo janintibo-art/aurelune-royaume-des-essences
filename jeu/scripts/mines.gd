@@ -52,7 +52,7 @@ func _glace(id: String, p: Vector3, a: float) -> void: var c: Chose = jeu._chose
 func _brasero(id: String, x: float, z: float) -> void: var c: Chose = jeu._chose("brasero", id, Vector3(x, m.sol(x, z) + 0.55, z)); C[id] = c; c.pris.connect(_allume.bind(c))
 func _fondue(c: Chose) -> void:
 	Etat.faire(c.id); Sons.jouer("fonte", c.global_position); for k in 3: Fx.gerbe(jeu, c.global_position + Vector3.UP * (k - 1), Color("#d8f7ff"), 20, 4.5, 0.12, 0.9, -3.0)
-	get_tree().create_timer(1.0, false).timeout.connect(func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
+	jeu.plus_tard(1.0, func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
 func _allume(c: Chose) -> void:
 	Etat.faire(c.id); Sons.jouer("flamme", c.global_position); Fx.onde(jeu, c.global_position - Vector3.UP * 0.4, 6.0, Chose.COULEURS.brulant, 0.9); Fx.gerbe(jeu, c.global_position + Vector3.UP * 0.8, Color("#ffd36b"), 30, 6, 0.09, 0.9)
 	jeu.hud.toast("Le froid recule, et le givre du wagonnet fond." if c.id == "m_feu1" else "Le froid recule autour du lac.")

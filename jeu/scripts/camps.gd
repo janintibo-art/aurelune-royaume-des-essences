@@ -56,9 +56,11 @@ func _process(dt: float) -> void:
 		elif not veut or d > q.r + 42.0:
 			for e in s.la: if is_instance_valid(e): e.partir()
 			s.la = []
+func _deja() -> bool: # un seul champion a la fois
+	return jeu.ennemis.any(func(e: Node3D) -> bool: return is_instance_valid(e) and e is Ennemi and e.elite != "")
 func _elite(g: String, n: int) -> String: # un sur sept sort du lot. Le robot, lui, veut des combats toujours pareils
 	if forcer != "": return forcer
-	return "" if n < 4 or jeu.auto or randf() > 0.15 or g in ["jumeau", "faux_coffre", "brute", "copie", "pilier"] else ["eclair", "muraille", "petard"].pick_random()
+	return "" if n < 4 or jeu.auto or randf() > 0.15 or _deja() or g in ["jumeau", "faux_coffre", "brute", "copie", "pilier"] else ["eclair", "muraille", "petard"].pick_random()
 func _peupler(id: String) -> void:
 	var q: Dictionary = L[id]
 	for i in q.qui.size():

@@ -34,6 +34,7 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![Le Temple des Pas de Géant](docs/captures/17_geant.jpg) | ![Le petit feu cherche son chemin](docs/captures/17_feu.jpg) |
 | ![Le campement des Cornes](docs/captures/18_campement.jpg) | ![La Poigne : un Cornu à bout de bras](docs/captures/18_poigne.jpg) |
 | ![Les monstres de la steppe](docs/captures/18_monstres.jpg) | ![Vieux-Tonnerre charge](docs/captures/18_tonnerre.jpg) |
+| ![Le terrain d'entraînement d'Aubeclaire](docs/captures/19_paille.jpg) | ![La roue des Essences](docs/captures/19_roue.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -56,6 +57,7 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 8, les Îles Décousues : un voyage en ballon, des îles à ranger avec un fil, le village d'Ourlebrume, le donjon de la Reliure et le Grand Ciseau.
 - Chapitre 9, les Pages Blanches : une région à colorier, le village de Raturville, l'intérieur de l'Encrier renversé et la Rature.
 - La Steppe des Cornes, à visiter quand on veut : un campement d'orcs, trois tambours muets et Vieux-Tonnerre.
+- Un terrain d'entraînement à Aubeclaire, une roue pour choisir ses mots, et des combats tranquilles, normaux ou corsés.
 - Six petits temples d'énigmes cachés dans la vallée, la forêt et les mines.
 - Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
 - Huit Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT, COLLANT, FROID, LIÉ, qui tend un fil entre deux choses, et ENCORE, qui redessine ce qu'on a retenu. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
@@ -87,7 +89,7 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. La 
 | Coup lourd | clic droit | Y | gâchette gauche |
 | Esquiver | Maj | B | B |
 | Poser l'Essence | F | RB | poignée droite |
-| Changer d'Essence | R | LB | X |
+| Changer d'Essence (garder appuyé : la roue) | R | LB | X |
 | Croissant d'aube (magie) | C | RT | poignée gauche |
 | Ronde des Lumignons (soin et grand geste de l'équipe) | V | LT | Y |
 | Carnet | I ou Tab | Back | clic du stick gauche |

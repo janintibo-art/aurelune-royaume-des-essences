@@ -71,7 +71,7 @@ func mecanismes(dt: float) -> void:
 	guet = 0.5; if place_pik() != ou and (ou != "val" or jeu.heros.global_position.distance_to(jeu.pnj.pik.global_position) > 12.0): placer()
 func _fondue(c: Chose) -> void:
 	Etat.faire(c.id); Sons.jouer("fonte", c.global_position); for k in 3: Fx.gerbe(jeu, c.global_position + Vector3.UP * (k - 1), Color("#5a3aa8"), 20, 4.5, 0.12, 0.9, -3.0)
-	get_tree().create_timer(1.0, false).timeout.connect(func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
+	jeu.plus_tard(1.0, func() -> void: Sons.jouer("resolu", jeu.heros.global_position); jeu.garder())
 func _lire() -> void: jeu._apprendre("collant", [["haru", "Le mot est au fond de la marmite. Il fait des bulles... COLLANT."], ["poisse", "Tu sais LIRE ma colle ? Moi, je sais seulement la touiller."], ["haru", "Chez mon grand-père, ça sentait pareil. Il disait : la colle, ce n'est pas pour empêcher de partir."], ["nilwen", "C'est pour quoi, alors ?"], ["haru", "Pour que ça tienne quand on tourne la page."], ["poisse", "L'enseigne est couchée contre le mât. Fais-la monter, et colle-la là-haut !"]])
 func _recollee() -> void:
 	Etat.faire("b_enseigne"); var e: Chose = C.enseigne; e.actif = false; e.set_physics_process(false); jeu.posees.erase(e); Modele.param(e.corps, "teinte", Color(0, 0, 0, 0)); create_tween().tween_property(e, "position", e.but, 0.4); Sons.jouer("resolu", e.position); Fx.onde(jeu, MAT + Vector3.UP * 0.3, 9.0, Chose.COULEURS.collant, 0.9); allumer(); jeu._xp(60)

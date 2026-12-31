@@ -81,7 +81,7 @@ func _portes(k: float) -> void:
 func mecanismes(dt: float) -> void:
 	var h: Vector3 = jeu.heros.global_position
 	if h.x < -15.0:
-		if C.poids.essence == "lourd" and not Etat.fait("pont"): Etat.faire("pont"); Sons.jouer("porte", R.pont.position); get_tree().create_timer(1.3, false).timeout.connect(func() -> void: Sons.jouer("boum", R.pont.position); Sons.jouer("resolu", jeu.heros.global_position); jeu.secouer(0.25); Fx.gerbe(jeu, Vector3(-37.2, 0.1, 6), Color("#efe6cf"), 24, 5, 0.12); jeu.garder())
+		if C.poids.essence == "lourd" and not Etat.fait("pont"): Etat.faire("pont"); Sons.jouer("porte", R.pont.position); jeu.plus_tard(1.3, func() -> void: Sons.jouer("boum", R.pont.position); Sons.jouer("resolu", jeu.heros.global_position); jeu.secouer(0.25); Fx.gerbe(jeu, Vector3(-37.2, 0.1, 6), Color("#efe6cf"), 24, 5, 0.12); jeu.garder())
 	mode_pont = move_toward(mode_pont, 0.0 if Etat.fait("pont") else 1.0, dt * 0.75); R.pont.rotation.z = 1.32 * mode_pont * (2.0 - mode_pont) if mode_pont < 1.0 else 1.32; R.pont_col.disabled = mode_pont > 0.05; if m.ponts.has("sylve") != (mode_pont <= 0.05): m.ponts.erase("sylve"); if mode_pont <= 0.05: m.ponts["sylve"] = [Rect2(-46.4, 4.5, 9.7, 3.0), 0.02]
 	var a := C.poids.position + Vector3.UP * 0.6 as Vector3; var bout := Vector3(-35.0, 4.35, 3.3); R.corde.position = (a + bout) / 2; R.corde.scale = Vector3(1, maxf(0.05, bout.y - a.y), 1)
 	if h.x < -46.0: _portes(1 - exp(-2.5 * dt))
@@ -142,7 +142,7 @@ func histoire(p: Vector3) -> bool: # vrai si quelque chose commence
 	return false
 func sceau() -> void:
 	Etat.faire("sceau2"); Etat.ajouter("coeur"); Etat.ajouter("page"); jeu.tirs.vider(); for e in jeu.vivants(): if e is Ennemi: e.recevoir(9999, e.global_position, true)
-	jeu._xp(320); jeu.semer_eclats(ronce.centre(), 20); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("racines"); await get_tree().create_timer(3.0, false).timeout
+	jeu._xp(320); jeu.semer_eclats(ronce.centre(), 20); jeu.arene = []; jeu.rideau.visible = false; jeu.combat = {}; Sons.musique("racines"); if not await jeu.patiente(3.0): return
 	jeu.hud.dire([["nilwen", "Écoute... La sève. Elle chante !"], ["haru", "La Ronce s'est défaite en encre. Et dans l'encre, il y a... une autre page."], ["???", "Tu recouds... ce que j'ai déchiré... Pourquoi ?"], ["haru", "Encore cette voix. Qui es-tu ?"], ["???", "Je ne sais plus. C'est tout le problème."], ["nilwen", "Cette fois, je l'ai entendue aussi."]], func() -> void: jeu.garder(); _sortir())
 func _fin() -> bool:
 	Etat.faire("s_fin"); jeu.pnj.elowen.position = Vector3(-140.4, m.sol(-140.4, -76.5), -76.5); jeu.pnj.orwen.position = Vector3(-135.6, m.sol(-135.6, -76.5), -76.5); jeu.pnj.elowen.rotation.y = 0.5; jeu.pnj.orwen.rotation.y = -0.5; Fx.gerbe(jeu, Vector3(-138, 14, -80), Color("#8fe6b0"), 80, 9, 0.16, 2.4, -1.0)

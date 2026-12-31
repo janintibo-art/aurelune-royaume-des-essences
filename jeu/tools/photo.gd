@@ -541,3 +541,18 @@ func s_18_page() -> void: # l'image de la page web : le campement au complet
 	for e: String in P: var p: Vector3 = j.monde.au_sol(P[e]); j.pnj[e].global_position = p; j.pnj[e].rotation.y = atan2(260.8 - p.x, -1.0 - p.z)
 	j.heros.global_position = j.monde.au_sol(Vector3(260.6, 0, -3.6)); j.heros.corps.rotation.y = 0.7; j.nilwen.global_position = j.monde.au_sol(Vector3(259.2, 0, -4.4)); j.hud.visible = false; await im(8); j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; j.nilwen.global_position = j.monde.au_sol(Vector3(259.2, 0, -4.4))
 	var c := j.cam; j.set_process(false); c.fov = 44; c.look_at_from_position(j.monde.au_sol(Vector3(261.6, 0, 4.2)) + Vector3.UP * 1.7, Vector3(259.3, 4.2, -7.0)); await im(4)
+func s_19_paille() -> void: # le terrain d'entrainement
+	await step(Vector3(-6.6, 0, 11.2), Vector3(-8.4, 0, 16.0), [], -0.16, 30); await im(20)
+func s_19_combat() -> void:
+	await step(Vector3(-9.3, 0, 13.4), Vector3(-9.6, 0, 16.0), [], -0.20, 30); j.atelier.commencer(); j.hud.toast_t = 0.0; await im(60); var m: Ennemi = j.atelier.paille[0]; m.sceller("leger"); await im(20); m.sceller("lourd"); j.heros.e.coup("coup"); await im(14)
+func s_19_roue() -> void:
+	await step(Vector3(250.6, 0, -15.4), Vector3(264, 0, -7), [], -0.18); Etat.essences = ["leger", "lourd", "rebond", "brulant", "collant", "froid", "lie", "encore"]; Etat.croquis = ["caisse", "planche"]; Etat.choisi = 3; j.roue.ouvrir(); j.roue.tenu = 1.0; await im(3)
+func s_19_quetes() -> void:
+	await plein(); for id: String in Quetes.L: Etat.quetes[id] = {"e": 2, "n": 9}
+	j.hud.ouvrir("carnet:quetes"); j.hud.carnet.finies = true; j.hud.choix = 8; await im(5)
+func s_19_coups() -> void: await plein(); for k: String in Ennemi.REACTIONS: Etat.faits["re_" + k] = k != "collant+rebond"
+func s_19_reac() -> void: await s_19_coups(); j.hud.ouvrir("coups"); await im(5)
+func s_19_depart() -> void: await partie(T, []); j.joue = false; j.titre(); j.hud.ouvrir("depart"); j.hud.choix = 0; await im(30)
+func s_19_sursis() -> void:
+	await partie(T + ["porte"], ["leger", "lourd"]); var c: Chose = j.choses[1]; ici(c.global_position + Vector3(1.0, -0.6, 4.2), 0.1, -0.2); await im(40); var r: Chose = j.choses[0]; r.global_position = c.global_position + Vector3(4.0, 0.9, -2.0); r.sceller("leger"); j.posees.clear(); while j.posees.size() < Etat.sceaux(): j.posees.append(r)
+	await im(8)
