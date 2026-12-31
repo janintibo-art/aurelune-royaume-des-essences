@@ -10,6 +10,7 @@ func _ready() -> void:
 		var t: XRPositionalTracker = XRPositionalTracker.new() if n[0] == "head" else XRControllerTracker.new(); t.name = n[0]; t.type = n[1]; XRServer.add_tracker(t); tr[n[0]] = t
 	_poser(); j = load("res://jeu.tscn").instantiate(); add_child(j); v = j.vr; await im(30); verif("casque pris en compte, titre", v != null and j.hud.ecran == "titre"); await photo("vr_titre")
 	if "foret" in OS.get_cmdline_user_args(): await foret(); return
+	if "temples" in OS.get_cmdline_user_args(): await temples(); return
 	if "bazar" in OS.get_cmdline_user_args(): await bazar(); return
 	if "manette" in OS.get_cmdline_user_args(): await manette(); return
 	if "lune" in OS.get_cmdline_user_args(): await lune(); return
@@ -125,6 +126,12 @@ func foret() -> void: # l'ouverture, la foret et l'arbre, dans le casque
 	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
 const N := ["sceau2", "s_fin", "bati_forge", "m_tunnel", "m_glace1", "m_glace2", "m_vu", "m_galerie_dit", "m_galerie", "m_wagon", "m_feu1", "m_braseval", "pierre_braseval", "m_torvald", "m_lac", "m_feu2", "pierre_seuil", "pierre_lac", "f_vu", "f_mamie", "f_forge", "f_dit1", "f_dit2", "f_dit3", "f_souf1", "f_souf2", "f_souf3", "f_trone", "sceau3", "mondes", "a_page", "a_vu", "a_val"]
 func voir(n: String) -> void: var h := j.heros; var r := PhysicsRayQueryParameters3D.create(v.cam.global_position, h.global_position + Vector3.UP, 1); var t: Dictionary = j.get_world_3d().direct_space_state.intersect_ray(r); verif("Haru visible : %s" % n, t.is_empty()); verif("image claire : %s (%.2f)" % [n, v.noir], v.noir < 0.01)
+func temples() -> void: # les petits temples : entrer avec A, voir la salle de haut et par les yeux, ressortir
+	j.camps.process_mode = Node.PROCESS_MODE_DISABLED; await partie(T + S + N, ["leger", "lourd", "rebond", "brulant"], Vector3(16, 0.2, 30.2)); var h: Heros = j.heros; await im(60); await lire(); h.global_position = j.monde.au_sol(Vector3(20.0, 0, 28.7)) + Vector3.UP * 0.1; await im(30); await lire(); await bouton("right_hand", "ax_button"); await im(200); verif("A : dans le temple", Temples.salle(h.global_position) == 0); await lire(); await im(30)
+	for i in 6:
+		h.global_position = Temples.en(i, 0.5, 7.5, 0.3); h.velocity = Vector3.ZERO; h.sur = h.global_position; await im(5); v.cap = 0.0; v.recentrer(); await im(90); await lire(); await im(30); await photo("vrt_%d" % (i + 1)); voir("vrt_%d" % (i + 1))
+	v.changer_vue(); await im(60); await photo("vrt_yeux"); verif("par les yeux", v.peau); v.changer_vue(); await im(30); h.global_position = Temples.en(5, 0, 15.0, 0.2); await im(30); await bouton("right_hand", "ax_button"); await im(200); verif("A : dehors", not Temples.ici(h.global_position))
+	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()
 func mines() -> void: # chapitre 3 et changement de monde, dans le casque
 	j.camps.process_mode = Node.PROCESS_MODE_DISABLED
 	for q: Array in [["vr_galerie", Vector3(-546, 0.1, 30), PI / 2], ["vr_braseval", Vector3(-566, 2.8, -10), PI / 2], ["vr_lac", Vector3(-606, 0.2, -14), PI / 2], ["vr_four", Vector3(-750, 0.1, 8), 0.0]]:
