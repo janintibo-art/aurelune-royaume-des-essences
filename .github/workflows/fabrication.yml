@@ -30,7 +30,7 @@ jobs:
   fabriquer:
     name: Essais et .exe
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
 
