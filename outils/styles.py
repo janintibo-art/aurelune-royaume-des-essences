@@ -339,6 +339,17 @@ def royaume(S): # Ourlebrume se batit : le theme de Haru, mais joue par tout le 
     section(S, HARU_ACC, g, b, *d, broder('violon', HARU, .6), chant('accordeon', "f#4/4 | a/4 | g/2 b/2 | a/2 g/2 | f#/4 | d/2 g/2 | g/2 e/2 | f#/3 -/1", .4), frappe('mains', '..x...x.', .5, .5))
     section(S, HARU_B_ACC, picke('guitare', 'b 3 2 1 B 3 2 1', .5, .5), b, chant('cornemuse', HARU_B, .5), nappe('celli celli', 45, 62, .3), d[0], dyn=(.95, 1.05))
     section(S, HARU_ACC, g, b, *d, *ma, broder('bec', HARU, .55, 12), chant('violon+accordeon', HARU, .55), nappe('hommes hommes hommes', 45, 62, .5), frappe('mains', '..x...x.', .5, .6), frappe('grosse', 'x...x...', .5, .5), dyn=(1.08, 1))
+@air(104, 6, .8, 2.4)
+def petits_temples(S): # les petits temples : des lames de bois et de metal qui se repondent, comme deux personnes qui cherchent la meme idee
+    m = picke('mbira', 'b 2 1 3 2 1 b 3 1 2 3 1', .5, .62); a = "Dm9 | Bbmaj7 | Gm7 | A7sus4 | Dm9 | F | Bbmaj7 | C"; bois = frappe('bois', 'x..x.x', 1, .3)
+    t = "a4/1 d5/1 e/1 f/2 e/1 | d/1 f/1 a/1 d/3 | bb4/1 d5/1 f/1 g/2 f/1 | e/3 d/3 | a5/1 f/1 e/1 d/2 e/1 | f/1 c/1 a4/1 c5/3 | d/1 f/1 a/1 bb/2 a/1 | g/3 e/3"
+    u = "f5/2 e/1 d/3 | g/2 f/1 d/3 | a/1 g/1 f/1 e/1 d/1 c/1 | d/3 a4/3 | f5/2 g/1 a/3 | c6/2 a5/1 g/3 | f/1 g/1 a/1 g/1 f/1 e/1 | d/6"
+    section(S, "Dm9 | Bbmaj7 | Dm9 | Bbmaj7", m, effet('glock', 5, .3, 86), effet('glock', 17, .3, 93), dyn=(.75, .85))
+    section(S, a, m, chant('balafon', t, .6), bois)
+    section(S, a, m, chant('balafon', t, .5), chant('glock', t, .28, 12), basse('basses_pz', '0 . . 5 . .', 1, .45), bois)
+    section(S, "Bbmaj7 | Gm7 | F | Dm9 | Bbmaj7 | F | Gm7 | Dm9", arpege('balafon', 57, 79, '0 2 1 3 2 1', .5, .42), chant('vibra', u, .58), basse('basses_pz', '0 . . 0 . .', 1, .45), dyn=(.85, .95))
+    section(S, a, m, chant('vibra', t, .4, 0, 1, 3), chant('balafon', t, .5), frappe('secoueur', 'x.xx.x', 1, .25), basse('basses_pz', '0 . . 5 . .', 1, .5), bois, dyn=(1, 1))
+    section(S, "Dm9 | Bbmaj7 | Gm7 | A7sus4", m, chant('verres', "a4/6 | d5/6 | bb4/6 | a4/6", .3), effet('glock', 9, .28, 88), dyn=(.9, .75))
 def fabriquer(a): return musiques.fabriquer(a)
 if __name__ == '__main__':
     from multiprocessing import Pool

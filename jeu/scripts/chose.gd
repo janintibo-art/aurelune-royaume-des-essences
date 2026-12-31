@@ -1,6 +1,7 @@
 class_name Chose extends AnimatableBody3D
 # Une chose qui accepte une Essence. Genres : rocher, caisse (se pousse), radeau (traverse le canal), poids (plateau de la balance), souche (ne bouge pas), masse (tombe sur un levier), contrepoids (pend au treuil)
 const NOMS := {"leger": "LÉGER", "lourd": "LOURD", "rebond": "REBOND", "brulant": "BRÛLANT", "collant": "COLLANT", "froid": "FROID", "lie": "LIÉ", "encore": "ENCORE"}; const COULEURS := {"leger": Color("#7ff0ff"), "lourd": Color("#ff9c3a"), "rebond": Color("#ff7ac0"), "brulant": Color("#ff5a2a"), "collant": Color("#b9e34a"), "froid": Color("#8fb8ff"), "lie": Color("#c9a2ff"), "encore": Color("#ffd76a")}; const REBOND := 17.0
+var plane := false # un vent la porte au-dessus des fosses
 var modele := "" # ENCORE : ce que cette chose apprend au carnet de croquis
 var jeu; var genre := "caisse"; var id := ""; var essence := ""; var depart := Vector3.ZERO; var but := Vector3.ZERO; var demi := Vector3(0.67, 0.67, 0.67); var rayon := 1.4; var t := 0.0; var corps: Node3D; var vy := 0.0; var pousse := Vector3.ZERO; var bornes := Rect2(); var va := 0.0; var attend := 0.0; var secoue := 0.0; var ecrase := 0.0; var libre_y: Callable; signal pose_fort
 var grand := 4.8; var plonge := false; var lieu := "" # une ile : son cote, si elle passe sous l'encre, la borne qui la tient
@@ -222,6 +223,7 @@ func _physics_process(dt: float) -> void:
 			var s: float = jeu.monde.sol(p.x, p.z) + demi.y + jeu.appui_dalle(self)
 			if s < depart.y - 1.2 and p.y < s + 0.1 and jeu.monde.pres_eau(p.x, p.z, 0.0): perdu += dt; if perdu > 1.6: perdu = 0.0; Fx.gerbe(jeu, p, Color("#efe6cf"), 14, 3); p = depart; s = p.y; vy = 0.0; Sons.jouer("pouf", p)
 			if chauffe.is_valid() and essence != "lourd" and not porte_heros(): s += float(chauffe.call())
+			if plane and essence == "leger": s = maxf(s, depart.y)
 			if essence == "leger": vy = 0.0; p.y = lerpf(p.y, s + 0.45 + flotte, 1 - exp(-4 * dt))
 			elif chauffe.is_valid() and p.y < s - 0.01: vy = 0.0; p.y = move_toward(p.y, s, dt * 1.6)
 			elif p.y > s + 0.01: p.y = _tombe(p.y, s, dt)

@@ -8,7 +8,7 @@ const PLUME := [Vector3(-1531.8, 3.4, 2.0), Vector3(-1614, 0, -38), Vector3(-162
 const DALLES := [Vector3(-1547.0, 0, -5.4), Vector3(-1550.4, 0, 7.4), Vector3(-1541.6, 0, 9.6)]; const VIDE := Vector3(-1614, 0, -38)
 const PAS := [[0, 0], [1, 0], [1, -1], [1, -2], [2, -2], [3, -2], [4, -2], [4, -1], [4, 0], [5, 0], [6, 0], [6, 1], [7, 1], [7, 2], [1, 1], [1, 2], [2, 2], [3, 2], [5, -2], [6, -2], [7, -2]] # les pas de la salle Noire ; les derniers ne menent nulle part
 var jeu; var m: Monde; var R := {}; var C := {}; var dit := {}; var chef: LaRature; var t := 0.0; var pas: Array = []; var geantes: Array = []; var appui := [false, false, false]
-static func ici(p: Vector3) -> bool: return p.x < -1490.0
+static func ici(p: Vector3) -> bool: return p.x < -1490.0 and p.x > -1650.0
 static func noire(p: Vector3) -> bool: return ici(p) and p.x < -1606.4 and p.z > -14.0
 func ou(p: Vector3) -> String:
 	if p.x > -1566.0: return "caisses"

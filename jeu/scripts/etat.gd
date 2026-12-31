@@ -8,7 +8,7 @@ const PAR_NIVEAU := [0, 40, 100, 190, 310, 470, 680, 950, 1270, 1640, 2060, 2530
 var croquis: Array = []; var trait_ := 0 # ENCORE : les croquis retenus, et celui qu'on a en main
 var essences: Array = []; var choisi := 0; var niveau := 1; var xp := 0; var eclats := 0; var vie := 60.0; var magie := 20.0; var faits := {}; var sac := {}; var equip := {}; var affut := {}; var arbre := {}; var rangs := {}; var quetes := {}; var royaume := {}; var lums := {}; var equipe: Array = []; var festin := 0.0; var pos := Vector3.ZERO; var fichier := FICHIER
 var finesse := 2              # 2 : PC ; 1 : Quest 3 seul ; 0 : Quest 2 seul
-var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false, "vr_geste": true, "vr_pad": false}
+var reglages := {"son": 0.8, "musique": 0.6, "souris": 1.0, "vr_tourne": false, "vr_peau": false, "vr_halo": false, "vr_geste": true, "vr_pad": false, "combats": 0.5, "grand": false}
 func _ready() -> void:
 	if OS.has_feature("quest"): finesse = 0 if OS.get_model_name().to_lower().contains("quest 2") else 1
 	if OS.has_environment("FINESSE"): finesse = clampi(int(OS.get_environment("FINESSE")), 0, 2)
@@ -32,7 +32,9 @@ func total() -> int: # tous les niveaux du royaume, de 0 a 18
 	var n := 0; for b: String in royaume: n += int(royaume[b].n)
 	return n
 func magie_max() -> float: return 20.0 + (niveau - 1) * 3.0 + (12.0 if fait("bati_arbre") else 0.0) + 5.0 * niv("vivier") + (1.0 * total() if equip.charme == "couronne" else 0.0) + 5.0 * rang("e1") + (10.0 if equip.charme == "anneau" else 0.0)
-func force() -> float: return (10.0 + (niveau - 1) * 2.0 + (5.0 if fait("bati_forge") else 0.0) + force_arme(equip.arme)) * (1.0 + 0.06 * rang("l1")) * (1.2 if festin > 0.0 else 1.0) * (1.0 + 0.01 * total() if equip.charme == "couronne" else 1.0)
+func dur() -> int: return clampi(roundi(reglages.combats * 2.0), 0, 2) # 0 : tranquilles, 1 : normaux, 2 : corses
+func force() -> float: return force_vue() * [1.3, 1.0, 0.8][dur()]
+func force_vue() -> float: return (10.0 + (niveau - 1) * 2.0 + (5.0 if fait("bati_forge") else 0.0) + force_arme(equip.arme)) * (1.0 + 0.06 * rang("l1")) * (1.2 if festin > 0.0 else 1.0) * (1.0 + 0.01 * total() if equip.charme == "couronne" else 1.0)
 func force_arme(id: String) -> float: return float(Butin.OBJETS[id].force) + 2.0 * int(affut.get(id, 0))
 func _tenue(q: String) -> float: return float(Butin.OBJETS[equip.tenue][q])
 func garde() -> float: return _tenue("garde") + (0.10 if equip.charme == "broche" else 0.0) + 0.10 * rang("c8")

@@ -45,7 +45,7 @@ func _front(c: XRController3D, b: String, analog := false) -> bool:
 	var v: bool = c.get_float(b) > 0.55 if analog else c.is_button_pressed(b); var k := str(c.tracker) + b; var f: bool = v and not avant.get(k, false); avant[k] = v if not analog else (v or (avant.get(k, false) and c.get_float(b) > 0.35)); return f
 var loin := LOIN
 func _recul(h: Vector3) -> float: # dans la Reserve, les rayonnages montent trop haut : la tete reste dans la salle
-	if not (Reserve.ici(h) or Felure.ici(h) or Abysse.ici(h) or Reliure.ici(h) or Plumes.ici(h)) or peau: return LOIN
+	if not (Reserve.ici(h) or Felure.ici(h) or Abysse.ici(h) or Reliure.ici(h) or Plumes.ici(h) or Temples.ici(h)) or peau: return LOIN
 	var k := LOIN; while k > 1.6 and jeu.monde.zone(h.x + sin(cap) * (k + 0.5), h.z + cos(cap) * (k + 0.5)).x > -0.3: k -= 0.4
 	return maxf(k, 1.6)
 func _voulu() -> Vector3:
