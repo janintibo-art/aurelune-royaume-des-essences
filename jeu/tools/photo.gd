@@ -535,3 +535,9 @@ func s_18_campement() -> void: await belle("st_camp2")
 func s_18_champ() -> void: await belle("st_champ")
 func s_18_tonnerre() -> void: await belle("st_chef1")
 func s_18_lance() -> void: await belle("st_lance")
+func s_18_page() -> void: # l'image de la page web : le campement au complet
+	await step(Vector3(259.4, 0, 3.4), Vector3(264.4, 0, -12), [], -0.10, 40); for q: String in Quetes.L: Etat.quetes[q] = {"e": 2}
+	var P := {"yulka": Vector3(263.7, 0, -2.6), "tarak": Vector3(264.6, 0, -6.0), "bolo": Vector3(257.4, 0, -6.4), "oumra": Vector3(262.7, 0, -10.2)}; j.quetes.marquer(); await im(20)
+	for e: String in P: var p: Vector3 = j.monde.au_sol(P[e]); j.pnj[e].global_position = p; j.pnj[e].rotation.y = atan2(260.8 - p.x, -1.0 - p.z)
+	j.heros.global_position = j.monde.au_sol(Vector3(260.6, 0, -3.6)); j.heros.corps.rotation.y = 0.7; j.nilwen.global_position = j.monde.au_sol(Vector3(259.2, 0, -4.4)); j.hud.visible = false; await im(8); j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; j.nilwen.global_position = j.monde.au_sol(Vector3(259.2, 0, -4.4))
+	var c := j.cam; j.set_process(false); c.fov = 44; c.look_at_from_position(j.monde.au_sol(Vector3(261.6, 0, 4.2)) + Vector3.UP * 1.7, Vector3(259.3, 4.2, -7.0)); await im(4)
