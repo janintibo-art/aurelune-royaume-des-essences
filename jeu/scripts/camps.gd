@@ -16,6 +16,11 @@ const L := {
 	"halte": {"c": Vector3(90, 1, -9.5), "r": 5.5, "qui": [["gobelin", 11], ["garde", 11], ["archer", 11]], "si": "b_porte"},
 	"mare": {"c": Vector3(93, 0, 15.5), "r": 4.5, "qui": [["gluau", 12], ["gluau", 12], ["chapardeur", 12]], "si": "b_porte"},
 	"chariots": {"c": Vector3(161, 2, -41), "r": 7.0, "qui": [["faux_coffre", 13], ["chaman", 13], ["faux_coffre", 14], ["archer", 14]], "si": "b_aveu"},
+	"prairie_or": {"c": Vector3(233, 2.4, -34), "r": 7.0, "qui": [["cornu", 13], ["cornu", 13], ["fouisseur", 13]], "si": "t_vu"},
+	"citrouilles": {"c": Vector3(228, 1.4, 11), "r": 7.5, "qui": [["epouvantail", 14], ["epouvantail", 14], ["tambourin", 14], ["cornu", 14]], "si": "t_vu"},
+	"terriers": {"c": Vector3(222, 3.4, -75), "r": 6.5, "qui": [["fouisseur", 14], ["fouisseur", 14], ["fouisseur", 15]], "si": "t_vu"},
+	"abreuvoir": {"c": Vector3(258, 2, 35), "r": 4.0, "qui": [["tambourin", 15], ["cornu", 15]], "si": "t_vu"},
+	"pierres": {"c": Vector3(262, 4.4, -56), "r": 6.5, "qui": [["cornu", 16], ["tambourin", 16], ["cornu", 16]], "si": "poigne"},
 	"parvis": {"c": Vector3(166, 5, -72), "r": 6.0, "qui": [["brute", 15], ["garde", 14], ["chaman", 14]], "si": "b_aveu"},
 	"jardin": {"c": Vector3(329, 1, -22), "r": 5.5, "qui": [["rature", 15], ["astre", 15], ["rature", 15]], "si": "miroir"},
 	"miroirs": {"c": Vector3(398, 4, 1), "r": 5.5, "qui": [["astre", 17], ["reflet", 17], ["rature", 17]], "si": "l_rive"},
@@ -31,7 +36,7 @@ const L := {
 	"bois_crayon": {"c": Vector3(945, 10.8, -15.5), "r": 5.5, "qui": [["gomme", 29], ["gomme", 29], ["gomme", 30]], "si": "p_bois"},
 	"marge": {"c": Vector3(980, 10.8, -20), "r": 3.2, "qui": [["gomme", 30], ["gomme", 30]], "si": "p_porte0"},
 	"parvis_blanc": {"c": Vector3(1003, 12, -29), "r": 5.5, "qui": [["compas", 31], ["copie", 31], ["compas", 31]], "si": "p_porte0"}}
-var jeu; var etat := {}; var t := 0.0
+var forcer := ""; var jeu; var etat := {}; var t := 0.0
 func _ready() -> void: for id: String in L: etat[id] = {"la": [], "repos": 0.0, "morts": 0}
 func vider(oublier := false) -> void:
 	for id: String in etat:
@@ -51,7 +56,10 @@ func _process(dt: float) -> void:
 		elif not veut or d > q.r + 42.0:
 			for e in s.la: if is_instance_valid(e): e.partir()
 			s.la = []
+func _elite(g: String, n: int) -> String: # un sur sept sort du lot. Le robot, lui, veut des combats toujours pareils
+	if forcer != "": return forcer
+	return "" if n < 4 or jeu.auto or randf() > 0.15 or g in ["jumeau", "faux_coffre", "brute", "copie", "pilier"] else ["eclair", "muraille", "petard"].pick_random()
 func _peupler(id: String) -> void:
 	var q: Dictionary = L[id]
 	for i in q.qui.size():
-		var e := Ennemi.new(); e.jeu = jeu; e.genre = q.qui[i][0]; e.niv = q.qui[i][1]; e.camp = {"id": id, "c": q.c, "r": q.r}; var a: float = i * 2.1 + 0.4; var r: float = q.r * 0.6; e.position = Vector3(q.c.x + cos(a) * r, 0, q.c.z + sin(a) * r); e.position.y = jeu.monde.sol(e.position.x, e.position.z) + 0.1; e.process_mode = Node.PROCESS_MODE_PAUSABLE; jeu.add_child(e); jeu.ennemis.append(e); etat[id].la.append(e)
+		var e := Ennemi.new(); e.jeu = jeu; e.genre = q.qui[i][0]; e.niv = q.qui[i][1]; e.elite = _elite(e.genre, e.niv); e.camp = {"id": id, "c": q.c, "r": q.r}; var a: float = i * 2.1 + 0.4; var r: float = q.r * 0.6; e.position = Vector3(q.c.x + cos(a) * r, 0, q.c.z + sin(a) * r); e.position.y = jeu.monde.sol(e.position.x, e.position.z) + 0.1; e.process_mode = Node.PROCESS_MODE_PAUSABLE; jeu.add_child(e); jeu.ennemis.append(e); etat[id].la.append(e)

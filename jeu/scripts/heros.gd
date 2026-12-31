@@ -10,7 +10,7 @@ const COUPS := {
 	"tour": {"dur": 0.66, "impact": 0.16, "suite": 0.55, "force": 1.5, "loin": 2.9, "angle": 3.2, "avance": 1.5, "arc": [-3.1, 3.1, 0.7, 0.8], "gros": true}, # deux coups puis coup lourd : tout autour
 	"estoc": {"dur": 0.42, "impact": 0.11, "suite": 0.30, "force": 1.45, "loin": 3.3, "angle": 0.55, "avance": 8.0, "arc": [-0.25, 0.25, 0.85, 0.85], "gros": true}} # coup en sortie d'esquive
 const GESTES := {"coup1": "coup1", "coup2": "coup2", "coup3": "coup3", "coup4": "lourd", "lourd": "lourd", "envol": "coup2", "tour": "lourd", "estoc": "coup3"}
-const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise", "glu": "epee_glu", "lune": "epee_lune", "maree": "epee_maree", "ciel": "epee_ciel"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c", "caravane": "haru_d", "lunin": "haru_e", "marin": "haru_f", "facteur": "haru_g"}
+const LAMES := {"relieur": "epee", "aube": "epee_aube", "sentinelle": "epee_pierre", "seve": "epee_seve", "braise": "epee_braise", "glu": "epee_glu", "lune": "epee_lune", "maree": "epee_maree", "ciel": "epee_ciel", "tonnerre": "epee_corne"}; const TENUES := {"veste": "haru", "manteau": "haru_b", "plastron": "haru_c", "caravane": "haru_d", "lunin": "haru_e", "marin": "haru_f", "facteur": "haru_g"}
 var jeu; var e := Entree.new(); var corps: Acteur; var epee: Node3D; var mode := "libre"; var t := 0.0; var coup := ""; var frappe := false; var suivant := ""; var bloque := false
 var elan := Vector3.ZERO; var invincible := 0.0; var air := 0.0; var saute := 0.0; var sur := Vector3.ZERO; var combat := 0.0; var pas := 0.0; var recup := 0.0; var ronde := 0.0; var ronde_t := 0.0; var parfait := 0.0; var pousse_t := 0.0; var porteur: Node3D; var doux := false; var porte := ["", ""]; var riposte := 0.0; var lueur := 0.0; var aide := 0.0; var unisson := 0.0; var derniers := ["", ""]; var salve := 0; var haut_t := 0.0; var cap_coup := 0.0   # unisson : monte quand on varie les coups
 func _ready() -> void:
@@ -39,7 +39,7 @@ func _physics_process(dt: float) -> void:
 	if combat <= 0.0 and Etat.magie < Etat.magie_max(): Etat.magie = minf(Etat.magie_max(), Etat.magie + Etat.souffle() * dt)
 	match mode:
 		"libre":
-			vh = Vector3(d.x, 0, d.y) * (5.6 if Etat.equip.charme != "plume" else 6.1)
+			vh = Vector3(d.x, 0, d.y) * (5.6 if Etat.equip.charme != "plume" else 6.1) * (1.0 if jeu.objets.tenu.is_empty() else (0.72 if jeu.objets.tenu.has("e") or jeu.objets.tenu.g == "boulet" else 0.9))
 			if d.length() > 0.12: corps.rotation.y = lerp_angle(corps.rotation.y, atan2(d.x, d.y), 1 - exp(-14 * dt))
 			_actions(d, sol)
 			if mode == "libre": _pose(d, sol, dt)
@@ -121,6 +121,7 @@ func _pose(d: Vector2, sol: bool, dt: float) -> void:
 		if pas < 0.0: pas = 0.27; Sons.jouer("pas", global_position, 0.35)
 	else: corps.jouer("garde" if combat > 0.0 and epee.visible else "repos")
 func _actions(d: Vector2, sol: bool) -> void:
+	var tient: bool = not jeu.objets.tenu.is_empty()
 	if e.prendre("saut") and (sol or air < 0.12): velocity.y = (8.1 if Etat.equip.charme != "trefle" else 9.4) * (0.75 if mot == "lourd" else 1.0); saute = 0.32; air = 0.2; Sons.jouer("saut", global_position, 0.6); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 6, 2.0, 0.07, 0.35, -2.0)
 	if e.prendre("esquive") and sol: _esquiver(d); return
 	if jeu.royaume.guerre.actif: # en bataille, Haru donne des ordres
@@ -128,7 +129,12 @@ func _actions(d: Vector2, sol: bool) -> void:
 		if e.prendre("lourd"): jeu.royaume.guerre.tourner()
 		if e.prendre("croissant"): jeu.royaume.guerre.rallier()
 		e.coups.clear(); return
-	if epee.visible:
+	if tient: # les mains prises : on lance, on pose, ou l'on charge d'une Essence
+		if e.prendre("coup") or e.prendre("lourd"): jeu.objets.lancer(); return
+		if e.prendre("agir"): jeu.objets.poser()
+		if e.prendre("sceller") and not Etat.essences.is_empty(): jeu.objets.charger()
+		e.coups.erase("croissant")
+	elif epee.visible:
 		if e.prendre("coup"): _frapper("coup1"); return
 		if not sol and air > 0.28 and e.prendre("lourd"): _plonger(); return
 		if sol and e.prendre("lourd"): _frapper("lourd"); return
@@ -137,6 +143,7 @@ func _actions(d: Vector2, sol: bool) -> void:
 	if e.prendre("sceller") and not Etat.essences.is_empty(): jeu.sceller()
 	if e.prendre("lumignons"): lumignons()
 func _esquiver(d: Vector2) -> void:
+	jeu.objets.poser()
 	mode = "esquive"; t = 0.0; suivant = ""; var v := Vector3(d.x, 0, d.y).normalized() if d.length() > 0.2 else devant(); corps.rotation.y = atan2(v.x, v.z); elan = v * (9.2 if Etat.equip.charme != "plume" else 10.6); invincible = 0.40; corps.jouer("roule", 1.55, 0.05, true); Sons.jouer("esquive", global_position, 0.7); Fx.gerbe(jeu, global_position, Color("#efe6cf"), 8, 2.5, 0.08, 0.4, -2.0)
 func _frapper(n: String) -> void:
 	mode = "coup"; t = 0.0; coup = n; frappe = false; suivant = ""; combat = 4.0; var c: Dictionary = COUPS[n]; var cible: Node3D = jeu.plus_proche(global_position, 4.2, devant() if e.dir.length() < 0.2 else Vector3(e.dir.x, 0, e.dir.y))
@@ -181,6 +188,7 @@ func _signature() -> void: # chaque lame a sa facon de finir
 				if c: var p := c.global_position; Fx.gerbe(jeu, p + Vector3.UP * 3.0, Color("#fff3cf"), 16, 3.0, 0.12, 0.5, -14.0); Fx.onde(jeu, p + Vector3.UP * 0.1, 2.4, Color("#cfeaff"), 0.35); Sons.jouer("magie", p, 0.6); jeu.frapper(p, devant(), 2.0, 3.2, Etat.force() * 0.7, false)
 			"ciel": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant: jeu.fil.voisin(x); break
 			"maree": for x in jeu.touches: if is_instance_valid(x) and x is Ennemi and x.vivant and x.essence == "": x.sceller("froid")
+			"tonnerre": var p := global_position + devant() * 1.3; Fx.onde(jeu, p, 3.2, Color("#ffb84a"), 0.3); Sons.jouer("tambour", p, 0.7); jeu.secouer(0.12); jeu.frapper(p, devant(), 2.9, 3.2, Etat.force() * 0.45, true)
 			"seve": for x in jeu.vivants(): if x is Ennemi and x.global_position.distance_to(global_position) < 6.0: x.attirer(global_position)
 	elif coup == "lourd" and Etat.equip.arme == "sentinelle": Fx.onde(jeu, global_position + devant() * 1.4, 3.0, Color("#ffd27f"), 0.35); jeu.secouer(0.15)
 func _plonger() -> void: mode = "plonge"; t = 0.0; haut_t = 0.0; elan = Vector3.ZERO; portee_t = 0.0; combat = 4.0; invincible = maxf(invincible, 0.35); corps.jouer("elan", 2.4, 0.04, true); Sons.jouer("epee3", global_position, 0.7)

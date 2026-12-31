@@ -8,7 +8,7 @@ func ok(c: bool, s: String) -> void:
 func im(n: int) -> void: for i in n: await get_tree().physics_frame
 func _ready() -> void:
 	seed(int(OS.get_environment("GRAINE")) if OS.has_environment("GRAINE") else 7); var nom: String = OS.get_cmdline_user_args()[0]; Etat.fichier = "user://essai_%s.json" % (nom + OS.get_environment("GRAINE")); _nettoie(); Etat.fichier_reglages = "user://essai_reglages.json";
-	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); j.lumi.sage = nom in ["combats", "marees", "papier", "decousu", "lumignons", "gestes", "maitrises"]; print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
+	j = load("res://jeu.tscn").instantiate(); add_child(j); await im(20); j.lumi.sage = nom in ["combats", "marees", "papier", "decousu", "lumignons", "gestes", "maitrises", "objets", "betessteppe"]; print("ESSAI ", nom); await call("e_" + nom); print("BILAN ", nom, " bons ", n_ok, " fautes ", fautes, " duree jouee ", roundi(j.t), " s"); get_tree().quit()
 func partie(L: Array, ess: Array, p: Vector3, reste := true) -> void:
 	j.nouvelle(); j.hud.lignes.clear(); j.intro = false; j.hud.parle = ""; j.hud.noir = 0
 	for f in L: Etat.faits[f] = true
@@ -1188,11 +1188,11 @@ func e_iles() -> void: # l'appel, le ballon, LIE, les trois bacs, les pages, les
 	var v := Etat.vie; h.global_position = Vector3(790, 17.5, -30); h.velocity = Vector3.ZERO; await im(150); ok(h.global_position.distance_to(h.sur) < 1.0 and Etat.vie < v and Etat.vie > 0, "tomber ramene au bord (%s)" % h.global_position.snapped(Vector3.ONE * 0.1))
 	await partir(Vector3(727, 12.2, 1.0)); ok(await bac("v_b2", "v_b2a", 0.1, 10.0), "le bac du moulin descend"); await bac("v_p4", "v_bo4", 0.05); ok(K.C.v_p4.amarre, "l'ile perdue"); await aller(Ciel.rive("moulin", "perdue", -0.9), 0.5, 8); ok(await bondir8(K.C.v_p4.position), "dessus"); ok(await bondir8(Ciel.rive("perdue", "moulin", -1.5)), "le coffre de l'ile perdue")
 func e_papier() -> void: # Gomme, Compas et Copie
-	await page9(["p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois", "p_marge", "p_parvis_c", "p_porte0"], Vector3(1004, 12.1, -27)); var h := j.heros; Etat.vie = 99999.0; Etat.niveau = 31; Etat.croquis = ["caisse", "planche", "bolet", "lanterne", "encrier"]; await net()
+	await page9(["p_vu", "p_marche", "p_trait", "p_port", "p_gribouille", "p_bois_c", "p_bois", "p_marge", "p_parvis_c", "p_porte0"], Vector3(1004, 12.1, -27)); var h := j.heros; Etat.vie = 99999.0; Etat.niveau = 31; Etat.croquis = ["caisse", "planche", "bolet", "lanterne", "encrier"]; await net(); for o in j.objets.L.duplicate(): if o.n.position.distance_to(h.global_position) < 14.0: j.objets._oter(o)
 	# la Gomme court au croquis, l'efface, et reste sonnee
 	Etat.trait_ = 0; await im(3); var c: Echo = j.croquis.dessiner(); ok(c != null, "une caisse en appat"); await im(20)
 	var e := await bete("gomme", 4.5); e.pause = 0.0; await attendre(func() -> bool: return j.croquis.L.is_empty(), 900); ok(j.croquis.L.is_empty(), "la Gomme efface la caisse"); await im(3); ok(e.mode == "sonne", "et reste sonnee (%s)" % e.mode)
-	await im(30); var u0: float = e.corps.get_child(0).scale.x; e.pv = e.pv0 * 0.3; await im(60); ok(e.corps.get_child(0).scale.x < u0 - 0.1, "elle s'use (%.2f puis %.2f)" % [u0, e.corps.get_child(0).scale.x]); await net()
+	e.pv = e.pv0; await im(60); var u0: float = e.corps.get_child(0).scale.x; e.pv = e.pv0 * 0.3; await im(60); ok(e.corps.get_child(0).scale.x < u0 - 0.1, "elle s'use (%.2f puis %.2f)" % [u0, e.corps.get_child(0).scale.x]); await net()
 	# le Compas : son cercle blesse au bord, pas contre la pointe ; LOURD la plante
 	e = await bete("compas", 2.4); e.pause = 0.0; var v0 := Etat.vie; await attendre(func() -> bool: return e.mode == "coup", 600); ok(e.mode == "coup", "le Compas tourne"); await attendre(func() -> bool: return e.mode == "sonne", 260); ok(Etat.vie < v0, "le bord du cercle blesse"); ok(e.mode == "sonne", "il a le tournis"); await net()
 	e = await bete("compas", 2.4); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 600); h.global_position = e.global_position + Vector3(0.95, 0.1, 0); v0 = Etat.vie; await im(100); ok(Etat.vie >= v0, "contre la pointe, rien"); await net()
@@ -1263,6 +1263,7 @@ func e_rature() -> void: # la gardienne, puis Plume
 func e_ciseaux() -> void: # les trois creatures du ciel
 	await partie(T, SIX + ["lie"], Vector3(3, 0.2, 38)); Etat.niveau = 25; Etat.vie = 99999.0; for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
 	j.camps.vider(); await net(); var h := j.heros
+	j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED # ses fleches changeraient l'issue
 	# le Ciseau : il se plante, se colle, coupe le fil
 	var e := await bete("ciseau", 3.4); e.pause = 0.0; await attendre(func() -> bool: return e.mode == "coup", 400); ok(e.mode == "coup", "le Ciseau frappe"); await attendre(func() -> bool: return e.mode == "sonne", 200); ok(e.mode == "sonne" and e.sonne_r > 1.5, "et reste plante"); await net()
 	e = await bete("ciseau", 3.0); fige(e); e.sceller("collant"); await im(20); ok(e.mode == "sonne" and e.sonne_r > 4.0, "COLLANT ferme ses lames"); await net()
@@ -1714,7 +1715,7 @@ func e_tentrees() -> void: # les six fentes, a pied, depuis le chemin ; puis la 
 		if not q.mots.is_empty(): await im(90); ok(not Temples.ici(j.heros.global_position) and "manque un mot" in j.hud.toasts, j.hud.toasts); Etat.essences = MOTS4.duplicate(); await agir()
 		await im(150); ok(Temples.salle(j.heros.global_position) == i, "dedans"); await parler(30); ok(Etat.fait("tee_%d" % i) and j.objectif() == q.but, j.objectif()); ok(Sons.morceau == "petits_temples", "sa musique : " + Sons.morceau); await aller(Temples.en(i, 0, 15.2), 0.5, 6); await agir(); await im(150); ok(Vector2(j.heros.global_position.x, j.heros.global_position.z).distance_to(q.v) < 3.0, "ressorti (%s)" % j.heros.global_position.snapped(Vector3.ONE * 0.1))
 	for i in 6: Etat.faire("ten_%d" % i); Etat.faire("coffre%d" % (47 + i))
-	j._aller_region(-1700.0); await partir(Temples.en(5, 0, 12, 0.2)); await parler(30); ok(Etat.a("loupe") == 1, "la loupe"); await im(60); ok(Etat.fait("vu_%d" % (Butin.REGIONS.size() - 1)), "la feuille des temples"); j.carnet("carte"); await im(20); ok(Carnet.feuille(j.heros.global_position.x) == 13, "sa carte"); j.fermer(); await im(10)
+	j._aller_region(-1700.0); await partir(Temples.en(5, 0, 12, 0.2)); await parler(30); ok(Etat.a("loupe") == 1, "la loupe"); await im(60); ok(Etat.fait("vu_%d" % Butin.REGIONS.find_custom(func(q: Array) -> bool: return q[0] == "Petits temples")), "la feuille des temples"); j.carnet("carte"); await im(20); ok(Carnet.feuille(j.heros.global_position.x) == 13, "sa carte"); j.fermer(); await im(10)
 	Etat.vie = 1.0; j.heros.invincible = 0.0; j.heros.recevoir(50.0, j.heros.global_position + Vector3.RIGHT, true); await im(500); ok(Temples.salle(j.heros.global_position) == 5 and Etat.vie > 10.0, "un refuge dans le temple (%s)" % j.heros.global_position.snapped(Vector3.ONE))
 func e_reglages() -> void: # la difficulte et la taille des textes
 	await partie(T, ["leger"], Vector3(3, 0.2, 38)); var h := j.heros; var P := []; var F := []; j.camps.process_mode = Node.PROCESS_MODE_DISABLED; j.pause(); await clic("Réglages"); ok(j.hud.ecran == "reglages", "la page des reglages"); await clic("Combats"); await clic("Combats"); ok(Etat.dur() == 0, "tranquilles")
@@ -1726,3 +1727,155 @@ func e_reglages() -> void: # la difficulte et la taille des textes
 func _phrases() -> Array: # toutes les repliques, lues dans les scripts
 	var L := []; var r := RegEx.new(); r.compile('\\["(haru|nilwen|pik|orwen|dagna|elowen|mamie|lumi)", "((?:[^"\\\\]|\\\\.)*)"\\]'); for n: String in DirAccess.get_files_at("res://scripts"): if n.ends_with(".gd"): for q in r.search_all(FileAccess.get_file_as_string("res://scripts/" + n)): L.append(q.get_string(2))
 	return L
+# ---------------------------------------------------------------- les objets : ramasser, lancer, casser, charger
+func objet(g: String, d := 1.0, a := 0.0) -> Dictionary: var h := j.heros; var o := j.objets.ajouter(g, j.monde.au_sol(h.global_position + h.devant().rotated(Vector3.UP, a) * d), false); j.objets.tri = 0.0; await im(4); return o
+func e_objets() -> void:
+	await partie(T + ["carnet_dit"], TOUT, Vector3(3, 0.2, 38)); for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	j.camps.vider(); await im(30); var O: Objets = j.objets; var h := j.heros; j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; ok(O.L.size() > 14, "des objets dans la vallee (%d)" % O.L.size()); await net()
+	for o in O.L.duplicate(): if o.n.position.distance_to(h.global_position) < 14.0: O._oter(o)
+	var o: Dictionary = await objet("jarre"); ok(j.proche.get("txt", "") == "Ramasser la jarre", "a portee : " + str(j.proche.get("txt", ""))); await agir(); await im(40); ok(O.tenu == o and o.n.global_position.y > h.global_position.y + 1.4, "portee au-dessus de la tete"); ok(O.bras.k > 0.9, "les bras leves"); var p0 := h.global_position; h.e.dir = Vector2(0, 1); await im(60); h.e.dir = Vector2.ZERO; ok(h.global_position.distance_to(p0) > 2.0 and O.tenu == o, "il marche avec")
+	h.e.coup("saut"); await im(12); ok(h.global_position.y > 0.6, "il saute avec"); await im(80); h.e.coup("agir"); await im(60); ok(O.tenu.is_empty() and o.etat == "pose" and o.n.global_position.y < 0.6, "reposee sans la casser (%s)" % o.etat); await net(); O._oter(o)
+	var e: Ennemi = await bete("encrier", 6.0); fige(e); o = await objet("jarre"); await agir(); await im(20); h.e.coup("coup"); await im(80); ok(o.etat == "casse" and e.pv < 9999.0 - 15.0, "la jarre touche (%.0f)" % (9999.0 - e.pv)); await net()
+	e = await bete("garde", 6.0); fige(e); o = await objet("caillou"); await agir(); await im(20); h.e.coup("coup"); await im(70); ok(e.bouclier == null and e.pv < 9999.0 and e.mode == "sonne", "le caillou brise le bouclier et sonne (%s)" % e.mode); await im(120); ok(o.etat == "pose", "le caillou reste (%s)" % o.etat); O._oter(o); await net()
+	# une Essence part avec
+	e = await bete("encrier", 6.0); fige(e); o = await objet("jarre"); await agir(); await im(20); Etat.choisi = Etat.essences.find("brulant"); h.e.coup("sceller"); await im(10); ok(o.ess == "brulant" and not O.tenu.is_empty(), "chargee : " + o.ess); h.e.coup("coup"); await im(80); ok(e.essence == "brulant", "l'Essence est passee (%s)" % e.essence); await net()
+	for q: Array in [["geode", "froid"], ["pot_glu", "collant"], ["lampion_sol", "brulant"], ["etoile_tombee", "leger"]]: e = await bete("encrier", 5.0); fige(e); var e2: Ennemi = await bete("encrier", 5.6, 0.25); fige(e2); o = await objet(q[0]); await agir(); await im(20); h.e.coup("coup"); await im(45); ok(e.essence == q[1] and e2.essence == q[1], "%s : %s et %s" % [q[0], e.essence, e2.essence]); await net()
+	e = await bete("encrier", 5.0); fige(e); o = await objet("ruche"); await agir(); await im(20); h.e.coup("coup"); await im(60); ok(e.mode == "sonne", "les abeilles etourdissent (%s)" % e.mode); await net()
+	# la lame casse, le tonnelet saute, un caillou frappe part
+	o = await objet("jarre", 1.6); h.e.coup("coup"); await im(40); ok(o.etat == "casse", "la lame casse la jarre"); await im(30); o = await objet("tonnelet", 1.7); var v0 := Etat.vie; h.invincible = 0.0; h.e.coup("coup"); await im(20); ok(o.etat == "meche", "la meche brule"); await im(120); ok(o.etat == "casse" and Etat.vie < v0, "il saute, et Haru trop pres a mal"); await net()
+	e = await bete("encrier", 4.6); fige(e); o = await objet("tonnelet"); var o2: Dictionary = O.ajouter("tonnelet", j.monde.au_sol(e.global_position + Vector3(2.0, 0, 0))); await agir(); await im(20); h.e.coup("coup"); await im(50); ok(e.pv < 9999.0 - 22.0 and o2.etat in ["meche", "casse"], "explosion en chaine (%.0f, %s)" % [9999.0 - e.pv, o2.etat]); await im(120); await net()
+	e = await bete("encrier", 6.0); fige(e); o = await objet("caillou", 1.5); h.e.coup("coup"); await im(80); ok(e.pv < 9999.0, "un caillou frappe part comme une balle"); O._oter(o); await net()
+	# casser pour gagner, puis tout revient
+	var g0 := Etat.eclats; for k in 24: j.objets.taper(j.objets.ajouter("citrouille", h.global_position + Vector3(2, 0, 0)), Vector3(1, 0, 0))
+	await im(300); ok(Etat.eclats > g0 and Etat.eclats < g0 + 20, "des eclats dans les citrouilles (%d)" % (Etat.eclats - g0)); for q in O.L.duplicate(): if q.g == "citrouille" and q.etat == "casse": O._oter(q)
+	# on nous lance quelque chose
+	e = await bete("encrier", 7.0); fige(e); var c := O.jeter("citrouille", e.centre(), h.global_position + Vector3.UP * 0.8, e, 8.0); for i in 90: await im(1); if j.proche.has("obj"): break
+	ok("au vol" in str(j.proche.get("txt", "")), "on peut l'attraper"); await agir(); await im(3); ok(O.tenu == c, "attrapee au vol"); h.e.coup("coup"); await im(80); ok(e.pv < 9999.0, "et renvoyee"); await net()
+	e = await bete("encrier", 7.0); fige(e); c = O.jeter("citrouille", e.centre(), h.global_position + Vector3.UP * 0.8, e, 8.0); v0 = Etat.vie; h.invincible = 0.0; await im(110); ok(Etat.vie < v0, "sinon elle fait mal"); await net()
+	# la Poigne
+	o = await objet("boulet", 1.3); ok("Trop lourd" in str(j.proche.get("txt", "")), "le gros rocher attend"); await agir(); ok(O.tenu.is_empty(), "impossible sans la Poigne"); Etat.faits["poigne"] = true; await im(4); await agir(); await im(20); ok(O.tenu == o, "avec la Poigne, il se souleve"); e = await bete("brute", 5.0); fige(e); h.e.coup("coup"); await im(80); ok(e.pv < 9999.0 - 30.0, "le rocher ecrase (%.0f)" % (9999.0 - e.pv)); O._oter(o); await net()
+	e = await bete("gobelin", 1.4); fige(e); var f: Ennemi = await bete("gobelin", 5.0); fige(f); e.global_position = h.global_position + h.devant() * 1.4; e.etourdir(3.0); await im(5); ok("Empoigner" in str(j.proche.get("txt", "")), "un ennemi sonne s'empoigne : " + str(j.proche.get("txt", ""))); await agir(); await im(30); ok(e.mode == "tenu" and e.global_position.y > h.global_position.y + 1.2, "porte (%s)" % e.mode); h.e.coup("coup"); await im(50); ok(e.pv < 9999.0 and f.pv < 9999.0, "lance sur l'autre (%.0f, %.0f)" % [9999.0 - e.pv, 9999.0 - f.pv]); await net()
+	e = await bete("gobelin", 1.4); fige(e); e.etourdir(3.0); await im(5); await agir(); await im(460); ok(e.mode != "tenu" and O.tenu.is_empty(), "il finit par s'echapper"); await net()
+	# un coup recu fait lacher ; une roulade casse ; les trois actes ne laissent rien dans les mains
+	o = await objet("jarre"); await agir(); await im(10); h.invincible = 0.0; h.recevoir(5.0, h.global_position + Vector3(1, 0, 0)); await im(60); ok(O.tenu.is_empty() and o.etat == "casse", "touche, il lache tout"); await net(); o = await objet("jarre", 1.4); h.e.dir = Vector2(sin(h.corps.rotation.y), cos(h.corps.rotation.y)); h.e.coup("esquive"); await im(40); h.e.dir = Vector2.ZERO; ok(o.etat == "casse", "la roulade casse la jarre"); await net()
+	o = await objet("jarre"); await agir(); j._remettre(); await im(5); ok(O.tenu.is_empty() and O.L.all(func(q: Dictionary) -> bool: return q.etat == "pose"), "une reprise range tout")
+func e_objetsmonde() -> void: # partout, poses au sec, et dans les combats
+	await partie(T + ["carnet_dit"], TOUT, Vector3(3, 0.2, 38)); var O: Objets = j.objets
+	for id: String in Objets.PAR_REGION: j.monde.attendre(id)
+	await im(260); var n := {}; var sec := true
+	for o in O.L: var p: Vector3 = o.n.position; var r := Regions.de(p.x); n[r] = n.get(r, 0) + 1; if j.monde.terre(p.x, p.z).x > 0.0 or absf(p.y - j.monde.sol(p.x, p.z)) > 0.05: sec = false; print("   mal pose ", o.g, p)
+	ok(sec, "tous au sec, sur le sol"); for id: String in Objets.PAR_REGION: ok(n.get(id, 0) >= 3, "%s : %d objets" % [id, n.get(id, 0)])
+	await partie(["nilwen", "epee", "lumi_dit"], [], Vector3(4, 0.2, 39)); j._lancer_combat(Jeu.COMBATS[0]); await im(30); ok(O.L.filter(func(q: Dictionary) -> bool: return Vector2(q.n.position.x - 6.0, q.n.position.z - 38.0).length() < 9.0).size() >= 3, "de quoi lancer dans l'arene"); await combattre(); ok(Etat.fait("c_prairie"), "le combat se gagne comme avant")
+# ---------------------------------------------------------------- 0.18 : la Steppe des Cornes
+const ST := ["nilwen", "epee", "c_prairie", "rocher_dit", "lumignons", "aubeclaire", "c_gobelins", "pik", "porte", "sceau", "carnet_dit", "faille_dit", "b_vu", "b_porte", "mondes"]
+func steppe(f: Array, p: Vector3) -> void:
+	await partie(ST + f, ["leger", "lourd", "rebond", "brulant", "collant"], p); Etat.niveau = 15; Etat.xp = Etat.PAR_NIVEAU[14]; Etat.vie = Etat.vie_max(); Etat.magie = Etat.magie_max(); j.heros.global_position = j.monde.au_sol(p) + Vector3.UP * 0.2; j.heros.sur = j.heros.global_position; await im(30)
+func lancer(g: String, but: Vector3, d := 5.0, ess := "", y := 1.5) -> Dictionary: # Haru se place, prend, vise, lance
+	var h := j.heros; h.relever(); var u := ((h.global_position - but) * Vector3(1, 0, 1)).normalized(); h.global_position = j.monde.au_sol(but + u * d) + Vector3.UP * 0.1; h.velocity = Vector3.ZERO; h.corps.rotation.y = atan2(-u.x, -u.z); j.lacet = atan2(u.x, u.z); await im(10)
+	if not j.objets.tenu.is_empty(): j.objets._oter(j.objets.tenu)
+	var o: Dictionary = await objet(g); j.objets.prendre(o); await im(20); h.corps.rotation.y = atan2(-u.x, -u.z); if ess != "": Etat.magie = Etat.magie_max(); Etat.choisi = Etat.essences.find(ess); h.e.coup("sceller"); await im(12)
+	h.e.coup("coup"); await im(80); if o in j.objets.L: j.objets._oter(o)
+	return o
+func paisible() -> void: j.camps.vider(); for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+func e_betessteppe() -> void:
+	await partie(T + ["carnet_dit"], TOUT, Vector3(3, 0.2, 38)); paisible(); await im(20); j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; var h := j.heros; await net(); var O: Objets = j.objets; for o in O.L.duplicate(): if o.n.position.distance_to(h.global_position) < 14.0: O._oter(o)
+	# le Cornu fonce, et s'assomme
+	var e: Ennemi = await bete("cornu", 7.0, 0.0, 5); e.fache = true; e.pause = 0.0; var charge := false; for i in 900: await im(1); h.invincible = 1.0; if e.fonce(): charge = true; break
+	ok(charge, "le cornu charge (%s)" % e.mode); e.bute(true); ok(e.mode == "sonne" and e.pv < e.pv0, "une pierre l'assomme"); await net(); e = await bete("cornu", 6.0); fige(e); O.ajouter("caillou", j.monde.au_sol(e.global_position + (h.global_position - e.global_position).normalized() * 2.4), true); e.pause = 0.0; e.fache = true; var vu := false; for i in 1200: await im(1); h.invincible = 1.0; if e.mode == "sonne": vu = true; break
+	print("   cornu contre un caillou : ", vu); await net(); e = await bete("cornu", 6.0, 0.0, 3); e.pause = 0.0; e.fache = true; var v0 := Etat.vie; for i in 1200: await im(1); h.invincible = 0.0; if Etat.vie < v0: break
+	ok(Etat.vie < v0 and Etat.vie > 0.0, "sinon il fait mal (%.0f sur %.0f)" % [v0 - Etat.vie, v0]); await net()
+	# l'epouvantail se cache, lance, craint le feu
+	e = Ennemi.new(); e.jeu = j; e.genre = "epouvantail"; e.niv = 3; e.camp = {"id": "prairie_or", "c": h.global_position + h.devant() * 9.0, "r": 6.0}; e.position = h.global_position + h.devant() * 9.0; j.add_child(e); j.ennemis.append(e); await im(60); ok(e.cache, "il fait semblant"); h.global_position += h.devant() * 4.6; await im(60); ok(not e.cache and e.fache, "il se reveille de pres"); var cit := false; for i in 900: await im(1); h.invincible = 1.0; if O.L.any(func(q: Dictionary) -> bool: return q.etat == "vol" and not q.ami): cit = true; break
+	ok(cit, "il lance des citrouilles"); e.sceller("brulant"); await im(5); ok(e.mode == "sonne", "la paille craint le feu (%s)" % e.mode); await net()
+	# le tambourin
+	e = await bete("tambourin", 1.5); fige(e); e.pv = 500.0; e.pv0 = 500.0; h.e.coup("coup"); await im(30); var perdu := 500.0 - e.pv; ok(perdu < Etat.force() * 0.6 and e.mode != "sonne", "l'epee rebondit (%.1f)" % perdu); await net(); e = await bete("tambourin", 5.0); fige(e); var o: Dictionary = await objet("jarre"); await agir(); await im(20); h.e.coup("coup"); await im(60); ok(e.mode == "sonne", "un objet le creve (%s)" % e.mode); await net()
+	e = await bete("tambourin", 7.0); var g: Ennemi = await bete("gobelin", 7.0, 0.4); e.fache = true; g.fache = true; e.pause = 0.5; e.pouvoir = 0.0; vu = false; for i in 900: await im(1); h.invincible = 1.0; if is_instance_valid(g) and g.rythme > 0.0: vu = true; break
+	ok(vu, "il donne la cadence"); await net()
+	# le fouisseur
+	e = await bete("fouisseur", 1.5); fige(e); ok(e.terre(), "sous sa butte"); h.e.coup("coup"); await im(30); ok(e.pv == 9999.0, "la lame passe au-dessus"); await net(); e = await bete("fouisseur", 5.0); fige(e); o = await objet("jarre"); await agir(); await im(20); h.e.coup("coup"); await im(60); ok(e.mode == "sonne" and not e.terre(), "un objet le deterre (%s)" % e.mode); await net()
+	e = await bete("fouisseur", 5.0, 0.0, 3); e.fache = true; e.pause = 0.0; vu = false; for i in 900: await im(1); h.invincible = 1.0; if e.mode == "coup": vu = true; break
+	ok(vu, "il jaillit"); await net()
+	# les champions
+	for k: String in ["eclair", "muraille", "petard"]:
+		j.camps.vider(); var c := Ennemi.new(); c.jeu = j; c.genre = "gobelin"; c.niv = 4; c.elite = k; c.position = h.global_position + h.devant() * 2.0; j.add_child(c); j.ennemis.append(c); await im(60); ok(Ennemi.TITRES[k] in c.q0.nom and c.pv0 > 0.0, "%s, %.0f points de vie" % [c.q0.nom, c.pv0]); v0 = Etat.vie; h.invincible = 0.0; c.pause = 99.0; c.recevoir(99999.0, h.global_position, true); await im(150); ok((Etat.vie < v0) == (k == "petard"), "%s : perdu %.0f en mourant" % [k, v0 - Etat.vie]); await net()
+	# la vie dans les camps
+	for id: String in ["prairie_or", "citrouilles", "terriers", "abreuvoir", "pierres"]:
+		var q: Dictionary = Camps.L[id]; for k: String in Camps.L: j.camps.etat[k].repos = 0.0
+		await steppe(["t_vu", "t_oumra", "poigne", "t_pierres", "t_tam1", "t_tam2"], Vector3(248, 0, -30) if id == "prairie_or" else (Vector3(240, 0, 24) if id == "citrouilles" else Vector3(q.c.x, 0, q.c.z + 18.0))); await im(60); h.global_position = j.monde.au_sol(q.c + Vector3(0, 0, 3.0)) + Vector3.UP * 0.2; j.nilwen.process_mode = Node.PROCESS_MODE_INHERIT; await im(80); var n := j.vivants().size(); var x0 := Etat.xp; 
+		for i in 60 * 90:
+			h.invincible = 1.0; if i > 60 and j.camps.etat[id].la.filter(func(z: Variant) -> bool: return is_instance_valid(z) and z.vivant).is_empty(): break
+			await _taper(i)
+		ok(n >= q.qui.size() and Etat.xp > x0, "camp %s : %d la, %d gagnes" % [id, n, Etat.xp - x0])
+func _taper(i: int) -> void: # le robot suit la plus proche et frappe
+	var h := j.heros; var m: Node3D = j.plus_proche(h.global_position, 30, Vector3.ZERO); h.e.dir = Vector2.ZERO; if m: var d := Vector2(m.global_position.x - h.global_position.x, m.global_position.z - h.global_position.z); if d.length() > 1.7 + m.large: h.e.dir = d.normalized()
+	if m and i % 12 == 0: h.e.coup("coup" if i % 60 != 0 else "saut")
+	await im(1)
+func e_steppe() -> void: # toute l'histoire, de la porte a la fete
+	await steppe([], Vector3(196.5, 0, -38.0)); paisible(); var h := j.heros; var S := j.steppe
+	ok(await aller(Vector3(211.0, 0, -37.2), 1.0, 20), "la porte se passe a pied"); await parler(); ok(Etat.fait("t_vu"), "la steppe se presente"); ok(j.objectif().begins_with("Rejoins la fum"), j.objectif())
+	ok(await aller(Vector3(232, 0, -27.0), 1.5, 20) and await aller(Vector3(248.0, 0, -13.0), 1.5, 20), "la montee vers le campement"); await aller(Vector3(256.0, 0, -8.6), 1.2, 15); await parler(); ok(Etat.fait("t_oumra"), "Oumra accueille"); await aller(Vector3(256.8, 0, -8.6), 1.0, 5); ok(j.steppe.nombre() == 0, "trois tambours muets")
+	# premier tambour, a pied
+	for q: Vector3 in [Vector3(250.4, 0, -4.0), Vector3(238, 0, 4.6), Vector3(223.4, 0, 12.2)]: ok(await aller(q, 1.4, 22), "chemin du champ " + str(q))
+	paisible(); await lancer("jarre", S.R.tam0.global_position); await parler(); ok(Etat.fait("t_tam1"), "un choc reveille le premier tambour"); h.global_position = Vector3(228, 1.8, 2); await im(5)
+	# deuxieme
+	h.global_position = j.monde.au_sol(Vector3(226, 0, -52)) + Vector3.UP * 0.2; h.velocity = Vector3.ZERO; ok(await aller(Vector3(224.0, 0, -66), 1.4, 20) and await aller(Vector3(219.4, 0, -79.6), 1.4, 20), "le chemin des terriers"); paisible(); await lancer("caillou", S.R.tam1.global_position); ok(not Etat.fait("t_tam2"), "un simple choc ne suffit pas"); await lancer("jarre", S.R.tam1.global_position, 4.6, "brulant"); await parler(); ok(Etat.fait("t_tam2"), "un choc brulant, si"); ok("Oumra" in j.objectif(), j.objectif())
+	h.global_position = Vector3(262, 3.6, -10); await im(5); await aller(Vector3(265.6, 0, -11.4), 1.0, 8); await im(20); await parler(); ok(Etat.fait("poigne"), "Oumra enseigne la Poigne"); ok(not Etat.fait("t_cercle") and S.bouche(Vector3(264.8, 5, -71)), "le Cercle est ferme")
+	ok(await aller(Vector3(260.4, 0, -24.0), 1.5, 15) and await aller(Vector3(261.4, 0, -44.6), 1.8, 20) and await aller(Vector3(264.6, 0, -53.4), 1.6, 12), "le chemin des pierres"); await parler(); ok(Etat.fait("t_pierres"), "les pierres se presentent"); paisible(); await lancer("caillou", S.R.tam2.global_position, 4.4); ok(not Etat.fait("t_tam3"), "un caillou murmure"); await lancer("boulet", S.R.tam2.global_position, 3.6); ok(Etat.fait("t_tam3"), "un rocher le reveille"); await im(300); await parler(); ok(Etat.fait("t_cercle") and not S.bouche(Vector3(264.8, 5, -71)), "le Cercle s'ouvre")
+	h.global_position = j.monde.au_sol(Vector3(263.6, 0, -63)) + Vector3.UP * 0.2; h.velocity = Vector3.ZERO; ok(await aller(Vector3(265.6, 0, -74.0), 1.2, 15) and await aller(Vector3(267.4, 0, -78.8), 0.8, 15), "on entre dans le Cercle"); await parler(); ok(Etat.fait("t_chef"), "il parle"); await _tonnerre(true); ok(Etat.fait("t_fin"), "Vieux-Tonnerre est calme"); await im(320); await parler(); ok(j.arene.is_empty() and Etat.a("page") >= 1, "l'arene s'ouvre, une page"); ok("Annonce" in j.objectif(), j.objectif())
+	h.global_position = Vector3(266.0, 3.6, -11.6); h.velocity = Vector3.ZERO; await im(20); await agir(); await parler(20); ok(Etat.fait("t_fete") and Etat.a("tonnerre") == 1, "la fete, et la corne"); ok(S.fete and j.pnj.bolo != null, "les tambours jouent"); await im(200); h.global_position = Vector3(210, 2.6, -37); await im(20); ok(not S.fete, "la fete finit quand on s'eloigne"); ok(j.objectif() != "" and not "Oumra" in j.objectif(), "la suite : " + j.objectif())
+	Etat.equip.arme = "tonnerre"; h.habiller(); paisible(); var e: Ennemi = await bete("brute", 1.7); fige(e); var e2: Ennemi = await bete("gobelin", 2.6, 0.9); fige(e2); h.coup = "coup3"; h._signature(); await im(30); ok(e2.pv < 9999.0, "le troisieme coup tremble tout autour (%.0f)" % (9999.0 - e2.pv)); await agir(); j.garder(); j._remettre(); await im(10); ok(j.steppe.chef.mode == "paix", "il reste calme apres une reprise")
+func _tonnerre(gagne: bool) -> void: # le robot se place derriere une pierre, puis lance, puis empoigne
+	var h := j.heros; var S := j.steppe; var C := S.SALLE; 
+	for i in 400:
+		if not j.arene.is_empty(): break
+		if not j.hud.lignes.is_empty(): await parler(3)
+		h.e.dir = Vector2(0, -1); await im(3)
+	h.e.dir = Vector2.ZERO; ok(not j.arene.is_empty() and S.chef.mode != "dort", "le combat commence"); var K := S.chef; var coups := 0; var vie := Etat.vie; var ph := 1; var t0 := j.t
+	if gagne: K.recevoir(400.0, h.global_position, true); await im(240); K.recevoir(400.0, h.global_position, true); ok(K.pv > K.pv0 * 0.98, "sa laine arrete l'epee")
+	for i in 90 * 420:
+		if not is_instance_valid(K) or not K.vivant or h.mode == "ko": break
+		if not j.hud.lignes.is_empty(): await parler()
+		if Etat.vie < vie: coups += 1; if gagne and Etat.vie < Etat.vie_max() * 0.4: Etat.vie = Etat.vie_max()
+		vie = Etat.vie; h.e.dir = Vector2.ZERO; if K.phase != ph: ph = K.phase; print("   phase ", ph, " a ", roundi(j.t - t0), " s, touche ", coups, " fois")
+		var d := (K.global_position - h.global_position) * Vector3(1, 0, 1); var l := d.length(); var va := Vector3.ZERO
+		if not gagne: await im(1); continue
+		if i % 900 == 0: print("   ", roundi(j.t - t0), " s phase ", K.phase, " ", K.mode, " chef ", K.global_position.round(), " moi ", h.global_position.round(), " vie ", roundi(Etat.vie))
+		if K.onde_r > 0.0 and absf(K.onde_r - l) < 1.6: h.e.coup("saut"); h.e.tenir_saut = true
+		if K.mode == "nu":
+			if K.phase == 3:
+				va = K.global_position + K.devant() * 2.9
+				if j.proche.get("txt", "").begins_with("Empoigner les"): h.e.coup("agir")
+				elif h.global_position.distance_to(va) < 1.6 or absf(d.normalized().dot(K.devant())) < 0.2: va = K.global_position + d.normalized().rotated(Vector3.UP, 0.5) * -3.0
+			elif l > 3.3: va = K.global_position
+			else: h.corps.rotation.y = atan2(d.x, d.z); if i % 12 == 0: h.e.coup("coup")
+		elif K.phase == 2:
+			if j.objets.tenu.is_empty():
+				var b: Dictionary = {}; for o in j.objets.L: if o.etat == "pose" and o.g in ["citrouille", "jarre"] and o.n.position.distance_to(C) < 11.5 and (b.is_empty() or o.n.position.distance_to(h.global_position) < b.n.position.distance_to(h.global_position)): b = o
+				if not b.is_empty():
+					va = b.n.position
+					if h.global_position.distance_to(va) < 1.3: h.e.coup("agir"); await im(12)
+			elif K.souffle > 0.3 or (-d / maxf(l, 0.1)).dot(K.devant()) < 0.0:
+				if l > 6.5: va = K.global_position
+				else: h.corps.rotation.y = atan2(d.x, d.z); j.lacet = atan2(-d.x, -d.z); await im(2); h.e.coup("coup"); await im(40)
+			else: va = C + (h.global_position - C).normalized().rotated(Vector3.UP, 0.8) * 8.0
+		elif K.mode != "glisse" or l > 6.0: # une pierre entre lui et moi
+			var b := Vector3.ZERO; var s := -9.0; for n: Node3D in S.pierres: var u := (n.global_position - C) * Vector3(1, 0, 1); var q := u.normalized() * 10.7 + C; var v := (n.global_position - K.global_position) * Vector3(1, 0, 1); var c := v.normalized().dot(((q - K.global_position) * Vector3(1, 0, 1)).normalized()) * 10.0 - q.distance_to(h.global_position) * 0.02 - (6.0 if v.length() < 3.5 else 0.0); if c > s: s = c; b = q
+			va = b; if h.global_position.distance_to(b) < 0.8: va = Vector3.ZERO
+		if va != Vector3.ZERO: h.e.dir = Vector2(va.x - h.global_position.x, va.z - h.global_position.z).normalized()
+		await im(1)
+	h.e.dir = Vector2.ZERO; print("   fini en ", roundi(j.t - t0), " s, touche ", coups, " fois")
+func e_steppetriche() -> void: # la defaite, le retour, les raccourcis
+	await steppe(["t_vu", "t_oumra", "t_tam1", "t_tam2", "poigne", "t_pierres", "t_tam3", "t_cercle", "t_chef"], Vector3(267.4, 0, -76.0)); paisible(); var h := j.heros; Etat.vie = 30.0; j.nilwen.process_mode = Node.PROCESS_MODE_DISABLED; await _tonnerre(false); j.nilwen.process_mode = Node.PROCESS_MODE_INHERIT; ok(h.mode == "ko" or j.arene.is_empty(), "sans rien faire, on perd"); await im(500); await parler(); ok(j.arene.is_empty() and Etat.vie > 0.0 and h.global_position.z > -76.0 and Steppe.ici(h.global_position), "on se releve a l'entree " + str(h.global_position.round())); ok(j.steppe.chef.pv == j.steppe.chef.pv0 and j.steppe.chef.phase == 1, "il recommence du debut")
+	await steppe(["t_vu", "t_oumra"], Vector3(264.6, 0, -66.0)); paisible(); await aller(Vector3(265.4, 0, -78), 1.0, 15); ok(h.global_position.z > -73.0, "la croute tient (%.1f)" % h.global_position.z)
+	for q: Array in [[Vector3(246, 0, -46), Vector3(262, 0, -52)], [Vector3(286, 0, -8), Vector3(296, 0, -8)], [Vector3(262, 0, 48), Vector3(262, 0, 58)], [Vector3(216, 0, -90), Vector3(216, 0, -104)]]: await steppe(["t_vu", "t_oumra"], q[0]); paisible(); await aller(q[1], 0.6, 14); print("   de ", q[0], " vers ", q[1], " : ", h.global_position.round()); ok(h.global_position.x < 298.0 and h.global_position.z > -108.0 and h.global_position.z < 60.0 and h.global_position.y > -3.0, "on ne sort pas du monde")
+func e_steppequetes() -> void:
+	await steppe(["t_vu", "t_oumra"], Vector3(262, 0, -3)); paisible(); var h := j.heros
+	for id: String in Steppe.GENS: h.global_position = j.pnj[id].global_position + Vector3(sin(j.pnj[id].rotation.y), 0.1, cos(j.pnj[id].rotation.y)) * 1.5; h.velocity = Vector3.ZERO; await im(6); await agir(); await parler(); print("   ", id, " ", j.hud.menu if "menu" in j.hud else ""); j.fermer(); await im(4)
+	for q: String in ["lancer", "cornus", "baguettes"]: ok(j.quetes.etat(q) == 1, "quete prise : " + Quetes.L[q].titre)
+	j.quetes.suivie = "lancer"; ok(j.steppe.cible_suivante() != Vector3.ZERO, "la prochaine cible")
+	for i in 6: h.global_position = j.steppe.R["cib%d" % i].global_position + Vector3(sin(j.steppe._face(i)), 0, cos(j.steppe._face(i))) * 4.0; await lancer(["jarre", "caillou", "citrouille"][i % 3], j.steppe.R["cib%d" % i].global_position); paisible(); ok(Etat.fait("gl_%d" % i), "cible %d" % (i + 1))
+	h.global_position = Vector3(224.4, 3.6, -74.8); h.velocity = Vector3.ZERO; await im(6); await agir(); ok(Etat.a("baguettes") == 1, "les baguettes dans la butte"); for k in 5: j.quetes.tue("cornu")
+	for id: String in ["tarak", "yulka", "bolo"]: h.global_position = j.pnj[id].global_position + Vector3(sin(j.pnj[id].rotation.y), 0.1, cos(j.pnj[id].rotation.y)) * 1.5; h.velocity = Vector3.ZERO; await im(6); await agir(); await parler(); j.fermer(); await im(4)
+	print("   ", Etat.quetes); ok(j.quetes.etat("lancer") == 2 and Etat.a("brassard") == 1, "le brassard"); ok(j.quetes.etat("baguettes") == 2 and Etat.a("baguettes") == 0, "les baguettes rendues"); ok(j.quetes.etat("cornus") == 2 and Etat.a("corne") >= 4, "les cornes de Bolo")
+	h.global_position = j.pnj.bolo.global_position + Vector3(1.5, 0.1, 0); await im(6); await agir(); await parler(); await im(10); ok(j.hud.ecran == "etabli:bolo", "la marmite s'ouvre"); j.fermer()
+	await steppe(["t_vu", "t_oumra"], Vector3(262, 0, -3)); paisible(); Etat.equip.charme = ""; await net(); h.global_position = j.monde.au_sol(Vector3(262, 0, -2)); var e: Ennemi = await bete("brute", 6.0); fige(e); await lancer("jarre", e.global_position); var a := 9999.0 - e.pv; e.pv = 9999.0; Etat.equip.charme = "brassard"; await lancer("jarre", e.global_position); var b := 9999.0 - e.pv; ok(b > a * 1.05, "le brassard renforce (%.0f puis %.0f)" % [a, b])

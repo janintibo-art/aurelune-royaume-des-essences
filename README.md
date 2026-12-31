@@ -32,6 +32,8 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![La Gomme, le Compas et la Copie](docs/captures/11_monstres.jpg) | ![La Rature](docs/captures/11_rature.jpg) |
 | ![Une porte cachée dans la falaise](docs/captures/17_porche.jpg) | ![Le Temple du Juste Poids](docs/captures/17_poids.jpg) |
 | ![Le Temple des Pas de Géant](docs/captures/17_geant.jpg) | ![Le petit feu cherche son chemin](docs/captures/17_feu.jpg) |
+| ![Le campement des Cornes](docs/captures/18_campement.jpg) | ![La Poigne : un Cornu à bout de bras](docs/captures/18_poigne.jpg) |
+| ![Les monstres de la steppe](docs/captures/18_monstres.jpg) | ![Vieux-Tonnerre charge](docs/captures/18_tonnerre.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -53,14 +55,16 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 7, le Royaume : six bâtiments à construire et à agrandir, six habitants à convaincre, des batailles avec trois petites troupes, le siège d'Aubeclaire et le Point Final.
 - Chapitre 8, les Îles Décousues : un voyage en ballon, des îles à ranger avec un fil, le village d'Ourlebrume, le donjon de la Reliure et le Grand Ciseau.
 - Chapitre 9, les Pages Blanches : une région à colorier, le village de Raturville, l'intérieur de l'Encrier renversé et la Rature.
+- La Steppe des Cornes, à visiter quand on veut : un campement d'orcs, trois tambours muets et Vieux-Tonnerre.
 - Six petits temples d'énigmes cachés dans la vallée, la forêt et les mines.
 - Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
 - Huit Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT, COLLANT, FROID, LIÉ, qui tend un fil entre deux choses, et ENCORE, qui redessine ce qu'on a retenu. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
+- Des objets à ramasser, à charger d'une Essence et à lancer, dans toutes les régions. Ce que les ennemis lancent s'attrape au vol, et les ennemis sonnés se lancent aussi.
 - Deux Essences posées sur un même ennemi réagissent : quinze réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches et deux feuillets (40 compétences), des armes, des tenues et des charmes.
-- Trente-trois quêtes secondaires, cinquante-deux coffres, une forge, une auberge et une boutique.
+- Trente-six quêtes secondaires, cinquante-sept coffres, une forge, une auberge et une boutique.
 - Vingt-quatre compagnons Lumignons à trouver, une équipe de trois à composer, et vingt grands gestes selon les familles réunies.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
 - Trois difficultés de combat, et de grands textes pour ceux qui préfèrent.
@@ -78,6 +82,8 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. La 
 | Sauter | Espace | A | A |
 | Parler, ouvrir, lire une Essence | E | croix haut | A |
 | Frapper | clic gauche | X | gâchette droite, ou un vrai coup d'épée |
+| Ramasser, puis lancer un objet | E, puis clic gauche | croix haut, puis X | A, puis gâchette droite |
+| Reposer un objet | Maj | B | B |
 | Coup lourd | clic droit | Y | gâchette gauche |
 | Esquiver | Maj | B | B |
 | Poser l'Essence | F | RB | poignée droite |

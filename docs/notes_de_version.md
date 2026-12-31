@@ -1,4 +1,4 @@
-**Version 0.17.0**, les petits temples d'énigmes.
+**Version 0.18.0**, la Steppe des Cornes, et tout ce qui se lance.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,19 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- Une nouvelle région, la Steppe des Cornes, à l'est du Bazar. Un campement d'orcs, un champ de citrouilles, des terriers, un abreuvoir, des pierres dressées. Trois grands tambours n'y sonnent plus, et on ne les réveille pas à l'épée.
+- On peut ramasser des objets dans tout le royaume et les lancer : jarres, cailloux, citrouilles, ruches, tonnelets, pots de glu, géodes, étoiles tombées. Bouton d'attaque pour lancer, esquive pour reposer. Un coup d'épée les casse ou les envoie.
+- Une Essence posée sur ce que Haru porte part avec. Une jarre BRÛLANTE enflamme, un caillou sonne et brise un bouclier, un tonnelet explose et fait sauter les autres.
+- Ce que les ennemis lancent s'attrape au vol, et se renvoie.
+- La Poigne, apprise chez les orcs : soulever les gros rochers, et empoigner un ennemi sonné pour le jeter sur les autres.
+- Quatre nouveaux monstres : le Cornu fonce sans regarder, l'Épouvantail fait semblant de dormir, le Tambourin accélère toute la bande, le Fouisseur attaque par-dessous.
+- Des champions, dans tous les camps à partir du niveau 4 : l'Éclair, la Muraille et le Pétard. Plus grands, plus coriaces, et mieux récompensés.
+- Un nouveau grand combat, contre Vieux-Tonnerre. Il ne se gagne pas à l'épée seule.
+- Trois quêtes, cinq coffres, une épée en corne, un bracelet pour mieux lancer, et trois musiques.
+- La région se visite quand on veut. Ses monstres sont du niveau 13 à 16.
+
+**Depuis la 0.16**
 
 - Six petits temples d'énigmes se cachent dans la vallée, la forêt et les mines. L'entrée est une fente dans la falaise : quand on passe près d'elle, un petit air de cloche sonne.
 - Un temple, une salle, une idée : peser juste, faire voler une caisse avec le vent, traverser un bassin à pas de géant, rallumer neuf lanternes, ouvrir la route d'un petit feu distrait, écrire une phrase de trois mots.

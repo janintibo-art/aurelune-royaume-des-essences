@@ -64,7 +64,8 @@ func hauteur(x: float, z: float) -> float:
 	if x > 460.0: return _rivage(x, z)
 	var q := zone(x, z); var n := bruit.get_noise_2d(x, z); var d := q.x + n * 1.1; var y := q.y
 	if x < -300.0: y += smoothstep(0.1, 1.5, q.x) * (9.0 + n * 2.0) if q.x > 0.1 else n * 0.05; var f := fond(x, z); return lerpf(y, -2.6 + f.y * 0.6, f.x) if f.x > 0.0 and q.x < 0.3 else y
-	if d > 0.0: y += smoothstep(0.0, 3.4, d) * (4.6 + n * 2.2) + smoothstep(5.0, 24.0, d) * (6.0 + bruit.get_noise_2d(x * 0.5 + 90, z * 0.5) * 9.0)
+	var st := smoothstep(190.0, 214.0, x) if x < 298.0 else 0.0 # la steppe : des buttes basses, et l'on voit loin
+	if d > 0.0: y += smoothstep(0.0, 3.4 - 0.5 * st, d) * (4.6 - 1.4 * st + n * (2.2 - st)) + smoothstep(5.0, 24.0, d) * (6.0 - 3.0 * st + bruit.get_noise_2d(x * 0.5 + 90, z * 0.5) * (9.0 - 5.0 * st))
 	else: y += bruit.get_noise_2d(x * 2.0, z * 2.0 + 50) * 0.16 * smoothstep(0.0, -3.0, d) * (1.0 - dallage(x, z))
 	var c := fond(x, z); if c.x > 0.0: y = lerpf(y, -2.6 + c.y * 0.6, c.x)
 	return y
@@ -114,7 +115,8 @@ func attendre(id: String) -> void: # tout de suite, quitte a figer un instant
 func voir(p: Vector3) -> void: # on ne dessine que les regions proches
 	for id: String in Regions.L:
 		if p.x > 650.0 or id in ["ciel", "blanc"]: noeuds[id].visible = id == Regions.de(p.x) and p.x > 650.0; continue # d'en haut on ne voit que le ciel, et d'en bas pas les iles
-		var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id == "bazar" or (id == "val" and p.x > 58.0) else 70.0))
+		if id == "lune" and p.x < 298.0 or id == "steppe" and p.x > 298.0: noeuds[id].visible = false; continue # la lune n'est pas sur la meme feuille
+		var R: Dictionary = Regions.L[id]; var d := maxf(maxf(R.x0 - p.x, p.x - R.x1), maxf(R.z0 - p.z, p.z - R.z1)); noeuds[id].visible = d < (5.0 if R.has("dedans") else (34.0 if id in ["bazar", "steppe"] or (id == "val" and p.x > 58.0) else 70.0))
 func _calculer(id: String) -> Dictionary: # sans toucher a la scene : peut tourner a cote du jeu
 	if Regions.L[id].has("vide"): return _iles(id)
 	var R: Dictionary = Regions.L[id]; var X0: int = R.x0; var Z0: int = R.z0; var l: int = R.x1 - X0 + 1; var p: int = R.z1 - Z0 + 1; var H := PackedFloat32Array(); H.resize((l + 2) * (p + 2)); var W := l + 2; var bois: float = {"ecorce": 1.0, "roche": 0.3, "planches": 0.6, "ocre": 0.06, "craie": 0.02, "livres": 0.42, "sable": 0.12, "nacre": 0.17, "cahiers": 0.34, "encrier": 0.42, "blonde": 0.04}.get(R.mur, 0.0)

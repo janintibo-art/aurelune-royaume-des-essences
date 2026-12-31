@@ -354,6 +354,40 @@ def grumo(): return gobv('#7ab048', '#4f8232', '#3a4a78', '#28305a', '#4a3a4a', 
 def poisse(): return gobv('#9ad868', '#68a644', '#35a89a', '#1f6a68', '#8a4a30', '#fff0d2', E=.66, le=.130, rt=.24, bras_l=.46, oreille=.34, mach=1.0, nez=.8, coiffe='chignon')
 def ourlet(): return gobv('#b0d468', '#7fa644', '#8a4fc0', '#5a2f8a', '#d8433a', '#ffe27a', E=.72, le=.118, rt=.235, bras_l=.54, oreille=.34, mach=1.6, nez=1.6, coiffe='tailleur')
 def zita(): return gobv('#a4e070', '#72b04a', '#ffbe2e', '#f0862a', '#35a89a', '#fff0d2', E=.42, le=.108, rt=.225, bras_l=.30, gros=.85, oreille=.32, mach=.8, nez=.7, coiffe='couettes')
+def orc(peau, p2, habit, hab2, pant, bord, E, le, rt, bras_l, gros, coiffe, cheveux, ch2, long=False, mach=2.0, nez=1.0, croc=1.0, col=True): # les nomades de la Steppe d'Or : fourrure, os, perles
+    IV, IV2, FO, FO2 = '#fff6dc', '#d8bc90', '#e8d2a4', '#a8824e'
+    def extra(p, C, T, J, z, w):
+        r = C.rt; z0 = C.tete
+        for k in (-1, 1): p.tube([(k * .080 * r / .25, -r * .84, z0 - .90 * r), (k * .084 * r / .25, -r * .98, z0 - .78 * r), (k * .088 * r / .25, -r * .98, z0 - (.78 - .28 * croc) * r)], [.022 * r / .25 * (.55 + .45 * croc), .023 * r / .25 * (.55 + .45 * croc), .003], IV, bas=IV2, os='tete', n=9, sub=3)
+        if col: [p.boule((math.sin(a) * .128 * w * 1.06, -math.cos(a) * .120 * w, z(.585) + .012 * (i % 2)), (.056 * w, .052 * w, .044 * w), (FO, '#f4e4c0')[i % 2], bas=FO2, os='poitrine', sub=2, bruit=.03, freq=9) for i, a in enumerate(q * .4488 for q in range(14))]
+        for i, x in enumerate((-.062, -.031, 0, .031, .062)): p.tube([(x * w, -.158 * w, z(.535) - .015 * (2 - abs(i - 2))), (x * w, -.176 * w, z(.505) - .022 * (2 - abs(i - 2)))], [.011 * w, .002], IV if i % 2 == 0 else '#e2583f', bas=IV2, os='poitrine', n=6, sub=1)
+        if coiffe == 'aieule': # Oumra : raie au milieu, deux longues tresses blanches, un diademe de corne
+            calotte(p, C, cheveux, ch2, r=1.09, avant=.50); [petale(p, C, (k * .06, -.66, .84), (k * .84, -.62, .02), cheveux, .080, .034, ch2, (k * .22, -.30, .20)) for k in (-1, 1)]
+            for k in (-1, 1): # une tresse : des boules qui se croisent
+                for i in range(9): y = -.10 - .012 * i; p.boule((k * (r * .86 + .012 * (i % 2) + .010 * i), y - r * .22, z0 - r * .30 - i * .062), (.044 - .0018 * i, .040 - .0016 * i, .042), cheveux, bas=ch2, os='tete' if i < 3 else 'poitrine', sub=2)
+                p.tour((k * (r * .86 + .09), -.10 - r * .22 - .10, z0 - r * .30 - .60), [(.026, 0), (.032, .010), (.030, .034), (.024, .042)], bord, os='poitrine', n=12)
+            p.tour((0, 0, z0 + r * .52), [(r * .99, 0), (r * 1.05, .010), (r * 1.03, .040), (r * .97, .048)], bord, os='tete', n=28, rot=(-.10, 0, 0)); p.boule((0, -r * 1.03, z0 + r * .66), (.030, .016, .034), '#c04fff', os='tete', m='lueur', sub=2)
+            for k in (-1, 1): p.tube([(k * r * .80, -r * .20, z0 + r * .72), (k * r * 1.18, -r * .22, z0 + r * .98), (k * r * 1.10, -r * .36, z0 + r * 1.42)], [.034, .026, .003], IV, bas=IV2, os='tete', n=9, sub=4)
+        elif coiffe == 'champion': # Tarak : crane rase sur les cotes, longue queue de cheval, une peinture de guerre
+            for i in range(6): a = -.55 + i * .30; petale(p, C, (0, a, .92 - .25 * a * a), (0, a + .42, 1.22 - .12 * i), cheveux, .085, .046, ch2, (0, .02, .06))
+            p.tour((0, r * .40, z0 + r * 1.02), [(.052, 0), (.062, .012), (.058, .050), (.046, .058)], bord, os='tete', n=14, rot=(-.5, 0, 0)); p.tube([(0, r * .52, z0 + r * 1.16), (0, r * 1.05, z0 + r * 1.36), (.02, r * 1.52, z0 + r * .90), (.03, r * 1.50, z0 + r * .15), (.01, r * 1.36, z0 - r * .45)], [.044, .074, .076, .056, .006], cheveux, bas=ch2, os='tete', n=11, sub=5)
+            for x in (-.13, 0, .13): p.tube([(x * r, -r * (.90 - .5 * x * x), z0 + r * .52), (x * r * .8, -r * (1.0 - .5 * x * x), z0 + r * .24)], [(.013, .005), (.004, .004)], '#e2583f', haut=(0, -1, .3), os='tete', n=6, sub=2)
+            for k in (-1, 1): p.boule((k * (le + .035), 0, E - .005), (.135, .145, .095), FO, bas=FO2, os='bras_' + 'DxG'[k + 1], sub=3, bruit=.05, freq=6)
+            p.tube([(-.13 * w, -.13 * w, z(.57)), (0, -.172 * w, z(.47)), (.13 * w, -.12 * w, z(.36))], [(.030, .010)] * 3, '#6b4030', haut=(0, -1, 0), os=T, n=6, sub=4)
+        elif coiffe == 'cuistot': # Bolo : bandeau a pois, grande barbe tressee, tablier et louche
+            calotte(p, C, bord, ch2, r=1.07, avant=.52); p.tour((0, 0, z0 + r * .40), [(r * 1.03, 0), (r * 1.09, .012), (r * 1.06, .050), (r * 1.0, .058)], '#fff6e4', os='tete', n=28, rot=(-.10, 0, 0)); [petale(p, C, (k * .16, .92, .30), (k * .62, 1.38, .02), '#fff6e4', .055, .022, '#d8c8a8', (k * .10, .15, .05)) for k in (-1, 1)]
+            [petale(p, C, (x, -.76, -.64), (x * 1.35, -1.02, -1.62 + abs(x) * .85), cheveux, .080, .042, ch2, (0, -.20, 0)) for x in (-.62, -.34, 0, .34, .62)]; p.tour((0, -r * .99, z0 - r * 1.52), [(.028, 0), (.036, .008), (.032, .030)], bord, os='tete', n=12)
+            p.tube([(0, -.152 * w, z(.545)), (0, -.172 * w, z(.44)), (0, -.206 * w, z(.25))], [(.100, .010), (.118, .012), (.140, .012)], '#fff6e4', bas='#e0ccaa', haut=(0, -1, 0), os=J, n=14); p.bloc((0, -.198 * w, z(.315)), (.13, .022, .065), bord, os='hanches', biseau=.012)
+            p.tube([(.05, -.215 * w, z(.300)), (.06, -.220 * w, z(.40))], [.010, .010], '#8a6238', os='hanches', n=6, sub=1); p.boule((.062, -.222 * w, z(.415)), (.030, .018, .034), '#c9d0e6', os='hanches', sub=2)
+        elif coiffe == 'gamine': # Yulka : deux macarons, une frange, deux baguettes dans la ceinture (elles manquent)
+            calotte(p, C, cheveux, ch2, r=1.09, avant=.52); [petale(p, C, (x, -.62, .82), (x * 1.5 + .06, -1.02, .24 + abs(x) * .16), cheveux, .064, .030, ch2, (0, -.24, .14)) for x in (-.52, -.18, .18, .52)]
+            for k in (-1, 1): p.boule((k * r * .80, r * .06, z0 + r * .92), (r * .36, r * .34, r * .34), cheveux, bas=ch2, os='tete', sub=3); p.tour((k * r * .66, r * .04, z0 + r * .72), [(r * .25, 0), (r * .29, .010), (r * .27, .030)], bord, os='tete', n=14, rot=(0, k * .7, 0)); petale(p, C, (k * .82, .30, .95), (k * 1.38, .42, .62), bord, .035, .014, hab2, (k * .10, .05, .10))
+            p.boule((0, -.176 * w, z(.46)), (.040, .014, .040), '#ffd76a', os='poitrine', sub=2)
+    return gobv(peau, p2, habit, hab2, pant, bord, E=E, le=le, rt=rt, bras_l=bras_l, gros=gros, oreille=.24, mach=mach, nez=nez, long=long, extra=extra)
+def oumra(): return orc('#9aae62', '#66783c', '#8e3f58', '#5c2646', '#5a4a54', '#ffc53d', .98, .215, .262, .70, 1.35, 'aieule', '#f6f0e4', '#bcb0c4', long=True, mach=1.7, nez=1.2, croc=.55)
+def tarak(): return orc('#6fae52', '#46803a', '#c8612e', '#8a3a24', '#4a3d5e', '#ffe08a', 1.10, .270, .262, .78, 1.65, 'champion', '#4a2a5e', '#2a1640', mach=2.3, nez=1.0, croc=1.15, col=False)
+def bolo(): return orc('#84b85a', '#588a3c', '#4a7f9a', '#2f566e', '#6a4a3a', '#e2583f', .92, .290, .270, .64, 1.6, 'cuistot', '#c8642a', '#8a3c1c', mach=2.4, nez=1.6, col=False)
+def yulka(): return orc('#a2cc6a', '#72a046', '#e8893a', '#b85a28', '#5a4a80', '#fff0d2', .50, .118, .232, .35, .95, 'gamine', '#7a3a2a', '#4a1e1c', mach=1.0, nez=.8, croc=.4)
 def lunin(habit, hab2, pant, bord, E, coiffe, le=.125, rt=.235, long=False, plis=(0, 0), mach=.9, bras_l=.42, gros=.95): # petit peuple de la lune : longues oreilles, museau rose, fourrure de craie
     PE, P2 = '#f1ecff', '#c3b8ea'
     def extra(p, C, T, J, z, w):
@@ -511,6 +545,6 @@ def animer(o, C):
             for b in o.pose.bones: b.keyframe_insert('rotation_quaternion', frame=f)
             for b in ('hanches', 'racine'): o.pose.bones[b].keyframe_insert('location', frame=f)
     o.animation_data.action = bpy.data.actions['repos']
-for f in (haru, haru_b, haru_c, haru_d, haru_e, haru_f, haru_g, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel, bobine, ravel, duvet, gribouille, ebauche, pate):
+for f in (haru, haru_b, haru_c, haru_d, haru_e, haru_f, haru_g, papi, nilwen, dagna, gobelin, pik, orwen, tilia, elowen, fenn, torvald, mirza, pepin, ambrine, mamie, babiole, grumo, poisse, ourlet, zita, oumra, tarak, bolo, yulka, pomme, virgule, tic, toc, brume, sorel, bouee, nacre, clapot, sel, bobine, ravel, duvet, gribouille, ebauche, pate):
     if SEULS and f.__name__ not in SEULS: continue
     vider(); C, p = f(); p.normales = {}; o = squelette(C); maille(p, o); animer(o, C); sortir(f.__name__, True)

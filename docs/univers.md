@@ -45,3 +45,7 @@ Un Lumignon naît d'un mot que plus personne ne dit. Il en garde l'humeur. Vingt
 ## Les petits temples (0.17)
 
 Les Premiers Relieurs craignaient qu'on oublie comment lire. Ils ont caché une leçon par temple, avec un coffre au bout. Six leçons : « On se compte aussi dans la balance », « Le bon mot, au bon moment », « Regarde deux pas plus loin », « Tout geste touche ses voisins », « Qui part devant a besoin de ceux qui préparent », « Les mots se répondent ». Qui les a toutes lues reçoit leur loupe. Les salles et les textes sont dans `jeu/scripts/temples.gd`.
+
+## La Steppe des Cornes (0.18)
+
+À l'est du Bazar, chez les orcs. Oumra l'ancienne, Tarak le champion timide, Bolo qui cuisine et troque, Yulka qui veut devenir tambour. L'Encre a bu le son de leurs trois grands tambours, et Vieux-Tonnerre, l'aïeul des Cornus, s'est enfermé dans le Grand Cercle avec un tambour d'encre sur le dos qui le force à courir. Les orcs disent qu'un tambour muet ne veut pas qu'on le frappe : il veut qu'on lui lance quelque chose. Haru y apprend la Poigne. On ne bat pas Vieux-Tonnerre : on le tient, jusqu'à ce qu'il s'arrête. Chez les orcs, « on t'attend » veut dire au revoir.

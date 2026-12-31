@@ -208,6 +208,36 @@ def gardien_commissaire(S): # un tango : adjuge
     section(S, "Eb | Bb/D | Cm | Gm | Ab | Eb/G | A7 | D7", basse('celli+basses', '0 . . 0 5 . . .', .5, .6, 31), arpege('piano', 50, 79, '0 1 2 3 4 3 2 1', .5, .55), chant('violons+accordeon', u, .72), effet('crash', 0, .5), dyn=(.95, 1.1))
     section(S, "Gm | Gm | D7 | D7", frappe('woodblock', 'x...x...', .5, .6), chant('piano', "g3/.5 bb/.5 d4/.5 g/.5 bb/1 -/1 | a/.5 g/.5 f#/.5 g/.5 d/1 -/1 | f#/.5 a/.5 c5/.5 eb/.5 d/1 -/1 | c/.5 a4/.5 f#/.5 eb/.5 d/1 -/1", .7), effet('claquoir', 8, .8), effet('claquoir', 12, .9), effet('claquoir', 15, 1), dyn=(.8, 1))
     section(S, a, *p, chant('accordeon+violon', t, .8, 0, .92), chant('trombones', "g3/4 | bb/4 | c4/2 g3/2 | a/2 d/2 | g/4 | eb/2 c/2 | d/4 | g/1 -/3", .6), frappe('taiko', 'X..xX.x.', .5, .7), effet('crash', 0, .9), effet('crash', 16, .8), dyn=(1.1, 1.15))
+# ================================================================ la steppe : le galop, la guimbarde, les voix de gorge
+@air(132, 4, .9, 2.6)
+def steppe(S): # un cheval au petit trot : la vielle a deux cordes chante, un bourdon tient l'horizon
+    g = frappe('cadre', 'x.xxx.xx', .5, .5); k = frappe('taiko_g', 'x.......', .5, .4); gu = chant('guimbarde', "e2/.5 e/.5 -/.5 e/.5 e/.5 -/.5 e/.5 e/.5", .45); a = "Am | Am | G | Am | F | G | Em | Am"
+    t = "a4/1.5 c5/.5 d/1 e/1 | g/1.5 e/.5 d/1 c/1 | d/1.5 e/.5 d/1 b4/1 | a/4 | c5/1.5 d/.5 e/1 g/1 | a/2 g/1 e/1 | d/.5 e/.5 d/.5 b4/.5 g/1 b/1 | a/4"; u = "e5/1 a/2 g/1 | e/3 -/1 | g/1 e/1 d/1 e/1 | c/3 -/1 | f/1 a/2 g/1 | g/1 d/1 b4/2 | e5/1 d/1 b4/1 g/1 | a/4"
+    section(S, "Am | Am | Am | Am", tient('bourdon', 45, .35, 16), gu, dyn=(.75, .9))
+    section(S, a, g, gu, tient('bourdon', 45, .25, 32), chant('altos', t, .75, 0, 1.0))
+    section(S, a, g, k, gu, picke('guitare', 'b . 2 3 b . 3 2', .5, .4), broder('altos+violon', t, .75, 0), basse('basses_pz', '0 . . 0 0 . . 5', .5, .5))
+    section(S, "F | C | G | Am | F | C | Em | Am", g, k, picke('guitare', 'b . 2 3 b . 3 2', .5, .4), chant('bambou', u, .7), nappe('hommes hommes', 45, 60, .35), basse('basses_pz', '0 . . 0 0 . . 5', .5, .5))
+    section(S, "Am | Am | Am | Em", gu, tient('bourdon', 45, .3, 16), chant('hommes', "a2/4 | e3/3 d/1 | a2/4 | b/4", .6), dyn=(.7, .8))
+    section(S, a, g, k, gu, frappe('mains', '..x...x.', .5, .45), picke('guitare', 'b . 2 3 b . 3 2', .5, .4), chant('violon+altos', t, .8, 12), chant('bambou', u, .4), basse('basses_pz', '0 . . 0 0 . . 5', .5, .55), dyn=(1.05, 1.1))
+@air(158, 4, .7, 1.8)
+def combat_steppe(S): # la charge : tout le monde sur la meme cavalcade, et les hommes crient
+    tk = [frappe('taiko', 'X.xXx.xx', .5, .85), frappe('taiko_g', 'X...X...', .5, .7), frappe('cadre', 'x.xxx.xxx.xxxxxx', .5, .45)]; a = "Am | Am | C | G | Am | F | G | Am"; b = basse('celli_sp+basses_sp', '0 . 0 0 0 . 0 0', .5, .6, 33, .5); gu = chant('guimbarde', "e2/.5 e/.25 e/.25 e/.5 e/.25 e/.25 e/.5 e/.25 e/.25 e/.5 e/.5", .5)
+    t = "a4/.5 a/.5 c5/.5 a4/.5 e5/1 d/1 | c/.5 d/.5 c/.5 a4/.5 g/1 a/1 | c5/.5 c/.5 e/.5 c/.5 g/1 e/1 | d/.5 e/.5 d/.5 b4/.5 d5/2 | a/1 g/.5 e/.5 a/1 g/.5 e/.5 | f/.5 e/.5 c/.5 a4/.5 c5/2 | d/.5 e/.5 g/.5 e/.5 d/.5 b4/.5 g/.5 b/.5 | a/3 -/1"
+    h = "a2/.5 -/1.5 a/.5 -/1.5 | a/.5 -/1.5 a/.5 -/1.5 | c3/.5 -/1.5 c/.5 -/1.5 | g2/.5 -/1.5 g/.5 -/1.5 | a/.5 -/1.5 a/.5 -/1.5 | f/.5 -/1.5 f/.5 -/1.5 | g/.5 -/1.5 g/.5 -/1.5 | a/.5 -/1.5 a/.5 -/1.5"
+    section(S, "Am | Am | Am | G", *tk, gu, dyn=(.85, 1))
+    section(S, a, *tk, b, gu, chant('altos+violon', t, .85, 0), effet('crash', 0, .6))
+    section(S, a, *tk, b, chant('violons', t, .75, 12), chant('altos', t, .7), chant('hommes', h, .9))
+    section(S, "F | F | Am | Am | F | G | E | E", frappe('taiko', 'X..X..X.X..X..xx', .5, .85), frappe('cadre', 'xxxxxxxx', .5, .4), chant('cors', "a3/3 c4/1 | f/4 | e/3 c/1 | a3/4 | a/2 c4/2 | b3/2 d4/2 | e/4 | g#/4", .7), chant('bambou', "-/2 c6/1 a5/1 | c6/4 | -/2 e/1 c/1 | a5/4 | f/1 a/1 c6/2 | b5/1 d6/1 g/2 | e/4 | -/4", .6), b)
+    section(S, a, *tk, b, gu, chant('violons+violon', t, .8, 12), chant('altos', t, .7), chant('hommes', h, 1.0), chant('cors', "a3/4 | a/4 | c4/4 | b3/4 | a/4 | c4/4 | b3/4 | a/4", .55), effet('crash', 0, .9), effet('crash', 16, .8), dyn=(1.08, 1.12))
+@air(112, 4, 1.0, 2.6)
+def gardien_vieux(S): # Vieux-Tonnerre : trois tambours immenses, des trompes, et la chanson qu'il a oubliee revient peu a peu
+    tk = [frappe('taiko_g', 'X..X..X.', .5, 1.0), frappe('taiko', 'X.xx.xX.x.xx.xXX', .25, .75), frappe('tom_g', 'x...x...', .5, .7)]; a = "Dm | Dm | Bb | C | Dm | Bb | A | Dm"; b = basse('celli_sp+basses_sp', '0 0 . 0 0 . 0 0', .5, .65, 26, .5)
+    t = "d4/2 f/1 g/1 | a/3 f/1 | bb/2 a/1 f/1 | g/4 | d5/2 c/1 a4/1 | bb/2 a/1 g/1 | a/2 c#5/2 | d/4"; u = "d5/.5 -/.5 d/.5 f/.5 g/1 a/1 | f/.5 g/.5 f/.5 d/.5 a4/2 | bb/.5 d5/.5 f/.5 d/.5 g/1 f/1 | e/.5 g/.5 e/.5 c/.5 g4/2 | d5/.5 f/.5 a/.5 f/.5 c6/1 a5/1 | bb/.5 a/.5 g/.5 f/.5 d/2 | c#/.5 e/.5 a/.5 e/.5 c#/1 a4/1 | d5/4"
+    section(S, "Dm | Dm | Dm | Dm", frappe('taiko_g', 'X.......', .5, 1.0), tient('bourdon', 38, .4, 16), effet('gong', 0, .6), dyn=(.8, 1))
+    section(S, a, *tk, b, chant('trombones+cors', t, .8, 0), effet('crash', 0, .7))
+    section(S, a, *tk, b, chant('trombones+cors', t, .7, 0), chant('violons+altos', u, .75), chant('hommes', "d3/4 | d/4 | bb2/4 | c3/4 | d/4 | bb2/4 | a/4 | d3/4", .7))
+    section(S, "Gm | Gm | Dm | Dm | Bb | C | A | A", frappe('taiko_g', 'X...X...', .5, .9), frappe('cadre', 'x.xxx.xx', .5, .5), chant('altos', "g4/1 bb/1 d5/2 | c/1 bb4/1 g/2 | a/1 f/1 d/2 | f/4 | bb/1 d5/1 f/2 | e/1 g/1 c/2 | c#/2 e/2 | a/4", .85), nappe('hommes hommes', 43, 60, .5), dyn=(.85, 1))
+    section(S, a, *tk, b, chant('violons+violon', u, .8), chant('trombones+cors', t, .8, 0), chant('hommes', "d3/2 f/2 | a/4 | bb2/2 f3/2 | c/4 | d/2 f/2 | bb2/4 | a/4 | d3/4", .9), effet('crash', 0, 1), effet('crash', 16, .9), effet('gong', 0, .6), dyn=(1.08, 1.15))
 # ================================================================ la lune et les deux mondes d'a cote : des machines
 @air(80, 4, .8, 2.6)
 def lune(S): # flotter : un piano electrique, une basse ronde, une claque tres loin

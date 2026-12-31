@@ -7,7 +7,7 @@ const MAISONS := [["maison_lune2", 346.8, 3.6], ["maison_lune", 353.0, -2.6], ["
 const LIVRES := [Vector3(-8.4, 0, 61.0), Vector3(-18.6, 0, 9.0), Vector3(-146.5, 0, 8.6), Vector3(-584.0, 0, -18.0), Vector3(134.6, 0, -23.6), Vector3(317.2, 0, -32.2)]; const TITRES := ["« Mille façons de tomber »", "« Le pain, une histoire creuse »", "« Parler aux arbres sans se fâcher »", "« Le feu expliqué aux glaçons »", "« Compter jusqu'à cent, et revenir »", "« Comment descendre d'ici »"]
 const PIECES := ["l_toile", "l_braise", "l_filin"]
 var jeu; var m: Monde; var C := {}; var R := {}; var dit := {}; var felure: Felure; var fete := false
-static func ici(p: Vector3) -> bool: return p.x > 250.0 and p.x < 460.0 or Felure.ici(p)
+static func ici(p: Vector3) -> bool: return p.x > 298.0 and p.x < 460.0 or Felure.ici(p)
 func nombre() -> int: return PIECES.reduce(func(n: int, t: String) -> int: return n + int(Etat.fait(t)), 0)
 func _dire(id: String, L: Array, fin := Callable()) -> bool: return jeu.sylve._dire(id, L, fin)
 func _vers(x: float, z: float) -> float: return atan2(BOURG.x - x, BOURG.z - z)
@@ -64,7 +64,7 @@ func mecanismes(dt: float) -> void:
 	var su: bool = Etat.fait("miroir")
 	for k: String in MIROIRS: C[k].hors = not su
 	for q: String in ["lanterne", "retour"]: var n: Node3D = R[q]; if n.visible and n.position.distance_to(p) < 60.0: n.rotation.z = 0.025 * sin(jeu.t * 0.8); n.rotation.x = 0.02 * sin(jeu.t * 0.63)
-	if p.x > 250.0 and jeu.heros.mot == "leger" and p.z < -49.0 and p.z > -72.0: _indice("plane", "LÉGER : tu planes. Garde le cap jusqu'à l'autre rive.")
+	if p.x > 298.0 and jeu.heros.mot == "leger" and p.z < -49.0 and p.z > -72.0: _indice("plane", "LÉGER : tu planes. Garde le cap jusqu'à l'autre rive.")
 func air() -> String: return "bibliotheque" if Felure.ici(jeu.heros.global_position) else "lune"
 func impact(p: Vector3) -> void: felure.impact(p)
 func bouche(p: Vector3) -> bool: return felure.bouche(p)

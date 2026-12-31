@@ -476,3 +476,62 @@ func s_porche3() -> void: partie(TE, ["leger"]); j.monde.attendre("sylve"); ici(
 func s_porche4() -> void: partie(TE, ["leger"]); j.monde.attendre("sylve"); ici(Vector3(-79.0, 0.1, 37.2), atan2(-7.5, -2.5), -0.15); await im(90)
 func s_porche5() -> void: partie(TE, ["leger"]); j.monde.attendre("mines"); ici(Vector3(-570.6, 2.7, -28.5), atan2(1.0, 8.3), -0.15); await im(90)
 func s_porche6() -> void: partie(TE, ["leger"]); j.monde.attendre("mines"); ici(Vector3(-547.0, 0.1, 36.5), atan2(2.5, -7.1), -0.15); await im(90)
+func etale(L: Array, e := 1.6, n := 7, rec := 5.0, h := 0.35) -> void: # une planche de modeles poses dans la prairie
+	partie(V + ["pierre_x"], []); j.camps.vider(); j.hud.visible = false; j.nilwen.visible = false; var o := Vector3(3, 0, 40)
+	for i in L.size(): var m := Modele.creer(L[i]); j.add_child(m); m.global_position = j.monde.au_sol(o + Vector3((i % n - (n - 1) / 2.0) * e, 0, -(i / n) * e * 1.2))
+	j.heros.global_position = Vector3(3, 0, 60); j.joue = false; j.set_process(false); await im(30); var c := j.cam; c.fov = 45; c.look_at_from_position(o + Vector3(0, rec * h + 1.0, rec), o + Vector3(0, 0.6, -L.size() / n * e * 0.5)); await im(12)
+func fin_etale() -> void: j.set_process(true); j.hud.visible = true
+func s_mod1() -> void: await etale(["jarre", "caillou", "citrouille", "ruche", "geode", "tonnelet", "pot_glu", "lampion_sol", "etoile_tombee", "oursin", "ballot", "pot_encre", "boulet", "butte"], 1.2, 7, 7.0, 0.5)
+func s_mod2() -> void: await etale(["cornu", "epouvantail", "tambourin", "fouisseur", "cible_paille", "totem", "feu_camp"], 2.0, 7, 11.0, 0.15)
+func s_mod3() -> void: await etale(["roi_cornu", "crane_geant", "grand_tambour"], 6.5, 3, 15.0, 0.2)
+func s_mod4() -> void: await etale(["yourte", "grande_yourte", "yourte2", "arche_cornes", "arbre_steppe", "etendard"], 8.0, 3, 21.0, 0.3)
+func s_porter() -> void: partie(B, ["leger", "brulant"]); ici(Vector3(3, 0.1, 40), 0.35, -0.2, PI - 0.6); await im(20); j.camps.vider(); j.objets.prendre(j.objets.ajouter("jarre", j.heros.global_position)); Etat.choisi = 1; j.objets.charger(); await im(40)
+# ---------------------------------------------------------------- 0.18 : la Steppe des Cornes
+const ST := ["t_vu", "t_oumra", "t_pierres", "t_chef", "b_porte", "b_vu"]
+func step(p: Vector3, c: Vector3, f := [], tan := -0.12, n := 60, cote := 0.0) -> void: # Haru en p, l'objectif tourne vers c
+	await partie(RO + ST + f, ["leger", "lourd", "rebond", "brulant", "collant"]); Etat.niveau = 15; Etat.vie = Etat.vie_max(); j._aller_region(p.x); j.monde.attendre("steppe"); j.camps.vider(); for id: String in Camps.L: j.camps.etat[id].repos = 9999.0
+	var q: Vector3 = j.monde.au_sol(p) + Vector3.UP * 0.1; ici(q, atan2(q.x - c.x, q.z - c.z) + cote, tan); await im(n)
+func s_st_porte() -> void: await step(Vector3(196, 0, -38.4), Vector3(214, 0, -37), [], -0.05)
+func s_st_prairie() -> void: await step(Vector3(220, 0, -39), Vector3(240, 0, -27), [], -0.15)
+func s_st_camp() -> void: await step(Vector3(250.6, 0, -15.4), Vector3(264, 0, -7), [], -0.18)
+func s_st_camp2() -> void: await step(Vector3(262, 0, 4.0), Vector3(265, 0, -14), [], -0.12)
+func s_st_champ() -> void: await step(Vector3(230, 0, 9.4), Vector3(217.6, 0, 14.2), [], -0.12)
+func s_st_mare() -> void: await step(Vector3(262, 0, 27), Vector3(268, 0, 40), [], -0.2)
+func s_st_terriers() -> void: await step(Vector3(223, 0, -71), Vector3(217.6, 0, -85), [], -0.14)
+func s_st_pierres() -> void: await step(Vector3(256.6, 0, -47.6), Vector3(268, 0, -56), [], -0.14)
+func s_st_cercle() -> void: await step(Vector3(266.4, 0, -73), Vector3(268, 0, -92), ["t_tam1", "t_tam2", "t_tam3", "t_cercle", "poigne", "t_chef0"], -0.08, 1); Etat.faits.erase("t_chef"); await im(60)
+func s_st_croute() -> void: await step(Vector3(263.8, 0, -62), Vector3(265, 0, -72), [], -0.1)
+func s_st_haut() -> void: await step(Vector3(262, 0, -7), Vector3(262, 0, -60)); var c := j.cam; j.set_process(false); c.fov = 60; c.look_at_from_position(Vector3(205, 62, 50), Vector3(248, 0, -28)); await im(20)
+func stc(p: Vector3, c: Vector3, f := [], tan := -0.16) -> void: await step(p, c, f, tan, 40); j.nilwen.rejoindre(j.heros.global_position + Vector3(-2.4, 0, 0.4), false)
+func s_st_betes() -> void: await stc(Vector3(231, 0, -28), Vector3(231, 0, -40)); pose("cornu", -2.6, -4.6); pose("epouvantail", 0.6, -6.0); pose("tambourin", 3.0, -4.4); pose("fouisseur", -0.6, -3.0); await im(70)
+func s_st_charge() -> void:
+	await stc(Vector3(231, 0, -28), Vector3(228, 0, -40)); var e := pose("cornu", -1.8, -5.6); await im(50); e.pause = 0.0; e.fache = true
+	for i in 200: await im(1); if e.mode == "coup": break
+	await im(9)
+func s_st_lance() -> void: await stc(Vector3(231, 0, -28), Vector3(231, 0, -40)); pose("tambourin", 0.4, -5.0); pose("cornu", 3.2, -6.0); await im(50); j.objets.prendre(j.objets.ajouter("jarre", j.heros.global_position)); Etat.choisi = 3; await im(20); j.objets.charger(); await im(20); j.heros.e.coup("coup"); await im(12)
+func s_st_poigne() -> void: await stc(Vector3(231, 0, -28), Vector3(231, 0, -40), ["poigne"]); var e := pose("cornu", 0.0, -1.4); pose("tambourin", 2.4, -5.0); await im(50); j.objets.empoigner(e); await im(40)
+func s_st_elite() -> void:
+	await stc(Vector3(231, 0, -28), Vector3(231, 0, -40))
+	for i in 3: var e := Ennemi.new(); e.jeu = j; e.genre = ["cornu", "gobelin", "tambourin"][i]; e.niv = 14; e.elite = ["eclair", "muraille", "petard"][i]; e.camp = {"id": "prairie_or", "c": Vector3(231, 2.4, -34), "r": 6.0}; e.position = j.monde.au_sol(j.heros.global_position + Vector3(-2.8 + 2.8 * i, 0, -5.0)); j.add_child(e); j.ennemis.append(e); e.pause = 99.0
+	await im(70)
+func chef8(ph: int, md: String, n: int, d := 5.0) -> void:
+	await step(Vector3(267.6, 0, -80.5), Vector3(268, 0, -92), ["t_tam1", "t_tam2", "t_tam3", "t_cercle", "poigne"], -0.12, 200); await im(60); var K := j.steppe.chef; K.phase = ph; if ph == 3: K.P.coeur.visible = false
+	K.global_position = j.heros.global_position + Vector3(0.6, 0, -d); K.lacet = 0.0; K.aller(md); if md == "nu": K.ouvert = 9.0
+	await im(n)
+func s_st_chef1() -> void: await chef8(1, "vise", 40, 7.0)
+func s_st_chef2() -> void: await chef8(2, "nova", 45, 7.0)
+func s_st_chef3() -> void: await chef8(3, "nu", 40, 4.2)
+func s_st_sac() -> void: await step(Vector3(262, 0, 4.0), Vector3(265, 0, -14)); Etat.sac.merge({"corne": 7, "tonnerre": 1, "brassard": 1, "baguettes": 1}, true); Etat.eclats = 60; j.hud.ouvrir("etabli:bolo"); await im(8)
+func s_st_carnet() -> void: await step(Vector3(262, 0, 4.0), Vector3(265, 0, -14)); Etat.sac.merge({"corne": 7, "tonnerre": 1, "brassard": 1, "baguettes": 1}, true); j.hud.ouvrir("carnet:sac"); await im(8)
+func s_st_parle() -> void: await step(Vector3(266.0, 0, -11.4), Vector3(267.4, 0, -13.4), [], -0.05); j.hud.dire([["oumra", "Un tambour muet ne veut pas qu'on le frappe. Il veut qu'on lui LANCE quelque chose."]]); j.hud.ecrit = 999; await im(20)
+func s_st_carte() -> void:
+	await step(Vector3(262, 0, 4.0), Vector3(265, 0, -14)); for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	for q: String in Butin.PIERRES: Etat.faits["pierre_" + q] = true
+	j.hud.ouvrir("carnet:carte"); await im(12)
+func belle(n: String) -> void: await call("s_" + n); j.hud.visible = false; await im(3)
+func s_18_monstres() -> void: await belle("st_betes")
+func s_18_poigne() -> void: await belle("st_poigne")
+func s_18_campement() -> void: await belle("st_camp2")
+func s_18_champ() -> void: await belle("st_champ")
+func s_18_tonnerre() -> void: await belle("st_chef1")
+func s_18_lance() -> void: await belle("st_lance")

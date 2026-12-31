@@ -81,6 +81,7 @@ jobs:
           LIMITE=600 bash outils/simul_vr.sh muet bazar
           LIMITE=600 bash outils/simul_vr.sh muet lune
           LIMITE=600 bash outils/simul_vr.sh muet cote
+          LIMITE=600 bash outils/simul_vr.sh muet steppe
 
       - name: Fabriquer Aurelune.exe
         run: LIMITE=300 bash outils/exporter.sh
