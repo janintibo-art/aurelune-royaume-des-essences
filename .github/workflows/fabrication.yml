@@ -75,6 +75,7 @@ jobs:
       - name: Jouer avec un casque simulé
         run: |
           LIMITE=600 bash outils/simul_vr.sh muet
+          LIMITE=600 bash outils/simul_vr.sh muet manette
           LIMITE=600 bash outils/simul_vr.sh muet foret
           LIMITE=600 bash outils/simul_vr.sh muet mines
           LIMITE=600 bash outils/simul_vr.sh muet bazar

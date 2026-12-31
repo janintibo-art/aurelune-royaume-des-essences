@@ -11,6 +11,7 @@ func _ready() -> void:
 	_poser(); j = load("res://jeu.tscn").instantiate(); add_child(j); v = j.vr; await im(30); verif("casque pris en compte, titre", v != null and j.hud.ecran == "titre"); await photo("vr_titre")
 	if "foret" in OS.get_cmdline_user_args(): await foret(); return
 	if "bazar" in OS.get_cmdline_user_args(): await bazar(); return
+	if "manette" in OS.get_cmdline_user_args(): await manette(); return
 	if "lune" in OS.get_cmdline_user_args(): await lune(); return
 	if "mines" in OS.get_cmdline_user_args(): await mines(); return
 	if "royaume" in OS.get_cmdline_user_args(): await royaume(); return
@@ -207,3 +208,48 @@ func _epee_vr(h: Heros) -> void: # la lame part devant la main, jamais vers la t
 	v.forger("epee"); await im(2); await photo("vr_epee"); Etat.reglages.vr_tourne = true; entree("right_hand", "primary", Vector2(0.9, 0.0)); var mx := 0.0
 	for k in 30: await im(1); mx = maxf(mx, maxf(v.tunnel, v.noir))
 	verif("pas de halo en tournant (%.2f)" % mx, mx < 0.01); Etat.reglages.vr_halo = true; await im(30); verif("halo si on le demande (%.2f)" % v.tunnel, v.tunnel > 0.9); Etat.reglages.vr_halo = false; entree("right_hand", "primary", Vector2.ZERO); Etat.reglages.vr_tourne = false; await im(20); verif("il s'en va (%.2f)" % v.tunnel, v.tunnel < 0.01)
+
+# ---------------- la manette Xbox dans le casque, et le stick des manettes sur la carte
+func axe(a: int, x: float) -> void: var ev := InputEventJoypadMotion.new(); ev.axis = a; ev.axis_value = x; Input.parse_input_event(ev)
+func touche(b: int) -> void:
+	for p in [true, false]: var ev := InputEventJoypadButton.new(); ev.button_index = b; ev.pressed = p; ev.pressure = float(p); Input.parse_input_event(ev); await im(3)
+func choisir(debut: String) -> void: # a la croix, comme le ferait le joueur
+	for k in 14:
+		if str(j.hud.options()[j.hud.choix][0]).begins_with(debut): await touche(JOY_BUTTON_A); return
+		await touche(JOY_BUTTON_DPAD_DOWN)
+	verif("a la croix : " + debut, false)
+func manette() -> void:
+	Etat.reglages.vr_pad = false; var h: Heros = j.heros; await choisir("Manette"); await im(5); verif("titre : la manette Xbox se choisit a la manette", Etat.reglages.vr_pad and j.hud.nom_touche("coup") == "X"); await photo("vrx_titre")
+	await choisir("Nouvelle partie"); await im(20); verif("nouvelle partie", j.joue)
+	for k in 60:
+		if j.cine or not j.hud.lignes.is_empty(): await touche(JOY_BUTTON_A)
+		await im(4)
+	verif("cinematique et dialogues passes avec A", Etat.fait("epee") and not h.bloque and j.hud.lignes.is_empty())
+	await partie(T.slice(0, 6), ["leger", "lourd"], Vector3(12, 0.1, -20)); await im(40); verif("mains et laser ranges", not v.gants[0].visible and not v.rayon.visible)
+	var tot := 0.0
+	for e in j.ennemis: tot += e.pv
+	for k in 700:
+		var c: Node3D = j.plus_proche(h.global_position, 30, Vector3.ZERO); Etat.vie = 60
+		if c == null: break
+		var w := Vector2(c.global_position.x - h.global_position.x, c.global_position.z - h.global_position.z); var q := w.normalized().rotated(v.regard()) * float(w.length() > 1.7); axe(JOY_AXIS_LEFT_X, q.x); axe(JOY_AXIS_LEFT_Y, q.y); await im(2)
+		if w.length() < 2.0: await touche(JOY_BUTTON_X)
+	axe(JOY_AXIS_LEFT_X, 0); axe(JOY_AXIS_LEFT_Y, 0); var reste := 0.0
+	for e in j.ennemis: if is_instance_valid(e): reste += e.pv
+	verif("combat a la manette Xbox : %d puis %d" % [tot, reste], tot > 0 and reste < tot - 30)
+	await partie(T, ["leger"], Vector3(3, 0.1, 31)); await im(60); await lire(); await im(20); print("   ecran ", j.hud.ecran, " lignes ", j.hud.lignes, " bloque ", h.bloque, " cine ", j.cine); var p0 := h.global_position; var a: float = v.regard(); axe(JOY_AXIS_LEFT_Y, -1); await im(40); axe(JOY_AXIS_LEFT_Y, 0); await im(10); var dp := h.global_position - p0; verif("on avance ou l'on regarde", dp.length() > 1.5 and Vector3(-sin(a), 0, -cos(a)).angle_to(dp * Vector3(1, 0, 1)) < 0.3)
+	var c0: float = v.cap; axe(JOY_AXIS_RIGHT_X, 1); await im(10); axe(JOY_AXIS_RIGHT_X, 0); await im(10); verif("stick droit : un cran (%.2f)" % (c0 - v.cap), absf(c0 - v.cap - PI / 6) < 0.02)
+	p0 = h.global_position; await touche(JOY_BUTTON_B); await im(60); verif("B : esquive", p0.distance_to(h.global_position) > 1.5)
+	await partie(["nilwen", "epee", "c_prairie"], ["leger"], Vector3(3, 0.1, 31)); var ro: Chose = j.choses[0]; h.global_position = ro.global_position + Vector3(0, 0.1, 4); v.cap = 0.0; v.recentrer(); await im(40); verif("on vise en regardant", j.visee == ro and not v.rayon.visible); await photo("vrx_vise"); await touche(JOY_BUTTON_RIGHT_SHOULDER); await im(70); verif("RB : Essence posee", ro.essence == "leger")
+	# par les yeux de Haru : l'epee devant soi
+	v.changer_vue(); await im(60); var y0: Vector3 = v.lame.global_position; verif("epee visible devant soi, sans les mains", v.lame.visible and not v.gants[1].visible and y0.distance_to(v.cam.global_position) < 1.0); await photo("vrx_yeux"); await touche(JOY_BUTTON_X); await im(8); verif("elle suit le coup", v.lame.global_position.distance_to(y0) > 0.05); await photo("vrx_coup"); await im(60); v.changer_vue(); await im(30)
+	# la carte : stick Xbox, puis stick du casque
+	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
+	for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	Etat.faits["carnet_dit"] = true; await partie(T + ["carnet_dit"], ["leger"], Vector3(-3, 0.1, 11)); for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	await lire(); await touche(JOY_BUTTON_DPAD_RIGHT); await im(10); var K: Carnet = j.hud.carnet; verif("croix droite : la carte", j.hud.ecran == "carnet:carte"); axe(JOY_AXIS_LEFT_X, 1); await im(20); var u0 := K.curseur; await im(45); var vit := K.curseur.distance_to(u0) / 0.5; axe(JOY_AXIS_LEFT_X, 0); await im(20); verif("la carte glisse (%.0f m par seconde)" % vit, vit > 15 and vit < 63); await photo("vrx_carte")
+	var u1 := K.curseur; await im(30); verif("elle s'arrete net", K.curseur.distance_to(u1) < 0.5); await touche(JOY_BUTTON_B); await im(10); verif("B : ferme", j.hud.ecran == "")
+	await touche(JOY_BUTTON_START); await im(20); verif("Menu : pause", j.hud.ecran == "pause"); await photo("vrx_pause"); await choisir("Commandes"); await im(5); await photo("vrx_commandes"); await touche(JOY_BUTTON_DPAD_DOWN); await touche(JOY_BUTTON_A); await im(5); await choisir("Manette"); verif("retour aux manettes du casque", not Etat.reglages.vr_pad); await touche(JOY_BUTTON_B); await im(20)
+	for cote in ["left_hand", "right_hand"]:
+		await bouton("right_hand", "primary_click"); await im(20); entree(cote, "primary", Vector2(0, 1)); await im(20); u0 = K.curseur; await im(30); vit = (u0.y - K.curseur.y) / 0.333; entree(cote, "primary", Vector2.ZERO); await im(20); verif("stick du casque (%s) : la carte monte, %.0f m par seconde" % [cote, vit], K.main and vit > 10 and vit < 63); verif("le rayon se tait", v.muet and not v.rayon.visible); await photo("vrx_carte_casque"); mainD += Vector3(0.12, 0, 0); dirD = Vector3(0.1, 0, -1); _poser(); await im(20); dirD = Vector3(-0.15, 0.1, -1); _poser(); await im(10); verif("la main bouge : il revient", not v.muet); await bouton("right_hand", "by_button"); await im(20)
+	await bouton("right_hand", "ax_button"); await im(30); verif("les manettes du casque commandent encore", h.global_position.y > 0.0)
+	print("TOUT BON" if rates == 0 else "== %d ECHECS" % rates); get_tree().quit()

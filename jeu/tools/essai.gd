@@ -1620,3 +1620,35 @@ func e_maitrises() -> void:
 	ok(is_equal_approx(d[1], d[0] * 1.5), "grandes reactions"); d = []; for r in 2: Etat.arbre = {"e7": r}; ga.essence = ""; ga.apres_r = 0.0; ga.sceller("lourd"); d.append(ga.ess_t); ga.essence = ""
 	ok(is_equal_approx(d[1], d[0] * 1.5), "mots tenaces")
 	Etat.arbre = {"n10": 1, "l2": 1, "l7": 1}; Etat.vie = 20.0; Etat.magie = 1.0; h.unisson = 100.0; h.mode = "libre"; h._unisson(); ok(Etat.vie > 20 + Etat.vie_max() * 0.29 and Etat.magie > Etat.magie_max() * 0.29, "unisson parfait"); await im(200); await net(); j.naitre("gobelin", Vector3(4, 0, 32)); ga = j.ennemis[-1]; await im(60); h.global_position = ga.global_position + Vector3(0, 0, 6.0); h.corps.rotation.y = PI; h.coup = "coup4"; ga.pv = 9999.0; ga.set_physics_process(false); h._signature(); await im(80); ok(ga.pv < 9999.0, "lame de vent (%.0f)" % (9999.0 - ga.pv))
+
+# ---------------- le joystick dans les menus et sur la carte, avec de vrais evenements de manette
+func axe(a: int, x: float) -> void: var ev := InputEventJoypadMotion.new(); ev.axis = a; ev.axis_value = x; Input.parse_input_event(ev)
+func touche(b: int) -> void:
+	for p in [true, false]: var ev := InputEventJoypadButton.new(); ev.button_index = b; ev.pressed = p; ev.pressure = float(p); Input.parse_input_event(ev); await im(3)
+func e_joystick() -> void:
+	await partie(T + ["carnet_dit", "faille_dit", "lumi_dit"], MOTS, Vector3(4, 0.2, 38)); await parler(3); for i in Butin.REGIONS.size(): Etat.faits["vu_%d" % i] = true
+	for id: String in Butin.PIERRES: Etat.faits["pierre_" + id] = true
+	j.auto = false; j.pause(); await im(5); ok(j.hud.choix == 0, "pause ouverte"); axe(JOY_AXIS_LEFT_Y, 1.0); await im(12); axe(JOY_AXIS_LEFT_Y, 0.0); await im(4); ok(j.hud.choix == 1, "un petit coup de stick : une seule case"); axe(JOY_AXIS_LEFT_Y, 0.35); await im(60); ok(j.hud.choix == 1, "un stick qui derive ne bouge rien"); axe(JOY_AXIS_LEFT_Y, 1.0); axe(JOY_AXIS_LEFT_X, 0.8); await im(90); axe(JOY_AXIS_LEFT_Y, 0.0); axe(JOY_AXIS_LEFT_X, 0.0); await im(4); ok(j.hud.choix in [4, 5], "garde penche une seconde : %d cases" % (j.hud.choix - 1)); await touche(JOY_BUTTON_DPAD_UP); ok(j.hud.choix in [3, 4], "la croix marche toujours"); j.fermer()
+	j.carnet("sac"); await im(5); var c0: int = j.hud.choix; axe(JOY_AXIS_LEFT_X, 0.9); for k in 20: axe(JOY_AXIS_LEFT_Y, 0.85 if k % 2 else 0.2); await im(1)
+	axe(JOY_AXIS_LEFT_X, 0.0); axe(JOY_AXIS_LEFT_Y, 0.0); await im(4); ok(j.hud.choix == c0 or j.hud.options()[j.hud.choix][2].get_center().distance_to(j.hud.options()[c0][2].get_center()) < 260, "stick tremblant dans le sac : une case au plus"); j.fermer()
+	var K: Carnet = j.hud.carnet; j.carnet("carte"); await im(10); axe(JOY_AXIS_LEFT_X, 0.5); await im(20); var u := K.curseur; await im(45); var lent := K.curseur.distance_to(u) / 0.5; axe(JOY_AXIS_LEFT_X, 0.0); await im(30); u = K.curseur; await im(30); ok(K.curseur.distance_to(u) < 0.2, "elle s'arrete avec le stick"); axe(JOY_AXIS_LEFT_X, -1.0); await im(30); u = K.curseur; await im(45); var vite := K.curseur.distance_to(u) / 0.5; ok(lent > 3 and lent < 25 and vite > lent * 1.5 and vite < 63, "vitesse au doigt : %.0f puis %.0f m par seconde" % [lent, vite])
+	for k in 60:
+		if K.feuille(K.curseur.x) != 0: break
+		await im(10)
+	axe(JOY_AXIS_LEFT_X, 0.0); await im(10); ok(K.feuille(K.curseur.x) != 0 and j.hud.options()[j.hud.choix][3] == "pierre", "au bord, on passe a la feuille d'a cote : " + str(j.hud.options()[j.hud.choix][0])); axe(JOY_AXIS_LEFT_X, 1.0); await im(150)
+	axe(JOY_AXIS_LEFT_X, 0.0); await im(20); j.fermer(); var vues := {}; j.carnet("carte"); await im(5)
+	for s: float in [-1.0, 1.0]: # d'un bout a l'autre du monde : toutes les feuilles s'atteignent au stick
+		axe(JOY_AXIS_LEFT_X, s)
+		for k in 420: vues[K.feuille(K.curseur.x)] = true; await im(10)
+		axe(JOY_AXIS_LEFT_X, 0.0); await im(20)
+	var F := {}; for id: String in Butin.PIERRES: F[K.feuille(Butin.PIERRES[id].p.x)] = true
+	ok(vues.size() == F.size(), "%d feuilles sur %d atteintes" % [vues.size(), F.size()]); j.fermer()
+	# viser une pierre au stick, comme un joueur, et y voyager
+	j.carnet("carte"); await im(10); var but := ""; var bd := 1e9
+	for id: String in Butin.PIERRES: var q: Vector3 = Butin.PIERRES[id].p; var d := Vector2(q.x, q.z).distance_to(Vector2(4, 38)); if K.feuille(q.x) == 0 and d > 60 and d < bd: bd = d; but = id
+	var p := Vector2(Butin.PIERRES[but].p.x, Butin.PIERRES[but].p.z); axe(JOY_AXIS_LEFT_X, 0.3); await im(3)
+	for k in 200:
+		var d := p - K.curseur; if d.length() < 5: break
+		var s := d.normalized() * clampf(d.length() / 25.0, 0.45, 1.0); axe(JOY_AXIS_LEFT_X, s.x); axe(JOY_AXIS_LEFT_Y, s.y); await im(6)
+	axe(JOY_AXIS_LEFT_X, 0.0); axe(JOY_AXIS_LEFT_Y, 0.0); await im(20); ok(j.hud.options()[j.hud.choix][4] == but, "le viseur choisit la pierre"); await touche(JOY_BUTTON_A); await im(150); await parler(4); ok(j.heros.global_position.distance_to(Butin.PIERRES[but].p) < 8 and j.hud.ecran == "", "A : voyage a la pierre " + but)
+	j.carnet("carte"); await im(5); var x0: int = j.hud.choix; await touche(JOY_BUTTON_DPAD_UP); ok(j.hud.choix != x0 and not K.main, "la croix saute de pierre en pierre, comme avant"); j.fermer(); j.auto = true

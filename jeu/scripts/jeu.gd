@@ -407,7 +407,7 @@ func cibles() -> Array:
 	for id: String in lumi.nids: if lumi.nids[id].cible(): L.append(lumi.nids[id])
 	return L
 func chercher_cible() -> Node3D: # ce que l'Essence toucherait
-	var m: Node3D = null; var b := 1e9; var o := heros.global_position + Vector3.UP * 0.8; var vers := Vector3(-sin(lacet), 0, -cos(lacet)) if vr == null else Vector3.ZERO; var regarde := heros.devant()
+	var m: Node3D = null; var b := 1e9; var o := heros.global_position + Vector3.UP * 0.8; var la: float = lacet if vr == null else vr.regard(); var vers := Vector3(-sin(la), 0, -cos(la)); var regarde := heros.devant()
 	for c: Node3D in cibles():
 		var p: Vector3 = c.centre(); var d := p - o; var l := d.length(); if l > 15.0: continue
 		var s := 0.0; var refus: float = 2.5 if c is Chose and not c.prend(Etat.courante()) else 0.0
@@ -573,30 +573,33 @@ func _commandes(dt: float) -> void:
 	var veut := Input.MOUSE_MODE_CAPTURED if (joue or cine) and not menu and not auto else Input.MOUSE_MODE_VISIBLE; if Input.mouse_mode != veut and not auto: Input.mouse_mode = veut
 	if auto: return
 	if cine: heros.e.dir = Vector2.ZERO; if Input.is_action_just_pressed("valide") or Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("coup"): cine.passer(); return
-	if menu:
-		heros.e.dir = Vector2.ZERO
-		if Input.is_action_just_pressed("haut") or Input.is_action_just_pressed("jy-"): hud.nav2(Vector2.UP)
-		if Input.is_action_just_pressed("bas") or Input.is_action_just_pressed("jy+"): hud.nav2(Vector2.DOWN)
-		if Carnet.est(hud.ecran):
-			if Input.is_action_just_pressed("gauche") or Input.is_action_just_pressed("jx-"): hud.nav2(Vector2.LEFT)
-			if Input.is_action_just_pressed("droite") or Input.is_action_just_pressed("jx+"): hud.nav2(Vector2.RIGHT)
-			if Input.is_action_just_pressed("changer"): hud.carnet.tourner(-1)
-			if Input.is_action_just_pressed("sceller"): hud.carnet.tourner(1)
-			if Input.is_action_just_pressed("carnet") or (Input.is_action_just_pressed("carte") and not manette): fermer(); return
-		if Input.is_action_just_pressed("valide"): hud.valider()
-		elif (Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("retour")) and joue: fermer()
-		return
+	if menu: hud.stick(Input.get_vector("jx-", "jx+", "jy-", "jy+"), dt); menus(); return
 	if not hud.lignes.is_empty():
 		if Input.is_action_just_pressed("valide") or Input.is_action_just_pressed("coup"): hud.suite()
 		heros.e.dir = Vector2.ZERO; return
 	if not joue: return
-	if Input.is_action_just_pressed("pause"): pause(); return
-	if Input.is_action_just_pressed("carnet"): carnet("sac" if not Etat.a_ecrire() else "arbre"); return
-	if Input.is_action_just_pressed("carte"): carnet("carte"); return
-	if Input.is_action_just_pressed("monde"): avant.changer(); return
-	if Input.is_action_just_pressed("potion") and not consommer("rosee") and not consommer("pain"): Sons.jouer("non", heros.global_position); hud.toast("Plus de Rosée de lune : cuisine-en à l'auberge, ou vois Pik." if Etat.a("rosee") == 0 else "Ta vie est déjà pleine.")
+	if raccourcis(): return
 	lacet -= c.x * 2.8 * dt; tangage = clampf(tangage - c.y * 1.8 * dt, -1.15, 0.25)
 	var d := Input.get_vector("ga", "dr", "av", "ar") + Input.get_vector("jx-", "jx+", "jy-", "jy+"); commun(d.limit_length(1).rotated(-lacet))
+func menus() -> void: # croix, clavier et boutons ; le stick passe par hud.stick
+	heros.e.dir = Vector2.ZERO
+	if Input.is_action_just_pressed("haut"): hud.nav2(Vector2.UP)
+	if Input.is_action_just_pressed("bas"): hud.nav2(Vector2.DOWN)
+	if Carnet.est(hud.ecran):
+		if Input.is_action_just_pressed("gauche"): hud.nav2(Vector2.LEFT)
+		if Input.is_action_just_pressed("droite"): hud.nav2(Vector2.RIGHT)
+		if Input.is_action_just_pressed("changer"): hud.carnet.tourner(-1)
+		if Input.is_action_just_pressed("sceller"): hud.carnet.tourner(1)
+		if Input.is_action_just_pressed("carnet") or (Input.is_action_just_pressed("carte") and not manette): fermer(); return
+	if Input.is_action_just_pressed("valide"): hud.valider()
+	elif (Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("retour")) and joue: fermer()
+func raccourcis() -> bool:
+	if Input.is_action_just_pressed("pause"): pause(); return true
+	if Input.is_action_just_pressed("carnet"): carnet("sac" if not Etat.a_ecrire() else "arbre"); return true
+	if Input.is_action_just_pressed("carte"): carnet("carte"); return true
+	if Input.is_action_just_pressed("monde"): avant.changer(); return true
+	if Input.is_action_just_pressed("potion") and not consommer("rosee") and not consommer("pain"): Sons.jouer("non", heros.global_position); hud.toast("Plus de Rosée de lune : cuisine-en à l'auberge, ou vois Pik." if Etat.a("rosee") == 0 else "Ta vie est déjà pleine.")
+	return false
 func commun(d: Vector2) -> void:
 	heros.e.dir = d; heros.e.tenir_saut = Input.is_action_pressed("saut")
 	for n in ["saut", "coup", "lourd", "esquive", "sceller", "changer", "croissant", "lumignons", "agir"]:
@@ -607,7 +610,7 @@ func _input(ev: InputEvent) -> void:
 	if vr or auto: return
 	if ev is InputEventMouseMotion:
 		if joue and hud.ecran == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: lacet -= ev.relative.x * 0.0026 * Etat.reglages.souris; tangage = clampf(tangage - ev.relative.y * 0.0022 * Etat.reglages.souris, -1.15, 0.25)
-		elif hud.ecran != "": hud.survol(hud.get_local_mouse_position())
+		elif hud.ecran != "" and hud.survol(hud.get_local_mouse_position()): hud.carnet.main = false
 	if ev is InputEventMouseButton and ev.pressed:
 		if hud.ecran != "" and ev.button_index == MOUSE_BUTTON_LEFT:
 			if hud.survol(hud.get_local_mouse_position()): hud.valider()

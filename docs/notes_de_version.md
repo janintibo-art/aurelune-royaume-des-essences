@@ -1,4 +1,4 @@
-**Version 0.15.0**, une évolution qui dure tout le jeu.
+**Version 0.16.0**, la carte au joystick et la manette Xbox en VR.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,14 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- Sur la carte, le joystick promène un viseur en douceur : on pousse un peu, il va lentement ; on pousse à fond, il traverse la vallée en quelques secondes. Il choisit la pierre de lune la plus proche. À l'écran comme en VR.
+- Au bord de la carte, continuer à pousser ouvre la région d'à côté. Une petite flèche dorée montre qu'il y en a une.
+- Dans les autres menus, un coup de joystick avance d'une seule case. La croix marche comme avant.
+- En VR, on peut jouer avec une manette Xbox : « Manette » sur l'écran titre ou dans le menu pause. Les boutons sont les mêmes qu'à l'écran, et on vise en regardant.
+- Les manettes du casque restent le choix de départ, et ouvrent toujours le menu pause pour y revenir. Sur un Quest seul, la manette Xbox en Bluetooth n'a pas encore été essayée.
+
+**Depuis la 0.14**
 
 - L'évolution a un second feuillet : 20 maîtrises, cinq par branche. Avant, tout était rempli après trois chapitres.
 - Elles coûtent de 2 à 5 pages chacune, 76 en tout. Il faut donc choisir selon sa façon de jouer, et on peut toujours tout redistribuer gratuitement.

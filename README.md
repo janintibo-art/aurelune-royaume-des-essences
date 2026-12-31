@@ -85,6 +85,9 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. La 
 | Changer de monde, près d'une page de pierre | T | croix bas | stick droit vers le haut |
 | Boire une Rosée de lune | X | croix gauche | dans le carnet |
 | Pause | Échap | Start | Menu |
+| Promener le viseur sur la carte | souris au bord | stick gauche | un des deux sticks |
+
+En VR, on peut aussi jouer avec une manette Xbox : « Manette » sur l'écran titre ou dans le menu pause. Les boutons sont ceux de la colonne « Manette », le stick droit fait tourner la vue, et on vise en regardant. Avec un Quest seul, la manette se relie en Bluetooth dans les réglages du casque ; ce n'est pas encore essayé, et il se peut que le casque ne la transmette pas aux jeux VR. Les manettes du casque ouvrent toujours le menu pause, pour revenir en arrière.
 
 ## Comment le jeu est fabriqué
 

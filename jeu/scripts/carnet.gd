@@ -13,7 +13,7 @@ func rang_page() -> int:
 	for i in N: if ONGLETS[i][0] == page(): return i
 	return 0
 func debut() -> int: # premiere case utile, apres les onglets
-	suit = page() != "carte"
+	suit = page() != "carte"; main = false
 	if page() == "carte": # la carte s'ouvre sur Haru, la pierre la plus proche choisie
 		var h2: Vector3 = jeu.heros.global_position; centre = _borner(Vector2(h2.x, h2.z)); var L := cases(); var b := mini(N, L.size() - 1); var bd := 1e9
 		for i in range(N, L.size()): var d: float = Butin.PIERRES[L[i][4]].p.distance_to(h2); if d < bd: bd = d; b = i
@@ -21,12 +21,37 @@ func debut() -> int: # premiere case utile, apres les onglets
 	var c := cases(); if h.ecran.begins_with("etabli:"): return 0
 	for i in c.size(): if c[i][3] == "pierre" and Etat.fait("pierre_" + c[i][4]) and Vector2(jeu.heros.global_position.x - Butin.PIERRES[c[i][4]].p.x, jeu.heros.global_position.z - Butin.PIERRES[c[i][4]].p.z).length() < 6.0: return i
 	return N if c.size() > N else rang_page()
+var main := false; var curseur := Vector2.ZERO; var elan := Vector2.ZERO; var bute := 0.0 # le viseur que le stick promene sur la carte
+func glisser(v: Vector2, dt: float) -> void: # la carte glisse en douceur ; une pierre de lune proche se choisit toute seule
+	var pousse := v.length() > 0.15
+	if not main:
+		if not pousse: return
+		main = true; elan = Vector2.ZERO; bute = 0.0; var s: Array = cases()[clampi(h.choix, 0, cases().size() - 1)]; curseur = Vector2(Butin.PIERRES[s[4]].p.x, Butin.PIERRES[s[4]].p.z) if suit and s[3] == "pierre" else centre
+	var pres := _pierre(9.0) >= 0; var f := clampf((v.length() - 0.15) / 0.85, 0.0, 1.0)
+	elan = elan.lerp(v.normalized() * pow(f, 1.4) * (34.0 if pres else 52.0), 1 - exp(-9.0 * dt)) if pousse else elan.lerp(Vector2.ZERO, 1 - exp(-14.0 * dt))
+	var R := _feuille_r(curseur.x).grow(-4.0); var q := curseur + elan * dt; curseur = q.clamp(R.position, R.end); suit = false
+	if absf(v.x) > 0.6 and signf(q.x - curseur.x) == signf(v.x) and q.x != curseur.x: bute += dt # au bord, on insiste : la feuille d'a cote
+	else: bute = 0.0
+	if bute > 0.45:
+		bute = -0.35; var n := _voisine(signf(v.x))
+		if n != "": curseur = Vector2(Butin.PIERRES[n].p.x, Butin.PIERRES[n].p.z); centre = _borner(curseur); elan = Vector2.ZERO; Sons.jouer("mot", jeu.heros.global_position, 0.5)
+	var i := _pierre(13.0); var k := i if i >= 0 else rang_page()
+	if k != h.choix:
+		h.choix = k; if i >= 0: Sons.jouer("nav", jeu.heros.global_position, 0.5)
+func _pierre(l: float) -> int: # la pierre sous le viseur
+	var c := cases(); var m := -1
+	for i in range(N, c.size()): var w: Vector3 = Butin.PIERRES[c[i][4]].p; var d := curseur.distance_to(Vector2(w.x, w.z)); if d < l: l = d; m = i
+	return m
+func _voisine(s: float) -> String: # la premiere pierre connue d'une autre feuille, de ce cote
+	var m := ""; var b := 1e9
+	for id: String in Butin.PIERRES: var x: float = Butin.PIERRES[id].p.x; if feuille(x) != feuille(centre.x) and (x - centre.x) * s > 0.0 and absf(x - centre.x) < b and Etat.fait("vu_%d" % Butin.region(Butin.PIERRES[id].p)): b = absf(x - centre.x); m = id
+	return m
 func vers(d: Vector2) -> void: # la case la plus proche dans cette direction
-	var c := cases(); var de: Vector2 = c[clampi(h.choix, 0, c.size() - 1)][2].get_center(); var b := 1e9; var m := -1
+	var c := cases(); var de: Vector2 = c[clampi(h.choix, 0, c.size() - 1)][2].get_center() if not main else lieu(Vector3(curseur.x, 0, curseur.y)); var b := 1e9; var m := -1
 	for i in c.size():
 		var q: Vector2 = c[i][2].get_center() - de; var av := q.dot(d); var co := absf(q.dot(d.orthogonal()))
 		if av > 8.0 and av + co * 2.2 < b: b = av + co * 2.2; m = i
-	if m >= 0: h.choix = m; suit = true; Sons.jouer("nav", jeu.heros.global_position, 0.5)
+	if m >= 0: h.choix = m; suit = true; main = false; Sons.jouer("nav", jeu.heros.global_position, 0.5)
 func tourner(n: int) -> void:
 	if h.ecran.begins_with("carnet:"): aller(ONGLETS[posmod(rang_page() + n, N)][0])
 func aller(p: String) -> void: h.ouvrir("carnet:" + p); h.choix = debut(); Sons.jouer("mot", jeu.heros.global_position, 0.5)
@@ -79,8 +104,9 @@ static func feuille(x: float) -> int: return 11 if x > 880.0 else 9 if x > 650.0
 func plan_r() -> Rect2: return Rect2(o() + Vector2(40, 48), Vector2(1280, 500))
 func lieu(p: Vector3) -> Vector2: return plan_r().get_center() + (Vector2(p.x, p.z) - centre) * ECH
 func dedans(m: Vector2, b := 14.0) -> bool: return plan_r().grow(-b).has_point(m)
+func _feuille_r(x: float) -> Rect2: return [MONDE, DONJON, MINES, FOURNEAU, RESERVE, LUNE, FELURE, COTE, ABYSSE, CIEL, LIVRE, BLANC, PLUMES][feuille(x)]
 func _borner(c: Vector2) -> Vector2: # on ne sort pas de la feuille
-	var R: Rect2 = [MONDE, DONJON, MINES, FOURNEAU, RESERVE, LUNE, FELURE, COTE, ABYSSE, CIEL, LIVRE, BLANC, PLUMES][feuille(c.x)]; var d := plan_r().size / ECH / 2; var a := R.position + d; var b := R.end - d
+	var R := _feuille_r(c.x); var d := plan_r().size / ECH / 2; var a := R.position + d; var b := R.end - d
 	return Vector2(clampf(c.x, a.x, b.x) if a.x < b.x else R.get_center().x, clampf(c.y, a.y, b.y) if a.y < b.y else R.get_center().y)
 # ---------------- actions
 func utiliser(id: String) -> void:
@@ -282,10 +308,11 @@ func _quetes(p: Vector2, c: Array, s: Array) -> void:
 func _carte(p: Vector2, c: Array, s: Array) -> void:
 	var r := plan_r(); var dj: bool = jeu.heros.global_position.x < -300.0; var pos := Vector2(jeu.heros.global_position.x, jeu.heros.global_position.z); var but := pos
 	if s[3] == "pierre": but = Vector2(Butin.PIERRES[s[4]].p.x, Butin.PIERRES[s[4]].p.z)
-	if suit: centre = centre.lerp(but, 1 - exp(-7.0 * h.get_process_delta_time())) if feuille(centre.x) == feuille(but.x) else but
+	if main: centre = centre.lerp(_borner(curseur), 1 - exp(-8.0 * h.get_process_delta_time()))
+	elif suit: centre = centre.lerp(but, 1 - exp(-7.0 * h.get_process_delta_time())) if feuille(centre.x) == feuille(but.x) else but
 	var sou := h.get_local_mouse_position(); var las: Variant = jeu.vr._ecran_vise() if jeu.vr else null # la souris, ou le rayon de la manette, au bord de la carte la fait glisser
 	if las is Vector2: sou = las
-	if ((jeu.vr == null and not jeu.manette and not jeu.auto) or las is Vector2) and r.has_point(sou): var q := sou - r.get_center(); if absf(q.x) > r.size.x * 0.42 or absf(q.y) > r.size.y * 0.38: suit = false; centre += q.normalized() * 75.0 * h.get_process_delta_time()
+	if ((jeu.vr == null and not jeu.manette and not jeu.auto) or las is Vector2) and r.has_point(sou): var q := sou - r.get_center(); if absf(q.x) > r.size.x * 0.42 or absf(q.y) > r.size.y * 0.38: suit = false; main = false; centre += q.normalized() * 75.0 * h.get_process_delta_time()
 	centre = _borner(centre); h.draw_rect(r, Color("#d8c49a")); var R: Rect2 = [MONDE, DONJON, MINES, FOURNEAU, RESERVE, LUNE, FELURE, COTE, ABYSSE, CIEL, LIVRE, BLANC, PLUMES][feuille(centre.x)]; var a := lieu(Vector3(R.position.x, 0, R.position.y)); var im: Texture2D = [plan, plan2, plan3, plan4, plan5, plan6, plan7, plan8, plan9, plan10, plan11, plan12, plan13][feuille(centre.x)]; var vu := Rect2(a, R.size * ECH).intersection(r); var kx := im.get_width() / R.size.x / ECH; h.draw_texture_rect_region(im, vu, Rect2((vu.position - a) * kx, vu.size * kx))
 	for i in Butin.REGIONS.size(): # ce qu'on n'a pas vu reste sous l'encre
 		var g: Array = Butin.REGIONS[i]; var z := Rect2(lieu(Vector3(g[1], 0, g[2])), Vector2(g[3] - g[1], g[4] - g[2]) * ECH).intersection(r); if z.size.x < 8.0 or z.size.y < 8.0: continue
@@ -312,12 +339,19 @@ func _carte(p: Vector2, c: Array, s: Array) -> void:
 		var g := r.grow(-34); var m := lieu(cap); var bord := not g.has_point(m); m = m.clamp(g.position, g.end) - Vector2(0, 6 + 4 * absf(sin(h.t * 3))); if not bord or feuille(cap.x) == feuille(centre.x): h.draw_line(m, m - Vector2(0, 30), Hud.ENCRE, 4); h.draw_colored_polygon(PackedVector2Array([m - Vector2(0, 32), m + Vector2(20, -24), m - Vector2(0, 15)]), Color("#ff5b3e"))
 	var v: Vector3 = jeu.heros.devant(); var mh := lieu(jeu.heros.global_position); var d := Vector2(v.x, v.z).normalized(); var n := d.orthogonal()
 	if dedans(mh): h.draw_colored_polygon(PackedVector2Array([mh + d * 20, mh - d * 13 + n * 14, mh - d * 6, mh - d * 13 - n * 14]), Color.WHITE); h.draw_colored_polygon(PackedVector2Array([mh + d * 15, mh - d * 9 + n * 9, mh - d * 4, mh - d * 9 - n * 9]), Color("#2f6fd0"))
+	if main:
+		var u := lieu(Vector3(curseur.x, 0, curseur.y)); var ra := 30.0 if s[3] == "pierre" else 20.0
+		for z: Array in [[7.0, Hud.PAPIER], [3.5, Color("#ff5b3e")]]:
+			h.draw_arc(u, ra, 0, TAU, 36, z[1], z[0], true)
+			for g: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: h.draw_line(u + g * (ra - 6), u + g * (ra + 9), z[1], z[0], true)
+	for g: float in [-1.0, 1.0]: # une autre feuille de ce cote
+		if _voisine(g) != "": var u := Vector2(r.get_center().x + g * (r.size.x / 2 - 22), r.get_center().y); h.draw_circle(u, 21, Color(Hud.ENCRE, 0.75)); h.draw_colored_polygon(PackedVector2Array([u + Vector2(g * 11, 0), u + Vector2(-g * 6, -11), u + Vector2(-g * 6, 11)]), Hud.OR)
 	h.cadre(r.grow(3), Color(0, 0, 0, 0), Hud.ENCRE, 10, 5); var y := p.y + 580; var bo := Vector2(r.end.x - 34, r.position.y + 62); h.draw_circle(bo + Vector2(0, -8), 30, Color(Hud.PAPIER, 0.9)); h.draw_colored_polygon(PackedVector2Array([bo + Vector2(0, -34), bo + Vector2(9, -14), bo + Vector2(-9, -14)]), Color("#ff5b3e")); h.ecris(bo + Vector2(-20, 10), "N", 24, Hud.ENCRE, HORIZONTAL_ALIGNMENT_CENTER, 40, 0, true)
 	if s[3] == "pierre":
 		var ev := Etat.fait("pierre_" + s[4]); h.ecris(Vector2(p.x + 60, y + 14), s[0], 34, Hud.ENCRE, HORIZONTAL_ALIGNMENT_LEFT, -1, 0, true); var non: String = jeu.pas_voyage()
 		if ev and non == "": var l := h.touche(Vector2(p.x + 60, y + 32), h.nom_touche("valide")); h.ecris(Vector2(p.x + 74 + l, y + 59), "Voyager jusqu'à cette pierre de lune", 26, Hud.ENCRE)
 		else: h.ecris(Vector2(p.x + 60, y + 58), non if ev else "Cette pierre dort. Approche-t'en une fois pour l'éveiller.", 25, Color("#c8582e"))
-	else: h.ecris(Vector2(p.x + 60, y + 30), "Choisis une pierre de lune éveillée pour voyager.", 26, Color(Hud.ENCRE, 0.75))
+	else: h.ecris(Vector2(p.x + 60, y + 30), "Choisis une pierre de lune éveillée pour voyager." if not main else "Amène le viseur sur une pierre de lune pour voyager.", 26, Color(Hud.ENCRE, 0.75))
 	if ob != "": h.ecris(Vector2(p.x + 60, y + 106), "Objectif : " + ob, 23, Color("#c8582e"))
 	var X := p.x + 830.0
 	for q: Array in [["#8ff6ff", "Pierre éveillée", 0, 0], ["#8d8398", "Pierre endormie", 0, 1], ["#ff5b3e", "Objectif", 1, 0], ["#ff4f9b", "Faille d'encre", 1, 1]]: var w := Vector2(X + q[2] * 250, y + 10 + q[3] * 40); h.draw_circle(w, 11, Hud.ENCRE); h.draw_circle(w, 8, Color(q[0])); h.ecris(w + Vector2(20, 8), q[1], 22, Hud.ENCRE)
