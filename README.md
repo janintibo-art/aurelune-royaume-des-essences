@@ -30,6 +30,8 @@ Jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC
 | ![La salle des Marges, dans la Reliure](docs/captures/10_marges.jpg) | ![Le Grand Ciseau](docs/captures/10_ciseau.jpg) |
 | ![Raturville, le village à moitié dessiné](docs/captures/11_raturville.jpg) | ![ENCORE, une chose redessinée](docs/captures/11_encore.jpg) |
 | ![La Gomme, le Compas et la Copie](docs/captures/11_monstres.jpg) | ![La Rature](docs/captures/11_rature.jpg) |
+| ![Une porte cachée dans la falaise](docs/captures/17_porche.jpg) | ![Le Temple du Juste Poids](docs/captures/17_poids.jpg) |
+| ![Le Temple des Pas de Géant](docs/captures/17_geant.jpg) | ![Le petit feu cherche son chemin](docs/captures/17_feu.jpg) |
 | ![La carte du monde](docs/captures/monde.jpg) | ![Le jeu dans un casque](docs/captures/vr_maquette.jpg) |
 
 ## Télécharger
@@ -51,15 +53,17 @@ Le `.exe` se lance sans installation. Le jeu n'a pas de signature payante : si W
 - Chapitre 7, le Royaume : six bâtiments à construire et à agrandir, six habitants à convaincre, des batailles avec trois petites troupes, le siège d'Aubeclaire et le Point Final.
 - Chapitre 8, les Îles Décousues : un voyage en ballon, des îles à ranger avec un fil, le village d'Ourlebrume, le donjon de la Reliure et le Grand Ciseau.
 - Chapitre 9, les Pages Blanches : une région à colorier, le village de Raturville, l'intérieur de l'Encrier renversé et la Rature.
+- Six petits temples d'énigmes cachés dans la vallée, la forêt et les mines.
 - Deux mondes parallèles. L'Avant : le même royaume avant que la lune se fêle, où ce qu'on change se retrouve dans le présent. L'Encre : ce qui a perdu son nom, et que seul un mot peut rendre solide.
 - Huit Essences à lire et à poser sur les choses : LÉGER, LOURD, REBOND, BRÛLANT, COLLANT, FROID, LIÉ, qui tend un fil entre deux choses, et ENCORE, qui redessine ce qu'on a retenu. Elles servent aux énigmes, aux combats, et ouvrent de nouveaux passages. Sur la lune, Haru les pose aussi sur lui-même.
 - Un combat de mêlée varié : enchaînements, envol, plongeon, contre, esquive, magie, soin, et une attaque à deux avec Nilwen.
 - Deux Essences posées sur un même ennemi réagissent : quinze réactions à découvrir.
 - Des failles d'encre dont la règle change à chaque rang : horde, piliers à briser, lanterne à protéger, duel.
 - Des monstres de plus en plus forts qui donnent de l'expérience, un arbre d'évolution à quatre branches et deux feuillets (40 compétences), des armes, des tenues et des charmes.
-- Trente-trois quêtes secondaires, quarante-six coffres, une forge, une auberge et une boutique.
+- Trente-trois quêtes secondaires, cinquante-deux coffres, une forge, une auberge et une boutique.
 - Vingt-quatre compagnons Lumignons à trouver, une équipe de trois à composer, et vingt grands gestes selon les familles réunies.
 - Une grande carte qui se découvre région par région, avec des pierres de lune pour voyager.
+- Trois difficultés de combat, et de grands textes pour ceux qui préfèrent.
 - Deux vues en VR : au-dessus de Haru, comme une maquette, ou par ses yeux.
 
 L'histoire et ses règles sont dans [la description de l'univers](docs/univers.md).
@@ -87,7 +91,7 @@ Le jeu est essayé à chaque version par un robot et avec un casque simulé. La 
 | Pause | Échap | Start | Menu |
 | Promener le viseur sur la carte | souris au bord | stick gauche | un des deux sticks |
 
-En VR, on peut aussi jouer avec une manette Xbox : « Manette » sur l'écran titre ou dans le menu pause. Les boutons sont ceux de la colonne « Manette », le stick droit fait tourner la vue, et on vise en regardant. Avec un Quest seul, la manette se relie en Bluetooth dans les réglages du casque ; ce n'est pas encore essayé, et il se peut que le casque ne la transmette pas aux jeux VR. Les manettes du casque ouvrent toujours le menu pause, pour revenir en arrière.
+En VR, on peut aussi jouer avec une manette Xbox : « Manette » sur l'écran titre ou dans les Réglages. Les boutons sont ceux de la colonne « Manette », le stick droit fait tourner la vue, et on vise en regardant. Avec un Quest seul, la manette se relie en Bluetooth dans les réglages du casque ; ce n'est pas encore essayé, et il se peut que le casque ne la transmette pas aux jeux VR. Les manettes du casque ouvrent toujours le menu pause, pour revenir en arrière.
 
 ## Comment le jeu est fabriqué
 

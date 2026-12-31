@@ -1,4 +1,4 @@
-**Version 0.16.0**, la carte au joystick et la manette Xbox en VR.
+**Version 0.17.0**, les petits temples d'énigmes.
 
 **Un jeu d'aventure, d'énigmes et de combat dans un style anime, pour PC Windows, PC VR, Quest 2 et Quest 3.** Haru est avalé par un vieux livre et se réveille en Aurelune, un royaume d'elfes, de nains et de gobelins. Il est le seul à savoir lire les Essences des choses et à les poser ailleurs.
 
@@ -8,6 +8,15 @@
 - `Aurelune-Quest.apk` : pour un Quest 2, un Quest 3 ou un Quest 3S, sans PC. À installer avec SideQuest. Si une version d'essai donnée avant cette page est déjà installée, il faut d'abord la désinstaller, et sa partie est perdue. Les versions suivantes s'installeront par-dessus.
 
 **Dans cette version**
+
+- Six petits temples d'énigmes se cachent dans la vallée, la forêt et les mines. L'entrée est une fente dans la falaise : quand on passe près d'elle, un petit air de cloche sonne.
+- Un temple, une salle, une idée : peser juste, faire voler une caisse avec le vent, traverser un bassin à pas de géant, rallumer neuf lanternes, ouvrir la route d'un petit feu distrait, écrire une phrase de trois mots.
+- Au fond de chacun, un coffre avec une page d'évolution. Une cloche remet la salle en place si on s'est trompé, et on peut ressortir quand on veut.
+- S'il manque une Essence, la porte dit laquelle : on revient plus tard. Les six temples finis donnent une loupe, qui montre sur la carte les coffres encore fermés.
+- Une nouvelle page « Réglages », sur l'écran titre et dans le menu pause. Combats tranquilles, normaux ou corsés, à changer quand on veut. Textes normaux ou grands. Le son, la souris et les choix du casque y sont rangés aussi.
+- Une musique pour les temples, et neuf images d'objets qui étaient décalées dans le sac.
+
+**Depuis la 0.15**
 
 - Sur la carte, le joystick promène un viseur en douceur : on pousse un peu, il va lentement ; on pousse à fond, il traverse la vallée en quelques secondes. Il choisit la pierre de lune la plus proche. À l'écran comme en VR.
 - Au bord de la carte, continuer à pousser ouvre la région d'à côté. Une petite flèche dorée montre qu'il y en a une.

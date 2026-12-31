@@ -41,3 +41,7 @@ Univers, noms, personnages, compositions et modèles originaux. Les instruments 
 ## Les Lumignons (0.14)
 
 Un Lumignon naît d'un mot que plus personne ne dit. Il en garde l'humeur. Vingt-sept ont un nom : Mèche, Goutte et Brin depuis le début, et trois par région. Quatre familles : Braise (attaque), Rosée (soigne), Écorce (protège), Brise (gêne l'ennemi). Haru en emmène trois. Le détail est dans `plan_lumignons.md`, les textes dans `jeu/scripts/lumi.gd` et `jeu/scripts/nid.gd`.
+
+## Les petits temples (0.17)
+
+Les Premiers Relieurs craignaient qu'on oublie comment lire. Ils ont caché une leçon par temple, avec un coffre au bout. Six leçons : « On se compte aussi dans la balance », « Le bon mot, au bon moment », « Regarde deux pas plus loin », « Tout geste touche ses voisins », « Qui part devant a besoin de ceux qui préparent », « Les mots se répondent ». Qui les a toutes lues reçoit leur loupe. Les salles et les textes sont dans `jeu/scripts/temples.gd`.
