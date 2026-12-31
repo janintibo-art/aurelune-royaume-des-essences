@@ -6,7 +6,7 @@ const un = (L, b) => L.forEach(x => x.setAttribute("aria-pressed", x === b));
   const B = $$(".chapitres button"), M = $("#musique"), son = new Audio(); let ici = 0; son.preload = "none"; son.loop = true; son.volume = .7;
   const charge = i => { const m = $("img", $("#lieu-" + i)); if (m && m.dataset.src) { m.src = m.dataset.src; delete m.dataset.src; } };
   const joue = on => { M.setAttribute("aria-pressed", on); $("span", M).textContent = on ? "Couper la musique" : "Écouter la musique du lieu"; if (!on) return son.pause(); son.src = "sons/" + (ici + 1) + ".mp3"; son.play().catch(() => joue(false)); };
-  B.forEach((b, i) => b.addEventListener("click", () => { charge(i); charge((i + 1) % 9); $("#lieu-" + ici).hidden = true; ici = i; $("#lieu-" + i).hidden = false; un(B, b);
+  B.forEach((b, i) => b.addEventListener("click", () => { charge(i); charge((i + 1) % B.length); $("#lieu-" + ici).hidden = true; ici = i; $("#lieu-" + i).hidden = false; un(B, b);
     const o = $(".chapitres"); o.scrollTo({ left: b.parentNode.offsetLeft - o.clientWidth / 2 + 75, behavior: "smooth" }); if (M.getAttribute("aria-pressed") === "true") joue(true); }));
   M.addEventListener("click", () => joue(M.getAttribute("aria-pressed") !== "true"));
   { const v = $("#video video"); if (v) v.addEventListener("play", () => joue(false)); }

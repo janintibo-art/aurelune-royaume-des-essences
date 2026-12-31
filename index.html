@@ -54,12 +54,12 @@
 <button data-e="encore" data-d="Retiens-la d&#x27;un trait doré, puis redessine-la où tu veux." aria-pressed="false">ENCORE</button>
   </div>
   <p class="effet" id="effet" aria-live="polite">Choisis un mot, puis attrape la caisse et lance-la.</p>
-  <p>En combat, deux Essences posées sur le même ennemi réagissent entre elles. Il y a quinze réactions à découvrir.</p></div>
+  <p>En combat, deux Essences posées sur le même ennemi réagissent entre elles. Il y a quinze réactions à découvrir. Et un mot posé sur ce que tu portes part avec quand tu le lances : jarre, citrouille, ruche, ou même un ennemi étourdi.</p></div>
   <div class="scene"><canvas id="toile" aria-label="Une caisse qui réagit au mot choisi" role="img"></canvas></div>
 </div></section>
 
 <section class="voyage" id="voyage">
-  <div class="large tete"><h2>Neuf chapitres, neuf régions</h2>
+  <div class="large tete"><h2>Neuf chapitres, et une steppe en plus</h2>
   <button class="musique" id="musique" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lire" d="M7 4.5v15l12-7.5z"/><path class="stop" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><span>Écouter la musique du lieu</span></button></div>
   <div class="lieux">
 <figure class="lieu la" id="lieu-0"><img src="img/val.webp" alt="Haru, Nilwen et les Lumignons sur la place d&#x27;Aubeclaire" width="1600" height="900" loading=lazy><figcaption><p class="mot">LÉGER et LOURD</p><h3>La vallée d&#x27;Aubeclaire</h3><p>Un village à rebâtir maison par maison, et le Temple des Poids, où chaque caisse et chaque dalle compte.</p></figcaption></figure>
@@ -71,6 +71,7 @@
 <figure class="lieu" id="lieu-6" hidden><img data-src="img/royaume.webp" alt="Le siège d&#x27;Aubeclaire, avec les petites troupes autour de Haru" width="1600" height="900" ><figcaption><p class="mot">Trois petites troupes</p><h3>Le Royaume</h3><p>Tout le monde veut habiter Aubeclaire. Construis six bâtiments, convaincs six habitants, et défends le village quand un visiteur très poli vient fermer l&#x27;histoire.</p></figcaption></figure>
 <figure class="lieu" id="lieu-7" hidden><img data-src="img/ciel.webp" alt="Une île dans le ciel, au-dessus d&#x27;une mer de nuages" width="1600" height="900" ><figcaption><p class="mot">LIÉ</p><h3>Les Îles Décousues</h3><p>On part en ballon au-dessus des nuages. Là-haut le ciel est cousu, et un fil suffit pour ramener une île à sa place.</p></figcaption></figure>
 <figure class="lieu" id="lieu-8" hidden><img data-src="img/blanc.webp" alt="Nilwen et Gribouille, le maire de Raturville, devant un décor à moitié dessiné" width="1600" height="900" ><figcaption><p class="mot">ENCORE</p><h3>Les Pages Blanches</h3><p>Une région que personne n&#x27;a finie de dessiner. Elle est blanche, et chaque page reprend ses couleurs quand tu y avances.</p></figcaption></figure>
+<figure class="lieu" id="lieu-9" hidden><img data-src="img/steppe.webp" alt="Haru et Nilwen au campement des Cornes, avec quatre orcs autour du feu" width="1600" height="900" ><figcaption><p class="mot">Tout se ramasse, tout se lance</p><h3>La Steppe des Cornes</h3><p>À l'est du bazar, à visiter quand tu veux. Les orcs t'attendent avec du ragoût, trois tambours muets et Vieux-Tonnerre, un aïeul qui n'arrive plus à s'arrêter de courir.</p></figcaption></figure>
   </div>
   <div class="large"><ol class="chapitres" aria-label="Choisir un chapitre">
 <li><button data-i="0" aria-pressed="true"><b>1</b><span>La vallée d&#x27;Aubeclaire</span></button></li>
@@ -82,6 +83,7 @@
 <li><button data-i="6" aria-pressed="false"><b>7</b><span>Le Royaume</span></button></li>
 <li><button data-i="7" aria-pressed="false"><b>8</b><span>Les Îles Décousues</span></button></li>
 <li><button data-i="8" aria-pressed="false"><b>9</b><span>Les Pages Blanches</span></button></li>
+<li><button data-i="9" aria-pressed="false"><b>+</b><span>La Steppe des Cornes</span></button></li>
   </ol></div>
 </section>
 
@@ -123,7 +125,7 @@
 <section class="nuit" id="video"><div class="large">
   <h2>Le royaume en mouvement</h2>
   <video controls playsinline preload="none" poster="video/bande-annonce.jpg" width="1280" height="720"><source src="video/bande-annonce.mp4" type="video/mp4"><a href="video/bande-annonce.mp4">Télécharger la vidéo</a></video>
-  <dl class="chiffres"><div><dt>33</dt><dd>quêtes secondaires</dd></div><div><dt>40</dt><dd>compétences à écrire dans ton livre</dd></div><div><dt>6</dt><dd>petits temples d'énigmes cachés</dd></div><div><dt>3</dt><dd>difficultés, à changer quand tu veux</dd></div></dl>
+  <dl class="chiffres"><div><dt>36</dt><dd>quêtes secondaires</dd></div><div><dt>40</dt><dd>compétences à écrire dans ton livre</dd></div><div><dt>6</dt><dd>petits temples d'énigmes cachés</dd></div><div><dt>3</dt><dd>difficultés, à changer quand tu veux</dd></div></dl>
 </div></section>
 
 <section class="ciel vr" id="vr"><div class="large">
@@ -137,6 +139,7 @@
 <tr><th scope="row">Sauter</th><td>Espace</td><td>A</td><td>A</td></tr>
 <tr><th scope="row">Parler, ouvrir, lire une Essence</th><td>E</td><td>Croix haut</td><td>A</td></tr>
 <tr><th scope="row">Frapper</th><td>Clic gauche</td><td>X</td><td>Gâchette droite, ou un vrai coup d&#x27;épée</td></tr>
+<tr><th scope="row">Ramasser, puis lancer un objet</th><td>E, puis clic gauche</td><td>Croix haut, puis X</td><td>A, puis gâchette droite</td></tr>
 <tr><th scope="row">Coup lourd</th><td>Clic droit</td><td>Y</td><td>Gâchette gauche</td></tr>
 <tr><th scope="row">Esquiver</th><td>Maj</td><td>B</td><td>B</td></tr>
 <tr><th scope="row">Poser l&#x27;Essence</th><td>F</td><td>RB</td><td>Poignée droite</td></tr>
